@@ -1,12 +1,38 @@
-import 'package:celta_inventario/core/domain/entities/modules.dart';
-import 'package:hive/hive.dart';
-
+import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/infraestructure/infrastructure.dart';
 import 'package:celta_inventario/features/home/data/datasource/datasource.dart';
+import 'package:celta_inventario/features/home/domain/entities/entities.dart';
+import 'package:hive/hive.dart';
 
 class LocalFavoriteModulesDatasource implements IFavoriteModulesDatasource {
+  static const _favoriteGroupsKey = 'favorite_module_groups';
+
   final Box box;
   LocalFavoriteModulesDatasource(this.box);
+
+  @override
+  List<HomeModuleGroup> loadFavoriteGroups() {
+    final names = box.get(_favoriteGroupsKey) as List? ?? const [];
+    final byName = {
+      for (final group in HomeModuleGroup.values) group.name: group,
+    };
+    return names.map((name) => byName[name]).nonNulls.toList();
+  }
+
+  @override
+  Future<List<HomeModuleGroup>> toggleFavoriteGroup(
+    HomeModuleGroup group,
+  ) async {
+    final favorites = loadFavoriteGroups();
+    if (!favorites.remove(group)) {
+      favorites.insert(0, group);
+    }
+    await box.put(
+      _favoriteGroupsKey,
+      favorites.map((group) => group.name).toList(),
+    );
+    return favorites;
+  }
 
   @override
   Future<List<Modules>> toggle(Modules module) async {
