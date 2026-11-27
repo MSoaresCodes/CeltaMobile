@@ -140,8 +140,6 @@ class DefaultModuleButton extends HookConsumerWidget {
                 if (module == Modules.printLabel &&
                     _now.isBefore(DateTime(2026, 10, 09)))
                   MessageBadge(message: context.l10n.newAction),
-                if (module == Modules.synchronizer)
-                  MessageBadge(message: context.l10n.newAction),
                 if (module == Modules.buyMovement &&
                     _now.isBefore(DateTime(2026, 9)))
                   MessageBadge(message: context.l10n.newAction),
