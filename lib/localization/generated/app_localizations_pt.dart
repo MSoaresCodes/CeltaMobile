@@ -9,6 +9,28 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
+  String get homeGroupStock => 'Estoque';
+
+  @override
+  String get homeGroupAdjustments => 'Ajustes';
+
+  @override
+  String get homeGroupOperations => 'Operações';
+
+  @override
+  String get homeGroupInquiries => 'Consultas';
+
+  @override
+  String homeFavoriteGroup(String group) {
+    return 'Favoritar $group';
+  }
+
+  @override
+  String homeUnfavoriteGroup(String group) {
+    return 'Remover $group dos favoritos';
+  }
+
+  @override
   String get appTitle => 'Celta mobile';
 
   @override

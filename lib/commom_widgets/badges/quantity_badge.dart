@@ -168,6 +168,7 @@ class _QuantityBadgeState extends State<QuantityBadge>
             PlatformIcon(
               cupertinoIcon: widget.platformIcon.cupertinoIcon,
               materialIcon: widget.platformIcon.materialIcon,
+              size: widget.platformIcon.size,
               color: widget.isSelected
                   ? context.theme.primaryColor
                   : context.theme.disabledColor,

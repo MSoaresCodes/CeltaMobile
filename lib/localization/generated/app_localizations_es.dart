@@ -9,6 +9,28 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get homeGroupStock => 'Inventario';
+
+  @override
+  String get homeGroupAdjustments => 'Ajustes';
+
+  @override
+  String get homeGroupOperations => 'Operaciones';
+
+  @override
+  String get homeGroupInquiries => 'Consultas';
+
+  @override
+  String homeFavoriteGroup(String group) {
+    return 'Marcar $group como favorito';
+  }
+
+  @override
+  String homeUnfavoriteGroup(String group) {
+    return 'Quitar $group de favoritos';
+  }
+
+  @override
   String get appTitle => 'móvil celta';
 
   @override

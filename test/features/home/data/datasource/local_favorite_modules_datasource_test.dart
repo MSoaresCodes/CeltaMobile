@@ -1,6 +1,7 @@
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/infraestructure/infrastructure.dart';
 import 'package:celta_inventario/features/home/data/datasource/datasource.dart';
+import 'package:celta_inventario/features/home/domain/entities/entities.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -16,6 +17,56 @@ void main() {
     sut = LocalFavoriteModulesDatasource(mockBox);
 
     localModules = [Modules.values[0], Modules.values[1], Modules.values[2]];
+  });
+
+  test('loads no group favorites when only module favorites exist', () async {
+    when(() => mockBox.get('favorite_module_groups')).thenReturn(null);
+    when(
+      () => mockBox.get(DatabaseConstants.favoriteModules.name),
+    ).thenReturn(localModules.map((module) => module.name).toList());
+
+    expect(sut.loadFavoriteGroups(), isEmpty);
+    expect(await sut.load(), localModules);
+  });
+
+  test('loads saved group names as enums in their pinned order', () {
+    when(
+      () => mockBox.get('favorite_module_groups'),
+    ).thenReturn(['operations', 'unknown', 'stock']);
+
+    expect(sut.loadFavoriteGroups(), [
+      HomeModuleGroup.operations,
+      HomeModuleGroup.stock,
+    ]);
+  });
+
+  test('pins a newly favorited group first', () async {
+    when(() => mockBox.get('favorite_module_groups')).thenReturn(['stock']);
+    const saved = ['operations', 'stock'];
+    when(
+      () => mockBox.put('favorite_module_groups', saved),
+    ).thenAnswer((_) async {});
+
+    expect(await sut.toggleFavoriteGroup(HomeModuleGroup.operations), [
+      HomeModuleGroup.operations,
+      HomeModuleGroup.stock,
+    ]);
+    verify(() => mockBox.put('favorite_module_groups', saved)).called(1);
+  });
+
+  test('removes a previously favorited group', () async {
+    when(
+      () => mockBox.get('favorite_module_groups'),
+    ).thenReturn(['operations', 'stock']);
+    const saved = ['stock'];
+    when(
+      () => mockBox.put('favorite_module_groups', saved),
+    ).thenAnswer((_) async {});
+
+    expect(await sut.toggleFavoriteGroup(HomeModuleGroup.operations), [
+      HomeModuleGroup.stock,
+    ]);
+    verify(() => mockBox.put('favorite_module_groups', saved)).called(1);
   });
 
   group('load', () {

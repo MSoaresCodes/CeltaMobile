@@ -1,4 +1,10 @@
 {
+  "homeGroupStock": "Inventario",
+  "homeGroupAdjustments": "Ajustes",
+  "homeGroupOperations": "Operaciones",
+  "homeGroupInquiries": "Consultas",
+  "homeFavoriteGroup": "Marcar {group} como favorito",
+  "homeUnfavoriteGroup": "Quitar {group} de favoritos",
   "@@locale": "es",
   "appTitle": "móvil celta",
   "language": "Idioma",

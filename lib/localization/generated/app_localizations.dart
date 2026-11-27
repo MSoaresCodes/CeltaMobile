@@ -102,6 +102,42 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @homeGroupStock.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estoque'**
+  String get homeGroupStock;
+
+  /// No description provided for @homeGroupAdjustments.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajustes'**
+  String get homeGroupAdjustments;
+
+  /// No description provided for @homeGroupOperations.
+  ///
+  /// In pt, this message translates to:
+  /// **'Operações'**
+  String get homeGroupOperations;
+
+  /// No description provided for @homeGroupInquiries.
+  ///
+  /// In pt, this message translates to:
+  /// **'Consultas'**
+  String get homeGroupInquiries;
+
+  /// No description provided for @homeFavoriteGroup.
+  ///
+  /// In pt, this message translates to:
+  /// **'Favoritar {group}'**
+  String homeFavoriteGroup(String group);
+
+  /// No description provided for @homeUnfavoriteGroup.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover {group} dos favoritos'**
+  String homeUnfavoriteGroup(String group);
+
   /// Application title
   ///
   /// In pt, this message translates to:

@@ -20,8 +20,11 @@ class ModuleIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = context.theme.primaryColor;
+    final icon = platformIcon.copyWith(size: 28);
     return Container(
-      padding: const EdgeInsets.all(Sizes.p8),
+      width: Sizes.p48,
+      height: Sizes.p48,
+      alignment: Alignment.center,
       decoration: BoxDecoration(
         color: color.withAlpha(50),
         shape: BoxShape.circle,
@@ -38,7 +41,7 @@ class ModuleIcon extends StatelessWidget {
             if (quantity != null) {
               return QuantityBadge(
                 quantity: quantity,
-                platformIcon: platformIcon,
+                platformIcon: icon,
                 isSelected: true,
                 animateInfinite: true,
               );
@@ -53,14 +56,14 @@ class ModuleIcon extends StatelessWidget {
             if (quantity != null) {
               return QuantityBadge(
                 quantity: quantity,
-                platformIcon: platformIcon,
+                platformIcon: icon,
                 isSelected: true,
                 animateInfinite: true,
               );
             }
           }
 
-          return platformIcon;
+          return icon;
         },
       ),
     );

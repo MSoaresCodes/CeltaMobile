@@ -1,4 +1,12 @@
 {
+  "homeGroupStock": "Estoque",
+  "homeGroupAdjustments": "Ajustes",
+  "homeGroupOperations": "Operações",
+  "homeGroupInquiries": "Consultas",
+  "homeFavoriteGroup": "Favoritar {group}",
+  "@homeFavoriteGroup": { "placeholders": { "group": { "type": "String" } } },
+  "homeUnfavoriteGroup": "Remover {group} dos favoritos",
+  "@homeUnfavoriteGroup": { "placeholders": { "group": { "type": "String" } } },
   "@@locale": "pt",
   "appTitle": "Celta mobile",
   "@appTitle": {

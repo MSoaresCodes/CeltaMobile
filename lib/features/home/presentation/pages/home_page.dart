@@ -12,6 +12,7 @@ class HomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return BaseScaffold(
       isScrollable: false,
+      usePadding: false,
       drawer: const CompleteDrawer(),
       appBar: BaseAppBar(
         leading: Builder(

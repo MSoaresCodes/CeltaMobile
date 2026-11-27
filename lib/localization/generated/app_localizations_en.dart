@@ -9,6 +9,28 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get homeGroupStock => 'Stock';
+
+  @override
+  String get homeGroupAdjustments => 'Adjustments';
+
+  @override
+  String get homeGroupOperations => 'Operations';
+
+  @override
+  String get homeGroupInquiries => 'Inquiries';
+
+  @override
+  String homeFavoriteGroup(String group) {
+    return 'Favorite $group';
+  }
+
+  @override
+  String homeUnfavoriteGroup(String group) {
+    return 'Remove $group from favorites';
+  }
+
+  @override
   String get appTitle => 'Celta mobile';
 
   @override

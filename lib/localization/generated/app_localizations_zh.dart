@@ -9,6 +9,28 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get homeGroupStock => '库存';
+
+  @override
+  String get homeGroupAdjustments => '调整';
+
+  @override
+  String get homeGroupOperations => '业务操作';
+
+  @override
+  String get homeGroupInquiries => '查询';
+
+  @override
+  String homeFavoriteGroup(String group) {
+    return '收藏$group';
+  }
+
+  @override
+  String homeUnfavoriteGroup(String group) {
+    return '取消收藏$group';
+  }
+
+  @override
   String get appTitle => 'Celta mobile';
 
   @override

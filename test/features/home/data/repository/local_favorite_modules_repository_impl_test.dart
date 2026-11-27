@@ -1,5 +1,6 @@
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/features/home/data/datasource/datasource.dart';
+import 'package:celta_inventario/features/home/domain/entities/entities.dart';
 import 'package:celta_inventario/features/home/domain/repository/repository.dart';
 import 'package:celta_inventario/features/home/data/repository/repository.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,6 +52,24 @@ void main() {
       registerFallbackValue(value);
     }
     registerFallbackValue(EntityFactory.makeEnterpriseEntity());
+  });
+
+  test('loads favorite groups in datasource order', () {
+    const groups = [HomeModuleGroup.operations, HomeModuleGroup.stock];
+    when(datasource.loadFavoriteGroups).thenReturn(groups);
+
+    expect(sut.loadFavoriteGroups(), groups);
+  });
+
+  test('toggles one group and returns the updated favorites', () async {
+    const group = HomeModuleGroup.operations;
+    const groups = [group, HomeModuleGroup.stock];
+    when(
+      () => datasource.toggleFavoriteGroup(group),
+    ).thenAnswer((_) async => groups);
+
+    expect(await sut.toggleFavoriteGroup(group), groups);
+    verify(() => datasource.toggleFavoriteGroup(group)).called(1);
   });
 
   group('toggle', () {

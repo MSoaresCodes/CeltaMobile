@@ -93,10 +93,6 @@ class DefaultModuleButton extends HookConsumerWidget {
 
     return Material(
       color: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Sizes.p12),
-        side: BorderSide(color: context.theme.primaryColor, width: 0.4),
-      ),
       child: Consumer(
         builder: (context, ref, child) {
           final isLoading =
@@ -118,19 +114,33 @@ class DefaultModuleButton extends HookConsumerWidget {
             onTap: !hasSelectedEnterprise || isLoading ? null : accessModule,
             child: Stack(
               children: [
-                Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      // Using a circular container with a subtle background instead of a full image card
-                      if (isLoading)
-                        const LoadingWidget()
-                      else
-                        ModuleIcon(platformIcon: platformIcon, module: module),
-                      gapH12,
-                      ModuleName(module: module),
-                    ],
-                  ),
+                Stack(
+                  children: [
+                    SizedBox(
+                      width: Sizes.p100,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (isLoading)
+                            const SizedBox.square(
+                              dimension: Sizes.p48,
+                              child: Center(child: LoadingWidget()),
+                            )
+                          else
+                            ModuleIcon(
+                              platformIcon: platformIcon,
+                              module: module,
+                            ),
+                          gapH4,
+                          ModuleName(module: module),
+                        ],
+                      ),
+                    ),
+                    FavoriteIconButton(
+                      module: module,
+                      key: ValueKey('favorite_$module'),
+                    ),
+                  ],
                 ),
                 if ((module == Modules.productsRegister))
                   MessageBadge(message: context.l10n.suspended),
@@ -143,10 +153,6 @@ class DefaultModuleButton extends HookConsumerWidget {
                 if (module == Modules.buyMovement &&
                     _now.isBefore(DateTime(2026, 9)))
                   MessageBadge(message: context.l10n.newAction),
-                FavoriteIconButton(
-                  module: module,
-                  key: ValueKey('favorite_$module'),
-                ),
               ],
             ),
           );

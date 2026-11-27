@@ -1,4 +1,10 @@
 {
+  "homeGroupStock": "库存",
+  "homeGroupAdjustments": "调整",
+  "homeGroupOperations": "业务操作",
+  "homeGroupInquiries": "查询",
+  "homeFavoriteGroup": "收藏{group}",
+  "homeUnfavoriteGroup": "取消收藏{group}",
   "@@locale": "zh",
   "appTitle": "Celta mobile",
   "language": "语言",

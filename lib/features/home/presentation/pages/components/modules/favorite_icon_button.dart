@@ -1,10 +1,10 @@
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/features/home/presentation/controllers/controllers.dart';
+import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:celta_inventario/utils/utils.dart';
 
 class FavoriteIconButton extends ConsumerWidget {
   const FavoriteIconButton({super.key, required this.module});
@@ -24,6 +24,8 @@ class FavoriteIconButton extends ConsumerWidget {
       right: 0,
       child: RepaintBoundary(
         child: IconButton(
+          padding: EdgeInsets.zero,
+          visualDensity: .compact,
           onPressed: () => ref
               .read(favoriteModulesStateControllerProvider.notifier)
               .toggle(module),
