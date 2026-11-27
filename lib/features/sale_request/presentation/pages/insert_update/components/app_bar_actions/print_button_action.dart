@@ -1,9 +1,10 @@
-import 'package:celta_inventario/utils/utils.dart';
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/constants/constants.dart';
+import 'package:celta_inventario/core/presentation/controllers/bs_version/bs_version.dart';
 import 'package:celta_inventario/features/sale_request/domain/entities/entities.dart';
 import 'package:celta_inventario/features/sale_request/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/sale_request/presentation/pages/components/components.dart';
+import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,10 +24,13 @@ class PrintAndGeneratePdfActions extends ConsumerWidget {
 
     final now = DateTime.now();
     Future<void> searchTodaySaleRequests() async {
+      final sellerCode = ref.read(selectedSellerTodayFilterControllerProvider);
+
       ref
           .read(saleRequestsStateControllerProvider(enterpriseCode).notifier)
           .load(
             startDateHourOfCreation: DateTime(now.year, now.month, now.day),
+            sellerCode: sellerCode,
           );
     }
 
@@ -61,7 +65,7 @@ class PrintAndGeneratePdfActions extends ConsumerWidget {
   }
 }
 
-class _TodaySaleRequests extends StatefulWidget {
+class _TodaySaleRequests extends ConsumerStatefulWidget {
   final int enterpriseCode;
   final VoidCallback searchTodaySaleRequests;
   const _TodaySaleRequests({
@@ -70,10 +74,11 @@ class _TodaySaleRequests extends StatefulWidget {
   });
 
   @override
-  State<_TodaySaleRequests> createState() => _TodaySaleRequestsState();
+  ConsumerState<ConsumerStatefulWidget> createState() =>
+      __TodaySaleRequestsState();
 }
 
-class _TodaySaleRequestsState extends State<_TodaySaleRequests> {
+class __TodaySaleRequestsState extends ConsumerState<_TodaySaleRequests> {
   @override
   void initState() {
     super.initState();
@@ -108,6 +113,31 @@ class _TodaySaleRequestsState extends State<_TodaySaleRequests> {
                 onPressed: widget.searchTodaySaleRequests,
               ),
             ],
+          ),
+          Consumer(
+            builder: (_, ref, _) {
+              final bsVersion = ref
+                  .watch(bsVersionStateControllerProvider)
+                  .value;
+              if (bsVersion?.isAfter(DateTime(2026, 11, 27)) ?? false) {
+                final provider = selectedSellerTodayFilterControllerProvider;
+                final selectedSellerCode = ref.watch(provider);
+
+                return SellerDropdown(
+                  key: ValueKey(selectedSellerCode),
+                  enterpriseCode: widget.enterpriseCode,
+                  onChanged: (value) {
+                    ref.read(provider.notifier).updateSelectedValue(value.Id);
+                    widget.searchTodaySaleRequests();
+                  },
+                  onRemove: () =>
+                      ref.read(provider.notifier).updateSelectedValue(null),
+                  selectedSellerCode: selectedSellerCode,
+                );
+              }
+
+              return const SizedBox.shrink();
+            },
           ),
           Expanded(
             child: CustomScrollView(
