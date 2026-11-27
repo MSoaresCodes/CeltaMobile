@@ -18,7 +18,7 @@ RouteBase insertUpdateSaleRequestRoute(List<RouteBase> routes) => GoRoute(
       state.pathParameters['requestTypeCode'] ?? '',
     );
 
-    return InsertUpdatePage(
+    return InsertUpdateSaleRequestPage(
       enterpriseCode: enterpriseCode,
       customerCode: customerCode ?? 0,
       saleRequestId: saleRequestId ?? 0, //!0 is inserting

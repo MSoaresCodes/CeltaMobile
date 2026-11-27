@@ -11,12 +11,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-class InsertUpdatePage extends ConsumerWidget {
+class InsertUpdateSaleRequestPage extends ConsumerWidget {
   final int enterpriseCode;
   final int customerCode;
   final int saleRequestId;
   final int? requestTypeCode;
-  const InsertUpdatePage({
+  const InsertUpdateSaleRequestPage({
     super.key,
     required this.enterpriseCode,
     required this.customerCode,
