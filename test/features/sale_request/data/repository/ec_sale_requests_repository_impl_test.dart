@@ -12,13 +12,17 @@ import '../../../../mocks/mocks.dart';
 
 class EcGetSaleRequestsDatasourceSpy extends Mock
     implements IEcSaleRequestsDatasource {
-  void mockGet(EcPaginationResults<EcSaleRequestModel> response) => when(
+  void mockGet(
+    EcPaginationResults<EcSaleRequestModel> response, {
+    int? sellerCode,
+  }) => when(
     () => this.get(
       params: any(named: 'params'),
       enterpriseIds: any(named: 'enterpriseIds'),
       endDateHourOfCreation: any(named: 'endDateHourOfCreation'),
       startDateHourOfCreation: any(named: 'startDateHourOfCreation'),
       personalizedCodes: any(named: 'personalizedCodes'),
+      sellerCode: sellerCode,
       mountCustomer: any(named: 'mountCustomer'),
       mountSeller: any(named: 'mountSeller'),
       mountRequestType: any(named: 'mountRequestType'),
@@ -138,6 +142,7 @@ void main() {
     test('should behave correctly on load', () async {
       mockDatasource.mockGet(
         saleRequests.map((e) => EcSaleRequestModel.fromEntity(e)),
+        sellerCode: 42,
       );
 
       final response = await sut.get(
@@ -146,6 +151,7 @@ void main() {
         endDateHourOfCreation: endDateHourOfCreation,
         startDateHourOfCreation: startDateHourOfCreation,
         personalizedCodes: personalizedCodes,
+        sellerCode: 42,
         mountCustomer: mountCustomer,
         mountSeller: mountSeller,
         mountRequestType: mountRequestType,
@@ -161,6 +167,7 @@ void main() {
           endDateHourOfCreation: endDateHourOfCreation,
           startDateHourOfCreation: startDateHourOfCreation,
           personalizedCodes: personalizedCodes,
+          sellerCode: 42,
           mountCustomer: mountCustomer,
           mountSeller: mountSeller,
           mountRequestType: mountRequestType,

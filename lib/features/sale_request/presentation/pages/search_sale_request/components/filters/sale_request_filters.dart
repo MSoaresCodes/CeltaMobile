@@ -1,6 +1,8 @@
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/constants/constants.dart';
+import 'package:celta_inventario/core/presentation/controllers/bs_version/bs_version.dart';
 import 'package:celta_inventario/features/sale_request/presentation/controllers/controllers.dart';
+import 'package:celta_inventario/features/sale_request/presentation/pages/components/components.dart';
 import 'package:celta_inventario/features/sale_request/presentation/pages/search_sale_request/components/filters/filters.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/material.dart';
@@ -28,6 +30,7 @@ class _SaleRequestFiltersState extends ConsumerState<SaleRequestFilters> {
   final _endFocusNode = FocusNode();
   final _codeController = TextEditingController();
   final _codFocusNode = FocusNode();
+  int? _sellerCode;
   final expansibleController = ExpansibleController();
 
   @override
@@ -56,6 +59,7 @@ class _SaleRequestFiltersState extends ConsumerState<SaleRequestFilters> {
           startDateHourOfCreation:
               widget.startController.text.toDateTime() ?? now,
           endDateHourOfCreation: _endController.text.toDateTime(),
+          sellerCode: _sellerCode,
           personalizedCodes: _codeController.text.isNotEmpty
               ? [_codeController.text]
               : null,
@@ -126,6 +130,27 @@ class _SaleRequestFiltersState extends ConsumerState<SaleRequestFilters> {
                       labelText: context.l10n.customCode2,
                       hintText: context.l10n.enterTheCode,
                       onFieldSubmitted: (_) => _onSearch(),
+                    ),
+                    gapH8,
+                    Consumer(
+                      builder: (_, ref, _) {
+                        final bsVersion = ref.watch(
+                          bsVersionStateControllerProvider,
+                        );
+                        if (bsVersion.value?.isAfter(DateTime(2026, 11, 27)) ==
+                            true) {
+                          return SellerDropdown(
+                            selectedSellerCode: _sellerCode,
+                            enterpriseCode: widget.enterpriseCode,
+                            onChanged: (value) => _sellerCode = value.Id,
+                            onRemove: () {
+                              _sellerCode = null;
+                            },
+                          );
+                        }
+
+                        return const SizedBox.shrink();
+                      },
                     ),
                     gapH20,
                     Consumer(

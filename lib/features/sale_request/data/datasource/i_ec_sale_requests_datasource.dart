@@ -8,6 +8,7 @@ abstract class IEcSaleRequestsDatasource {
     DateTime? endDateHourOfCreation,
     List<int>? enterpriseIds,
     int? id,
+    int? sellerCode,
     List<String>? personalizedCodes,
     bool? mountCustomer,
     bool? mountSeller,

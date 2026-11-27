@@ -113,15 +113,15 @@ void main() {
 
       when(
         () => mockRepository.get(
-          params: any(named: 'params'),
-          enterpriseIds: any(named: 'enterpriseIds'),
-          endDateHourOfCreation: any(named: 'endDateHourOfCreation'),
-          startDateHourOfCreation: any(named: 'startDateHourOfCreation'),
-          personalizedCodes: any(named: 'personalizedCodes'),
-          mountCustomer: any(named: 'mountCustomer'),
-          mountProducts: any(named: 'mountProducts'),
-          mountRequestType: any(named: 'mountRequestType'),
-          mountSeller: any(named: 'mountSeller'),
+          params: params,
+          enterpriseIds: [enterpriseCode],
+          endDateHourOfCreation: endDateHourOfCreation,
+          startDateHourOfCreation: startDateHourOfCreation,
+          personalizedCodes: personalizedCodes,
+          sellerCode: 42,
+          mountCustomer: true,
+          mountRequestType: true,
+          mountSeller: true,
         ),
       ).thenAnswer((_) async => fakeRequests);
 
@@ -144,6 +144,7 @@ void main() {
             endDateHourOfCreation: endDateHourOfCreation,
             startDateHourOfCreation: startDateHourOfCreation,
             personalizedCodes: personalizedCodes,
+            sellerCode: 42,
             actualPage: params.actualPage,
             recordsByPage: params.recordsByPage,
           );
@@ -161,6 +162,7 @@ void main() {
           endDateHourOfCreation: endDateHourOfCreation,
           startDateHourOfCreation: startDateHourOfCreation,
           personalizedCodes: personalizedCodes,
+          sellerCode: 42,
           mountCustomer: true,
           mountRequestType: true,
           mountSeller: true,

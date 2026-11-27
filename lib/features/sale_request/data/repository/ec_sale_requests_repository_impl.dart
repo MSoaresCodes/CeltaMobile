@@ -15,6 +15,7 @@ class EcSaleRequestsRepositoryImpl implements IEcSaleRequestsRepository {
     DateTime? endDateHourOfCreation,
     List<int>? enterpriseIds,
     int? id,
+    int? sellerCode,
     List<String>? personalizedCodes,
     bool? mountCustomer,
     bool? mountSeller,
@@ -32,6 +33,7 @@ class EcSaleRequestsRepositoryImpl implements IEcSaleRequestsRepository {
       mountSeller: mountSeller,
       personalizedCodes: personalizedCodes,
       id: id,
+      sellerCode: sellerCode,
     );
 
     return response.map((e) => e.toEntity());

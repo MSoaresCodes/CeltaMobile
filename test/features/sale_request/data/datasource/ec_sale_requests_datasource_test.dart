@@ -98,6 +98,7 @@ void main() {
         mountSeller: mountSeller,
         personalizedCodes: personalizedCodes,
         id: id,
+        sellerCode: 42,
       );
 
       expect(response, saleRequests);
@@ -110,6 +111,7 @@ void main() {
           body: {
             'enterpriseIds': enterpriseIds,
             'id': id,
+            'sellerCode': 42,
             'dateHourOfCreation': {
               'EndDate': endDateHourOfCreation.toIso8601String(),
               'StartDate': startDateHourOfCreation.toIso8601String(),

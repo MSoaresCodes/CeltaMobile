@@ -26,18 +26,11 @@ class _SearchSaleRequestPageState extends ConsumerState<SearchSaleRequestPage> {
   }
 
   void onChangePage(int page) {
-    if (_startController.text.toDateTime() == null) {
-      return;
-    }
-
     ref
         .read(
           saleRequestsStateControllerProvider(widget.enterpriseCode).notifier,
         )
-        .load(
-          startDateHourOfCreation: _startController.text.toDateTime() ?? now,
-          actualPage: page,
-        );
+        .changePage(page);
   }
 
   @override

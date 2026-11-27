@@ -13,6 +13,14 @@ part 'sale_requests_state_controller.g.dart';
 
 @riverpod
 class SaleRequestsStateController extends _$SaleRequestsStateController {
+  ({
+    DateTime startDate,
+    DateTime? endDate,
+    List<String>? personalizedCodes,
+    int? sellerCode,
+    int? recordsByPage,
+  })? _lastSearch;
+
   @override
   FutureOr<EcPaginationResults<SaleRequestEntity>?> build(
     int enterpriseCode,
@@ -25,9 +33,17 @@ class SaleRequestsStateController extends _$SaleRequestsStateController {
     required DateTime startDateHourOfCreation,
     DateTime? endDateHourOfCreation,
     List<String>? personalizedCodes,
+    int? sellerCode,
     int? actualPage,
     int? recordsByPage,
   }) async {
+    _lastSearch = (
+      startDate: startDateHourOfCreation,
+      endDate: endDateHourOfCreation,
+      personalizedCodes: personalizedCodes,
+      sellerCode: sellerCode,
+      recordsByPage: recordsByPage,
+    );
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       final params = await ref.read(
@@ -51,11 +67,26 @@ class SaleRequestsStateController extends _$SaleRequestsStateController {
             endDateHourOfCreation: endDateHourOfCreation,
             startDateHourOfCreation: startDateHourOfCreation,
             personalizedCodes: personalizedCodes,
+            sellerCode: sellerCode,
             mountCustomer: true,
             mountSeller: true,
             mountRequestType: true,
           );
     });
+  }
+
+  Future<void> changePage(int page) async {
+    final search = _lastSearch;
+    if (search == null) return;
+
+    await load(
+      startDateHourOfCreation: search.startDate,
+      endDateHourOfCreation: search.endDate,
+      personalizedCodes: search.personalizedCodes,
+      sellerCode: search.sellerCode,
+      recordsByPage: search.recordsByPage,
+      actualPage: page,
+    );
   }
 
   void updateSingleRequestInList(SaleRequestEntity updatedRequest) {

@@ -1,5 +1,8 @@
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/constants/constants.dart';
+import 'package:celta_inventario/features/sale_request/domain/entities/entities.dart';
+import 'package:celta_inventario/features/sale_request/presentation/controllers/controllers.dart';
+import 'package:celta_inventario/features/sale_request/presentation/pages/components/components.dart';
 import 'package:celta_inventario/features/sale_request/presentation/pages/pages.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/material.dart';
@@ -14,6 +17,27 @@ class SummaryPage extends ConsumerWidget {
     final isDesktop =
         (PlatformUtil.isDesktop || PlatformUtil.isWeb) &&
         MediaQuery.sizeOf(context).width > Breakpoint.desktop;
+
+    void onChanged(EcSellerEntity seller) {
+      ref
+          .read(insertUpdateStateControllerProvider.notifier)
+          .changeSeller(seller);
+    }
+
+    void onRemove() {
+      ref.read(insertUpdateStateControllerProvider.notifier).removeSeller();
+    }
+
+    final selectedSellerCode = ref.watch(
+      insertUpdateStateControllerProvider.select((s) => s.value?.seller?.code),
+    );
+
+    final sellerDropDown = SellerDropdown(
+      enterpriseCode: enterpriseCode,
+      selectedSellerCode: selectedSellerCode,
+      onChanged: onChanged,
+      onRemove: onRemove,
+    );
 
     return Stack(
       children: [
@@ -56,18 +80,14 @@ class SummaryPage extends ConsumerWidget {
                   children: [
                     const Expanded(child: RequestTypeDropDown()),
                     gapW8,
-                    Expanded(
-                      child: SellerDropdown(enterpriseCode: enterpriseCode),
-                    ),
+                    Expanded(child: sellerDropDown),
                   ],
                 ),
               ),
             ] else ...[
               const SliverToBoxAdapter(child: RequestTypeDropDown()),
               gapSliverH8,
-              SliverToBoxAdapter(
-                child: SellerDropdown(enterpriseCode: enterpriseCode),
-              ),
+              SliverToBoxAdapter(child: sellerDropDown),
             ],
             gapSliverH8,
             const SliverToBoxAdapter(

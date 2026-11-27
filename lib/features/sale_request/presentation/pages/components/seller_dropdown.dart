@@ -1,15 +1,24 @@
-import 'package:celta_inventario/utils/utils.dart';
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/constants/constants.dart';
 import 'package:celta_inventario/features/sale_request/domain/entities/entities.dart';
 import 'package:celta_inventario/features/sale_request/presentation/controllers/controllers.dart';
+import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class SellerDropdown extends ConsumerWidget {
   final int enterpriseCode;
-  const SellerDropdown({super.key, required this.enterpriseCode});
+  final void Function(EcSellerEntity seller) onChanged;
+  final VoidCallback onRemove;
+  final int? selectedSellerCode;
+  const SellerDropdown({
+    super.key,
+    required this.enterpriseCode,
+    required this.onChanged,
+    required this.onRemove,
+    required this.selectedSellerCode,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -20,16 +29,9 @@ class SellerDropdown extends ConsumerWidget {
       data: (sellers) {
         if (sellers.isEmpty) return const SizedBox.shrink();
 
-        final selectedSellerCode = ref.watch(
-          insertUpdateStateControllerProvider.select(
-            (s) => s.value?.seller?.code,
-          ),
-        );
-
         final selectedSeller = sellers
             .where((s) => s.Id == selectedSellerCode)
             .firstOrNull;
-
         sellers.sort((a, b) => a.Name.compareTo(b.Name));
 
         return Row(
@@ -45,11 +47,7 @@ class SellerDropdown extends ConsumerWidget {
                     child: Center(child: Text(seller.Name)),
                   );
                 }).toList(),
-                onChanged: (seller) {
-                  ref
-                      .read(insertUpdateStateControllerProvider.notifier)
-                      .changeSeller(seller);
-                },
+                onChanged: onChanged,
               ),
             ),
             if (selectedSeller != null) ...[
@@ -60,11 +58,7 @@ class SellerDropdown extends ConsumerWidget {
                   cupertinoIcon: CupertinoIcons.clear,
                   color: Colors.red,
                 ),
-                onPressed: () {
-                  ref
-                      .read(insertUpdateStateControllerProvider.notifier)
-                      .removeSeller();
-                },
+                onPressed: onRemove,
                 tooltip: context.l10n.removeSalesperson,
               ),
             ],

@@ -1,8 +1,8 @@
-import 'package:celta_inventario/core/domain/errors/errors.dart';
 import 'dart:convert';
 
 import 'package:celta_inventario/core/domain/contracts/contracts.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
+import 'package:celta_inventario/core/domain/errors/errors.dart';
 import 'package:celta_inventario/exceptions/exceptions.dart';
 import 'package:celta_inventario/features/sale_request/data/datasource/datasource.dart';
 import 'package:celta_inventario/features/sale_request/data/models/models.dart';
@@ -33,6 +33,7 @@ class EcSaleRequestsDatasource implements IEcSaleRequestsDatasource {
     DateTime? endDateHourOfCreation,
     List<int>? enterpriseIds,
     int? id,
+    int? sellerCode,
     List<String>? personalizedCodes,
     bool? mountCustomer,
     bool? mountSeller,
@@ -46,6 +47,7 @@ class EcSaleRequestsDatasource implements IEcSaleRequestsDatasource {
       body: {
         'enterpriseIds': ?enterpriseIds,
         'id': ?id,
+        'sellerCode': ?sellerCode,
         if (startDateHourOfCreation != null || endDateHourOfCreation != null)
           'dateHourOfCreation': {
             'EndDate': endDateHourOfCreation?.toIso8601String(),
