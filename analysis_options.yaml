@@ -12,6 +12,7 @@ analyzer:
     unnecessary_this: ignore
     non_constant_identifier_names: ignore
   exclude:
+    - bricks/**/__brick__/**
     - build/**
     - android/**
     - ios/**

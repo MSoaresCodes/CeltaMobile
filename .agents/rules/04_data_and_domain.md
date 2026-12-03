@@ -14,6 +14,7 @@ description: Activate this rule whenever the user asks to create or modify data 
 
 ## Models (Data Layer)
 - Name: `*Model` / file: `*_model.dart`
+- Every data model must extend its corresponding domain entity.
 - ERP-sourced models: prefix `BSF` (e.g., `BSFSaleRequestModel`)
 - Every model must implement: `fromJson`, `toJson`, `fromEntity`, `toEntity`
 - **JSON Safety**: use untyped `Map` — never `Map<String, dynamic>`. Local storage (Hive, SharedPreferences) returns `Map<dynamic, dynamic>` at runtime, which is not a subtype of `Map<String, dynamic>` (Dart generics are invariant → runtime cast error).

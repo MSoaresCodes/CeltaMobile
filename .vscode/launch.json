@@ -1,6 +1,13 @@
 {
     "configurations": [
         {
+            "name": "Generate Feature",
+            "type": "node-terminal",
+            "request": "launch",
+            "command": "dart tool/generate_feature.dart",
+            "cwd": "${workspaceFolder}"
+        },
+        {
             "name": "Profile",
             "type": "dart",
             "request": "launch",

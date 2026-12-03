@@ -1,0 +1,18 @@
+name: riverpod_feature
+description: Scaffold a CeltaMobile feature with data, domain, and presentation layers.
+version: 0.1.0
+environment:
+  mason: ^0.1.2
+vars:
+  feature:
+    type: string
+    description: Feature name in snake_case
+    prompt: What is the feature name?
+  page:
+    type: string
+    description: Page name in snake_case without the page suffix
+    prompt: What is the page name?
+  controller:
+    type: string
+    description: Controller name in snake_case without the controller suffix
+    prompt: What is the controller name?

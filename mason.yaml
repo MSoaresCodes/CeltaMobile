@@ -1,0 +1,5 @@
+bricks:
+  riverpod_feature:
+    path: bricks/riverpod_feature
+  riverpod_page:
+    path: bricks/riverpod_page

@@ -48,6 +48,10 @@ app.*.map.json
 # Generated files
 **/*.g.dart
 
+# Mason local brick paths
+/.mason/
+/mason-lock.json
+
 # Local environment configuration
 local.json
 local.*.json
