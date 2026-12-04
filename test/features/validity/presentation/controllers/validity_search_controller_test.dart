@@ -56,6 +56,21 @@ void main() {
     },
   );
 
+  test('skips the repository when either validity date is missing', () async {
+    container.listen(provider, (_, _) {});
+    final controller = container.read(provider.notifier);
+
+    controller.search(
+      ValidityEntityFactory.makeSearch([8], omitInitialDate: true),
+    );
+    controller.search(
+      ValidityEntityFactory.makeSearch([8], omitFinalDate: true),
+    );
+
+    expect(await container.read(provider.future), isEmpty);
+    verifyZeroInteractions(repository);
+  });
+
   test('exposes a search permission error', () async {
     when(
       () => repository.search(params: params, criteria: criteria),

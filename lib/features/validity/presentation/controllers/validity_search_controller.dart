@@ -22,6 +22,11 @@ class ValiditySearchController extends _$ValiditySearchController {
   }
 
   void search(BSFValiditySearchCriteriaEntity criteria) {
+    if (criteria.initialValidityDate == null ||
+        criteria.finalValidityDate == null) {
+      return;
+    }
+
     final enterpriseChanged =
         _criteria?.enterpriseCode != criteria.enterpriseCode;
     _criteria = criteria;

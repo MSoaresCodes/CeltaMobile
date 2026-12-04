@@ -73,11 +73,13 @@ class ValidityEntityFactory {
   static BSFValiditySearchCriteriaEntity makeSearch(
     List<int> packingCodes, {
     int enterpriseCode = 25,
+    bool omitInitialDate = false,
+    bool omitFinalDate = false,
   }) => BSFValiditySearchCriteriaEntity(
     enterpriseCode: enterpriseCode,
     productPackingCodes: packingCodes,
-    initialValidityDate: makeDate(),
-    finalValidityDate: makeDate(),
+    initialValidityDate: omitInitialDate ? null : makeDate(),
+    finalValidityDate: omitFinalDate ? null : makeDate(),
   );
 
   static BSFValidityDeleteGroupEntity makeDeletion({
