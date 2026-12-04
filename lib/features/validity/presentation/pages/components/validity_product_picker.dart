@@ -34,6 +34,7 @@ class ValidityProductPicker extends HookConsumerWidget {
           BaseSearchProducts(
             searchProductKey: searchKey,
             searchValueController: searchText,
+            autofocus: true,
             searchProducts: (exactProductCode) {
               hasSearched.value = true;
               ref

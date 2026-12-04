@@ -13,6 +13,7 @@ class BaseSearchProducts extends ConsumerWidget {
   final FocusNode? focusNode;
   final bool? allowEmptySearchValue;
   final bool? isLoading;
+  final bool autofocus;
   final SearchProductKey searchProductKey;
 
   const BaseSearchProducts({
@@ -23,6 +24,7 @@ class BaseSearchProducts extends ConsumerWidget {
     this.focusNode,
     this.allowEmptySearchValue,
     this.isLoading,
+    this.autofocus = false,
   });
 
   @override
@@ -41,6 +43,7 @@ class BaseSearchProducts extends ConsumerWidget {
           padding: const EdgeInsets.only(top: Sizes.p4),
           child: SearchField(
             isLoading: isLoading,
+            autofocus: autofocus,
             searchProductKey: searchProductKey,
             searchValueController: searchValueController,
             focusNode: focusNode,

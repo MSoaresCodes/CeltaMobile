@@ -1,4 +1,3 @@
-import 'package:celta_inventario/utils/utils.dart';
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/commom_widgets/search_product/components/components.dart';
 import 'package:celta_inventario/commom_widgets/search_product/mixin/mixin.dart';
@@ -8,6 +7,7 @@ import 'package:celta_inventario/core/presentation/controllers/products/products
 import 'package:celta_inventario/core/validators/validators.dart';
 import 'package:celta_inventario/features/settings/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/localization/localization.dart';
+import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,6 +18,7 @@ class SearchField extends ConsumerStatefulWidget {
   final FocusNode? focusNode;
   final void Function(int?) searchProducts;
   final bool? allowEmptySearchValue;
+  final bool? autofocus;
   const SearchField({
     super.key,
     required this.isLoading,
@@ -26,6 +27,7 @@ class SearchField extends ConsumerStatefulWidget {
     required this.focusNode,
     required this.searchProducts,
     required this.allowEmptySearchValue,
+    required this.autofocus,
   });
 
   @override
@@ -75,6 +77,7 @@ class _SearchFieldState extends ConsumerState<SearchField>
             return BaseTextFormField(
               key: const ValueKey('search_input_field'),
               maxLength: 40,
+              autofocus: widget.autofocus,
               onChanged: hasShallowApiImplemented
                   ? (_) => onTextChanged(
                       layerLink: _layerLink,
