@@ -1,9 +1,9 @@
-import 'package:celta_inventario/features/sale_request/presentation/localization/localization.dart';
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/constants/constants.dart';
 import 'package:celta_inventario/core/validators/validators.dart';
 import 'package:celta_inventario/features/sale_request/domain/entities/entities.dart';
 import 'package:celta_inventario/features/sale_request/presentation/controllers/controllers.dart';
+import 'package:celta_inventario/features/sale_request/presentation/localization/localization.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -99,7 +99,7 @@ class AddDiscount extends ConsumerWidget {
               TextSpan(text: context.l10n.discounts),
               TextSpan(
                 text:
-                    ' (${item.totalDiscountValue.toString().toBrazilianNumber().addBrazilianCoin()}) ${item.discounts?.firstOrNull?.discountOrigin == null ? '' : context.l10n.discountOriginName(item.discounts!.first.discountOrigin!)}',
+                    ' (${item.totalDiscountValue.toString().toBrl().addBrazilianCoin()}) ${item.discounts?.firstOrNull?.discountOrigin == null ? '' : context.l10n.discountOriginName(item.discounts!.first.discountOrigin!)}',
                 style: context.theme.textTheme.labelMedium?.copyWith(
                   color: context.theme.colorScheme.error,
                   fontWeight: FontWeight.bold,

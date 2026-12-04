@@ -1,10 +1,10 @@
-import 'package:celta_inventario/features/sale_request/presentation/localization/localization.dart';
 // lib/features/sale_request/presentation/pages/insert_update/insert_product/insert_product_page.dart
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/constants/constants.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/features/sale_request/domain/entities/entities.dart';
 import 'package:celta_inventario/features/sale_request/presentation/controllers/controllers.dart';
+import 'package:celta_inventario/features/sale_request/presentation/localization/localization.dart';
 import 'package:celta_inventario/features/sale_request/presentation/pages/insert_update/insert_product/components/components.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/material.dart';
@@ -50,16 +50,16 @@ class _InsertProductPageState extends ConsumerState<InsertProductPage> {
     final product = widget.product;
 
     _quantityController = TextEditingController(
-      text: (product.quantity ?? 1).toString().toBrazilianNumber(3, true),
+      text: (product.quantity ?? 1).toString().toBrl(3, true),
     );
 
     _priceController = TextEditingController(
-      text: (product.value ?? 0).toString().toBrazilianNumber(),
+      text: (product.value ?? 0).toString().toBrl(),
     );
 
     final deliveryTax = product.deliveryTax?.value ?? 0;
     _deliveryTaxController = TextEditingController(
-      text: deliveryTax <= 0 ? '' : deliveryTax.toString().toBrazilianNumber(),
+      text: deliveryTax <= 0 ? '' : deliveryTax.toString().toBrl(),
     );
 
     final discountValue = product.totalDiscountValue;
@@ -70,15 +70,13 @@ class _InsertProductPageState extends ConsumerState<InsertProductPage> {
         : discountValue;
     _discountController = TextEditingController(
       text: widget.product.discounts?.length == 1
-          ? discountDisplayValue.toString().toBrazilianNumber()
+          ? discountDisplayValue.toString().toBrl()
           : '',
     );
 
     final incrementValue = product.increment?.value ?? 0;
     _incrementController = TextEditingController(
-      text: incrementValue <= 0
-          ? ''
-          : incrementValue.toString().toBrazilianNumber(),
+      text: incrementValue <= 0 ? '' : incrementValue.toString().toBrl(),
     );
   }
 
@@ -176,7 +174,7 @@ class _InsertProductPageState extends ConsumerState<InsertProductPage> {
 
             ref.listen(uiProvider.select((s) => s.price), (p, n) {
               if (!_priceFocusNode.hasPrimaryFocus) {
-                final nextPriceStr = n.toString().toBrazilianNumber();
+                final nextPriceStr = n.toString().toBrl();
                 if (_priceController.text != nextPriceStr) {
                   _priceController.text = nextPriceStr;
                 }

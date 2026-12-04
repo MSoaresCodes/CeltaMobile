@@ -17,15 +17,13 @@ class OriginAndDestinyWithQuantities extends StatelessWidget {
         TitleAndSubTitle(
           title: item.selectedOriginStock.Nome_TipoEstoque,
           titleStyle: defaultTextStyle?.copyWith(color: Colors.red),
-          subTitle:
-              ' (-${item.quantity.toString().toBrazilianNumber(3, true)})',
+          subTitle: ' (-${item.quantity.toString().toBrl(3, true)})',
           subTitleStyle: defaultTextStyle?.copyWith(color: Colors.red),
         ),
         TitleAndSubTitle(
           title: item.selectedDestinyStock.Nome_TipoEstoque,
           titleStyle: defaultTextStyle?.copyWith(color: Colors.green),
-          subTitle:
-              ' (+${item.quantity.toString().toBrazilianNumber(3, true)})',
+          subTitle: ' (+${item.quantity.toString().toBrl(3, true)})',
           subTitleStyle: defaultTextStyle?.copyWith(color: Colors.green),
         ),
       ],

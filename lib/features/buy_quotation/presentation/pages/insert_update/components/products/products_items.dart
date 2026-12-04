@@ -113,7 +113,7 @@ class ProductsItems extends ConsumerWidget {
         if (quantity > 0) {
           controller.text = quantity
               .toString()
-              .toBrazilianNumber(3)
+              .toBrl(3)
               .replaceAll(RegExp(r'\.'), '');
         } else {
           controller.clear();

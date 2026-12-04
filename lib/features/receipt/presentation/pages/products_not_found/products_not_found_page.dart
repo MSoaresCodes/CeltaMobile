@@ -67,10 +67,10 @@ class _ProductsNotFoundPageState extends ConsumerState<ProductsNotFoundPage> {
   void openInsertUpdateProductPage(ProductNotFoundEntity? product) {
     if (product != null) {
       eanController.text = product.ean;
-      quantityController.text = product.quantity
-          .toString()
-          .toBrazilianNumber()
-          .replaceAll(RegExp(r'\.'), '');
+      quantityController.text = product.quantity.toString().toBrl().replaceAll(
+        RegExp(r'\.'),
+        '',
+      );
       observationsController.text = product.observations == 'null'
           ? ""
           : product.observations ?? "";
@@ -187,9 +187,7 @@ class _ProductItem extends StatelessWidget {
                       ),
                       TitleAndSubTitle(
                         title: context.l10n.quantity,
-                        subTitle: product.quantity
-                            .toString()
-                            .toBrazilianNumber(),
+                        subTitle: product.quantity.toString().toBrl(),
                       ),
                       if (product.observations != null &&
                           product.observations!.isNotEmpty &&

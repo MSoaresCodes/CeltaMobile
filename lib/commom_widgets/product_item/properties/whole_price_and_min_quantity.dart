@@ -23,7 +23,7 @@ class WholePriceAndMinQuantity extends StatelessWidget {
             TitleAndSubTitle(
               title: context.l10n.min,
               subTitle:
-                  '${(widget.product.MinimumWholeQuantity ?? 0).toString().toBrazilianNumber(2, true)})',
+                  '${(widget.product.MinimumWholeQuantity ?? 0).toString().toBrl(2, true)})',
               subTitleStyle: context.theme.textTheme.titleSmall?.copyWith(
                 color: (widget.product.MinimumWholeQuantity ?? 0) == 0
                     ? Colors.red

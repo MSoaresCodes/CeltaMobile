@@ -162,7 +162,7 @@ class _ProductItem extends ConsumerWidget {
       clickableBottom: quantityInLot == null
           ? null
           : Text(
-              '${quantityInLot.toString().toBrazilianNumber()} qtds no lote',
+              '${quantityInLot.toString().toBrl()} qtds no lote',
               textAlign: TextAlign.start,
               style: context.theme.textTheme.titleSmall?.copyWith(
                 color: Colors.blue,

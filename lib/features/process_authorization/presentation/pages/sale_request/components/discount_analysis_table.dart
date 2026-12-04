@@ -45,13 +45,13 @@ class DiscountAnalysisTable extends StatelessWidget {
           headerTitle: context.l10n.quantityShort,
           minWidth: 50.0,
           cellBuilder: (item) =>
-              BaseText(item.quantity.toString().toBrazilianNumber(3, true)),
+              BaseText(item.quantity.toString().toBrl(3, true)),
           sortValueMapper: (item) => item.quantity,
           footerCellBuilder: (items) => BaseText(
             items
                 .fold<double>(0, (sum, item) => sum + item.quantity)
                 .toString()
-                .toBrazilianNumber(2, true),
+                .toBrl(2, true),
 
             fontWeight: FontWeight.bold,
           ),
@@ -60,14 +60,13 @@ class DiscountAnalysisTable extends StatelessWidget {
           headerTitle: context.l10n.gross,
           isMoney: true,
           minWidth: 80.0,
-          cellBuilder: (item) =>
-              BaseText(item.bruteValue.toString().toBrazilianNumber()),
+          cellBuilder: (item) => BaseText(item.bruteValue.toString().toBrl()),
           sortValueMapper: (item) => item.bruteValue,
           footerCellBuilder: (items) => BaseText(
             items
                 .fold<double>(0, (sum, item) => sum + item.bruteValue)
                 .toString()
-                .toBrazilianNumber(),
+                .toBrl(),
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -76,13 +75,13 @@ class DiscountAnalysisTable extends StatelessWidget {
           isMoney: true,
           minWidth: 80.0,
           cellBuilder: (item) =>
-              BaseText(item.discountValue.toString().toBrazilianNumber()),
+              BaseText(item.discountValue.toString().toBrl()),
           sortValueMapper: (item) => item.discountValue,
           footerCellBuilder: (items) => BaseText(
             items
                 .fold<double>(0, (sum, item) => sum + item.discountValue)
                 .toString()
-                .toBrazilianNumber(),
+                .toBrl(),
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -90,23 +89,21 @@ class DiscountAnalysisTable extends StatelessWidget {
           headerTitle: context.l10n.disc,
           isPercentage: true,
           minWidth: 60.0,
-          cellBuilder: (item) => BaseText(
-            item.discountPercentage.toString().toBrazilianNumber(2, true),
-          ),
+          cellBuilder: (item) =>
+              BaseText(item.discountPercentage.toString().toBrl(2, true)),
           sortValueMapper: (item) => item.discountPercentage,
         ),
         ScrollableTableColumnSpec<BSFSaleRequestDiscountItemEntity>(
           headerTitle: context.l10n.net2,
           isMoney: true,
           minWidth: 80.0,
-          cellBuilder: (item) =>
-              BaseText(item.liquidValue.toString().toBrazilianNumber()),
+          cellBuilder: (item) => BaseText(item.liquidValue.toString().toBrl()),
           sortValueMapper: (item) => item.liquidValue,
           footerCellBuilder: (items) => BaseText(
             items
                 .fold<double>(0, (sum, item) => sum + item.liquidValue)
                 .toString()
-                .toBrazilianNumber(),
+                .toBrl(),
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -115,10 +112,7 @@ class DiscountAnalysisTable extends StatelessWidget {
           isPercentage: true,
           minWidth: 55.0,
           cellBuilder: (item) => BaseText(
-            item.discountConcessionLimitPercentage.toString().toBrazilianNumber(
-              2,
-              true,
-            ),
+            item.discountConcessionLimitPercentage.toString().toBrl(2, true),
           ),
           sortValueMapper: (item) => item.discountConcessionLimitPercentage,
         ),
@@ -127,7 +121,7 @@ class DiscountAnalysisTable extends StatelessWidget {
           isPercentage: true,
           minWidth: 80.0,
           cellBuilder: (item) => BaseText(
-            item.totalDifference.toString().toBrazilianNumber(2, true),
+            item.totalDifference.toString().toBrl(2, true),
             color: item.hasPositiveDifference ? Colors.red : Colors.green,
           ),
           footerCellBuilder: (items) {
@@ -135,7 +129,7 @@ class DiscountAnalysisTable extends StatelessWidget {
                 (items.fold<double>(0, (p, e) => p + e.totalDifference) /
                 items.length);
             return BaseText(
-              avg.toString().toBrazilianNumber(2, true),
+              avg.toString().toBrl(2, true),
               fontWeight: FontWeight.bold,
               color: avg > 0 ? Colors.red : Colors.green,
             );

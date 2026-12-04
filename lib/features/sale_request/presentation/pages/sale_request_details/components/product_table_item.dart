@@ -26,44 +26,35 @@ class ProductTableItem extends StatelessWidget {
             children: [
               _Cell(
                 label: context.l10n.quantityShort,
-                value: cartProduct.quantity.toString().toBrazilianNumber(
-                  3,
-                  true,
-                ),
+                value: cartProduct.quantity.toString().toBrl(3, true),
                 isPrice: false,
                 labelStyle: labelStyle,
                 subtitleStyle: valueStyle,
               ),
               _Cell(
                 label: context.l10n.price,
-                value: cartProduct.value.toString().toBrazilianNumber(),
+                value: cartProduct.value.toString().toBrl(),
                 labelStyle: labelStyle,
                 subtitleStyle: valueStyle,
               ),
               if (cartProduct.totalDiscountValue > 0)
                 _Cell(
                   label: context.l10n.disc,
-                  value: cartProduct.totalDiscountValue
-                      .toString()
-                      .toBrazilianNumber(),
+                  value: cartProduct.totalDiscountValue.toString().toBrl(),
                   labelStyle: labelStyle,
                   subtitleStyle: valueStyle?.copyWith(color: Colors.red),
                 ),
               if (cartProduct.totalIncrement > 0)
                 _Cell(
                   label: context.l10n.surch,
-                  value: cartProduct.totalIncrement
-                      .toString()
-                      .toBrazilianNumber(),
+                  value: cartProduct.totalIncrement.toString().toBrl(),
                   labelStyle: labelStyle,
                   subtitleStyle: valueStyle?.copyWith(color: Colors.orange),
                 ),
               if (cartProduct.totalDeliveryTax > 0)
                 _Cell(
                   label: context.l10n.freight,
-                  value: cartProduct.totalDeliveryTax
-                      .toString()
-                      .toBrazilianNumber(),
+                  value: cartProduct.totalDeliveryTax.toString().toBrl(),
                   labelStyle: labelStyle,
                   subtitleStyle: valueStyle?.copyWith(
                     color: context.theme.colorScheme.secondary,
@@ -71,7 +62,7 @@ class ProductTableItem extends StatelessWidget {
                 ),
               _Cell(
                 label: context.l10n.total,
-                value: cartProduct.totalLiquid.toString().toBrazilianNumber(),
+                value: cartProduct.totalLiquid.toString().toBrl(),
                 labelStyle: labelStyle,
                 subtitleStyle: valueStyle?.copyWith(
                   color: context.theme.primaryColor,

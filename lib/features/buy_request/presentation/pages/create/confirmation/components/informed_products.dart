@@ -61,11 +61,11 @@ class _InformedProductsState extends ConsumerState<InformedProducts> {
   void onTap(int index, BuyRequestProductItemEntity product) {
     costController.text = product.cost
         .toString()
-        .toBrazilianNumber(4)
+        .toBrl(4)
         .replaceAll(RegExp(r'\.'), '');
     quantityController.text = product.quantity
         .toString()
-        .toBrazilianNumber(3, true)
+        .toBrl(3, true)
         .replaceAll(RegExp(r'\.'), '');
     quantityController.selection = TextSelection(
       baseOffset: 0,

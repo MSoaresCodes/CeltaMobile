@@ -63,7 +63,7 @@ class Shopping extends StatelessWidget {
                 ),
                 TitleAndSubTitle(
                   title: context.l10n.quantity,
-                  subTitle: buy.Quantity.toString().toBrazilianNumber(),
+                  subTitle: buy.Quantity.toString().toBrl(),
                 ),
                 if (buy.Code != null)
                   Consumer(

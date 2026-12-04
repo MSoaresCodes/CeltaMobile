@@ -187,9 +187,7 @@ class _QuantityBadgeState extends State<QuantityBadge>
                           ),
                         ),
                         TextSpan(
-                          text: _priceRollingAnimation.value
-                              .toString()
-                              .toBrazilianNumber(),
+                          text: _priceRollingAnimation.value.toString().toBrl(),
                           style: context.theme.textTheme.bodyMedium,
                         ),
                       ],

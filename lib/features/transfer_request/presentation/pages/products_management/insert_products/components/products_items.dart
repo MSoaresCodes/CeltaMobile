@@ -69,7 +69,7 @@ class ProductsItems extends HookConsumerWidget {
 
       if (product.Value! > 0 || transferRequestItem?.value != null) {
         final price = transferRequestItem?.value ?? product.Value;
-        priceController.text = price.toString().toBrazilianNumber().replaceAll(
+        priceController.text = price.toString().toBrl().replaceAll(
           RegExp(r'\.'),
           '',
         );

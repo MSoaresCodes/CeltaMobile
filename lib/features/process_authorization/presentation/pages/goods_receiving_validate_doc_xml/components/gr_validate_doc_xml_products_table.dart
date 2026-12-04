@@ -1,10 +1,10 @@
-import 'package:celta_inventario/features/receipt/presentation/localization/localization.dart';
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/constants/constants.dart';
 import 'package:celta_inventario/features/process_authorization/domain/entities/entities.dart';
 import 'package:celta_inventario/features/process_authorization/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/process_authorization/presentation/pages/goods_receiving_validate_doc_xml/components/components.dart';
 import 'package:celta_inventario/features/receipt/domain/entity/entity.dart';
+import 'package:celta_inventario/features/receipt/presentation/localization/localization.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
@@ -153,15 +153,14 @@ class GRValidateDocXmlProductsTable extends ConsumerWidget {
         ScrollableTableColumnSpec<BSFGRProductEntity>(
           headerTitle: context.l10n.invoiceQty,
           minWidth: 55,
-          cellBuilder: (item) => BaseText(
-            item.quantityOfXml.toString().toBrazilianNumber(3, true),
-          ),
+          cellBuilder: (item) =>
+              BaseText(item.quantityOfXml.toString().toBrl(3, true)),
           footerCellBuilder: (items) => BaseText(
             items
                 .map((e) => e.quantityOfXml)
                 .reduce((a, b) => a + b)
                 .toString()
-                .toBrazilianNumber(3, true),
+                .toBrl(3, true),
           ),
           sortValueMapper: (item) => item.quantityOfXml,
         ),
@@ -169,16 +168,17 @@ class GRValidateDocXmlProductsTable extends ConsumerWidget {
           headerTitle: context.l10n.orderQty,
           minWidth: 60,
           cellBuilder: (item) => BaseText(
-            item.availableQuantityInAssociatesBuyRequests
-                .toString()
-                .toBrazilianNumber(3, true),
+            item.availableQuantityInAssociatesBuyRequests.toString().toBrl(
+              3,
+              true,
+            ),
           ),
           footerCellBuilder: (items) => BaseText(
             items
                 .map((e) => e.availableQuantityInAssociatesBuyRequests)
                 .reduce((a, b) => a + b)
                 .toString()
-                .toBrazilianNumber(3, true),
+                .toBrl(3, true),
           ),
           sortValueMapper: (item) =>
               item.availableQuantityInAssociatesBuyRequests,
@@ -187,16 +187,17 @@ class GRValidateDocXmlProductsTable extends ConsumerWidget {
           headerTitle: context.l10n.otherOrderQty,
           minWidth: 95,
           cellBuilder: (item) => BaseText(
-            item.availableQuantityInAnotherBuyRequests
-                .toString()
-                .toBrazilianNumber(3, true),
+            item.availableQuantityInAnotherBuyRequests.toString().toBrl(
+              3,
+              true,
+            ),
           ),
           footerCellBuilder: (items) => BaseText(
             items
                 .map((e) => e.availableQuantityInAnotherBuyRequests)
                 .reduce((a, b) => a + b)
                 .toString()
-                .toBrazilianNumber(3, true),
+                .toBrl(3, true),
           ),
           sortValueMapper: (item) => item.availableQuantityInAnotherBuyRequests,
         ),
@@ -204,9 +205,10 @@ class GRValidateDocXmlProductsTable extends ConsumerWidget {
           headerTitle: context.l10n.qtyDiff,
           minWidth: 60,
           cellBuilder: (item) => BaseText(
-            item.divergenceQuantityRequestForFiscalNote
-                .toString()
-                .toBrazilianNumber(3, true),
+            item.divergenceQuantityRequestForFiscalNote.toString().toBrl(
+              3,
+              true,
+            ),
             color: item.divergenceQuantityRequestForFiscalNote > 0
                 ? context.theme.colorScheme.secondary
                 : Colors.red,
@@ -216,7 +218,7 @@ class GRValidateDocXmlProductsTable extends ConsumerWidget {
                 .map((e) => e.divergenceQuantityRequestForFiscalNote)
                 .reduce((a, b) => a + b);
             return BaseText(
-              difference.toString().toBrazilianNumber(3, true),
+              difference.toString().toBrl(3, true),
               color: difference > 0
                   ? context.theme.colorScheme.secondary
                   : Colors.red,
@@ -230,13 +232,13 @@ class GRValidateDocXmlProductsTable extends ConsumerWidget {
           minWidth: 90,
           isMoney: true,
           cellBuilder: (item) =>
-              BaseText(item.unitLiquidValue.toString().toBrazilianNumber()),
+              BaseText(item.unitLiquidValue.toString().toBrl()),
           footerCellBuilder: (items) => BaseText(
             items
                 .map((e) => e.unitLiquidValue)
                 .reduce((a, b) => a + b)
                 .toString()
-                .toBrazilianNumber(),
+                .toBrl(),
           ),
           sortValueMapper: (item) => item.unitLiquidValue,
         ),
@@ -244,15 +246,14 @@ class GRValidateDocXmlProductsTable extends ConsumerWidget {
           headerTitle: context.l10n.orderNetAmount,
           minWidth: 90,
           isMoney: true,
-          cellBuilder: (item) => BaseText(
-            item.unitLiquidValueOnBuyRequests.toString().toBrazilianNumber(),
-          ),
+          cellBuilder: (item) =>
+              BaseText(item.unitLiquidValueOnBuyRequests.toString().toBrl()),
           footerCellBuilder: (items) => BaseText(
             items
                 .map((e) => e.unitLiquidValueOnBuyRequests)
                 .reduce((a, b) => a + b)
                 .toString()
-                .toBrazilianNumber(),
+                .toBrl(),
           ),
           sortValueMapper: (item) => item.unitLiquidValueOnBuyRequests,
         ),
@@ -261,7 +262,7 @@ class GRValidateDocXmlProductsTable extends ConsumerWidget {
           minWidth: 80,
           isMoney: true,
           cellBuilder: (item) => BaseText(
-            item.divergencyUnitLiquidValue.toString().toBrazilianNumber(),
+            item.divergencyUnitLiquidValue.toString().toBrl(),
             color: item.divergencyUnitLiquidValue > 0
                 ? Colors.red
                 : context.theme.colorScheme.secondary,
@@ -271,7 +272,7 @@ class GRValidateDocXmlProductsTable extends ConsumerWidget {
                 .map((e) => e.divergencyUnitLiquidValue)
                 .reduce((a, b) => a + b);
             return BaseText(
-              totalDivergence.toString().toBrazilianNumber(),
+              totalDivergence.toString().toBrl(),
               color: totalDivergence > 0
                   ? Colors.red
                   : context.theme.colorScheme.secondary,
@@ -284,7 +285,7 @@ class GRValidateDocXmlProductsTable extends ConsumerWidget {
           minWidth: 100,
           isMoney: true,
           cellBuilder: (item) => BaseText(
-            item.totalDivergencyLiquidValue.toString().toBrazilianNumber(),
+            item.totalDivergencyLiquidValue.toString().toBrl(),
             color: item.totalDivergencyLiquidValue > 0
                 ? Colors.red
                 : context.theme.colorScheme.secondary,
@@ -294,7 +295,7 @@ class GRValidateDocXmlProductsTable extends ConsumerWidget {
                 .map((e) => e.totalDivergencyLiquidValue)
                 .reduce((a, b) => a + b);
             return BaseText(
-              totalDivergence.toString().toBrazilianNumber(),
+              totalDivergence.toString().toBrl(),
               color: totalDivergence > 0
                   ? Colors.red
                   : context.theme.colorScheme.secondary,

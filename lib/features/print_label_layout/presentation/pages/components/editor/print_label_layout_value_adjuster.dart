@@ -1,4 +1,3 @@
-import 'package:celta_inventario/utils/utils.dart';
 import 'dart:async';
 
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
@@ -6,6 +5,7 @@ import 'package:celta_inventario/constants/constants.dart';
 import 'package:celta_inventario/core/validators/validators.dart';
 import 'package:celta_inventario/features/print_label_layout/presentation/pages/components/components.dart';
 import 'package:celta_inventario/utils/extensions/extensions.dart';
+import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -90,7 +90,7 @@ class PrintLabelLayoutValueAdjuster extends HookWidget {
 
     void startEditing() {
       if (!enabled || onValueChanged == null) return;
-      textController.text = currentValue.toString().toBrazilianNumber(2, true);
+      textController.text = currentValue.toString().toBrl(2, true);
       textController.selection = TextSelection(
         baseOffset: 0,
         extentOffset: textController.text.length,

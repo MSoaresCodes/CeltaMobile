@@ -152,9 +152,7 @@ class _ProductItem extends ConsumerWidget {
                     ? "+"
                     : "-",
               ),
-              subTitle: lastConfirmedAdjust.quantity
-                  .toString()
-                  .toBrazilianNumber(3, true),
+              subTitle: lastConfirmedAdjust.quantity.toString().toBrl(3, true),
               titleStyle: context.theme.textTheme.titleMedium?.copyWith(
                 color: context.theme.colorScheme.secondary,
                 fontStyle: FontStyle.italic,

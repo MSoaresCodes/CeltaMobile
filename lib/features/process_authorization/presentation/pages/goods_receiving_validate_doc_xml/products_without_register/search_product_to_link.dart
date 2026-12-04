@@ -114,7 +114,7 @@ class _ProductsWithoutRegisterPageState
                                 texts: [
                                   BaseText.title(product.Name!),
                                   BaseText(
-                                    ' (${product.PackingAbbreviation} ${product.PackingQuantity.toString().toBrazilianNumber(3, true)})',
+                                    ' (${product.PackingAbbreviation} ${product.PackingQuantity.toString().toBrl(3, true)})',
                                     color: context.theme.colorScheme.secondary,
                                   ),
                                 ],

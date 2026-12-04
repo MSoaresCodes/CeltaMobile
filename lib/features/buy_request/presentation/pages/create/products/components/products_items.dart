@@ -52,7 +52,7 @@ class _ProductsItemsState extends ConsumerState<ProductsItems> {
     if ((product.PriceCost!.LiquidCost ?? 0) > 0) {
       costController.text = product.PriceCost!.LiquidCost
           .toString()
-          .toBrazilianNumber(4)
+          .toBrl(4)
           .replaceAll(RegExp(r'\.'), '');
     }
 

@@ -88,7 +88,7 @@ class BSFGeneratePdfDatasource implements IBSFGeneratePdfDatasource {
 
   String _formatValueType(BSFValueTypeModel? valueType) {
     if (valueType?.value == null || valueType!.value == 0) return '';
-    final formatted = valueType.value.toString().toBrazilianNumber();
+    final formatted = valueType.value.toString().toBrl();
     if (valueType.type == PercentageOrValue.percentage) {
       return '$formatted%';
     }
@@ -118,9 +118,7 @@ class BSFGeneratePdfDatasource implements IBSFGeneratePdfDatasource {
     final deliveryTax = saleRequest.deliveryTax?.deliveryTax;
     final deliveryTaxStr = _formatValueType(deliveryTax);
 
-    final totalLiquidStr = saleRequest.totalLiquid
-        .toString()
-        .toBrazilianNumber();
+    final totalLiquidStr = saleRequest.totalLiquid.toString().toBrl();
 
     final items = <pw.Widget>[
       _infoRow(_l10n.orderTemplate, requestTypeStr),
@@ -138,7 +136,7 @@ class BSFGeneratePdfDatasource implements IBSFGeneratePdfDatasource {
       items.add(
         _infoRow(
           _l10n.discount2,
-          discount.toString().toBrazilianNumber().addBrazilianCoin(),
+          discount.toString().toBrl().addBrazilianCoin(),
         ),
       );
     }
@@ -305,9 +303,7 @@ class BSFGeneratePdfDatasource implements IBSFGeneratePdfDatasource {
                   if (hasDiscount)
                     _tableDataCell(
                       (payment.financialDiscount ?? 0) > 0
-                          ? (payment.financialDiscount ?? 0)
-                                .toString()
-                                .toBrazilianNumber()
+                          ? (payment.financialDiscount ?? 0).toString().toBrl()
                           : '-',
                       isPrice: (payment.financialDiscount ?? 0) > 0,
                       color: PdfColors.red,
@@ -315,9 +311,7 @@ class BSFGeneratePdfDatasource implements IBSFGeneratePdfDatasource {
                   if (hasIncrement)
                     _tableDataCell(
                       (payment.financialIncrement ?? 0) > 0
-                          ? (payment.financialIncrement ?? 0)
-                                .toString()
-                                .toBrazilianNumber()
+                          ? (payment.financialIncrement ?? 0).toString().toBrl()
                           : '-',
                       isPrice: (payment.financialIncrement ?? 0) > 0,
                       color: PdfColors.orange,
@@ -329,7 +323,7 @@ class BSFGeneratePdfDatasource implements IBSFGeneratePdfDatasource {
                   ),
 
                   _tableDataCell(
-                    (payment.value ?? 0).toString().toBrazilianNumber(),
+                    (payment.value ?? 0).toString().toBrl(),
                     isPrice: true,
                   ),
                 ],
@@ -438,7 +432,7 @@ class BSFGeneratePdfDatasource implements IBSFGeneratePdfDatasource {
                           ),
                           pw.TextSpan(
                             text:
-                                '| (${item.product?.productPackingTypeString} ${item.product?.productPackingQuantity.toString().toBrazilianNumber(3, true)})',
+                                '| (${item.product?.productPackingTypeString} ${item.product?.productPackingQuantity.toString().toBrl(3, true)})',
                             style: const pw.TextStyle(
                               fontSize: 8,
                               color: PdfColors.grey700,
@@ -452,22 +446,13 @@ class BSFGeneratePdfDatasource implements IBSFGeneratePdfDatasource {
               ),
               // Empty cells for the rest of the row.
               // We fill exactly (N - 1) cells where N is the total active columns.
-              _tableDataCell(
-                item.quantity.toString().toBrazilianNumber(3, true),
-              ),
-              _tableDataCell(
-                item.value.toString().toBrazilianNumber(),
-                isPrice: true,
-              ),
+              _tableDataCell(item.quantity.toString().toBrl(3, true)),
+              _tableDataCell(item.value.toString().toBrl(), isPrice: true),
               if (hasDiscount)
                 _tableDataCell(
                   item.toEntity().totalDiscountValue == 0
                       ? ''
-                      : item
-                            .toEntity()
-                            .totalDiscountValue
-                            .toString()
-                            .toBrazilianNumber(),
+                      : item.toEntity().totalDiscountValue.toString().toBrl(),
                   isPrice: true,
                   color: PdfColors.red,
                 ),
@@ -475,11 +460,7 @@ class BSFGeneratePdfDatasource implements IBSFGeneratePdfDatasource {
                 _tableDataCell(
                   item.toEntity().totalIncrement == 0
                       ? ''
-                      : item
-                            .toEntity()
-                            .totalIncrement
-                            .toString()
-                            .toBrazilianNumber(),
+                      : item.toEntity().totalIncrement.toString().toBrl(),
                   isPrice: true,
                   color: PdfColors.orange,
                 ),
@@ -487,16 +468,12 @@ class BSFGeneratePdfDatasource implements IBSFGeneratePdfDatasource {
                 _tableDataCell(
                   item.toEntity().totalDeliveryTax == 0
                       ? ''
-                      : item
-                            .toEntity()
-                            .totalDeliveryTax
-                            .toString()
-                            .toBrazilianNumber(),
+                      : item.toEntity().totalDeliveryTax.toString().toBrl(),
                   isPrice: true,
                   color: PdfColors.blue,
                 ),
               _tableDataCell(
-                item.toEntity().totalLiquid.toString().toBrazilianNumber(),
+                item.toEntity().totalLiquid.toString().toBrl(),
                 isPrice: true,
                 align: pw.Alignment.centerRight,
                 bold: true,
@@ -511,16 +488,13 @@ class BSFGeneratePdfDatasource implements IBSFGeneratePdfDatasource {
           decoration: const pw.BoxDecoration(color: PdfColors.grey100),
           children: [
             _tableDataCell('', align: pw.Alignment.centerLeft, bold: true),
-            _tableDataCell(
-              totalQuantity.toString().toBrazilianNumber(3, true),
-              bold: true,
-            ),
+            _tableDataCell(totalQuantity.toString().toBrl(3, true), bold: true),
             _tableDataCell(''),
             if (hasDiscount) _tableDataCell(''),
             if (hasIncrement) _tableDataCell(''),
             if (hasFreight) _tableDataCell(''),
             _tableDataCell(
-              totalLiquid.toString().toBrazilianNumber(),
+              totalLiquid.toString().toBrl(),
               isPrice: true,
               align: pw.Alignment.centerRight,
               bold: true,

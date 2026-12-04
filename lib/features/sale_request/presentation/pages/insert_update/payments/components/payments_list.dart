@@ -93,7 +93,7 @@ class PaymentsList extends ConsumerWidget {
                             subtitle: Text(
                               payment.value
                                       ?.toString()
-                                      .toBrazilianNumber()
+                                      .toBrl()
                                       .addBrazilianCoin() ??
                                   '',
                             ),

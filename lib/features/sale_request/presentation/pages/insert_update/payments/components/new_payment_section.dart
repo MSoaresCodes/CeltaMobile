@@ -1,9 +1,9 @@
-import 'package:celta_inventario/utils/utils.dart';
 import 'package:celta_inventario/commom_widgets/title_and_subtitle.dart';
 import 'package:celta_inventario/constants/app_sizes.dart';
 import 'package:celta_inventario/features/sale_request/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/sale_request/presentation/pages/insert_update/payments/components/components.dart';
 import 'package:celta_inventario/utils/extensions/extensions.dart';
+import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -51,10 +51,7 @@ class _NewPaymentSectionState extends ConsumerState<NewPaymentSection> {
         child: Text(
           context.l10n.paymentExceedsOrder +
               context.l10n.paymentDifference(
-                totalLiquidAndPaidDifference
-                    .abs()
-                    .toString()
-                    .toBrazilianNumber(),
+                totalLiquidAndPaidDifference.abs().toString().toBrl(),
               ),
           textAlign: TextAlign.center,
           style: context.theme.textTheme.titleSmall?.copyWith(

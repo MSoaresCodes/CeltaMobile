@@ -34,7 +34,7 @@ class _RecordRows extends ConsumerWidget {
                   ),
                   TitleAndSubTitle(
                     title: context.l10n.quantity,
-                    subTitle: item.quantity.toString().toBrazilianNumber(),
+                    subTitle: item.quantity.toString().toBrl(),
                   ),
                   if (item.observations?.isNotEmpty ?? false)
                     TitleAndSubTitle(

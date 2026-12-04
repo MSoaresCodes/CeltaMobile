@@ -1,10 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/constants/constants.dart';
-import 'package:celta_inventario/utils/utils.dart';
 import 'package:celta_inventario/features/expedition_conference/domain/entities/entities.dart';
+import 'package:celta_inventario/utils/utils.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class ProductItem extends ConsumerWidget {
   final int expeditionControlCode;
@@ -34,7 +33,7 @@ class ProductItem extends ConsumerWidget {
             ),
             TitleAndSubTitle(
               title: context.l10n.quantity,
-              subTitle: product.Quantity.toString().toBrazilianNumber(),
+              subTitle: product.Quantity.toString().toBrl(),
             ),
           ],
         ),

@@ -111,7 +111,7 @@ class Financial extends ConsumerWidget {
                                           ),
                                           TextSpan(
                                             text:
-                                                ' ${payment.value.toString().toBrazilianNumber()})',
+                                                ' ${payment.value.toString().toBrl()})',
                                             style: context
                                                 .theme
                                                 .textTheme

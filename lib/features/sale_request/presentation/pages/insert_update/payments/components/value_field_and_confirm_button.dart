@@ -56,10 +56,10 @@ class _ValueFieldAndConfirmButtonState
       ),
     );
     if (missingValue > 0) {
-      valueController.text = missingValue
-          .toString()
-          .toBrazilianNumber()
-          .replaceAll(RegExp(r'\.'), '');
+      valueController.text = missingValue.toString().toBrl().replaceAll(
+        RegExp(r'\.'),
+        '',
+      );
     }
   }
 

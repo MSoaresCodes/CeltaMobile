@@ -53,9 +53,7 @@ class ProductInformations extends ConsumerWidget {
                   title: context.l10n.lastChangedQuantity(
                     lastChangedProduct?.isSubtract == true ? ' -' : '',
                   ),
-                  subTitle: lastChangedProduct?.quantity
-                      .toString()
-                      .toBrazilianNumber(3),
+                  subTitle: lastChangedProduct?.quantity.toString().toBrl(3),
                   titleStyle: context.theme.textTheme.bodyMedium?.copyWith(
                     fontStyle: FontStyle.italic,
                     fontWeight: FontWeight.w300,

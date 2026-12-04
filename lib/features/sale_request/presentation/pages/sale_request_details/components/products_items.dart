@@ -55,7 +55,7 @@ class ProductsItems extends ConsumerWidget {
                           ),
                         BaseText.title(product?.name ?? ''),
                         BaseText.title(
-                          ' (${product?.productPackingTypeString} ${product?.productPackingQuantity.toString().toBrazilianNumber(3, true)})',
+                          ' (${product?.productPackingTypeString} ${product?.productPackingQuantity.toString().toBrl(3, true)})',
                           color: context.theme.colorScheme.secondary,
                         ),
                       ],

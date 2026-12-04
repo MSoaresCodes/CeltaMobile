@@ -27,7 +27,7 @@ class QuantityByEnterprises extends ConsumerWidget {
                   "(${correspondentEnterprise?.PersonalizedCode}) - ${correspondentEnterprise?.name}",
                 ),
               ),
-              BaseText((e.Quantity ?? 0).toString().toBrazilianNumber(3, true)),
+              BaseText((e.Quantity ?? 0).toString().toBrl(3, true)),
             ],
           );
         }),

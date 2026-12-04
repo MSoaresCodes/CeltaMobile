@@ -37,12 +37,12 @@ class ProductItem extends HookConsumerWidget {
 
       quantityController.text = item.quantity
           .toString()
-          .toBrazilianNumber()
+          .toBrl()
           .replaceAll(RegExp(r'\.'), '');
 
       priceController.text = item.value
           .toString()
-          .toBrazilianNumber()
+          .toBrl()
           .replaceAll(RegExp(r'\.'), '');
       Future.delayed(const Duration(milliseconds: 100), () {
         if (!context.mounted) return;

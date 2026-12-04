@@ -1,6 +1,6 @@
-import 'package:celta_inventario/exceptions/exceptions.dart';
 import 'dart:convert';
 
+import 'package:celta_inventario/exceptions/exceptions.dart';
 import 'package:celta_inventario/features/sale_request/data/datasource/datasource.dart';
 import 'package:celta_inventario/features/sale_request/data/models/models.dart';
 import 'package:celta_inventario/features/sale_request/domain/entities/entities.dart';
@@ -111,7 +111,7 @@ class PrintBSFSaleRequestDatasource implements IPrintBSFSaleRequestDatasource {
     // Sale-level increment
     final increment = saleRequest.increment;
     if (increment?.value != null && increment!.value! > 0) {
-      final formatted = increment.value.toString().toBrazilianNumber();
+      final formatted = increment.value.toString().toBrl();
       final incrementStr = increment.type == PercentageOrValue.percentage
           ? '$formatted%'
           : 'R\$ $formatted';
@@ -121,7 +121,7 @@ class PrintBSFSaleRequestDatasource implements IPrintBSFSaleRequestDatasource {
     // Sale-level financial discount
     final financialDiscount = saleRequest.financialDiscount;
     if (financialDiscount?.value != null && financialDiscount!.value! > 0) {
-      final formatted = financialDiscount.value.toString().toBrazilianNumber();
+      final formatted = financialDiscount.value.toString().toBrl();
       final discStr = financialDiscount.type == PercentageOrValue.percentage
           ? '$formatted%'
           : 'R\$ $formatted';
@@ -131,7 +131,7 @@ class PrintBSFSaleRequestDatasource implements IPrintBSFSaleRequestDatasource {
     // Sale-level financial increment
     final financialIncrement = saleRequest.financialIncrement;
     if (financialIncrement?.value != null && financialIncrement!.value! > 0) {
-      final formatted = financialIncrement.value.toString().toBrazilianNumber();
+      final formatted = financialIncrement.value.toString().toBrl();
       final incStr = financialIncrement.type == PercentageOrValue.percentage
           ? '$formatted%'
           : 'R\$ $formatted';
@@ -141,7 +141,7 @@ class PrintBSFSaleRequestDatasource implements IPrintBSFSaleRequestDatasource {
     // Delivery tax
     final deliveryTax = saleRequest.deliveryTax?.deliveryTax;
     if (deliveryTax?.value != null && deliveryTax!.value! > 0) {
-      final formatted = deliveryTax.value.toString().toBrazilianNumber();
+      final formatted = deliveryTax.value.toString().toBrl();
       final freightStr = deliveryTax.type == PercentageOrValue.percentage
           ? '$formatted%'
           : 'R\$ $formatted';
@@ -149,9 +149,7 @@ class PrintBSFSaleRequestDatasource implements IPrintBSFSaleRequestDatasource {
     }
 
     // Total Liquid
-    final totalLiquidStr = saleRequest.totalLiquid
-        ?.toStringAsFixed(2)
-        .toBrazilianNumber();
+    final totalLiquidStr = saleRequest.totalLiquid?.toStringAsFixed(2).toBrl();
     if (totalLiquidStr != null) {
       bytes += generator.text(_l10n.printedNetTotal(totalLiquidStr));
     }
@@ -181,8 +179,7 @@ class PrintBSFSaleRequestDatasource implements IPrintBSFSaleRequestDatasource {
 
           for (final payment in payments) {
             final name = payment.paymentFinalization?.Description ?? 'N/A';
-            final value =
-                payment.value?.toString().toBrazilianNumber() ?? '0,00';
+            final value = payment.value?.toString().toBrl() ?? '0,00';
             final portions = payment.quantityOfPortions ?? 1;
             final disc = payment.financialDiscount ?? 0;
             final inc = payment.financialIncrement ?? 0;
@@ -198,16 +195,12 @@ class PrintBSFSaleRequestDatasource implements IPrintBSFSaleRequestDatasource {
 
             if (disc > 0) {
               bytes += generator.text(
-                _l10n.printedDiscountAmount(
-                  disc.toString().toBrazilianNumber(),
-                ),
+                _l10n.printedDiscountAmount(disc.toString().toBrl()),
               );
             }
             if (inc > 0) {
               bytes += generator.text(
-                _l10n.printedSurchargeAmount(
-                  inc.toString().toBrazilianNumber(),
-                ),
+                _l10n.printedSurchargeAmount(inc.toString().toBrl()),
               );
             }
           }
@@ -248,7 +241,7 @@ class PrintBSFSaleRequestDatasource implements IPrintBSFSaleRequestDatasource {
             ),
           ),
           PosColumn(
-            text: cartProduct.quantity.toString().toBrazilianNumber(3, true),
+            text: cartProduct.quantity.toString().toBrl(3, true),
             styles: const PosStyles(align: PosAlign.center),
           ),
           PosColumn(
@@ -257,7 +250,7 @@ class PrintBSFSaleRequestDatasource implements IPrintBSFSaleRequestDatasource {
             styles: const PosStyles(align: PosAlign.center),
           ),
           PosColumn(
-            text: cartProduct.toEntity().value.toString().toBrazilianNumber(),
+            text: cartProduct.toEntity().value.toString().toBrl(),
             styles: const PosStyles(align: PosAlign.center),
           ),
           PosColumn(
@@ -266,7 +259,7 @@ class PrintBSFSaleRequestDatasource implements IPrintBSFSaleRequestDatasource {
             styles: const PosStyles(align: PosAlign.center),
           ),
           PosColumn(
-            text: itemGrossValue.toString().toBrazilianNumber(),
+            text: itemGrossValue.toString().toBrl(),
             width: 3,
             styles: const PosStyles(align: PosAlign.right),
           ),
@@ -274,25 +267,19 @@ class PrintBSFSaleRequestDatasource implements IPrintBSFSaleRequestDatasource {
 
         if (productDiscount > 0) {
           bytes += generator.text(
-            _l10n.printedItemDiscount(
-              productDiscount.toString().toBrazilianNumber(),
-            ),
+            _l10n.printedItemDiscount(productDiscount.toString().toBrl()),
             styles: const PosStyles(align: PosAlign.right),
           );
         }
         if (productIncrement > 0) {
           bytes += generator.text(
-            _l10n.printedItemSurcharge(
-              productIncrement.toString().toBrazilianNumber(),
-            ),
+            _l10n.printedItemSurcharge(productIncrement.toString().toBrl()),
             styles: const PosStyles(align: PosAlign.right),
           );
         }
         if (productFreight > 0) {
           bytes += generator.text(
-            _l10n.printedItemShipping(
-              productFreight.toString().toBrazilianNumber(),
-            ),
+            _l10n.printedItemShipping(productFreight.toString().toBrl()),
             styles: const PosStyles(align: PosAlign.right),
           );
         }
@@ -309,7 +296,7 @@ class PrintBSFSaleRequestDatasource implements IPrintBSFSaleRequestDatasource {
               styles: const PosStyles(align: PosAlign.center),
             ),
             PosColumn(
-              text: productTotalLiquid.toString().toBrazilianNumber(),
+              text: productTotalLiquid.toString().toBrl(),
               width: 3,
               styles: const PosStyles(align: PosAlign.right),
             ),
@@ -328,7 +315,7 @@ class PrintBSFSaleRequestDatasource implements IPrintBSFSaleRequestDatasource {
       bytes += generator.row([
         PosColumn(textEncoded: latin1.encode(_l10n.subtotalR), width: 6),
         PosColumn(
-          text: totalDiscount.toString().toBrazilianNumber(),
+          text: totalDiscount.toString().toBrl(),
           width: 6,
           styles: const PosStyles(align: PosAlign.right),
         ),
@@ -336,7 +323,7 @@ class PrintBSFSaleRequestDatasource implements IPrintBSFSaleRequestDatasource {
       bytes += generator.row([
         PosColumn(textEncoded: latin1.encode(_l10n.totalDiscountsR), width: 6),
         PosColumn(
-          text: totalDiscount.toStringAsFixed(2).toBrazilianNumber(),
+          text: totalDiscount.toStringAsFixed(2).toBrl(),
           width: 6,
           styles: const PosStyles(align: PosAlign.right),
         ),
@@ -344,7 +331,7 @@ class PrintBSFSaleRequestDatasource implements IPrintBSFSaleRequestDatasource {
       bytes += generator.row([
         PosColumn(textEncoded: latin1.encode(_l10n.totalSurchargesR), width: 6),
         PosColumn(
-          text: totalIncrement.toStringAsFixed(2).toBrazilianNumber(),
+          text: totalIncrement.toStringAsFixed(2).toBrl(),
           width: 6,
           styles: const PosStyles(align: PosAlign.right),
         ),
@@ -352,7 +339,7 @@ class PrintBSFSaleRequestDatasource implements IPrintBSFSaleRequestDatasource {
       bytes += generator.row([
         PosColumn(textEncoded: latin1.encode(_l10n.totalShippingR), width: 6),
         PosColumn(
-          text: totalFreight.toStringAsFixed(2).toBrazilianNumber(),
+          text: totalFreight.toStringAsFixed(2).toBrl(),
           width: 6,
           styles: const PosStyles(align: PosAlign.right),
         ),
@@ -366,7 +353,7 @@ class PrintBSFSaleRequestDatasource implements IPrintBSFSaleRequestDatasource {
         styles: const PosStyles(bold: true, height: PosTextSize.size2),
       ),
       PosColumn(
-        text: saleRequest.totalLiquid!.toStringAsFixed(2).toBrazilianNumber(),
+        text: saleRequest.totalLiquid!.toStringAsFixed(2).toBrl(),
         width: 6,
         styles: const PosStyles(
           align: PosAlign.right,

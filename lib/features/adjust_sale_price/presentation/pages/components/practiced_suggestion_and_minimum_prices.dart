@@ -140,7 +140,7 @@ class _SuggestionItem extends StatelessWidget {
             style: context.theme.textTheme.bodySmall?.copyWith(fontSize: 10),
           ),
           TextSpan(
-            text: value.toString().toBrazilianNumber(),
+            text: value.toString().toBrl(),
             style: context.theme.textTheme.bodyMedium,
           ),
           ?anotherMessage,

@@ -1,10 +1,10 @@
-import 'package:celta_inventario/features/adjust_sale_price/presentation/localization/localization.dart';
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/constants/constants.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/presentation/controllers/resource/resource.dart';
 import 'package:celta_inventario/features/adjust_sale_price/domain/entities/entities.dart';
 import 'package:celta_inventario/features/adjust_sale_price/presentation/controllers/controllers.dart';
+import 'package:celta_inventario/features/adjust_sale_price/presentation/localization/localization.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -73,8 +73,10 @@ class PracticedPrice extends ConsumerWidget {
                       (product.MinimumWholeQuantity ?? 0) > 0)
                     TitleAndSubTitle(
                       title: context.l10n.minimumWholesaleQuantity,
-                      subTitle: product.MinimumWholeQuantity.toString()
-                          .toBrazilianNumber(2, true),
+                      subTitle: product.MinimumWholeQuantity.toString().toBrl(
+                        2,
+                        true,
+                      ),
                       subTitleStyle: context.theme.textTheme.bodyMedium
                           ?.copyWith(
                             color: context.theme.colorScheme.secondary,

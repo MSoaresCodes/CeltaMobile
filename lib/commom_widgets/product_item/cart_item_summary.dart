@@ -55,16 +55,14 @@ class CartItemSummary extends StatelessWidget {
       children: [
         TitleAndSubTitle(
           title: context.l10n.quantityInCart,
-          subTitle: cartQuantity.toString().toBrazilianNumber(3, true),
+          subTitle: cartQuantity.toString().toBrl(3, true),
           titleStyle: titleStyle,
           subTitleStyle: subtitleStyle,
         ),
         if (changedPrice)
           TitleAndSubTitle(
             title: context.l10n.enteredPrice,
-            subTitle: itemPrice.toString().toBrazilianNumber(
-              priceDecimalHouses,
-            ),
+            subTitle: itemPrice.toString().toBrl(priceDecimalHouses),
             subTitleIsPrice: true,
             titleStyle: titleStyle,
             subTitleStyle: subtitleStyle,
@@ -72,14 +70,14 @@ class CartItemSummary extends StatelessWidget {
         if ((totalDiscount ?? 0) > 0)
           TitleAndSubTitle(
             title: context.l10n.discount,
-            subTitle: totalDiscount.toString().toBrazilianNumber(),
+            subTitle: totalDiscount.toString().toBrl(),
             subTitleIsPrice: true,
             titleStyle: titleStyle,
             subTitleStyle: subtitleStyle,
           ),
         TitleAndSubTitle(
           title: context.l10n.total,
-          subTitle: totalPrice.toString().toBrazilianNumber(),
+          subTitle: totalPrice.toString().toBrl(),
           subTitleIsPrice: true,
           titleStyle: titleStyle,
           subTitleStyle: subtitleStyle,

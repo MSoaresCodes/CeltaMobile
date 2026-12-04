@@ -30,10 +30,10 @@ class _LotItemsState extends ConsumerState<LotItems> {
         .read(selectedLotIndexStateControllerProvider.notifier)
         .updateIndex(index);
 
-    widget.quantityController.text = item.quantity
-        .toDouble()
-        .toString()
-        .toBrazilianNumber(3, true);
+    widget.quantityController.text = item.quantity.toDouble().toString().toBrl(
+      3,
+      true,
+    );
 
     widget.quantityFocusNode.unfocus();
     WidgetsBinding.instance.addPostFrameCallback((_) {

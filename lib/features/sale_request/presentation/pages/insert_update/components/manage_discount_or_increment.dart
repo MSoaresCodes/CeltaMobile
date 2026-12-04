@@ -1,9 +1,9 @@
-import 'package:celta_inventario/utils/utils.dart';
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/constants/constants.dart';
 import 'package:celta_inventario/core/validators/validators.dart';
 import 'package:celta_inventario/features/sale_request/domain/entities/entities.dart';
 import 'package:celta_inventario/utils/extensions/extensions.dart';
+import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,7 +60,7 @@ class _ItemState extends ConsumerState<ManageDiscountOrIncrement> {
       _selectedType = firstValue?.type ?? PercentageOrValue.percentage;
       final val = firstValue?.value;
       _valueController.text = (val != null && val > 0)
-          ? val.toString().toBrazilianNumber()
+          ? val.toString().toBrl()
           : '';
     });
 
@@ -136,12 +136,10 @@ class _ItemState extends ConsumerState<ManageDiscountOrIncrement> {
                                             title: widget.title,
                                             subTitle: value == 0
                                                 ? null
-                                                : value
-                                                      .toString()
-                                                      .toBrazilianNumber(
-                                                        2,
-                                                        true,
-                                                      ),
+                                                : value.toString().toBrl(
+                                                    2,
+                                                    true,
+                                                  ),
                                             removeColon: value == 0,
                                             subTitleIsPercentage:
                                                 e?.type ==

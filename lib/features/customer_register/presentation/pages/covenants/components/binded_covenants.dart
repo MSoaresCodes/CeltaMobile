@@ -71,7 +71,7 @@ class _CovenantItem extends ConsumerWidget {
                   TitleAndSubTitle(
                     title: context.l10n.limit,
                     subTitle:
-                        'R\$ ${covenant.LimitOfPurchase.toString().toBrazilianNumber()}',
+                        'R\$ ${covenant.LimitOfPurchase.toString().toBrl()}',
                   ),
                 ],
               ),

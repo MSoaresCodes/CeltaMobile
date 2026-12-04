@@ -45,13 +45,13 @@ class LucrativityAnalysisTable extends StatelessWidget {
           headerTitle: context.l10n.quantityShort,
           minWidth: 50.0,
           cellBuilder: (item) =>
-              BaseText(item.quantity.toString().toBrazilianNumber(3, true)),
+              BaseText(item.quantity.toString().toBrl(3, true)),
           sortValueMapper: (item) => item.quantity,
           footerCellBuilder: (items) => BaseText(
             items
                 .fold<double>(0, (sum, item) => sum + item.quantity)
                 .toString()
-                .toBrazilianNumber(2, true),
+                .toBrl(2, true),
 
             fontWeight: FontWeight.bold,
           ),
@@ -61,13 +61,13 @@ class LucrativityAnalysisTable extends StatelessWidget {
           isMoney: true,
           minWidth: 95,
           cellBuilder: (item) =>
-              BaseText(item.replacementCost.toString().toBrazilianNumber()),
+              BaseText(item.replacementCost.toString().toBrl()),
           sortValueMapper: (item) => item.replacementCost,
           footerCellBuilder: (items) => BaseText(
             items
                 .fold<double>(0, (sum, item) => sum + item.replacementCost)
                 .toString()
-                .toBrazilianNumber(),
+                .toBrl(),
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -75,14 +75,13 @@ class LucrativityAnalysisTable extends StatelessWidget {
           headerTitle: context.l10n.netCost,
           isMoney: true,
           minWidth: 80.0,
-          cellBuilder: (item) =>
-              BaseText(item.liquidCost.toString().toBrazilianNumber()),
+          cellBuilder: (item) => BaseText(item.liquidCost.toString().toBrl()),
           sortValueMapper: (item) => item.liquidCost,
           footerCellBuilder: (items) => BaseText(
             items
                 .fold<double>(0, (sum, item) => sum + item.liquidCost)
                 .toString()
-                .toBrazilianNumber(),
+                .toBrl(),
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -90,15 +89,14 @@ class LucrativityAnalysisTable extends StatelessWidget {
           headerTitle: context.l10n.operatingExp,
           isMoney: true,
           minWidth: 80,
-          cellBuilder: (item) => BaseText(
-            item.operationalExpense.toString().toBrazilianNumber(2, true),
-          ),
+          cellBuilder: (item) =>
+              BaseText(item.operationalExpense.toString().toBrl(2, true)),
           sortValueMapper: (item) => item.operationalExpense,
           footerCellBuilder: (items) => BaseText(
             items
                 .fold<double>(0, (p, e) => p + e.operationalExpense)
                 .toString()
-                .toBrazilianNumber(),
+                .toBrl(),
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -106,14 +104,13 @@ class LucrativityAnalysisTable extends StatelessWidget {
           headerTitle: context.l10n.tax2,
           isMoney: true,
           minWidth: 80.0,
-          cellBuilder: (item) =>
-              BaseText(item.taxValue.toString().toBrazilianNumber()),
+          cellBuilder: (item) => BaseText(item.taxValue.toString().toBrl()),
           sortValueMapper: (item) => item.taxValue,
           footerCellBuilder: (items) => BaseText(
             items
                 .fold<double>(0, (sum, item) => sum + item.taxValue)
                 .toString()
-                .toBrazilianNumber(),
+                .toBrl(),
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -121,14 +118,13 @@ class LucrativityAnalysisTable extends StatelessWidget {
           headerTitle: context.l10n.revenue,
           isMoney: true,
           minWidth: 115,
-          cellBuilder: (item) =>
-              BaseText(item.billingValue.toString().toBrazilianNumber()),
+          cellBuilder: (item) => BaseText(item.billingValue.toString().toBrl()),
           sortValueMapper: (item) => item.billingValue,
           footerCellBuilder: (items) => BaseText(
             items
                 .fold<double>(0, (p, e) => p + e.billingValue)
                 .toString()
-                .toBrazilianNumber(),
+                .toBrl(),
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -137,14 +133,14 @@ class LucrativityAnalysisTable extends StatelessWidget {
           isMoney: true,
           minWidth: 80.0,
           cellBuilder: (item) => BaseText(
-            item.profitValue.toString().toBrazilianNumber(),
+            item.profitValue.toString().toBrl(),
             color: item.profitValue > 0 ? Colors.green : Colors.red,
           ),
           sortValueMapper: (item) => item.profitValue,
           footerCellBuilder: (items) {
             final total = items.fold<double>(0, (p, e) => p + e.profitValue);
             return BaseText(
-              total.toString().toBrazilianNumber(),
+              total.toString().toBrl(),
               fontWeight: FontWeight.bold,
               color: total > 0 ? Colors.green : Colors.red,
             );
@@ -155,7 +151,7 @@ class LucrativityAnalysisTable extends StatelessWidget {
           isPercentage: true,
           minWidth: 80.0,
           cellBuilder: (item) => BaseText(
-            item.praticedMargin.toString().toBrazilianNumber(),
+            item.praticedMargin.toString().toBrl(),
             color: item.praticedMargin > 0 ? Colors.green : Colors.red,
           ),
           sortValueMapper: (item) => item.praticedMargin,
@@ -164,7 +160,7 @@ class LucrativityAnalysisTable extends StatelessWidget {
                 items.fold<double>(0, (p, e) => p + e.praticedMargin) /
                 items.length;
             return BaseText(
-              avg.toString().toBrazilianNumber(),
+              avg.toString().toBrl(),
               fontWeight: FontWeight.bold,
               color: avg > 0 ? Colors.green : Colors.red,
             );
@@ -174,9 +170,8 @@ class LucrativityAnalysisTable extends StatelessWidget {
           headerTitle: context.l10n.min2,
           isMoney: true,
           minWidth: 80.0,
-          cellBuilder: (item) => BaseText(
-            item.unitMinimumSalePrice.toString().toBrazilianNumber(),
-          ),
+          cellBuilder: (item) =>
+              BaseText(item.unitMinimumSalePrice.toString().toBrl()),
           sortValueMapper: (item) => item.praticedMargin,
         ),
         ScrollableTableColumnSpec<BSFSaleRequestLucrativityItemEntity>(
@@ -184,7 +179,7 @@ class LucrativityAnalysisTable extends StatelessWidget {
           isMoney: true,
           minWidth: 80.0,
           cellBuilder: (item) =>
-              BaseText(item.unitDifference.toString().toBrazilianNumber()),
+              BaseText(item.unitDifference.toString().toBrl()),
           sortValueMapper: (item) => item.unitDifference,
         ),
         ScrollableTableColumnSpec<BSFSaleRequestLucrativityItemEntity>(
@@ -192,7 +187,7 @@ class LucrativityAnalysisTable extends StatelessWidget {
           isMoney: true,
           minWidth: 80.0,
           cellBuilder: (item) => BaseText(
-            item.totalDifference.toString().toBrazilianNumber(),
+            item.totalDifference.toString().toBrl(),
             color: item.totalDifference < 0 ? Colors.red : Colors.green,
           ),
           sortValueMapper: (item) => item.totalDifference,
@@ -202,7 +197,7 @@ class LucrativityAnalysisTable extends StatelessWidget {
               (p, e) => p + e.totalDifference,
             );
             return BaseText(
-              totalDifference.toString().toBrazilianNumber(),
+              totalDifference.toString().toBrl(),
               fontWeight: FontWeight.bold,
               color: totalDifference < 0 ? Colors.red : null,
             );

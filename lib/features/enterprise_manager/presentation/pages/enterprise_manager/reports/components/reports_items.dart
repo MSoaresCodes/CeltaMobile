@@ -157,7 +157,7 @@ class _ReportsItemsState extends ConsumerState<ReportsItems> {
               margin: const EdgeInsets.symmetric(vertical: Sizes.p4),
               child: ExpansionTile(
                 title: BaseText.titleMedium(
-                  '${enterpriseName?.toUpperCase()} (${total.toString().toBrazilianNumber(0)})',
+                  '${enterpriseName?.toUpperCase()} (${total.toString().toBrl(0)})',
                 ),
                 children: [
                   Padding(

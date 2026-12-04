@@ -81,7 +81,7 @@ class _ColumnTitleAndValue extends StatelessWidget {
                   ),
                 ),
               TextSpan(
-                text: value.toString().toBrazilianNumber(2, !isPrice),
+                text: value.toString().toBrl(2, !isPrice),
                 style: context.theme.textTheme.bodySmall,
               ),
             ],

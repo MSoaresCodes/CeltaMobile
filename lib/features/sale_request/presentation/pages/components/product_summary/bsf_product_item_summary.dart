@@ -60,10 +60,7 @@ class BSFProductItemSummary extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        (item.quantity ?? 0).toString().toBrazilianNumber(
-                          3,
-                          true,
-                        ),
+                        (item.quantity ?? 0).toString().toBrl(3, true),
                         style: context.theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
