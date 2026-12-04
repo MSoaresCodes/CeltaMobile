@@ -1,11 +1,10 @@
-import 'package:celta_inventario/features/validity/domain/entities/entities.dart';
 import 'package:equatable/equatable.dart';
 
 class BSFValiditySearchCriteriaEntity extends Equatable {
   final int enterpriseCode;
   final List<int>? productPackingCodes;
-  final ValidityDate? initialValidityDate;
-  final ValidityDate? finalValidityDate;
+  final DateTime? initialValidityDate;
+  final DateTime? finalValidityDate;
 
   BSFValiditySearchCriteriaEntity({
     required this.enterpriseCode,

@@ -6,7 +6,7 @@ class BSFValidityRecordEntity extends Equatable {
   final int enterpriseCode;
   final int productCode;
   final int productPackingCode;
-  final ValidityDate validityDate;
+  final DateTime validityDate;
   final double quantity;
   final String? observations;
   final DateTime updateDate;

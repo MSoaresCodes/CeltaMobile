@@ -3,7 +3,7 @@ import 'package:equatable/equatable.dart';
 
 class BSFValidityUpdateRowEntity extends Equatable {
   final int code;
-  final ValidityDate validityDate;
+  final DateTime validityDate;
   final double quantity;
   final String? observations;
 
@@ -14,11 +14,19 @@ class BSFValidityUpdateRowEntity extends Equatable {
     this.observations,
   });
 
-  bool isValidFor(ValidityDate today) =>
-      code > 0 &&
-      validityDate.compareTo(today) >= 0 &&
-      quantity.isFinite &&
-      quantity > 0;
+  bool isValidFor([DateTime? today]) {
+    final referenceDay = today ?? brasiliaToday();
+    return code > 0 &&
+        !DateTime.utc(
+          validityDate.year,
+          validityDate.month,
+          validityDate.day,
+        ).isBefore(
+          DateTime.utc(referenceDay.year, referenceDay.month, referenceDay.day),
+        ) &&
+        quantity.isFinite &&
+        quantity > 0;
+  }
 
   @override
   List<Object?> get props => [code, validityDate, quantity, observations];

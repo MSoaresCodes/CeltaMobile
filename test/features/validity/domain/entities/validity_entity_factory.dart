@@ -1,7 +1,7 @@
 import 'package:celta_inventario/features/validity/domain/entities/entities.dart';
 
 class ValidityEntityFactory {
-  static ValidityDate makeDate({int day = 3}) => ValidityDate(2026, 12, day);
+  static DateTime makeDate({int day = 3}) => DateTime.utc(2026, 12, day, 3);
 
   static BSFValidityProductEntity makeProduct({int packingCode = 8}) =>
       BSFValidityProductEntity(
@@ -28,12 +28,35 @@ class ValidityEntityFactory {
   static BSFValidityInsertRowEntity makeInsert({
     int day = 3,
     double quantity = 0.125,
+    int packingCode = 8,
+    String? observations,
   }) => BSFValidityInsertRowEntity(
     productCode: 4,
-    productPackingCode: 8,
+    productPackingCode: packingCode,
     validityDate: makeDate(day: day),
     quantity: quantity,
+    observations: observations,
   );
+
+  static BSFValidityInsertRequestEntity makeInsertRequest() =>
+      BSFValidityInsertRequestEntity(
+        enterpriseCode: 25,
+        rows: [
+          makeInsert(),
+          makeInsert(
+            day: 4,
+            quantity: 2.5,
+            packingCode: 9,
+            observations: 'Counted',
+          ),
+        ],
+      );
+
+  static BSFValidityUpdateRequestEntity makeUpdateRequest() =>
+      BSFValidityUpdateRequestEntity(
+        enterpriseCode: 25,
+        rows: [makeUpdate(record: makeRecord())],
+      );
 
   static BSFValidityUpdateRowEntity makeUpdate({
     required BSFValidityRecordEntity record,

@@ -4,11 +4,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'entities.dart';
 
 void main() {
-  test('calendar dates use the input date and ignore the time of day', () {
-    final today = ValidityEntityFactory.makeDate();
-    expect(ValidityDate.fromDateTime(DateTime.utc(2026, 12, 3, 23)), today);
-    expect(ValidityDate.fromDateTime(DateTime(2026, 12, 3, 1)), today);
-    expect(() => ValidityEntityFactory.makeDate(day: 32), throwsRangeError);
+  test('Brasília changes day at 03:00 UTC regardless of device time', () {
+    final row = ValidityEntityFactory.makeInsert();
+    final beforeMidnight = brasiliaToday(
+      now: DateTime.parse('2026-12-04T11:59:00+09:00'),
+    );
+    final midnight = brasiliaToday(now: DateTime.utc(2026, 12, 4, 3));
+
+    expect(beforeMidnight, DateTime(2026, 12, 3));
+    expect(midnight, DateTime(2026, 12, 4));
+    expect(row.isValidFor(beforeMidnight), isTrue);
+    expect(row.isValidFor(midnight), isFalse);
+  });
+
+  test('an earlier time on the same calendar day is valid', () {
+    final row = ValidityEntityFactory.makeInsert();
+    expect(row.isValidFor(DateTime.utc(2026, 12, 3, 23)), isTrue);
   });
 
   test('records distinguish two packings of the same product', () {
