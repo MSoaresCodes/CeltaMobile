@@ -221,7 +221,7 @@ class GetNewDate {
     required BuildContext context,
     required CupertinoDatePickerMode mode,
   }) async {
-    DateTime? tempPickedDate = firstDate;
+    DateTime? tempPickedDate = initialDate ?? firstDate;
 
     return await showCupertinoModalPopup<DateTime>(
       context: context,
