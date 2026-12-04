@@ -30,6 +30,11 @@ class ModuleGroupRow extends StatelessWidget {
       ...group.modules.where((module) => !favoriteModules.contains(module)),
     ];
 
+    if (ButtonsByModuleItems.pinValidity && group == HomeModuleGroup.stock) {
+      modules.remove(Modules.validity);
+      modules.insert(0, Modules.validity);
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

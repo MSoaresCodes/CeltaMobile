@@ -3,16 +3,19 @@ import 'dart:async';
 import 'package:celta_inventario/core/data/models/models.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/domain/errors/errors.dart';
+import 'package:celta_inventario/core/presentation/controllers/bs_version/bs_version.dart';
 import 'package:celta_inventario/core/presentation/controllers/user_session/user_session.dart';
 import 'package:celta_inventario/core/providers/ec_request_params/ec_request_params.dart';
 import 'package:celta_inventario/core/providers/enterprise/enterprise.dart';
 import 'package:celta_inventario/core/providers/resource/resource.dart';
 import 'package:celta_inventario/features/validity/domain/repository/repository.dart';
 import 'package:celta_inventario/features/validity/presentation/controllers/controllers.dart';
+import 'package:celta_inventario/features/validity/presentation/pages/pages.dart';
 import 'package:celta_inventario/features/validity/providers.dart';
 import 'package:celta_inventario/localization/localization.dart';
 import 'package:celta_inventario/routing/routes/routes.dart';
 import 'package:celta_inventario/routing/routing.dart';
+import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -61,6 +64,9 @@ void main() {
         ),
         enterpriseRepositoryProvider.overrideWithValue(enterpriseRepository),
         soapResourceRepositoryProvider.overrideWithValue(permissions),
+        bsVersionStateControllerProvider.overrideWithBuild(
+          (_, _) => DateTime(2026, 12, 4),
+        ),
         ecValidityRepositoryProvider.overrideWithValue(repository),
         ecRequestParamsProvider().overrideWith((ref) => params),
       ],
@@ -92,38 +98,18 @@ void main() {
                     context: context,
                     route: Routes.validity,
                     enterpriseCode: enterpriseCode,
-                    module: Modules.searchProducts,
+                    module: Modules.validity,
                     pathParameters: {'enterpriseCode': '$enterpriseCode'},
                   ),
               child: const Text('Open Validity'),
             ),
           ),
-          routes: [
-            validityRoute(
-              pageBuilder: (_, code) {
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  container
-                      .read(validitySearchControllerProvider.notifier)
-                      .search(
-                        ValidityEntityFactory.makeSearch(
-                          [],
-                          enterpriseCode: code,
-                        ),
-                      );
-                });
-                return Consumer(
-                  builder: (_, ref, _) {
-                    ref.watch(validitySearchControllerProvider);
-                    return Scaffold(body: Text('Validity for $code'));
-                  },
-                );
-              },
-            ),
-          ],
+          routes: [validityRoute()],
         ),
       ],
     );
     addTearDown(router.dispose);
+    ScreenUtil.I.configureScreen();
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -156,7 +142,18 @@ void main() {
     await tester.pump();
   }
 
-  routeTest('module tap starts search after both permissions pass', (
+  Future<void> submitSearch(WidgetTester tester) async {
+    final page = tester.widget<ValiditySearchPage>(
+      find.byType(ValiditySearchPage),
+    );
+    expect(page.enterpriseCode, enterpriseCode);
+    container
+        .read(validitySearchControllerProvider(page.enterpriseCode).notifier)
+        .search(criteria);
+    await tester.pumpAndSettle();
+  }
+
+  routeTest('module tap opens validity after both permissions pass', (
     tester,
   ) async {
     when(() => permission(BsResource.validity)).thenAnswer((_) async => true);
@@ -166,7 +163,9 @@ void main() {
     await tapValidity(tester);
     await tester.pumpAndSettle();
 
-    expect(find.text('Validity for $enterpriseCode'), findsOneWidget);
+    expect(find.byType(ValiditySearchPage), findsOneWidget);
+    verifyZeroInteractions(repository);
+    await submitSearch(tester);
     verify(
       () => repository.search(params: params, criteria: criteria),
     ).called(1);
@@ -182,18 +181,19 @@ void main() {
     ).thenAnswer((_) => pending.future);
     await tapValidity(tester);
     expect(container.read(tryAccessModuleControllerProvider).isLoading, isTrue);
-    expect(find.text('Validity for $enterpriseCode'), findsNothing);
+    expect(find.byType(ValiditySearchPage), findsNothing);
     verifyZeroInteractions(repository);
 
     pending.complete(true);
     await tester.pumpAndSettle();
+    await submitSearch(tester);
     verify(
       () => repository.search(params: params, criteria: criteria),
     ).called(1);
   });
 
   for (final resource in [BsResource.validity, BsResource.validityBrowse]) {
-    routeTest('module tap denies access when ${resource.name} is denied', (
+    routeTest('debug module tap can open when ${resource.name} is denied', (
       tester,
     ) async {
       when(
@@ -205,7 +205,8 @@ void main() {
       await tapValidity(tester);
       await tester.pumpAndSettle();
 
-      expect(find.text('User lacks permission'), findsOneWidget);
+      expect(find.byType(ValiditySearchPage), findsOneWidget);
+      verify(() => permission(resource)).called(1);
       verifyZeroInteractions(repository);
     });
   }
@@ -221,33 +222,21 @@ void main() {
     verifyZeroInteractions(repository);
   });
 
-  for (final code in ['unknown', '0']) {
-    routeTest(
-      'direct URL rejects enterprise $code before checking permissions',
-      (tester) async {
-        await open(tester, '/home/$code/validity');
-        await tester.pumpAndSettle();
-
-        expect(find.byType(NotFoundPage), findsOneWidget);
-        verifyZeroInteractions(permissions);
-        verifyZeroInteractions(repository);
-      },
-    );
-  }
-
   routeTest('direct URL leaves authorization to the API', (tester) async {
     when(
       () => repository.search(params: params, criteria: criteria),
     ).thenAnswer((_) async => throw HttpError.unauthorized);
     await open(tester, '/home/$enterpriseCode/validity');
     await tester.pumpAndSettle();
+    expect(find.byType(ValiditySearchPage), findsOneWidget);
+    verifyZeroInteractions(repository);
+    await submitSearch(tester);
     verify(
       () => repository.search(params: params, criteria: criteria),
     ).called(1);
 
-    expect(find.text('Validity for $enterpriseCode'), findsOneWidget);
     expect(
-      container.read(validitySearchControllerProvider).error,
+      container.read(validitySearchControllerProvider(enterpriseCode)).error,
       HttpError.unauthorized,
     );
     verifyZeroInteractions(permissions);

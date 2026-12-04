@@ -1,5 +1,5 @@
+import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/constants/constants.dart';
-import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/material.dart';
 
 class MessageBadge extends StatelessWidget {
@@ -20,14 +20,13 @@ class MessageBadge extends StatelessWidget {
           color: Colors.red,
           padding: const EdgeInsets.symmetric(
             vertical: Sizes.p4,
-            horizontal: Sizes.p16,
+            horizontal: Sizes.p8,
           ),
-          child: Text(
+          child: BaseText.caption(
             message,
-            style: context.theme.textTheme.titleSmall?.copyWith(
-              color: Colors.white,
-              fontStyle: FontStyle.italic,
-            ),
+            color: Colors.white,
+            fontStyle: FontStyle.italic,
+            fontWeight: .bold,
           ),
         ),
       ),

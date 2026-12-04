@@ -2,22 +2,23 @@ import 'package:celta_inventario/core/domain/entities/entities.dart';
 
 enum HomeModuleGroup {
   stock([
-    Modules.adjustStock,
-    Modules.inventory,
-    Modules.stockReplacement,
-    Modules.transferBetweenStocks,
+    .adjustStock,
+    .inventory,
+    .stockReplacement,
+    .transferBetweenStocks,
+    .validity,
   ]),
-  adjustments([Modules.adjustCost, Modules.adjustPrice, Modules.printLabel]),
-  orders([Modules.buyRequest, Modules.transferRequest, Modules.saleRequest]),
-  purchases([Modules.buyMovement, Modules.buyQuotation]),
+  adjustments([.adjustCost, .adjustPrice, .printLabel]),
+  orders([.buyRequest, .transferRequest, .saleRequest]),
+  purchases([.buyMovement, .buyQuotation]),
   operations([
-    Modules.processAuthorization,
-    Modules.expeditionConference,
-    Modules.receipt,
-    Modules.customerRegister,
-    Modules.synchronizer,
+    .processAuthorization,
+    .expeditionConference,
+    .receipt,
+    .customerRegister,
+    .synchronizer,
   ]),
-  inquiries([Modules.searchProducts, Modules.competingPrices, Modules.reports]);
+  inquiries([.searchProducts, .competingPrices, .reports]);
 
   const HomeModuleGroup(this.modules);
 

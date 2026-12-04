@@ -1907,6 +1907,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get deleteAll => 'eliminar todo';
 
   @override
+  String get deleteAllProductRecords =>
+      'Eliminar todos los registros del producto';
+
+  @override
   String get deleteSelected => 'Eliminar seleccionado';
 
   @override

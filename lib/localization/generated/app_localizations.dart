@@ -3612,6 +3612,12 @@ abstract class AppLocalizations {
   /// **'Excluir todos'**
   String get deleteAll;
 
+  /// No description provided for @deleteAllProductRecords.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir todos os registros do produto'**
+  String get deleteAllProductRecords;
+
   /// No description provided for @deleteSelected.
   ///
   /// In pt, this message translates to:

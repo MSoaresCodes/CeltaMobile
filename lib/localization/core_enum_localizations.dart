@@ -29,22 +29,25 @@ extension CoreEnumLocalizations on AppLocalizations {
   };
 
   String resourceName(BsResource value) => switch (value) {
-    BsResource.adjustStock => coreBsResourceAdjustStock,
-    BsResource.adjustSalePrice => coreBsResourceAdjustSalePrice,
-    BsResource.changeSaleRequestPrices => coreBsResourceChangeSaleRequestPrices,
-    BsResource.buyQuotation => coreBsResourceBuyQuotation,
-    BsResource.buyRequest => coreBsResourceBuyRequest,
-    BsResource.transferRequest => coreBsResourceTransferRequest,
-    BsResource.saleRequest => coreBsResourceSaleRequest,
-    BsResource.saleRequestChangeTPrice => coreBsResourceSaleRequestChangeTPrice,
-    BsResource.priceConference => coreBsResourcePriceConference,
-    BsResource.researchOfPrice => coreBsResourceResearchOfPrice,
-    BsResource.synchronizer => coreBsResourceSynchronizer,
-    BsResource.synchronizerDelete => coreBsResourceSynchronizerDelete,
-    BsResource.goodsReceiving => coreBsResourceGoodsReceiving,
-    BsResource.processAuthorizationRules =>
-      coreBsResourceProcessAuthorizationRules,
-    BsResource.validity || BsResource.validityBrowse => expiration,
+    .adjustStock => coreBsResourceAdjustStock,
+    .adjustSalePrice => coreBsResourceAdjustSalePrice,
+    .changeSaleRequestPrices => coreBsResourceChangeSaleRequestPrices,
+    .buyQuotation => coreBsResourceBuyQuotation,
+    .buyRequest => coreBsResourceBuyRequest,
+    .transferRequest => coreBsResourceTransferRequest,
+    .saleRequest => coreBsResourceSaleRequest,
+    .saleRequestChangeTPrice => coreBsResourceSaleRequestChangeTPrice,
+    .priceConference => coreBsResourcePriceConference,
+    .researchOfPrice => coreBsResourceResearchOfPrice,
+    .synchronizer => coreBsResourceSynchronizer,
+    .synchronizerDelete => coreBsResourceSynchronizerDelete,
+    .goodsReceiving => coreBsResourceGoodsReceiving,
+    .processAuthorizationRules => coreBsResourceProcessAuthorizationRules,
+    .validity ||
+    .validityBrowse ||
+    .validityDelete ||
+    .validityInsert ||
+    .validityUpdate => expiration,
   };
 
   String priceTypeName(PracticedPriceType value) => switch (value) {

@@ -16,7 +16,10 @@ enum BsResource {
   goodsReceiving(1143, "Recebimento de mercadorias"),
   processAuthorizationRules(971, "Regras para autorização de processos"),
   validity(1353, "Controle de validade"),
-  validityBrowse(1354, "Consulta do controle de validade");
+  validityBrowse(1354, "Consulta do controle de validade"),
+  validityInsert(1355, "Inserir do controle de validade"),
+  validityUpdate(1357, "Alterar controle de validade"),
+  validityDelete(1358, "Excluir controle de validade");
 
   final int code;
   final String name;

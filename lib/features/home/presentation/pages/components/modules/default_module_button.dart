@@ -27,8 +27,6 @@ class DefaultModuleButton extends HookConsumerWidget {
     this.passEnterpriseToNextRoute = true,
   });
 
-  DateTime get _now => DateTime.now();
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final internalLoading = useState(false);
@@ -144,14 +142,8 @@ class DefaultModuleButton extends HookConsumerWidget {
                 ),
                 if ((module == Modules.productsRegister))
                   MessageBadge(message: context.l10n.suspended),
-                if (module == Modules.processAuthorization &&
-                    _now.isBefore(DateTime(2026, 8, 13)))
-                  MessageBadge(message: context.l10n.newAction),
-                if (module == Modules.printLabel &&
-                    _now.isBefore(DateTime(2026, 10, 09)))
-                  MessageBadge(message: context.l10n.newAction),
-                if (module == Modules.buyMovement &&
-                    _now.isBefore(DateTime(2026, 9)))
+                if (module == Modules.validity &&
+                    ButtonsByModuleItems.pinValidity)
                   MessageBadge(message: context.l10n.newAction),
               ],
             ),

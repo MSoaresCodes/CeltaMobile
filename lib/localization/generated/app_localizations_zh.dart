@@ -1836,6 +1836,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deleteAll => '全部删除';
 
   @override
+  String get deleteAllProductRecords => '删除该商品的所有记录';
+
+  @override
   String get deleteSelected => '删除所选内容';
 
   @override

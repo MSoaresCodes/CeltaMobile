@@ -583,6 +583,7 @@
   "rereadAll": "重读全部",
   "rereadSelected": "重读所选内容",
   "deleteAll": "全部删除",
+  "deleteAllProductRecords": "删除该商品的所有记录",
   "deleteSelected": "删除所选内容",
   "ignoreAll": "全部忽略",
   "ignoreSelected": "忽略选定的",

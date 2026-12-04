@@ -585,6 +585,7 @@
   "rereadAll": "Reread all",
   "rereadSelected": "Reread selected",
   "deleteAll": "Delete all",
+  "deleteAllProductRecords": "Delete all product records",
   "deleteSelected": "Delete selected",
   "ignoreAll": "Ignore all",
   "ignoreSelected": "Ignore selected",

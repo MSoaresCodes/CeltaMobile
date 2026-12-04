@@ -1900,6 +1900,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get deleteAll => 'Excluir todos';
 
   @override
+  String get deleteAllProductRecords => 'Excluir todos os registros do produto';
+
+  @override
   String get deleteSelected => 'Excluir selecionados';
 
   @override

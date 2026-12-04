@@ -745,6 +745,7 @@
   "rereadAll": "Reler todos",
   "rereadSelected": "Reler selecionados",
   "deleteAll": "Excluir todos",
+  "deleteAllProductRecords": "Excluir todos os registros do produto",
   "deleteSelected": "Excluir selecionados",
   "ignoreAll": "Ignorar todos",
   "ignoreSelected": "Ignorar selecionados",

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 class ButtonsByModuleItems {
   ButtonsByModuleItems._();
+  static final pinValidity = DateTime.now().isBefore(DateTime(2027, 2));
 
   static const Map<Modules, DefaultModuleButton> buttonByModule = {
     Modules.adjustCost: DefaultModuleButton(
@@ -170,6 +171,14 @@ class ButtonsByModuleItems {
       platformIcon: PlatformIcon(
         materialIcon: Icons.print_outlined,
         cupertinoIcon: CupertinoIcons.printer,
+      ),
+    ),
+    Modules.validity: DefaultModuleButton(
+      route: Routes.validity,
+      module: Modules.validity,
+      platformIcon: PlatformIcon(
+        materialIcon: Icons.hourglass_bottom,
+        cupertinoIcon: CupertinoIcons.hourglass,
       ),
     ),
   };
