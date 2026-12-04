@@ -22,7 +22,7 @@ void main() {
   final otherEnterprise = ValidityEntityFactory.makeSearch([
     8,
   ], enterpriseCode: 91);
-  final provider = validitySearchControllerProvider;
+  final provider = validitySearchControllerProvider(criteria.enterpriseCode);
   late _RepositoryMock repository;
   late ProviderContainer container;
 
@@ -119,8 +119,14 @@ void main() {
     expect(container.read(provider).requireValue, filtered);
 
     controller.search(otherEnterprise);
-    expect(container.read(provider).value, isEmpty);
-    expect(await container.read(provider.future), other);
+    expect(await container.read(provider.future), filtered);
+    final otherProvider = validitySearchControllerProvider(
+      otherEnterprise.enterpriseCode,
+    );
+    container.listen(otherProvider, (_, _) {});
+    container.read(otherProvider.notifier).search(otherEnterprise);
+    expect(await container.read(otherProvider.future), other);
+    expect(container.read(provider).requireValue, filtered);
     expect(container.read(provider.notifier), same(controller));
   });
 }

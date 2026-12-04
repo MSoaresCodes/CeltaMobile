@@ -21,7 +21,7 @@ void main() {
   final deletion = ValidityEntityFactory.makeDeletion();
   final criteria = ValidityEntityFactory.makeSearch([8]);
   final actions = validityActionsControllerProvider(criteria.enterpriseCode);
-  final search = validitySearchControllerProvider;
+  final search = validitySearchControllerProvider(criteria.enterpriseCode);
   final records = [ValidityEntityFactory.makeRecord()];
   late _RepositoryMock repository;
   late ProviderContainer container;

@@ -62,7 +62,7 @@ class ValidityActionsController extends _$ValidityActionsController {
 
       if (!ref.mounted) return;
       if (result.hasValue) {
-        ref.invalidate(validitySearchControllerProvider);
+        ref.invalidate(validitySearchControllerProvider(enterpriseCode));
       }
       state = result;
     } finally {

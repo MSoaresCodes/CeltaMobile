@@ -9,8 +9,10 @@ part 'validity_search_controller.g.dart';
 class ValiditySearchController extends _$ValiditySearchController {
   BSFValiditySearchCriteriaEntity? _criteria;
 
+  bool get hasSearched => _criteria != null;
+
   @override
-  FutureOr<List<BSFValidityRecordEntity>> build() async {
+  FutureOr<List<BSFValidityRecordEntity>> build(int enterpriseCode) async {
     final criteria = _criteria;
     if (criteria == null) return const [];
 
@@ -22,15 +24,13 @@ class ValiditySearchController extends _$ValiditySearchController {
   }
 
   void search(BSFValiditySearchCriteriaEntity criteria) {
-    if (criteria.initialValidityDate == null ||
+    if (criteria.enterpriseCode != enterpriseCode ||
+        criteria.initialValidityDate == null ||
         criteria.finalValidityDate == null) {
       return;
     }
 
-    final enterpriseChanged =
-        _criteria?.enterpriseCode != criteria.enterpriseCode;
     _criteria = criteria;
-    if (enterpriseChanged) state = const AsyncData([]);
     ref.invalidateSelf();
   }
 }
