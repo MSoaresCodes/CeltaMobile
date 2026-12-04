@@ -1,9 +1,9 @@
-import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
+﻿import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/constants/constants.dart';
 import 'package:celta_inventario/core/presentation/controllers/resource/resource.dart';
 import 'package:celta_inventario/features/validity/domain/entities/entities.dart';
 import 'package:celta_inventario/features/validity/presentation/controllers/controllers.dart';
-import 'package:celta_inventario/utils/extensions/extensions.dart';
+import 'package:celta_inventario/utils/utils.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -71,7 +71,7 @@ class ValidityProducts extends ConsumerWidget {
                     productIndex++
                   ) ...[
                     _RecordRows(
-                      key: ValueKey(productIndex),
+                      key: ValueKey(productRecords[productIndex].code),
                       item: productRecords[productIndex],
                       index: productIndex,
                       totalItemsLength: productRecords.length,

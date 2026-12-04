@@ -1,7 +1,9 @@
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/constants/constants.dart';
+import 'package:celta_inventario/core/presentation/controllers/resource/resource.dart';
+import 'package:celta_inventario/features/validity/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/validity/presentation/pages/components/components.dart';
-import 'package:celta_inventario/utils/extensions/extensions.dart';
+import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -11,6 +13,21 @@ class ValiditySearchPage extends ConsumerWidget {
   final int enterpriseCode;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    //! update and delete buttons are shown only when the user has permission for this
+    //! So, we load the permission as soon as possible
+    ref.read(
+      canAccessResourceStateControllerProvider(.generic, .validityUpdate),
+    );
+    ref.read(
+      canAccessResourceStateControllerProvider(.generic, .validityDelete),
+    );
+
+    final actionsProvider = validityActionsControllerProvider(enterpriseCode);
+    ref.listen(actionsProvider, (_, next) {
+      next.showAlertDialogOnError(context);
+    });
+    ref.observeLoading([actionsProvider]);
+
     return BaseScaffold(
       isScrollable: false,
       appBar: BaseAppBar(

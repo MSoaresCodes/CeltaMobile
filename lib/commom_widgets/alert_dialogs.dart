@@ -1,5 +1,5 @@
-import 'package:celta_inventario/utils/utils.dart';
 import 'package:celta_inventario/exceptions/exceptions.dart';
+import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +17,7 @@ Future<bool?> showAlertDialog({
   Widget? contentWidget,
   String? cancelActionText,
   String? defaultActionText,
+  bool isDestructiveAction = false,
   List<Widget>? actions,
   VoidCallback? onLongpressTitle,
 }) {
@@ -60,6 +61,7 @@ Future<bool?> showAlertDialog({
                       onPressed: () => Navigator.of(context).pop(false),
                     ),
                   CupertinoDialogAction(
+                    isDestructiveAction: isDestructiveAction,
                     child: Text(defaultActionText ?? context.l10n.ok),
                     onPressed: () {
                       Navigator.of(context).pop(true);
@@ -73,6 +75,9 @@ Future<bool?> showAlertDialog({
                       onPressed: () => Navigator.of(context).pop(false),
                     ),
                   TextButton(
+                    style: isDestructiveAction
+                        ? TextButton.styleFrom(foregroundColor: Colors.red)
+                        : null,
                     child: Text(defaultActionText ?? context.l10n.ok),
                     onPressed: () {
                       Navigator.of(context).pop(true);
