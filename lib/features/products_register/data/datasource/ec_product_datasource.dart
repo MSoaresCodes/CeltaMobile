@@ -1,7 +1,7 @@
-import 'package:celta_inventario/exceptions/exceptions.dart';
-import 'package:celta_inventario/core/domain/errors/errors.dart';
 import 'package:celta_inventario/core/domain/contracts/contracts.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
+import 'package:celta_inventario/core/domain/errors/errors.dart';
+import 'package:celta_inventario/exceptions/exceptions.dart';
 import 'package:celta_inventario/features/products_register/data/models/models.dart';
 
 import 'datasource.dart';

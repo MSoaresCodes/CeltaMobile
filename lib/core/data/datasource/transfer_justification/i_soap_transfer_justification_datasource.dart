@@ -1,5 +1,5 @@
-import 'package:celta_inventario/core/domain/entities/transfer_justification/transfer_justification.dart';
 import 'package:celta_inventario/core/data/models/models.dart';
+import 'package:celta_inventario/core/domain/entities/transfer_justification/transfer_justification.dart';
 
 abstract class ISoapTransferJustificationDatasource {
   Future<List<TransferJustificationModel>> load({

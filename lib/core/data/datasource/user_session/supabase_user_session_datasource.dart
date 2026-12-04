@@ -1,7 +1,6 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
-
-import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/data/datasource/user_session/user_session.dart';
+import 'package:celta_inventario/core/domain/entities/entities.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SupabaseUserSessionDatasource implements ISupabaseUserSessionDatasource {
   final SupabaseClient _supabase;

@@ -1,7 +1,6 @@
-import 'package:equatable/equatable.dart';
-
 import 'package:celta_inventario/core/data/models/models.dart';
 import 'package:celta_inventario/features/buy_request/domain/entities/entities.dart';
+import 'package:equatable/equatable.dart';
 
 class BuyRequestProductItemModel extends Equatable {
   final ProductModel product;

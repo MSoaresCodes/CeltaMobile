@@ -1,6 +1,5 @@
-import 'package:equatable/equatable.dart';
-
 import 'package:celta_inventario/features/adjust_sale_price/domain/entities/entities.dart';
+import 'package:equatable/equatable.dart';
 
 class PriceScheduleModel extends Equatable {
   final int Code;

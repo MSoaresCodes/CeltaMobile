@@ -1,7 +1,7 @@
 import 'package:celta_inventario/features/print_label_layout/domain/entities/entities.dart';
 import 'package:celta_inventario/features/print_label_layout/domain/validators/validators.dart';
-import 'package:celta_inventario/localization/generated/generated.dart';
 import 'package:celta_inventario/features/print_label_layout/presentation/models/models.dart';
+import 'package:celta_inventario/localization/generated/generated.dart';
 
 extension PrintLabelLayoutLocalizations on AppLocalizations {
   String reportValidationMessage(PrintLabelReportValidationFailure failure) =>

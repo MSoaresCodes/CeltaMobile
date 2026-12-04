@@ -1,6 +1,5 @@
-import 'package:equatable/equatable.dart';
-
 import 'package:celta_inventario/features/enterprise_manager/domain/entities/entities.dart';
+import 'package:equatable/equatable.dart';
 
 class SubEnterprisePermissionEntity extends Equatable {
   final int id;

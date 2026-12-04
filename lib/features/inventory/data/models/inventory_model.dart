@@ -1,7 +1,6 @@
-import 'package:equatable/equatable.dart';
-
-import 'package:celta_inventario/features/inventory/domain/entities/entities.dart';
 import 'package:celta_inventario/features/inventory/data/models/models.dart';
+import 'package:celta_inventario/features/inventory/domain/entities/entities.dart';
+import 'package:equatable/equatable.dart';
 
 class InventoryModel extends Equatable {
   final List<FrozenProcessModel> frozenProcesses;

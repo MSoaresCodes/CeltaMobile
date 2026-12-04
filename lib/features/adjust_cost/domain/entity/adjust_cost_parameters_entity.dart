@@ -1,6 +1,5 @@
-import 'package:equatable/equatable.dart';
-
 import 'package:celta_inventario/features/adjust_cost/domain/entity/entity.dart';
+import 'package:equatable/equatable.dart';
 
 class AdjustCostParametersEntity extends Equatable {
   final int ProductCode;

@@ -1,8 +1,7 @@
-import 'package:go_router/go_router.dart';
-
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/features/adjust_sale_price/presentation/pages/pages.dart';
 import 'package:celta_inventario/routing/routing.dart';
+import 'package:go_router/go_router.dart';
 
 RouteBase adjustSalePrice() => GoRoute(
   path: ':plu/adjust-sale-price',

@@ -1,6 +1,5 @@
-import 'package:equatable/equatable.dart';
-
 import 'package:celta_inventario/core/domain/entities/customer/soap/soap.dart';
+import 'package:equatable/equatable.dart';
 
 class CustomerCovenantEntity extends Equatable {
   final CovenantInfoEntity? covenant;

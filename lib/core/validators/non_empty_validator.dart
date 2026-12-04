@@ -1,5 +1,5 @@
-import 'package:celta_inventario/localization/localization.dart';
 import 'package:celta_inventario/core/validators/validators.dart';
+import 'package:celta_inventario/localization/localization.dart';
 
 class NonEmptyValidator implements StringValidator {
   const NonEmptyValidator({String? errorMessage, this.translations})

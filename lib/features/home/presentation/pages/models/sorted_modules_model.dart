@@ -1,7 +1,6 @@
+import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
-
-import 'package:celta_inventario/core/domain/entities/entities.dart';
 
 @immutable
 class SortedModulesData {

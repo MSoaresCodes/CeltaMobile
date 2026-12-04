@@ -1,10 +1,9 @@
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-
 import 'package:celta_inventario/core/data/datasource/enterprise/enterprise.dart';
-import 'package:celta_inventario/core/domain/repositories/enterprise/enterprise.dart';
 import 'package:celta_inventario/core/data/repositories/enterprise/enterprise.dart';
+import 'package:celta_inventario/core/domain/repositories/enterprise/enterprise.dart';
 import 'package:celta_inventario/core/providers/soap/soap.dart';
 import 'package:celta_inventario/core/providers/supabase/supabase.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'enterprise.g.dart';
 

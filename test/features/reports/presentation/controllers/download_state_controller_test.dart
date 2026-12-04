@@ -9,11 +9,11 @@ import 'package:celta_inventario/features/reports/domain/entities/entities.dart'
 import 'package:celta_inventario/features/reports/domain/repository/repository.dart';
 import 'package:celta_inventario/features/reports/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/reports/providers.dart';
+import 'package:faker/faker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:faker/faker.dart';
 
 import '../../../../mocks/mocks.dart';
 

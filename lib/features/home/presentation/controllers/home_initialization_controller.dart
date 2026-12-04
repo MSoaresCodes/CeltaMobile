@@ -1,9 +1,9 @@
-import 'package:celta_inventario/exceptions/exceptions.dart';
 import 'package:celta_inventario/core/domain/errors/errors.dart';
 import 'package:celta_inventario/core/presentation/controllers/bs_version/bs_version.dart';
 import 'package:celta_inventario/core/presentation/controllers/enterprises/enterprises.dart';
 import 'package:celta_inventario/core/presentation/controllers/resource/resource.dart';
 import 'package:celta_inventario/core/presentation/controllers/user_session/user_session.dart';
+import 'package:celta_inventario/exceptions/exceptions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'home_initialization_controller.g.dart';

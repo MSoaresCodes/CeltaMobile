@@ -1,6 +1,5 @@
-import 'package:equatable/equatable.dart';
-
 import 'package:celta_inventario/core/domain/entities/entities.dart';
+import 'package:equatable/equatable.dart';
 
 class SelectedProductUIStateEntity extends Equatable {
   final TransferJustificationEntity? selectedJustification;

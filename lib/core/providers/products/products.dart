@@ -1,10 +1,9 @@
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-
 import 'package:celta_inventario/core/data/datasource/products/products.dart';
-import 'package:celta_inventario/core/domain/repositories/products/products.dart';
 import 'package:celta_inventario/core/data/repositories/products/products.dart';
+import 'package:celta_inventario/core/domain/repositories/products/products.dart';
 import 'package:celta_inventario/core/providers/http/http.dart';
 import 'package:celta_inventario/core/providers/soap/soap.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'products.g.dart';
 

@@ -1,11 +1,10 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:celta_inventario/features/print_label_layout/data/services/services.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as image;
-
-import 'package:celta_inventario/features/print_label_layout/data/services/services.dart';
 
 void main() {
   late Directory temporaryDirectory;

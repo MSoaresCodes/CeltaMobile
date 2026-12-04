@@ -1,6 +1,6 @@
+import 'package:celta_inventario/features/print_label_layout/domain/entities/entities.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:celta_inventario/features/print_label_layout/domain/entities/entities.dart';
 import '../../../../mocks/mocks.dart';
 
 void main() {

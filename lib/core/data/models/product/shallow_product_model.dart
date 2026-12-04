@@ -1,8 +1,7 @@
-import 'package:equatable/equatable.dart';
-
-import 'package:celta_inventario/utils/utils.dart';
-import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/data/models/models.dart';
+import 'package:celta_inventario/core/domain/entities/entities.dart';
+import 'package:celta_inventario/utils/utils.dart';
+import 'package:equatable/equatable.dart';
 
 class ShallowProductModel extends Equatable implements ProductModelType {
   final String Name;

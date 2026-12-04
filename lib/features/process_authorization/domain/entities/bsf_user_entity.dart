@@ -1,6 +1,6 @@
 // lib/features/process_authorization/domain/entities/bsf_user_entity.dart
-import 'package:equatable/equatable.dart';
 import 'package:celta_inventario/features/process_authorization/domain/entities/entities.dart';
+import 'package:equatable/equatable.dart';
 
 class BSFUserEntity extends Equatable {
   final int? code;

@@ -1,7 +1,6 @@
-import 'package:go_router/go_router.dart';
-
 import 'package:celta_inventario/features/inventory/presentation/pages/pages.dart';
 import 'package:celta_inventario/routing/routing.dart';
+import 'package:go_router/go_router.dart';
 
 RouteBase inventoryFrozenProcessesRoute(List<RouteBase> routes) => GoRoute(
   path: ':enterpriseCode/inventory-frozen-processes',

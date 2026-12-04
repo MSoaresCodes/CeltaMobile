@@ -1,8 +1,6 @@
-import 'package:celta_inventario/core/domain/entities/supplier/search_supplier_type.dart';
-
-import 'package:celta_inventario/core/domain/entities/supplier/supplier_entity.dart';
-
 import 'package:celta_inventario/core/data/datasource/supplier/supplier.dart';
+import 'package:celta_inventario/core/domain/entities/supplier/search_supplier_type.dart';
+import 'package:celta_inventario/core/domain/entities/supplier/supplier_entity.dart';
 import 'package:celta_inventario/core/domain/repositories/supplier/supplier.dart';
 
 class SoapLoadSupplierRepositoryImpl implements ISoapLoadSupplierRepository {

@@ -1,6 +1,5 @@
-import 'package:equatable/equatable.dart';
-
 import 'package:celta_inventario/core/domain/entities/entities.dart';
+import 'package:equatable/equatable.dart';
 
 class StockTypeModel extends Equatable {
   final int? CodigoInterno_TipoEstoque; /* : 1, */

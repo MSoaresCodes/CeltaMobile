@@ -1,9 +1,8 @@
-import 'package:equatable/equatable.dart';
-
 import 'package:celta_inventario/core/domain/entities/financial/payment_condition/payment_condition_entity.dart';
 import 'package:celta_inventario/core/domain/entities/financial/payment_condition/payment_condition_fill_type.dart';
 import 'package:celta_inventario/core/domain/entities/financial/payment_condition/payment_condition_use_type.dart';
 import 'package:celta_inventario/core/domain/entities/financial/payment_condition/utilization_parameters_entity.dart';
+import 'package:equatable/equatable.dart';
 
 class BSFPaymentConditionEntity extends Equatable {
   final bool isShielded;

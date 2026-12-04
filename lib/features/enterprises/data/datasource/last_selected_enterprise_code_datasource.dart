@@ -1,6 +1,5 @@
-import 'package:hive/hive.dart';
-
 import 'package:celta_inventario/features/enterprises/data/datasource/datasource.dart';
+import 'package:hive/hive.dart';
 
 class LastSelectedEnterpriseCodeDatasource
     implements ILastSelectedEnterpriseCodeDatasource {

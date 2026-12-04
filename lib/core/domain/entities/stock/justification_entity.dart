@@ -1,6 +1,5 @@
-import 'package:equatable/equatable.dart';
-
 import 'package:celta_inventario/core/domain/entities/stock/stock.dart';
+import 'package:equatable/equatable.dart';
 
 class GetJustificationsEntity extends Equatable {
   final int CodigoInterno_JustMov; /*  37, */

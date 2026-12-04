@@ -1,9 +1,8 @@
 import 'package:celta_inventario/core/domain/errors/errors.dart';
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-
 import 'package:celta_inventario/exceptions/exceptions.dart';
 import 'package:celta_inventario/features/expedition_conference/domain/entities/entities.dart';
 import 'package:celta_inventario/features/expedition_conference/presentation/controllers/controllers.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'scan_product_controller.g.dart';
 

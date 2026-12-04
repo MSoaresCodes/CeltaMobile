@@ -1,6 +1,6 @@
-import 'package:celta_inventario/core/domain/contracts/contracts.dart';
-import 'package:celta_inventario/core/data/models/models.dart';
 import 'package:celta_inventario/core/data/datasource/stock/stock.dart';
+import 'package:celta_inventario/core/data/models/models.dart';
+import 'package:celta_inventario/core/domain/contracts/contracts.dart';
 
 class SoapAdjustStockDatasource implements ISoapAdjustStockDatasource {
   final SoapRequest soapRequest;

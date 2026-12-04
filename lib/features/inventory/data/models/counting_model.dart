@@ -1,6 +1,5 @@
-import 'package:equatable/equatable.dart';
-
 import 'package:celta_inventario/features/inventory/domain/entities/entities.dart';
+import 'package:equatable/equatable.dart';
 
 class CountingModel extends Equatable {
   final int CodigoInternoInvCont;

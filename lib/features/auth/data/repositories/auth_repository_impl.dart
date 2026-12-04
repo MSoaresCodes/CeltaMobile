@@ -1,13 +1,12 @@
-import 'package:celta_inventario/features/auth/domain/repositories/repositories.dart';
-
 import 'package:celta_inventario/core/data/datasource/enterprise/enterprise.dart';
 import 'package:celta_inventario/core/data/datasource/login/login.dart';
 import 'package:celta_inventario/core/data/datasource/user_session/user_session.dart';
 import 'package:celta_inventario/core/data/models/models.dart';
+import 'package:celta_inventario/core/domain/errors/errors.dart';
 import 'package:celta_inventario/core/domain/repositories/enterprise/enterprise.dart';
 import 'package:celta_inventario/exceptions/exceptions.dart';
-import 'package:celta_inventario/core/domain/errors/errors.dart';
 import 'package:celta_inventario/features/auth/data/models/models.dart';
+import 'package:celta_inventario/features/auth/domain/repositories/repositories.dart';
 
 class AuthRepositoryImpl implements IAuthRepository {
   final ISoapLoginDatasource soapLoginDatasource;

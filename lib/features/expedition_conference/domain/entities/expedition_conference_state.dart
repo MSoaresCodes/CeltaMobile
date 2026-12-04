@@ -1,6 +1,5 @@
-import 'package:equatable/equatable.dart';
-
 import 'package:celta_inventario/features/expedition_conference/domain/entities/expedition_product_entity.dart';
+import 'package:equatable/equatable.dart';
 
 typedef ProductPackingCodeID = int;
 typedef QuantityID = double;

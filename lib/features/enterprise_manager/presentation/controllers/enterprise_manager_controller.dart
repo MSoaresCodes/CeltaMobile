@@ -1,7 +1,6 @@
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-
 import 'package:celta_inventario/features/enterprise_manager/domain/entities/entities.dart';
 import 'package:celta_inventario/features/enterprise_manager/providers.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'enterprise_manager_controller.g.dart';
 

@@ -1,7 +1,6 @@
-import 'package:go_router/go_router.dart';
-
 import 'package:celta_inventario/features/sale_request/presentation/pages/pages.dart';
 import 'package:celta_inventario/routing/routing.dart';
+import 'package:go_router/go_router.dart';
 
 RouteBase saleRequestDetailsRoute(List<RouteBase> routes) => GoRoute(
   path: ':saleRequestId/:customerCode/sale-request-details',

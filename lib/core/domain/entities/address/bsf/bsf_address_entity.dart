@@ -1,6 +1,5 @@
-import 'package:equatable/equatable.dart';
-
 import 'package:celta_inventario/core/domain/entities/address/bsf/bsf.dart';
+import 'package:equatable/equatable.dart';
 
 class BSFAddressEntity extends Equatable {
   final int? code;

@@ -1,11 +1,10 @@
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-
 import 'package:celta_inventario/core/data/datasource/login/login.dart';
 import 'package:celta_inventario/core/providers/enterprise/enterprise.dart';
 import 'package:celta_inventario/core/providers/soap/soap.dart';
 import 'package:celta_inventario/core/providers/user_session/user_session.dart';
-import 'package:celta_inventario/features/auth/domain/repositories/repositories.dart';
 import 'package:celta_inventario/features/auth/data/repositories/repositories.dart';
+import 'package:celta_inventario/features/auth/domain/repositories/repositories.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'providers.g.dart';
 

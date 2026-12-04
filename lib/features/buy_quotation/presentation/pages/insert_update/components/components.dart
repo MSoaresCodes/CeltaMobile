@@ -1,4 +1,3 @@
-export 'products/products.dart';
 export './buyers_dropdown.dart';
 export './code.dart';
 export './creation_date.dart';
@@ -9,3 +8,4 @@ export './observation_field.dart';
 export './save_icon_button.dart';
 export './search_product_field.dart';
 export './select_products_modal.dart';
+export 'products/products.dart';

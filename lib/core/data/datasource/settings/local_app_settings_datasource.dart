@@ -1,9 +1,8 @@
-import 'package:hive/hive.dart';
-
+import 'package:celta_inventario/core/data/datasource/settings/settings.dart';
+import 'package:celta_inventario/core/data/models/models.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/infraestructure/infrastructure.dart';
-import 'package:celta_inventario/core/data/models/models.dart';
-import 'package:celta_inventario/core/data/datasource/settings/settings.dart';
+import 'package:hive/hive.dart';
 
 class LocalAppSettingsDatasource implements IAppSettingsDatasource {
   final Box box;

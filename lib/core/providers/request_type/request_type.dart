@@ -1,10 +1,9 @@
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-
 import 'package:celta_inventario/core/data/datasource/request_type/request_type.dart';
-import 'package:celta_inventario/core/domain/repositories/request_type/request_type.dart';
 import 'package:celta_inventario/core/data/repositories/request_type/request_type.dart';
+import 'package:celta_inventario/core/domain/repositories/request_type/request_type.dart';
 import 'package:celta_inventario/core/providers/http/http.dart';
 import 'package:celta_inventario/core/providers/soap/soap.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'request_type.g.dart';
 

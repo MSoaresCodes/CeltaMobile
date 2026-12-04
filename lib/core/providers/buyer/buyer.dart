@@ -1,9 +1,8 @@
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-
 import 'package:celta_inventario/core/data/datasource/buyer/buyer.dart';
-import 'package:celta_inventario/core/domain/repositories/buyer/buyer.dart';
 import 'package:celta_inventario/core/data/repositories/buyer/buyer.dart';
+import 'package:celta_inventario/core/domain/repositories/buyer/buyer.dart';
 import 'package:celta_inventario/core/providers/soap/soap.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'buyer.g.dart';
 

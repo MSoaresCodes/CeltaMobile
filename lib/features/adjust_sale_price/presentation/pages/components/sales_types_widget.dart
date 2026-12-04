@@ -1,8 +1,8 @@
-import 'package:celta_inventario/features/adjust_sale_price/presentation/localization/localization.dart';
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/constants/constants.dart';
 import 'package:celta_inventario/features/adjust_sale_price/domain/entities/entities.dart';
 import 'package:celta_inventario/features/adjust_sale_price/presentation/controllers/controllers.dart';
+import 'package:celta_inventario/features/adjust_sale_price/presentation/localization/localization.dart';
 import 'package:celta_inventario/features/adjust_sale_price/presentation/pages/components/components.dart';
 import 'package:celta_inventario/features/enterprises/presentation/controllers/selected_enterprise_state_controller.dart';
 import 'package:celta_inventario/utils/utils.dart';

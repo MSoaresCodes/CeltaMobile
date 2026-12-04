@@ -1,5 +1,6 @@
-import 'package:celta_inventario/utils/utils.dart';
 import 'dart:ui';
+
+import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/material.dart';
 
 /// PERFORMANCE: This manager uses the Overlay API to create an accessory bar

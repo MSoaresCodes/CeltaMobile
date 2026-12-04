@@ -1,4 +1,3 @@
-import 'package:celta_inventario/utils/utils.dart';
 import 'dart:io';
 
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
@@ -8,6 +7,7 @@ import 'package:celta_inventario/features/print_label_layout/presentation/models
 import 'package:celta_inventario/features/print_label_layout/presentation/pages/details/components/components.dart';
 import 'package:celta_inventario/features/print_label_layout/presentation/pages/problem_report/components/components.dart';
 import 'package:celta_inventario/features/print_label_layout/presentation/services/services.dart';
+import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';

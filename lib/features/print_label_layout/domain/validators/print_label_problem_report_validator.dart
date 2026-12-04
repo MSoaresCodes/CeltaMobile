@@ -1,5 +1,5 @@
-import 'package:celta_inventario/features/print_label_layout/domain/validators/print_label_report_validation_failure.dart';
 import 'package:celta_inventario/features/print_label_layout/domain/entities/entities.dart';
+import 'package:celta_inventario/features/print_label_layout/domain/validators/print_label_report_validation_failure.dart';
 
 abstract final class PrintLabelProblemReportValidator {
   static const int schemaVersion = 1;

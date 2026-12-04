@@ -1,6 +1,5 @@
-import 'package:equatable/equatable.dart';
-
 import 'package:celta_inventario/features/buy_quotation/domain/entities/entities.dart';
+import 'package:equatable/equatable.dart';
 
 class BuyQuotationEnterpriseInfoModel extends Equatable {
   final String? PersonalizedCode;

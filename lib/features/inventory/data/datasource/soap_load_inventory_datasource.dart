@@ -1,7 +1,6 @@
-import 'package:celta_inventario/features/inventory/data/models/inventory_model.dart';
-
 import 'package:celta_inventario/core/domain/contracts/contracts.dart';
 import 'package:celta_inventario/features/inventory/data/datasource/datasource.dart';
+import 'package:celta_inventario/features/inventory/data/models/inventory_model.dart';
 
 class SoapLoadInventoryDatasource implements ISoapLoadInventoryDatasource {
   final SoapRequest soapRequest;

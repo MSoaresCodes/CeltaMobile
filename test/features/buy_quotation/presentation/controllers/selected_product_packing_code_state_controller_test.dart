@@ -1,7 +1,7 @@
 import 'package:celta_inventario/features/buy_quotation/presentation/controllers/controller.dart';
+import 'package:faker/faker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:faker/faker.dart';
 
 void main() {
   late ProviderContainer container;

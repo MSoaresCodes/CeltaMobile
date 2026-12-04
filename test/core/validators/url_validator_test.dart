@@ -1,7 +1,7 @@
 import 'package:celta_inventario/core/validators/validators.dart';
 import 'package:celta_inventario/localization/string_hardcoded.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:faker/faker.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   late UrlValidator sut;

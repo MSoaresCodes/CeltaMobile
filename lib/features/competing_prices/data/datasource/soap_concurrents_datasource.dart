@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:celta_inventario/core/domain/contracts/contracts.dart';
-import 'package:celta_inventario/features/competing_prices/domain/entities/entities.dart';
-import 'package:celta_inventario/features/competing_prices/data/models/models.dart';
 import 'package:celta_inventario/features/competing_prices/data/datasource/datasource.dart';
+import 'package:celta_inventario/features/competing_prices/data/models/models.dart';
+import 'package:celta_inventario/features/competing_prices/domain/entities/entities.dart';
 
 class SoapConcurrentsDatasource implements ISoapConcurrentsDatasource {
   final SoapRequest soapRequest;

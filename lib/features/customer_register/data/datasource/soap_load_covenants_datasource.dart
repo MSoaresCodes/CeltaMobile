@@ -1,11 +1,9 @@
 import 'dart:convert';
 
-import 'package:celta_inventario/features/customer_register/data/models/covenant_model.dart';
-
-import 'package:celta_inventario/features/customer_register/domain/entities/search_covenant_type.dart';
-
 import 'package:celta_inventario/core/domain/contracts/contracts.dart';
 import 'package:celta_inventario/features/customer_register/data/datasource/datasource.dart';
+import 'package:celta_inventario/features/customer_register/data/models/covenant_model.dart';
+import 'package:celta_inventario/features/customer_register/domain/entities/search_covenant_type.dart';
 
 class SoapLoadCovenantsDatasource implements ISoapLoadCovenantsDatasource {
   final SoapRequest soapRequest;

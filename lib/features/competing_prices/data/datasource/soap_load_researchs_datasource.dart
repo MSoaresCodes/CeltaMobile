@@ -1,9 +1,8 @@
 import 'dart:convert';
 
-import 'package:celta_inventario/features/competing_prices/data/models/research_model.dart';
-
 import 'package:celta_inventario/core/domain/contracts/contracts.dart';
 import 'package:celta_inventario/features/competing_prices/data/datasource/datasource.dart';
+import 'package:celta_inventario/features/competing_prices/data/models/research_model.dart';
 
 class SoapLoadResearchsDatasource implements ISoapLoadResearchsDatasource {
   final SoapRequest soapRequest;

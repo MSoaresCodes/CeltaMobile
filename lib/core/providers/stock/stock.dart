@@ -1,9 +1,8 @@
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-
 import 'package:celta_inventario/core/data/datasource/stock/stock.dart';
-import 'package:celta_inventario/core/domain/repositories/stock/stock.dart';
 import 'package:celta_inventario/core/data/repositories/stock/stock.dart';
+import 'package:celta_inventario/core/domain/repositories/stock/stock.dart';
 import 'package:celta_inventario/core/providers/soap/soap.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'stock.g.dart';
 

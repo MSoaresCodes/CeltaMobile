@@ -1,6 +1,5 @@
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-
 import 'package:celta_inventario/features/inventory/presentation/models/models.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'ui_state_controller.g.dart';
 

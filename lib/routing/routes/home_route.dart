@@ -1,7 +1,6 @@
-import 'package:go_router/go_router.dart';
-
 import 'package:celta_inventario/features/home/presentation/pages/pages.dart';
 import 'package:celta_inventario/routing/routing.dart';
+import 'package:go_router/go_router.dart';
 
 RouteBase homeRoute(List<RouteBase> routes) => GoRoute(
   path: '/home',

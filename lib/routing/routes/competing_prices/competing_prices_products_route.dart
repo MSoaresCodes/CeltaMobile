@@ -1,7 +1,6 @@
-import 'package:go_router/go_router.dart';
-
 import 'package:celta_inventario/features/competing_prices/presentation/pages/products/products_page.dart';
 import 'package:celta_inventario/routing/routing.dart';
+import 'package:go_router/go_router.dart';
 
 RouteBase competingPricesProductsRoute() => GoRoute(
   path: ':concurrentCode/products',

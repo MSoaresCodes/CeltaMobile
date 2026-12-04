@@ -1,11 +1,11 @@
 import 'dart:async';
 
+import 'package:celta_inventario/core/infraestructure/services/i_notifications_service.dart';
 import 'package:celta_inventario/firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:celta_inventario/core/infraestructure/services/i_notifications_service.dart';
 
 /// PERFORMANCE: Using a dedicated service for notifications ensures
 /// that Firebase listeners are registered exactly once and do not

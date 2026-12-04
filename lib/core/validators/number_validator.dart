@@ -1,5 +1,5 @@
-import 'package:celta_inventario/localization/localization.dart';
 import 'package:celta_inventario/core/validators/validators.dart';
+import 'package:celta_inventario/localization/localization.dart';
 
 class NumberValidator implements StringValidator {
   final bool allowDecimal;

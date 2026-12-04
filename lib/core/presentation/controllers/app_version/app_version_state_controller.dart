@@ -1,6 +1,5 @@
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-
 import 'package:celta_inventario/core/providers/services/services.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'app_version_state_controller.g.dart';
 

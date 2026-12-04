@@ -1,7 +1,6 @@
+import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
-
-import 'package:celta_inventario/core/domain/entities/entities.dart';
 
 class EcCustomerModel extends Equatable {
   final int? Id;

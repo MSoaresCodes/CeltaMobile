@@ -1,9 +1,8 @@
-import 'package:equatable/equatable.dart';
-
 import 'package:celta_inventario/core/data/models/models.dart';
-import 'package:celta_inventario/utils/utils.dart';
-import 'package:celta_inventario/features/sale_request/domain/entities/entities.dart';
 import 'package:celta_inventario/features/sale_request/data/models/ec/ec.dart';
+import 'package:celta_inventario/features/sale_request/domain/entities/entities.dart';
+import 'package:celta_inventario/utils/utils.dart';
+import 'package:equatable/equatable.dart';
 
 class EcSaleRequestModel extends Equatable {
   final int? Id;

@@ -1,10 +1,7 @@
-import 'package:celta_inventario/features/adjust_sale_price/domain/entities/price_params.dart';
-
-import 'package:celta_inventario/features/adjust_sale_price/domain/entities/replication_types.dart';
-
-import 'package:celta_inventario/features/adjust_sale_price/domain/entities/sale_type.dart';
-
 import 'package:celta_inventario/features/adjust_sale_price/data/datasource/datasource.dart';
+import 'package:celta_inventario/features/adjust_sale_price/domain/entities/price_params.dart';
+import 'package:celta_inventario/features/adjust_sale_price/domain/entities/replication_types.dart';
+import 'package:celta_inventario/features/adjust_sale_price/domain/entities/sale_type.dart';
 import 'package:celta_inventario/features/adjust_sale_price/domain/repositories/repositories.dart';
 
 class SoapAdjustSalePriceRepositoryImpl

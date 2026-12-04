@@ -1,6 +1,7 @@
 import 'package:celta_inventario/core/data/models/models.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/presentation/controllers/user_session/user_session.dart';
+import 'package:celta_inventario/exceptions/exceptions.dart';
 import 'package:celta_inventario/features/customer_register/domain/entities/entities.dart';
 import 'package:celta_inventario/features/customer_register/domain/repositories/repositories.dart';
 import 'package:celta_inventario/features/customer_register/presentation/controllers/controllers.dart';
@@ -9,7 +10,6 @@ import 'package:celta_inventario/features/enterprises/presentation/controllers/c
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:celta_inventario/exceptions/exceptions.dart';
 
 import '../../../../mocks/mocks.dart';
 

@@ -1,7 +1,6 @@
-import 'package:equatable/equatable.dart';
-
-import 'package:celta_inventario/features/reports/domain/entities/entities.dart';
 import 'package:celta_inventario/features/reports/data/models/models.dart';
+import 'package:celta_inventario/features/reports/domain/entities/entities.dart';
+import 'package:equatable/equatable.dart';
 
 class ScheduleExecutionsModel extends Equatable {
   final int ReportScheduleCode;

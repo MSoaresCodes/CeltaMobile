@@ -1,8 +1,7 @@
+import 'package:celta_inventario/core/validators/validators.dart';
+import 'package:celta_inventario/localization/localization.dart';
 import 'package:cpf_cnpj_validator/cnpj_validator.dart';
 import 'package:cpf_cnpj_validator/cpf_validator.dart';
-
-import 'package:celta_inventario/localization/localization.dart';
-import 'package:celta_inventario/core/validators/validators.dart';
 
 class CpfCnpjValidator implements StringValidator {
   CpfCnpjValidator({AppLocalizations? translations})

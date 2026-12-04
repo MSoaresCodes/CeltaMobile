@@ -1,7 +1,6 @@
-import 'package:intl/intl.dart';
-
-import 'package:celta_inventario/localization/localization.dart';
 import 'package:celta_inventario/core/validators/validators.dart';
+import 'package:celta_inventario/localization/localization.dart';
+import 'package:intl/intl.dart';
 
 class DateValidator implements StringValidator {
   final DateTime minimumDate;

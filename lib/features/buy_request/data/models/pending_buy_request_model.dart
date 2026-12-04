@@ -1,8 +1,7 @@
-import 'package:equatable/equatable.dart';
-
 import 'package:celta_inventario/core/data/models/models.dart';
-import 'package:celta_inventario/features/buy_request/domain/entities/entities.dart';
 import 'package:celta_inventario/features/buy_request/data/models/models.dart';
+import 'package:celta_inventario/features/buy_request/domain/entities/entities.dart';
+import 'package:equatable/equatable.dart';
 
 class PendingBuyRequestModel extends Equatable {
   final BuyerModel? selectedBuyer;

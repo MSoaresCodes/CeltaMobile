@@ -1,3 +1,4 @@
+import 'package:celta_inventario/exceptions/exceptions.dart';
 import 'package:celta_inventario/features/print_label_layout/domain/entities/entities.dart';
 import 'package:celta_inventario/features/print_label_layout/domain/validators/validators.dart';
 import 'package:celta_inventario/features/print_label_layout/presentation/localization/localization.dart';
@@ -7,7 +8,6 @@ import 'package:celta_inventario/features/receipt/domain/entity/entity.dart';
 import 'package:celta_inventario/features/receipt/presentation/localization/localization.dart';
 import 'package:celta_inventario/features/sale_request/domain/entities/entities.dart';
 import 'package:celta_inventario/features/sale_request/presentation/localization/localization.dart';
-import 'package:celta_inventario/exceptions/exceptions.dart';
 import 'package:celta_inventario/localization/localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,5 +1,5 @@
-import 'package:celta_inventario/features/buy_quotation/domain/entities/entities.dart';
 import 'package:celta_inventario/features/buy_quotation/data/models/models.dart';
+import 'package:celta_inventario/features/buy_quotation/domain/entities/entities.dart';
 
 abstract class ISoapLoadBuyQuotationsDatasource {
   Future<List<BuyQuotationModel>> load({

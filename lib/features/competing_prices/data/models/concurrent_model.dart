@@ -1,7 +1,6 @@
-import 'package:equatable/equatable.dart';
-
 import 'package:celta_inventario/core/data/models/models.dart';
 import 'package:celta_inventario/features/competing_prices/domain/entities/entities.dart';
+import 'package:equatable/equatable.dart';
 
 class ConcurrentModel extends Equatable {
   final int? ConcurrentCode;

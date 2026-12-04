@@ -1,11 +1,11 @@
-import 'package:celta_inventario/localization/localization.dart';
-import 'package:celta_inventario/localization/providers.dart';
 import 'package:celta_inventario/core/presentation/controllers/app_usage/app_usage.dart';
 import 'package:celta_inventario/core/providers/ec_request_params/ec_request_params.dart';
 import 'package:celta_inventario/exceptions/exceptions.dart';
 import 'package:celta_inventario/features/print_label_layout/domain/validators/validators.dart';
 import 'package:celta_inventario/features/print_label_layout/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/print_label_layout/providers.dart';
+import 'package:celta_inventario/localization/localization.dart';
+import 'package:celta_inventario/localization/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'print_label_layout_save_controller.g.dart';

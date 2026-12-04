@@ -1,7 +1,6 @@
-import 'package:hive/hive.dart';
-
-import 'package:celta_inventario/features/sale_request/data/models/models.dart';
 import 'package:celta_inventario/features/sale_request/data/datasource/datasource.dart';
+import 'package:celta_inventario/features/sale_request/data/models/models.dart';
+import 'package:hive/hive.dart';
 
 class LocalBSFSaleRequestDraftDatasource implements ILocalBSFSaleRequestDraftDatasource {
   final Box hiveBox;

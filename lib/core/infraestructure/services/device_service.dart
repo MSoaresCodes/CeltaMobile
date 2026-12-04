@@ -1,9 +1,10 @@
 // lib/core/infraestructure/services/device_service.dart
-import 'package:package_info_plus/package_info_plus.dart';
+import 'dart:io';
+
+import 'package:celta_inventario/core/infraestructure/services/i_device_service.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
-import 'dart:io';
-import 'package:celta_inventario/core/infraestructure/services/i_device_service.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 class DeviceService implements IDeviceService {
   @override

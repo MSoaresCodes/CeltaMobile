@@ -1,9 +1,8 @@
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-
 import 'package:celta_inventario/core/data/datasource/settings/settings.dart';
-import 'package:celta_inventario/core/domain/repositories/settings/settings.dart';
 import 'package:celta_inventario/core/data/repositories/settings/settings.dart';
+import 'package:celta_inventario/core/domain/repositories/settings/settings.dart';
 import 'package:celta_inventario/core/providers/hive/hive.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'app_settings.g.dart';
 

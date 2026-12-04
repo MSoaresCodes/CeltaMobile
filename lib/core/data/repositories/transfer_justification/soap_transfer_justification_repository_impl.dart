@@ -1,8 +1,6 @@
-import 'package:celta_inventario/core/domain/entities/transfer_justification/transfer_justification_entity.dart';
-
-import 'package:celta_inventario/core/domain/entities/transfer_justification/transfer_justification_type.dart';
-
 import 'package:celta_inventario/core/data/datasource/transfer_justification/transfer_justification.dart';
+import 'package:celta_inventario/core/domain/entities/transfer_justification/transfer_justification_entity.dart';
+import 'package:celta_inventario/core/domain/entities/transfer_justification/transfer_justification_type.dart';
 import 'package:celta_inventario/core/domain/repositories/transfer_justification/transfer_justification.dart';
 
 class SoapTransferJustificationRepositoryImpl

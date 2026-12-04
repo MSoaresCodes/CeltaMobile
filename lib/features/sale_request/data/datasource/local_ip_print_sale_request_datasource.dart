@@ -1,6 +1,5 @@
-import 'package:hive/hive.dart';
-
 import 'package:celta_inventario/features/sale_request/data/datasource/datasource.dart';
+import 'package:hive/hive.dart';
 
 class LocalIpPrintSaleRequestDatasource
     implements ILocalIpPrintSaleRequestDatasource {

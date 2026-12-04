@@ -1,8 +1,7 @@
-import 'package:celta_inventario/core/domain/errors/errors.dart';
-import 'package:url_launcher/url_launcher.dart';
-
-import 'package:celta_inventario/exceptions/exceptions.dart';
 import 'package:celta_inventario/core/data/datasource/url_launch/url_launch.dart';
+import 'package:celta_inventario/core/domain/errors/errors.dart';
+import 'package:celta_inventario/exceptions/exceptions.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class UrlLaunchDatasource implements IUrlLaunchDatasource {
   @override

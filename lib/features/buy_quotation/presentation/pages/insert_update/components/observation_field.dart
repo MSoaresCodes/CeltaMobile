@@ -1,5 +1,5 @@
-import 'package:celta_inventario/utils/utils.dart';
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
+import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/widgets.dart';
 
 class ObservationField extends StatelessWidget {

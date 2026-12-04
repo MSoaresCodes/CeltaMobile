@@ -1,6 +1,6 @@
 import 'package:celta_inventario/core/data/models/models.dart';
-import 'package:celta_inventario/core/domain/repositories/buyer/buyer.dart';
 import 'package:celta_inventario/core/data/repositories/buyer/buyer.dart';
+import 'package:celta_inventario/core/domain/repositories/buyer/buyer.dart';
 import 'package:faker/faker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';

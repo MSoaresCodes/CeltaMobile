@@ -1,6 +1,5 @@
-import 'package:equatable/equatable.dart';
-
 import 'package:celta_inventario/features/sale_request/domain/entities/bsf/bsf.dart';
+import 'package:equatable/equatable.dart';
 
 class BSFFreightEntity extends Equatable {
   final double? value;

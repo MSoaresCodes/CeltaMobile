@@ -1,5 +1,5 @@
-import 'package:equatable/equatable.dart';
 import 'package:celta_inventario/core/domain/entities/financial/financial.dart';
+import 'package:equatable/equatable.dart';
 
 class BSFPaymentFormEntity extends Equatable {
   final PaymentFormType? type;

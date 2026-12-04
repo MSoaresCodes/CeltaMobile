@@ -1,5 +1,5 @@
-import 'package:celta_inventario/localization/localization.dart';
 import 'package:celta_inventario/features/print_label_layout/presentation/pages/components/components.dart';
+import 'package:celta_inventario/localization/localization.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

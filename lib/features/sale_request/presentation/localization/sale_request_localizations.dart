@@ -1,5 +1,5 @@
-import 'package:celta_inventario/localization/generated/generated.dart';
 import 'package:celta_inventario/features/sale_request/domain/entities/entities.dart';
+import 'package:celta_inventario/localization/generated/generated.dart';
 
 extension SaleRequestLocalizations on AppLocalizations {
   String sanitizationActionMessage(BSFSaleRequestSanitizationAction action) {

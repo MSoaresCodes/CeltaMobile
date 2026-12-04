@@ -1,5 +1,5 @@
-import 'package:celta_inventario/features/search_products/domain/repositories/repositories.dart';
 import 'package:celta_inventario/features/search_products/data/repositories/repositories.dart';
+import 'package:celta_inventario/features/search_products/domain/repositories/repositories.dart';
 import 'package:faker/faker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';

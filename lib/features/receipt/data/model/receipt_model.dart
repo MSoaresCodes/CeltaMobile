@@ -1,6 +1,5 @@
-import 'package:equatable/equatable.dart';
-
 import 'package:celta_inventario/features/receipt/domain/entity/entity.dart';
+import 'package:equatable/equatable.dart';
 
 class ReceiptModel extends Equatable {
   final int CodigoInterno_ProcRecebDoc;

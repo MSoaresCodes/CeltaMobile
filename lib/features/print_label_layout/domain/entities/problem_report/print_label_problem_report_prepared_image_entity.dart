@@ -1,6 +1,5 @@
-import 'package:equatable/equatable.dart';
-
 import 'package:celta_inventario/features/print_label_layout/domain/entities/entities.dart';
+import 'package:equatable/equatable.dart';
 
 class PrintLabelProblemReportPreparedImageEntity extends Equatable {
   final String filePath;

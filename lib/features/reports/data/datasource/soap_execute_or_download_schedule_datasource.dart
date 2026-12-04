@@ -1,9 +1,8 @@
 import 'dart:convert';
 
-import 'package:celta_inventario/features/reports/data/models/schedule_executions_model.dart';
-
 import 'package:celta_inventario/core/domain/contracts/contracts.dart';
 import 'package:celta_inventario/features/reports/data/datasource/datasource.dart';
+import 'package:celta_inventario/features/reports/data/models/schedule_executions_model.dart';
 
 class SoapExecuteOrDownloadScheduleDatasource
     implements ISoapExecuteOrDownloadScheduleDatasource {

@@ -1,8 +1,7 @@
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-
 import 'package:celta_inventario/core/domain/contracts/contracts.dart';
 import 'package:celta_inventario/core/infraestructure/infrastructure.dart';
 import 'package:celta_inventario/core/providers/http/http.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'soap.g.dart';
 

@@ -1,8 +1,7 @@
 import 'dart:async';
 
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-
 import 'package:celta_inventario/core/providers/url_launch/url_launch.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'url_launch_controller.g.dart';
 

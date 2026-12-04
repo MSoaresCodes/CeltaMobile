@@ -1,9 +1,8 @@
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-
 import 'package:celta_inventario/core/providers/soap/soap.dart';
 import 'package:celta_inventario/features/receipt/data/datasource/datasource.dart';
-import 'package:celta_inventario/features/receipt/domain/repository/repository.dart';
 import 'package:celta_inventario/features/receipt/data/repository/repository.dart';
+import 'package:celta_inventario/features/receipt/domain/repository/repository.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'providers.g.dart';
 
