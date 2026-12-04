@@ -1,5 +1,4 @@
-import 'package:celta_inventario/features/validity/domain/entities/entities.dart';
-import 'package:faker/faker.dart';
+﻿import 'package:celta_inventario/features/validity/domain/entities/entities.dart';
 
 class ValidityEntityFactory {
   static DateTime makeDate({int day = 3}) => DateTime.utc(2026, 12, day, 3);
@@ -15,16 +14,17 @@ class ValidityEntityFactory {
   static BSFValidityRecordEntity makeRecord({
     int packingCode = 8,
     int enterpriseCode = 25,
+    int code = 15,
+    int productCode = 4,
   }) => BSFValidityRecordEntity(
-    code: 15,
+    code: code,
     enterpriseCode: enterpriseCode,
-    productCode: 4,
+    productCode: productCode,
     productPackingCode: packingCode,
     validityDate: makeDate(day: 2),
     quantity: 0.125,
     observations: 'Counted',
-    plu:
-        '${faker.randomGenerator.numberOfLength(5)}-${faker.randomGenerator.integer(9)}',
+    plu: packingCode == 8 ? '10001-1' : '10002-2',
     updateDate: DateTime.utc(2026, 12, 3, 14),
     userCode: 31,
     product: makeProduct(packingCode: packingCode),

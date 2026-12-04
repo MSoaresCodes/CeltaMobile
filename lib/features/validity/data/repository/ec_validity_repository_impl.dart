@@ -46,6 +46,17 @@ class EcValidityRepositoryImpl implements IEcValidityRepository {
   }
 
   @override
+  Future<void> deleteRecords({
+    required EcRequestParams params,
+    required int enterpriseCode,
+    required List<int> codes,
+  }) => _datasource.deleteRecords(
+    params: params,
+    enterpriseCode: enterpriseCode,
+    codes: codes,
+  );
+
+  @override
   Future<void> deleteProduct({
     required EcRequestParams params,
     required BSFValidityDeleteGroupEntity group,

@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:celta_inventario/core/domain/errors/errors.dart';
 import 'package:celta_inventario/core/providers/ec_request_params/ec_request_params.dart';
@@ -113,6 +113,63 @@ void main() {
       ).called(2);
     },
   );
+
+  test('deleteRecord sends only the selected validity code', () async {
+    await container.read(search.future);
+    final codes = [records.single.code];
+    when(
+      () => repository.deleteRecords(
+        params: params,
+        enterpriseCode: criteria.enterpriseCode,
+        codes: codes,
+      ),
+    ).thenAnswer((_) async {});
+
+    await controller.deleteRecord(codes.single);
+
+    expect(container.read(actions).hasValue, isTrue);
+    verify(
+      () => repository.deleteRecords(
+        params: params,
+        enterpriseCode: criteria.enterpriseCode,
+        codes: codes,
+      ),
+    ).called(1);
+  });
+
+  test('bulk deletion sends distinct codes for the main product', () async {
+    final first = records.single;
+    final second = ValidityEntityFactory.makeRecord(code: 16, packingCode: 9);
+    final other = ValidityEntityFactory.makeRecord(code: 17, productCode: 5);
+    when(
+      () => repository.search(params: params, criteria: criteria),
+    ).thenAnswer((_) async => [first, other, second, first]);
+    await container.read(search.future);
+
+    final codes = [first.code, second.code];
+    when(
+      () => repository.deleteRecords(
+        params: params,
+        enterpriseCode: criteria.enterpriseCode,
+        codes: codes,
+      ),
+    ).thenAnswer((_) async => throw HttpError.serverError);
+
+    await controller.deleteAllProductRecords(first.productCode);
+    await container.read(search.future);
+
+    expect(container.read(actions).error, HttpError.serverError);
+    verify(
+      () => repository.deleteRecords(
+        params: params,
+        enterpriseCode: criteria.enterpriseCode,
+        codes: codes,
+      ),
+    ).called(1);
+    verify(
+      () => repository.search(params: params, criteria: criteria),
+    ).called(2);
+  });
 
   test(
     'delete reloads the search scoped to the requested enterprise',

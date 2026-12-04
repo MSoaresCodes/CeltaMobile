@@ -1,4 +1,4 @@
-import 'package:celta_inventario/core/domain/entities/entities.dart';
+﻿import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/features/validity/data/models/models.dart';
 import 'package:celta_inventario/features/validity/domain/entities/entities.dart';
 
@@ -16,6 +16,12 @@ abstract interface class IEcValidityDatasource {
   Future<List<BSFValidityRecordModel>> update({
     required EcRequestParams params,
     required BSFValidityUpdateRequestModel request,
+  });
+
+  Future<void> deleteRecords({
+    required EcRequestParams params,
+    required int enterpriseCode,
+    required List<int> codes,
   });
 
   Future<void> deleteProduct({

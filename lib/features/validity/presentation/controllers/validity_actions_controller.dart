@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/providers/ec_request_params/ec_request_params.dart';
@@ -35,6 +35,30 @@ class ValidityActionsController extends _$ValidityActionsController {
     });
   }
 
+  Future<void> deleteRecord(int code) => _deleteRecords([code]);
+
+  Future<void> deleteAllProductRecords(int productCode) async {
+    final search = ref.read(validitySearchControllerProvider(enterpriseCode));
+    if (search.isLoading || search.hasError) return;
+
+    final codes = search.requireValue
+        .where((record) => record.productCode == productCode)
+        .map((record) => record.code)
+        .toSet()
+        .toList();
+    if (codes.isEmpty) return;
+    await _deleteRecords(codes);
+  }
+
+  Future<void> _deleteRecords(List<int> codes) => _run(
+    (repository, params) => repository.deleteRecords(
+      params: params,
+      enterpriseCode: enterpriseCode,
+      codes: codes,
+    ),
+    refreshOnError: true,
+  );
+
   Future<void> deleteProduct(int productPackingCode) {
     final group = BSFValidityDeleteGroupEntity(
       enterpriseCode: enterpriseCode,
@@ -46,8 +70,9 @@ class ValidityActionsController extends _$ValidityActionsController {
   }
 
   Future<void> _run(
-    Future<void> Function(IEcValidityRepository, EcRequestParams) action,
-  ) async {
+    Future<void> Function(IEcValidityRepository, EcRequestParams) action, {
+    bool refreshOnError = false,
+  }) async {
     if (state.isLoading) return;
 
     final keepAlive = ref.keepAlive();
@@ -61,7 +86,7 @@ class ValidityActionsController extends _$ValidityActionsController {
       });
 
       if (!ref.mounted) return;
-      if (result.hasValue) {
+      if (result.hasValue || refreshOnError) {
         ref.invalidate(validitySearchControllerProvider(enterpriseCode));
       }
       state = result;

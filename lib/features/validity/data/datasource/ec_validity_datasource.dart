@@ -28,6 +28,25 @@ class EcValidityDatasource implements IEcValidityDatasource {
   }) => _postRecords(params, 'Update', request.toJson());
 
   @override
+  Future<void> deleteRecords({
+    required EcRequestParams params,
+    required int enterpriseCode,
+    required List<int> codes,
+  }) async {
+    await _httpClient.request(
+      url: '${params.workingUrl}/api/Validity/DeleteRecords',
+      method: 'post',
+      headers: params.toHeaders(),
+      body: {
+        ...params.toMap(),
+        'enterpriseCode': enterpriseCode,
+        'codes': codes,
+      },
+      decodeBody: false,
+    );
+  }
+
+  @override
   Future<void> deleteProduct({
     required EcRequestParams params,
     required BSFValidityDeleteGroupEntity group,

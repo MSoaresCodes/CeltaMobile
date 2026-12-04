@@ -1,4 +1,4 @@
-import 'package:celta_inventario/core/domain/errors/errors.dart';
+﻿import 'package:celta_inventario/core/domain/errors/errors.dart';
 import 'package:celta_inventario/features/validity/data/datasource/datasource.dart';
 import 'package:celta_inventario/features/validity/data/models/models.dart';
 import 'package:celta_inventario/features/validity/data/repository/repository.dart';
@@ -88,6 +88,26 @@ void main() {
       });
     });
   }
+
+  test('deleteRecords forwards the exact validity codes and errors', () async {
+    const codes = [15, 16];
+    Future<void> delete() => datasource.deleteRecords(
+      params: params,
+      enterpriseCode: deletion.enterpriseCode,
+      codes: codes,
+    );
+    when(delete).thenAnswer((_) async => throw HttpError.unauthorized);
+
+    await expectLater(
+      repository.deleteRecords(
+        params: params,
+        enterpriseCode: deletion.enterpriseCode,
+        codes: codes,
+      ),
+      throwsA(HttpError.unauthorized),
+    );
+    verify(delete).called(1);
+  });
 
   group('deleteProduct', () {
     Future<void> delete() =>

@@ -108,6 +108,29 @@ void main() {
     );
   });
 
+  test('DeleteRecords posts the enterprise and validity codes', () async {
+    const codes = [15, 16];
+    Future<dynamic> request() => client.request(
+      url: '${params.workingUrl}/api/Validity/DeleteRecords',
+      method: 'post',
+      headers: headers,
+      body: {
+        ...params.toMap(),
+        'enterpriseCode': deletion.enterpriseCode,
+        'codes': codes,
+      },
+      decodeBody: false,
+    );
+    when(request).thenAnswer((_) async => null);
+
+    await datasource.deleteRecords(
+      params: params,
+      enterpriseCode: deletion.enterpriseCode,
+      codes: codes,
+    );
+    verify(request).called(1);
+  });
+
   group('DeleteProduct', () {
     Future<dynamic> request() => client.request(
       url: deleteUrl,

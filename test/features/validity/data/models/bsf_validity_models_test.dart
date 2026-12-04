@@ -1,12 +1,14 @@
-import 'package:celta_inventario/features/validity/data/models/models.dart';
+﻿import 'package:celta_inventario/features/validity/data/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../domain/entities/entities.dart';
 
 void main() {
   test('record round-trips nested product, expiry and audit timestamp', () {
+    final entity = ValidityEntityFactory.makeRecord();
     final fixture = <Object?, Object?>{
       'code': 15,
+      'plu': entity.plu,
       'enterpriseCode': 25,
       'productCode': 4,
       'productPackingCode': 8,
@@ -23,7 +25,6 @@ void main() {
       },
     };
 
-    final entity = ValidityEntityFactory.makeRecord();
     final decoded = BSFValidityRecordModel.fromJson(fixture);
     expect(decoded.product, isA<BSFValidityProductModel>());
     expect(decoded.toEntity(), entity);
