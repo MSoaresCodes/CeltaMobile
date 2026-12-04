@@ -18,8 +18,8 @@ class _ProductTitle extends StatelessWidget {
         BaseRichText(
           texts: [
             BaseText.title(
-              "${firstRecord.productPackingCode} ", //TODO show PLU instead
-              color: context.theme.secondaryHeaderColor,
+              "[${firstRecord.plu}] ",
+              color: context.theme.primaryColor,
             ),
             BaseText.title(firstRecord.product.name),
             BaseText.title(
