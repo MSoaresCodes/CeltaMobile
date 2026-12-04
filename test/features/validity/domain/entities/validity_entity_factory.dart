@@ -11,19 +11,21 @@ class ValidityEntityFactory {
         packingDescription: packingCode == 8 ? 'Bottle' : 'Case',
       );
 
-  static BSFValidityRecordEntity makeRecord({int packingCode = 8}) =>
-      BSFValidityRecordEntity(
-        code: 15,
-        enterpriseCode: 25,
-        productCode: 4,
-        productPackingCode: packingCode,
-        validityDate: makeDate(day: 2),
-        quantity: 0.125,
-        observations: 'Counted',
-        updateDate: DateTime.utc(2026, 12, 3, 14),
-        userCode: 31,
-        product: makeProduct(packingCode: packingCode),
-      );
+  static BSFValidityRecordEntity makeRecord({
+    int packingCode = 8,
+    int enterpriseCode = 25,
+  }) => BSFValidityRecordEntity(
+    code: 15,
+    enterpriseCode: enterpriseCode,
+    productCode: 4,
+    productPackingCode: packingCode,
+    validityDate: makeDate(day: 2),
+    quantity: 0.125,
+    observations: 'Counted',
+    updateDate: DateTime.utc(2026, 12, 3, 14),
+    userCode: 31,
+    product: makeProduct(packingCode: packingCode),
+  );
 
   static BSFValidityInsertRowEntity makeInsert({
     int day = 3,
@@ -68,13 +70,15 @@ class ValidityEntityFactory {
     quantity: quantity,
   );
 
-  static BSFValiditySearchCriteriaEntity makeSearch(List<int> packingCodes) =>
-      BSFValiditySearchCriteriaEntity(
-        enterpriseCode: 25,
-        productPackingCodes: packingCodes,
-        initialValidityDate: makeDate(),
-        finalValidityDate: makeDate(),
-      );
+  static BSFValiditySearchCriteriaEntity makeSearch(
+    List<int> packingCodes, {
+    int enterpriseCode = 25,
+  }) => BSFValiditySearchCriteriaEntity(
+    enterpriseCode: enterpriseCode,
+    productPackingCodes: packingCodes,
+    initialValidityDate: makeDate(),
+    finalValidityDate: makeDate(),
+  );
 
   static BSFValidityDeleteGroupEntity makeDeletion({
     int enterpriseCode = 25,
