@@ -37,12 +37,44 @@ class ValidityActionsController extends _$ValidityActionsController {
 
   Future<void> deleteRecord(int code) => _deleteRecords([code]);
 
-  Future<void> deleteAllProductRecords(int productCode) async {
+  Future<void> saveProductRows({
+    required List<BSFValidityUpdateRowEntity> updates,
+    required List<BSFValidityInsertRowEntity> inserts,
+  }) => _run((repository, params) async {
+    await Future.wait([
+      if (updates.isNotEmpty)
+        repository.update(
+          params: params,
+          request: BSFValidityUpdateRequestEntity(
+            enterpriseCode: enterpriseCode,
+            rows: updates,
+          ),
+        ),
+      if (inserts.isNotEmpty)
+        repository.insertProduct(
+          params: params,
+          request: BSFValidityInsertRequestEntity(
+            enterpriseCode: enterpriseCode,
+            rows: inserts,
+          ),
+        ),
+    ]);
+  });
+
+  Future<void> deleteAllProductRecords(
+    int productCode, {
+    int? productPackingCode,
+  }) async {
     final search = ref.read(validitySearchControllerProvider(enterpriseCode));
     if (search.isLoading || search.hasError) return;
 
     final codes = search.requireValue
-        .where((record) => record.productCode == productCode)
+        .where(
+          (record) =>
+              record.productCode == productCode &&
+              (productPackingCode == null ||
+                  record.productPackingCode == productPackingCode),
+        )
         .map((record) => record.code)
         .toSet()
         .toList();

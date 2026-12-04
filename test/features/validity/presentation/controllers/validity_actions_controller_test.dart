@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:celta_inventario/core/domain/errors/errors.dart';
 import 'package:celta_inventario/core/providers/ec_request_params/ec_request_params.dart';
@@ -113,6 +113,47 @@ void main() {
       ).called(2);
     },
   );
+
+  test('saving mixed rows writes both batches and refreshes once', () async {
+    await container.read(search.future);
+    when(
+      () => repository.update(params: params, request: update),
+    ).thenAnswer((_) async => records);
+    when(
+      () => repository.insertProduct(params: params, request: insert),
+    ).thenAnswer((_) async => records);
+
+    await controller.saveProductRows(
+      updates: update.rows,
+      inserts: insert.rows,
+    );
+    await container.read(search.future);
+
+    expect(container.read(actions).hasValue, isTrue);
+    verifyInOrder([
+      () => repository.update(params: params, request: update),
+      () => repository.insertProduct(params: params, request: insert),
+      () => repository.search(params: params, criteria: criteria),
+    ]);
+  });
+
+  test('saving mixed rows stops before inserting if updates fail', () async {
+    await container.read(search.future);
+    when(
+      () => repository.update(params: params, request: update),
+    ).thenAnswer((_) async => throw HttpError.serverError);
+
+    await controller.saveProductRows(
+      updates: update.rows,
+      inserts: insert.rows,
+    );
+
+    expect(container.read(actions).error, HttpError.serverError);
+    expect(container.read(search).requireValue, records);
+    verifyNever(
+      () => repository.insertProduct(params: params, request: insert),
+    );
+  });
 
   test('deleteRecord sends only the selected validity code', () async {
     await container.read(search.future);
