@@ -11,6 +11,7 @@ class BSFValidityRecordEntity extends Equatable {
   final String? observations;
   final DateTime updateDate;
   final int userCode;
+  final String plu;
   final BSFValidityProductEntity product;
 
   const BSFValidityRecordEntity({
@@ -23,6 +24,7 @@ class BSFValidityRecordEntity extends Equatable {
     this.observations,
     required this.updateDate,
     required this.userCode,
+    required this.plu,
     required this.product,
   });
 
@@ -37,6 +39,7 @@ class BSFValidityRecordEntity extends Equatable {
     observations,
     updateDate,
     userCode,
+    plu,
     product,
   ];
 }

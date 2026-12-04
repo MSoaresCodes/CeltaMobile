@@ -13,11 +13,13 @@ class BSFValidityRecordModel extends BSFValidityRecordEntity {
     required super.updateDate,
     required super.userCode,
     required super.product,
+    required super.plu,
   });
 
   factory BSFValidityRecordModel.fromJson(Map json) => BSFValidityRecordModel(
     code: json['code'] as int,
     enterpriseCode: json['enterpriseCode'] as int,
+    plu: json['plu'] as String,
     productCode: json['productCode'] as int,
     productPackingCode: json['productPackingCode'] as int,
     validityDate: DateTime.parse(json['validityDate'] as String),
@@ -38,6 +40,7 @@ class BSFValidityRecordModel extends BSFValidityRecordEntity {
     'observations': ?observations,
     'updateDate': updateDate.toIso8601String(),
     'userCode': userCode,
+    'plu': plu,
     'product': BSFValidityProductModel.fromEntity(product).toJson(),
   };
 
@@ -52,6 +55,7 @@ class BSFValidityRecordModel extends BSFValidityRecordEntity {
         observations: entity.observations,
         updateDate: entity.updateDate,
         userCode: entity.userCode,
+        plu: entity.plu,
         product: BSFValidityProductModel.fromEntity(entity.product),
       );
 
@@ -65,6 +69,7 @@ class BSFValidityRecordModel extends BSFValidityRecordEntity {
     observations: observations,
     updateDate: updateDate,
     userCode: userCode,
+    plu: plu,
     product: switch (product) {
       BSFValidityProductModel model => model.toEntity(),
       final entity => entity,

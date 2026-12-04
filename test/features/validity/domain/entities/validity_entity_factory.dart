@@ -1,4 +1,5 @@
 import 'package:celta_inventario/features/validity/domain/entities/entities.dart';
+import 'package:faker/faker.dart';
 
 class ValidityEntityFactory {
   static DateTime makeDate({int day = 3}) => DateTime.utc(2026, 12, day, 3);
@@ -22,6 +23,8 @@ class ValidityEntityFactory {
     validityDate: makeDate(day: 2),
     quantity: 0.125,
     observations: 'Counted',
+    plu:
+        '${faker.randomGenerator.numberOfLength(5)}-${faker.randomGenerator.integer(9)}',
     updateDate: DateTime.utc(2026, 12, 3, 14),
     userCode: 31,
     product: makeProduct(packingCode: packingCode),
