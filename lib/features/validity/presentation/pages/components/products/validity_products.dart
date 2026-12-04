@@ -19,6 +19,11 @@ class ValidityProducts extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final searchProvider = validitySearchControllerProvider(enterpriseCode);
+    final canUpdate = ref.watch(
+      canAccessResourceStateControllerProvider(.generic, .validityUpdate),
+    );
+
+    const padding = EdgeInsets.fromLTRB(Sizes.p8, 0, Sizes.p8, Sizes.p8);
 
     return Expanded(
       child: AsyncValueWidget(
@@ -56,6 +61,8 @@ class ValidityProducts extends ConsumerWidget {
 
               return ExpansionTile(
                 key: PageStorageKey((enterpriseCode, firstRecord.productCode)),
+                childrenPadding: padding,
+                tilePadding: padding,
                 title: _ProductTitle(
                   firstRecord: firstRecord,
                   totalQuantities: productRecords.fold(
@@ -70,6 +77,20 @@ class ValidityProducts extends ConsumerWidget {
                     productIndex < productRecords.length;
                     productIndex++
                   ) ...[
+                    if (canUpdate.value == true && productIndex == 0)
+                      Align(
+                        alignment: .centerRight,
+                        child: PrimaryTextButton(
+                          onPressed: () {
+                            //TODO allow updating
+                          },
+                          text: context.l10n.change,
+                          platformIcon: const PlatformIcon(
+                            cupertinoIcon: CupertinoIcons.pencil,
+                            materialIcon: Icons.edit,
+                          ),
+                        ),
+                      ),
                     _RecordRows(
                       key: ValueKey(productRecords[productIndex].code),
                       item: productRecords[productIndex],

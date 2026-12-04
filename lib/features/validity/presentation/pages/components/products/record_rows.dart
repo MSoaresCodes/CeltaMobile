@@ -13,9 +13,6 @@ class _RecordRows extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final canUpdate = ref.watch(
-      canAccessResourceStateControllerProvider(.generic, .validityUpdate),
-    );
     final canDelete = ref.watch(
       canAccessResourceStateControllerProvider(.generic, .validityDelete),
     );
@@ -64,24 +61,17 @@ class _RecordRows extends ConsumerWidget {
     }
 
     return Column(
+      mainAxisAlignment: .end,
       children: [
         Row(
+          crossAxisAlignment: .end,
           children: [
             Expanded(child: rowInfo),
             Consumer(
               builder: (_, ref, _) {
                 return Column(
+                  mainAxisAlignment: .end,
                   children: [
-                    if (canUpdate.value == true)
-                      IconButton(
-                        onPressed: () {
-                          //TODO allow updating
-                        },
-                        icon: const PlatformIcon(
-                          cupertinoIcon: CupertinoIcons.pencil,
-                          materialIcon: Icons.edit,
-                        ),
-                      ),
                     if (canDelete.value == true)
                       IconButton(
                         onPressed: isLoading
@@ -107,6 +97,7 @@ class _RecordRows extends ConsumerWidget {
           PrimaryTextButton(
             text: context.l10n.deleteAllProductRecords,
             color: Colors.red,
+            iconAlignment: .start,
             onPressed: isLoading
                 ? null
                 : () => confirmDeletion(allRecords: true),
