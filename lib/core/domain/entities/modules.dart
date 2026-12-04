@@ -19,7 +19,8 @@ enum Modules {
   synchronizer('Sincronismo'),
   stockReplacement('Substituição de estoque'),
   transferBetweenStocks('Transferência (estoques)'),
-  transferRequest('Pedido de transferência');
+  transferRequest('Pedido de transferência'),
+  validity('Controle de validade');
 
   final String description;
   const Modules(this.description);

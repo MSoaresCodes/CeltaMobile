@@ -339,6 +339,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get coreModulesTransferRequest => '转账请求';
 
   @override
+  String get coreModulesValidity => '有效期管理';
+
+  @override
   String get coreBsResourceAdjustStock => '库存调整';
 
   @override

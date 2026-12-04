@@ -25,6 +25,7 @@ extension CoreEnumLocalizations on AppLocalizations {
     Modules.stockReplacement => coreModulesStockReplacement,
     Modules.transferBetweenStocks => coreModulesTransferBetweenStocks,
     Modules.transferRequest => coreModulesTransferRequest,
+    Modules.validity => coreModulesValidity,
   };
 
   String resourceName(BsResource value) => switch (value) {
@@ -43,6 +44,7 @@ extension CoreEnumLocalizations on AppLocalizations {
     BsResource.goodsReceiving => coreBsResourceGoodsReceiving,
     BsResource.processAuthorizationRules =>
       coreBsResourceProcessAuthorizationRules,
+    BsResource.validity || BsResource.validityBrowse => expiration,
   };
 
   String priceTypeName(PracticedPriceType value) => switch (value) {

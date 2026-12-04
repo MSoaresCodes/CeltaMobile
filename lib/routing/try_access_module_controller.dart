@@ -1,5 +1,3 @@
-import 'package:celta_inventario/localization/localization.dart';
-import 'package:celta_inventario/utils/utils.dart';
 import 'dart:developer' as dev;
 
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
@@ -11,7 +9,9 @@ import 'package:celta_inventario/core/presentation/controllers/user_session/user
 import 'package:celta_inventario/core/presentation/helpers/helpers.dart';
 import 'package:celta_inventario/exceptions/exceptions.dart';
 import 'package:celta_inventario/features/enterprises/presentation/controllers/controllers.dart';
+import 'package:celta_inventario/localization/localization.dart';
 import 'package:celta_inventario/routing/routing.dart';
+import 'package:celta_inventario/utils/utils.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -55,6 +55,7 @@ class TryAccessModuleController extends _$TryAccessModuleController {
       Routes.synchronizer => DateTime(2026, 8, 10),
       Routes.customerRegister => DateTime(2026, 8, 27),
       Routes.printLabelLayoutSummaries => DateTime(2026, 9, 9),
+      Routes.validity => DateTime(2026, 12, 4),
       _ => null,
     };
 
@@ -130,18 +131,22 @@ class TryAccessModuleController extends _$TryAccessModuleController {
           }
         }
 
-        if (module == Modules.adjustPrice ||
-            module == Modules.processAuthorization) {
-          final BsRoutine routine;
-          final BsResource resource;
-          if (module == Modules.adjustPrice) {
-            routine = BsRoutine.adjustSalePrice;
-            resource = BsResource.adjustSalePrice;
-          } else {
-            routine = BsRoutine.generic;
-            resource = BsResource.processAuthorizationRules;
-          }
-
+        final (routine, resources) = switch (module) {
+          Modules.validity => (
+            BsRoutine.generic,
+            const [BsResource.validity, BsResource.validityBrowse],
+          ),
+          Modules.adjustPrice => (
+            BsRoutine.adjustSalePrice,
+            const [BsResource.adjustSalePrice],
+          ),
+          Modules.processAuthorization => (
+            BsRoutine.generic,
+            const [BsResource.processAuthorizationRules],
+          ),
+          _ => (BsRoutine.generic, const <BsResource>[]),
+        };
+        for (final resource in resources) {
           final canAccess = await _canAccessModule(routine, resource);
 
           if (!canAccess && context.mounted) {

@@ -104,6 +104,7 @@
   "coreModulesStockReplacement": "Reemplazo de acciones",
   "coreModulesTransferBetweenStocks": "Transferencia entre acciones",
   "coreModulesTransferRequest": "Solicitud de transferencia",
+  "coreModulesValidity": "Control de caducidad",
   "coreBsResourceAdjustStock": "Ajuste de stock",
   "coreBsResourceAdjustSalePrice": "Ajuste de precio",
   "coreBsResourceChangeSaleRequestPrices": "Cambiar precios de pedidos de ventas",

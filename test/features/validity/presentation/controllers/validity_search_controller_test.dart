@@ -45,7 +45,7 @@ void main() {
       ).thenAnswer((_) async => []);
       container.listen(provider, (_, _) {});
 
-      expect(container.read(provider).requireValue, isEmpty);
+      expect(await container.read(provider.future), isEmpty);
       verifyZeroInteractions(repository);
       container.read(provider.notifier).search(criteria);
       expect(container.read(provider).isLoading, isTrue);

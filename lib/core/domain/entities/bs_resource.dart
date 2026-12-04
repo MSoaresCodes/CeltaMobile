@@ -14,7 +14,9 @@ enum BsResource {
   synchronizer(632, "Monitor dos serviços de sincronização"),
   synchronizerDelete(633, "Monitor dos serviços de sincronização (exclusão)"),
   goodsReceiving(1143, "Recebimento de mercadorias"),
-  processAuthorizationRules(971, "Regras para autorização de processos");
+  processAuthorizationRules(971, "Regras para autorização de processos"),
+  validity(1353, "Controle de validade"),
+  validityBrowse(1354, "Consulta do controle de validade");
 
   final int code;
   final String name;

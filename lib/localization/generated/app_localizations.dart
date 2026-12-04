@@ -738,6 +738,12 @@ abstract class AppLocalizations {
   /// **'Pedido de transferência'**
   String get coreModulesTransferRequest;
 
+  /// No description provided for @coreModulesValidity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Controle de validade'**
+  String get coreModulesValidity;
+
   /// No description provided for @coreBsResourceAdjustStock.
   ///
   /// In pt, this message translates to:
