@@ -14,10 +14,6 @@ class ValidityRowDraft {
 
   double? get quantity => quantityText.toDouble();
 
-  bool get hasValidQuantity {
-    return quantity != null && quantity!.isFinite && quantity! > 0;
-  }
-
   bool hasValidDate(DateTime today) {
     return date != null &&
         !DateTime(date!.year, date!.month, date!.day).isBefore(today);

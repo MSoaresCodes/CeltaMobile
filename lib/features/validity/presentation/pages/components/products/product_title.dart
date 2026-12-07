@@ -29,7 +29,7 @@ class _ProductTitle extends StatelessWidget {
           ],
         ),
         BaseText.title(
-          "${totalQuantities.toString().toBrl()} ${context.l10n.quantityShort.toLowerCase()}",
+          "${totalQuantities.toString().toBrl(3, true)} ${context.l10n.quantityShort.toLowerCase()}",
           color: context.theme.primaryColor,
         ),
       ],

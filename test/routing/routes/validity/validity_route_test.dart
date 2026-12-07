@@ -222,6 +222,40 @@ void main() {
     verifyZeroInteractions(repository);
   });
 
+  routeTest('change opens draft fields inside an expanded product', (
+    tester,
+  ) async {
+    when(
+      () => permission(BsResource.validityUpdate),
+    ).thenAnswer((_) async => true);
+    when(
+      () => repository.search(params: params, criteria: criteria),
+    ).thenAnswer(
+      (_) async => [
+        ValidityEntityFactory.makeRecord(enterpriseCode: enterpriseCode),
+      ],
+    );
+    await open(tester, '/home/$enterpriseCode/validity');
+    await tester.pumpAndSettle();
+    await submitSearch(tester);
+
+    final title = find.textContaining('Milk', findRichText: true);
+    final tile = find.ancestor(of: title, matching: find.byType(ExpansionTile));
+    await tester.ensureVisible(title);
+    await tester.tap(title);
+    await tester.pumpAndSettle();
+    final change = find.descendant(of: tile, matching: find.text('Change'));
+    await tester.ensureVisible(change);
+    await tester.tap(change);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(
+      find.descendant(of: tile, matching: find.byType(EditableText)),
+      findsWidgets,
+    );
+  });
+
   routeTest('direct URL leaves authorization to the API', (tester) async {
     when(
       () => repository.search(params: params, criteria: criteria),

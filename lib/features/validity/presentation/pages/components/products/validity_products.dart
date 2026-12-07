@@ -1,16 +1,22 @@
 ﻿import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/constants/constants.dart';
+import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/presentation/controllers/resource/resource.dart';
+import 'package:celta_inventario/core/validators/validators.dart';
 import 'package:celta_inventario/features/validity/domain/entities/entities.dart';
 import 'package:celta_inventario/features/validity/presentation/controllers/controllers.dart';
+import 'package:celta_inventario/features/validity/presentation/models/models.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 part './product_title.dart';
+part 'product_records_tile.dart';
 part 'record_rows.dart';
+part 'validity_row_fields.dart';
 
 class ValidityProducts extends ConsumerWidget {
   const ValidityProducts({super.key, required this.enterpriseCode});
@@ -19,11 +25,6 @@ class ValidityProducts extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final searchProvider = validitySearchControllerProvider(enterpriseCode);
-    final canUpdate = ref.watch(
-      canAccessResourceStateControllerProvider(.generic, .validityUpdate),
-    );
-
-    const padding = EdgeInsets.fromLTRB(Sizes.p8, 0, Sizes.p8, Sizes.p8);
 
     return Expanded(
       child: AsyncValueWidget(
@@ -50,7 +51,7 @@ class ValidityProducts extends ConsumerWidget {
 
           final productGroups = groupBy(
             records,
-            (record) => record.productCode,
+            (record) => (record.productCode, record.productPackingCode),
           ).values.toList(growable: false);
 
           return ResponsiveListFlow(
@@ -59,46 +60,13 @@ class ValidityProducts extends ConsumerWidget {
               final productRecords = productGroups[groupIndex];
               final firstRecord = productRecords.first;
 
-              return ExpansionTile(
-                key: PageStorageKey((enterpriseCode, firstRecord.productCode)),
-                childrenPadding: padding,
-                tilePadding: padding,
-                title: _ProductTitle(
-                  firstRecord: firstRecord,
-                  totalQuantities: productRecords.fold(
-                    0.0,
-                    (p, e) => e.quantity + p,
-                  ),
-                ),
-                subtitle: BaseText(firstRecord.observations ?? ''),
-                children: [
-                  for (
-                    var productIndex = 0;
-                    productIndex < productRecords.length;
-                    productIndex++
-                  ) ...[
-                    if (canUpdate.value == true && productIndex == 0)
-                      Align(
-                        alignment: .centerRight,
-                        child: PrimaryTextButton(
-                          onPressed: () {
-                            //TODO allow updating
-                          },
-                          text: context.l10n.change,
-                          platformIcon: const PlatformIcon(
-                            cupertinoIcon: CupertinoIcons.pencil,
-                            materialIcon: Icons.edit,
-                          ),
-                        ),
-                      ),
-                    _RecordRows(
-                      key: ValueKey(productRecords[productIndex].code),
-                      item: productRecords[productIndex],
-                      index: productIndex,
-                      totalItemsLength: productRecords.length,
-                    ),
-                  ],
-                ],
+              return _ProductRecordsTile(
+                key: PageStorageKey((
+                  enterpriseCode,
+                  firstRecord.productCode,
+                  firstRecord.productPackingCode,
+                )),
+                records: productRecords,
               );
             },
           );

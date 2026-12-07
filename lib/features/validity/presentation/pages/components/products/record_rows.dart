@@ -16,8 +16,6 @@ class _RecordRows extends ConsumerWidget {
     final canDelete = ref.watch(
       canAccessResourceStateControllerProvider(.generic, .validityDelete),
     );
-    final actions = validityActionsControllerProvider(item.enterpriseCode);
-    final isLoading = ref.watch(actions.select((state) => state.isLoading));
 
     final rowInfo = Column(
       crossAxisAlignment: .stretch,
@@ -28,7 +26,7 @@ class _RecordRows extends ConsumerWidget {
         ),
         TitleAndSubTitle(
           title: context.l10n.quantity,
-          subTitle: item.quantity.toString().toBrl(),
+          subTitle: item.quantity.toString().toBrl(3, true),
         ),
         if (item.observations?.isNotEmpty ?? false)
           TitleAndSubTitle(
@@ -52,9 +50,14 @@ class _RecordRows extends ConsumerWidget {
       );
       if (confirmed != true || !context.mounted) return;
 
-      final controller = ref.read(actions.notifier);
+      final controller = ref.read(
+        validityActionsControllerProvider(item.enterpriseCode).notifier,
+      );
       if (allRecords) {
-        await controller.deleteAllProductRecords(item.productCode);
+        await controller.deleteAllProductRecords(
+          item.productCode,
+          productPackingCode: item.productPackingCode,
+        );
       } else {
         await controller.deleteRecord(item.code);
       }
@@ -74,9 +77,7 @@ class _RecordRows extends ConsumerWidget {
                   children: [
                     if (canDelete.value == true)
                       IconButton(
-                        onPressed: isLoading
-                            ? null
-                            : () => confirmDeletion(allRecords: false),
+                        onPressed: () => confirmDeletion(allRecords: false),
                         icon: const PlatformIcon(
                           cupertinoIcon: CupertinoIcons.delete,
                           materialIcon: Icons.delete,
@@ -98,9 +99,7 @@ class _RecordRows extends ConsumerWidget {
             text: context.l10n.deleteAllProductRecords,
             color: Colors.red,
             iconAlignment: .start,
-            onPressed: isLoading
-                ? null
-                : () => confirmDeletion(allRecords: true),
+            onPressed: () => confirmDeletion(allRecords: true),
             platformIcon: const PlatformIcon(
               cupertinoIcon: CupertinoIcons.delete,
               materialIcon: Icons.delete,
