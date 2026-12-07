@@ -1,10 +1,14 @@
 import 'dart:async';
 
+import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/domain/errors/errors.dart';
+import 'package:celta_inventario/core/presentation/controllers/resource/resource.dart';
 import 'package:celta_inventario/core/providers/ec_request_params/ec_request_params.dart';
+import 'package:celta_inventario/exceptions/exceptions.dart';
 import 'package:celta_inventario/features/validity/domain/repository/repository.dart';
 import 'package:celta_inventario/features/validity/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/validity/providers.dart';
+import 'package:celta_inventario/localization/localization.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:riverpod/riverpod.dart';
@@ -23,17 +27,39 @@ void main() {
   final actions = validityActionsControllerProvider(criteria.enterpriseCode);
   final search = validitySearchControllerProvider(criteria.enterpriseCode);
   final records = [ValidityEntityFactory.makeRecord()];
+  final product = records.single;
+  final drafts = validityDraftsControllerProvider(
+    product.enterpriseCode,
+    product.productCode,
+    product.productPackingCode,
+  );
+  final productUpdate = ValidityEntityFactory.makeUpdateRequest(
+    rows: [ValidityEntityFactory.makeUpdate(record: product, observations: '')],
+  );
+  final productInsert = ValidityEntityFactory.makeInsertRequest(
+    rows: [ValidityEntityFactory.makeInsert(observations: '')],
+  );
   late _RepositoryMock repository;
   late ProviderContainer container;
   late ValidityActionsController controller;
+  BsResource? deniedResource;
 
   setUp(() {
+    deniedResource = null;
     repository = _RepositoryMock();
     container = ProviderContainer.test(
       retry: (_, _) => null,
       overrides: [
         ecValidityRepositoryProvider.overrideWithValue(repository),
         ecRequestParamsProvider().overrideWith((ref) => params),
+        canAccessResourceStateControllerProvider(
+          .generic,
+          .validityUpdate,
+        ).overrideWithBuild((_, _) => deniedResource != .validityUpdate),
+        canAccessResourceStateControllerProvider(
+          .generic,
+          .validityInsert,
+        ).overrideWithBuild((_, _) => deniedResource != .validityInsert),
       ],
     );
     container.listen(actions, (_, _) {});
@@ -114,46 +140,97 @@ void main() {
     },
   );
 
-  test('saving mixed rows writes both batches and refreshes once', () async {
+  void openMixedDrafts() {
+    container.listen(drafts, (_, _) {});
+    final editor = container.read(drafts.notifier);
+    editor.open(records);
+    editor.addRow();
+    final rows = container.read(drafts)!;
+    editor.updateRow(
+      0,
+      rows.first.copyWith(
+        date: productUpdate.rows.single.validityDate,
+        notes: '',
+      ),
+    );
+    editor.updateRow(
+      1,
+      rows.last.copyWith(
+        date: productInsert.rows.single.validityDate,
+        quantityText: '0,125',
+      ),
+    );
+  }
+
+  Future<bool> saveMixedDrafts() => controller.saveProductRows(
+    productCode: product.productCode,
+    productPackingCode: product.productPackingCode,
+  );
+
+  test('saving mixed drafts writes both batches and refreshes once', () async {
     await container.read(search.future);
+    openMixedDrafts();
     when(
-      () => repository.update(params: params, request: update),
+      () => repository.update(params: params, request: productUpdate),
     ).thenAnswer((_) async => records);
     when(
-      () => repository.insertProduct(params: params, request: insert),
+      () => repository.insertProduct(params: params, request: productInsert),
     ).thenAnswer((_) async => records);
 
-    await controller.saveProductRows(
-      updates: update.rows,
-      inserts: insert.rows,
-    );
+    expect(await saveMixedDrafts(), isTrue);
     await container.read(search.future);
 
     expect(container.read(actions).hasValue, isTrue);
     verifyInOrder([
-      () => repository.update(params: params, request: update),
-      () => repository.insertProduct(params: params, request: insert),
+      () => repository.update(params: params, request: productUpdate),
+      () => repository.insertProduct(params: params, request: productInsert),
       () => repository.search(params: params, criteria: criteria),
     ]);
   });
 
-  test('saving mixed rows stops before inserting if updates fail', () async {
+  test('saving mixed drafts reports a failed update', () async {
     await container.read(search.future);
+    openMixedDrafts();
     when(
-      () => repository.update(params: params, request: update),
+      () => repository.update(params: params, request: productUpdate),
     ).thenAnswer((_) async => throw HttpError.serverError);
+    when(
+      () => repository.insertProduct(params: params, request: productInsert),
+    ).thenAnswer((_) async => records);
 
-    await controller.saveProductRows(
-      updates: update.rows,
-      inserts: insert.rows,
-    );
+    expect(await saveMixedDrafts(), isFalse);
 
     expect(container.read(actions).error, HttpError.serverError);
     expect(container.read(search).requireValue, records);
-    verifyNever(
-      () => repository.insertProduct(params: params, request: insert),
-    );
+    expect(container.read(drafts), hasLength(2));
   });
+
+  for (final resource in [
+    BsResource.validityUpdate,
+    BsResource.validityInsert,
+  ]) {
+    test(
+      'saving mixed drafts requires ${resource.name} before writing',
+      () async {
+        deniedResource = resource;
+        await container.read(search.future);
+        openMixedDrafts();
+
+        expect(await saveMixedDrafts(), isFalse);
+        expect(
+          parseErrorMessage(container.read(actions).error),
+          defaultLocalizations.yourUserDoesNotHavePermissionToPerformThisAction,
+        );
+        verifyNever(
+          () => repository.update(params: params, request: productUpdate),
+        );
+        verifyNever(
+          () =>
+              repository.insertProduct(params: params, request: productInsert),
+        );
+      },
+    );
+  }
 
   test('deleteRecord sends only the selected validity code', () async {
     await container.read(search.future);

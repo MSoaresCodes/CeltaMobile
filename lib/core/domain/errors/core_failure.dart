@@ -36,6 +36,9 @@ enum CoreFailure {
   userDoesNotHavePermissionToAccessThisModule(
     "Usuário sem permissão para acessar este módulo",
   ),
+  yourUserDoesNotHavePermissionToPerformThisAction(
+    "Seu usuário não possui permissão para realizar esse procedimento",
+  ),
   deletingThisDetailTypeHasNotBeenImplemented(
     "Tipo de detalhe para deletar não implementado",
   ),

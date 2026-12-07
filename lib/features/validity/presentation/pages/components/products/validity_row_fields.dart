@@ -2,30 +2,40 @@ part of 'validity_products.dart';
 
 class _ValidityRowFields extends HookConsumerWidget {
   const _ValidityRowFields({
-    super.key,
-    required this.draft,
+    required this.draftsProvider,
+    required this.index,
     required this.showErrors,
   });
 
-  final ValidityRowDraft draft;
+  final ValidityDraftsControllerProvider draftsProvider;
+  final int index;
   final bool showErrors;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final quantity = useTextEditingController(text: draft.quantityText);
-    final notes = useTextEditingController(text: draft.notes);
+    final draft = ref.watch(
+      draftsProvider.select((rows) => rows?.elementAtOrNull(index)),
+    );
+    final quantity = useTextEditingController(text: draft?.quantityText);
+    final notes = useTextEditingController(text: draft?.notes);
     final quantityFocus = useFocusNode();
     final currentDate = DateTime.now();
 
     useEffect(() {
       void updateQuantity() {
-        if (draft.quantityText == quantity.text) return;
-        draft.quantityText = quantity.text;
+        final current = ref.read(draftsProvider)?.elementAtOrNull(index);
+        if (current == null || current.quantityText == quantity.text) return;
+        ref
+            .read(draftsProvider.notifier)
+            .updateRow(index, current.copyWith(quantityText: quantity.text));
       }
 
       void updateNotes() {
-        if (draft.notes == notes.text) return;
-        draft.notes = notes.text;
+        final current = ref.read(draftsProvider)?.elementAtOrNull(index);
+        if (current == null || current.notes == notes.text) return;
+        ref
+            .read(draftsProvider.notifier)
+            .updateRow(index, current.copyWith(notes: notes.text));
       }
 
       quantity.addListener(updateQuantity);
@@ -34,7 +44,8 @@ class _ValidityRowFields extends HookConsumerWidget {
         quantity.removeListener(updateQuantity);
         notes.removeListener(updateNotes);
       };
-    }, [draft, quantity, notes]);
+    }, [draftsProvider, index, quantity, notes]);
+    if (draft == null) return const SizedBox.shrink();
     final date = draft.date;
     final l10n = context.l10n;
     final today = brasiliaToday();
@@ -59,7 +70,13 @@ class _ValidityRowFields extends HookConsumerWidget {
                   : lastDate,
             );
             if (!context.mounted || selected == null) return;
-            draft.date = DateUtils.isSameDay(date, selected) ? date : selected;
+            final current = ref.read(draftsProvider)?.elementAtOrNull(index);
+            if (current == null) return;
+            if (!DateUtils.isSameDay(current.date, selected)) {
+              ref
+                  .read(draftsProvider.notifier)
+                  .updateRow(index, current.copyWith(date: selected));
+            }
             quantityFocus.requestFocus();
           },
           child: BaseText(

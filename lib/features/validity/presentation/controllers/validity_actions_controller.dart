@@ -1,7 +1,10 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:celta_inventario/core/domain/entities/entities.dart';
+import 'package:celta_inventario/core/domain/errors/errors.dart';
+import 'package:celta_inventario/core/presentation/controllers/resource/resource.dart';
 import 'package:celta_inventario/core/providers/ec_request_params/ec_request_params.dart';
+import 'package:celta_inventario/exceptions/exceptions.dart';
 import 'package:celta_inventario/features/validity/domain/entities/entities.dart';
 import 'package:celta_inventario/features/validity/domain/repository/repository.dart';
 import 'package:celta_inventario/features/validity/presentation/controllers/controllers.dart';
@@ -37,29 +40,90 @@ class ValidityActionsController extends _$ValidityActionsController {
 
   Future<void> deleteRecord(int code) => _deleteRecords([code]);
 
-  Future<void> saveProductRows({
-    required List<BSFValidityUpdateRowEntity> updates,
-    required List<BSFValidityInsertRowEntity> inserts,
-  }) => _run((repository, params) async {
-    await Future.wait([
-      if (updates.isNotEmpty)
-        repository.update(
-          params: params,
-          request: BSFValidityUpdateRequestEntity(
-            enterpriseCode: enterpriseCode,
-            rows: updates,
+  Future<bool> saveProductRows({
+    required int productCode,
+    required int productPackingCode,
+  }) async {
+    if (state.isLoading) return false;
+    final drafts = ref.read(
+      validityDraftsControllerProvider(
+        enterpriseCode,
+        productCode,
+        productPackingCode,
+      ),
+    );
+    if (drafts == null) return false;
+
+    final updates = <BSFValidityUpdateRowEntity>[];
+    final inserts = <BSFValidityInsertRowEntity>[];
+    for (final draft in drafts.where((draft) => draft.isChanged)) {
+      final date = draft.date;
+      final quantity = draft.quantity;
+      if (date == null || quantity == null) return false;
+
+      final original = draft.original;
+      if (original == null) {
+        inserts.add(
+          BSFValidityInsertRowEntity(
+            productCode: productCode,
+            productPackingCode: productPackingCode,
+            validityDate: date,
+            quantity: quantity,
+            observations: draft.notes,
           ),
-        ),
-      if (inserts.isNotEmpty)
-        repository.insertProduct(
-          params: params,
-          request: BSFValidityInsertRequestEntity(
-            enterpriseCode: enterpriseCode,
-            rows: inserts,
+        );
+      } else {
+        updates.add(
+          BSFValidityUpdateRowEntity(
+            code: original.code,
+            validityDate: date,
+            quantity: quantity,
+            observations: draft.notes,
           ),
-        ),
-    ]);
-  });
+        );
+      }
+    }
+    if (updates.isEmpty && inserts.isEmpty) return true;
+
+    await _run((repository, params) async {
+      await Future.wait([
+        if (updates.isNotEmpty) _requirePermission(.validityUpdate),
+        if (inserts.isNotEmpty) _requirePermission(.validityInsert),
+      ]);
+      if (!ref.mounted) return;
+
+      await Future.wait([
+        if (updates.isNotEmpty)
+          repository.update(
+            params: params,
+            request: BSFValidityUpdateRequestEntity(
+              enterpriseCode: enterpriseCode,
+              rows: updates,
+            ),
+          ),
+        if (inserts.isNotEmpty)
+          repository.insertProduct(
+            params: params,
+            request: BSFValidityInsertRequestEntity(
+              enterpriseCode: enterpriseCode,
+              rows: inserts,
+            ),
+          ),
+      ]);
+    });
+    return ref.mounted && state is AsyncData<void>;
+  }
+
+  Future<void> _requirePermission(BsResource resource) async {
+    final allowed = await ref.read(
+      canAccessResourceStateControllerProvider(.generic, resource).future,
+    );
+    if (!allowed) {
+      throw AppException.localized(
+        CoreFailure.yourUserDoesNotHavePermissionToPerformThisAction,
+      );
+    }
+  }
 
   Future<void> deleteAllProductRecords(
     int productCode, {

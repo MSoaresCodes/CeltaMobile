@@ -1,4 +1,4 @@
-﻿import 'package:celta_inventario/features/validity/domain/entities/entities.dart';
+import 'package:celta_inventario/features/validity/domain/entities/entities.dart';
 
 class ValidityEntityFactory {
   static DateTime makeDate({int day = 3}) => DateTime.utc(2026, 12, day, 3);
@@ -43,10 +43,13 @@ class ValidityEntityFactory {
     observations: observations,
   );
 
-  static BSFValidityInsertRequestEntity makeInsertRequest() =>
-      BSFValidityInsertRequestEntity(
-        enterpriseCode: 25,
-        rows: [
+  static BSFValidityInsertRequestEntity makeInsertRequest({
+    List<BSFValidityInsertRowEntity>? rows,
+  }) => BSFValidityInsertRequestEntity(
+    enterpriseCode: 25,
+    rows:
+        rows ??
+        [
           makeInsert(),
           makeInsert(
             day: 4,
@@ -55,22 +58,25 @@ class ValidityEntityFactory {
             observations: 'Counted',
           ),
         ],
-      );
+  );
 
-  static BSFValidityUpdateRequestEntity makeUpdateRequest() =>
-      BSFValidityUpdateRequestEntity(
-        enterpriseCode: 25,
-        rows: [makeUpdate(record: makeRecord())],
-      );
+  static BSFValidityUpdateRequestEntity makeUpdateRequest({
+    List<BSFValidityUpdateRowEntity>? rows,
+  }) => BSFValidityUpdateRequestEntity(
+    enterpriseCode: 25,
+    rows: rows ?? [makeUpdate(record: makeRecord())],
+  );
 
   static BSFValidityUpdateRowEntity makeUpdate({
     required BSFValidityRecordEntity record,
     int day = 3,
     double quantity = 0.125,
+    String? observations,
   }) => BSFValidityUpdateRowEntity(
     code: record.code,
     validityDate: makeDate(day: day),
     quantity: quantity,
+    observations: observations,
   );
 
   static BSFValiditySearchCriteriaEntity makeSearch(

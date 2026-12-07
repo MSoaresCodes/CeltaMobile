@@ -24,12 +24,17 @@ class _ProductRecordsTile extends HookConsumerWidget {
       firstRecord.enterpriseCode,
     );
 
-    final draftRows = useState<List<ValidityRowDraft>?>(null);
-    final drafts = draftRows.value;
+    final draftsProvider = validityDraftsControllerProvider(
+      firstRecord.enterpriseCode,
+      firstRecord.productCode,
+      firstRecord.productPackingCode,
+    );
+    final draftCount = ref.watch(draftsProvider.select((rows) => rows?.length));
+    // Isolate field scroll offsets from the tile's saved expansion state.
     final draftStorageBucket = useMemoized(PageStorageBucket.new);
     final formKey = useMemoized(GlobalKey<FormState>.new);
     final showErrors = useState(false);
-    final isEditing = drafts != null;
+    final isEditing = draftCount != null;
 
     useEffect(() {
       if (!isEditing) return null;
@@ -49,65 +54,30 @@ class _ProductRecordsTile extends HookConsumerWidget {
     final l10n = context.l10n;
 
     void closeEditor() {
-      draftRows.value = null;
+      ref.read(draftsProvider.notifier).close();
       showErrors.value = false;
     }
 
     Future<void> save() async {
-      if (drafts == null || ref.read(actionsProvider).isLoading) return;
-      final changed = drafts.where((draft) => draft.isChanged).toList();
-      final today = brasiliaToday();
+      if (!isEditing || ref.read(actionsProvider).isLoading) return;
       if (formKey.currentState?.validate() != true ||
-          changed.any((draft) => !draft.hasValidDate(today))) {
+          ref.read(draftsProvider.notifier).hasInvalidDates(brasiliaToday())) {
         showErrors.value = true;
         return;
       }
-      if (formKey.currentState?.validate() != true) return;
-      if (changed.isEmpty) {
-        closeEditor();
-        return;
-      }
-
-      final updates = <BSFValidityUpdateRowEntity>[];
-      final inserts = <BSFValidityInsertRowEntity>[];
-      for (final draft in changed) {
-        final original = draft.original;
-        if (original == null) {
-          inserts.add(
-            BSFValidityInsertRowEntity(
-              productCode: firstRecord.productCode,
-              productPackingCode: firstRecord.productPackingCode,
-              validityDate: draft.date!,
-              quantity: draft.quantity!,
-              observations: draft.notes,
-            ),
-          );
-        } else {
-          updates.add(
-            BSFValidityUpdateRowEntity(
-              code: original.code,
-              validityDate: draft.date!,
-              quantity: draft.quantity!,
-              observations: draft.notes,
-            ),
-          );
-        }
-      }
-      if ((updates.isNotEmpty && !canUpdate) ||
-          (inserts.isNotEmpty && !canInsert)) {
-        return;
-      }
-
       FocusScope.of(context).unfocus();
-      await ref
+      final saved = await ref
           .read(actionsProvider.notifier)
-          .saveProductRows(updates: updates, inserts: inserts);
-      if (context.mounted && ref.read(actionsProvider).hasValue) closeEditor();
+          .saveProductRows(
+            productCode: firstRecord.productCode,
+            productPackingCode: firstRecord.productPackingCode,
+          );
+      if (context.mounted && saved) closeEditor();
     }
 
     const padding = EdgeInsets.fromLTRB(Sizes.p8, 0, Sizes.p8, Sizes.p8);
     return ExpansionTile(
-      maintainState: drafts != null,
+      maintainState: isEditing,
       childrenPadding: padding,
       tilePadding: padding,
       title: _ProductTitle(
@@ -116,14 +86,13 @@ class _ProductRecordsTile extends HookConsumerWidget {
       ),
       subtitle: BaseText(firstRecord.observations ?? ''),
       children: [
-        if (drafts == null) ...[
+        if (draftCount == null) ...[
           if (canUpdate)
             Align(
               alignment: .centerRight,
               child: PrimaryTextButton(
-                onPressed: () => draftRows.value = records
-                    .map(ValidityRowDraft.new)
-                    .toList(),
+                onPressed: () =>
+                    ref.read(draftsProvider.notifier).open(records),
                 text: l10n.change,
                 platformIcon: const PlatformIcon(
                   cupertinoIcon: CupertinoIcons.pencil,
@@ -143,15 +112,14 @@ class _ProductRecordsTile extends HookConsumerWidget {
             key: formKey,
             child: Column(
               children: [
-                for (final (index, draft) in drafts.indexed) ...[
+                for (var index = 0; index < draftCount; index++) ...[
                   if (index > 0) const Divider(),
-                  // Keep field scroll offsets separate from the tile's expanded state.
                   PageStorage(
-                    key: ObjectKey(draft),
+                    key: ValueKey(index),
                     bucket: draftStorageBucket,
                     child: _ValidityRowFields(
-                      key: ValueKey(draft),
-                      draft: draft,
+                      draftsProvider: draftsProvider,
+                      index: index,
                       showErrors: showErrors.value,
                     ),
                   ),
@@ -174,8 +142,7 @@ class _ProductRecordsTile extends HookConsumerWidget {
               if (canInsert)
                 PrimaryTextButton(
                   text: l10n.add,
-                  onPressed: () =>
-                      draftRows.value = [...drafts, ValidityRowDraft(null)],
+                  onPressed: ref.read(draftsProvider.notifier).addRow,
                   platformIcon: const PlatformIcon(
                     cupertinoIcon: CupertinoIcons.add,
                     materialIcon: Icons.add,

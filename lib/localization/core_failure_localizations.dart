@@ -33,6 +33,8 @@ extension CoreFailureLocalizations on AppLocalizations {
     CoreFailure.invalidState => invalidState,
     CoreFailure.userDoesNotHavePermissionToAccessThisModule =>
       userDoesNotHavePermissionToAccessThisModule,
+    CoreFailure.yourUserDoesNotHavePermissionToPerformThisAction =>
+      yourUserDoesNotHavePermissionToPerformThisAction,
     CoreFailure.deletingThisDetailTypeHasNotBeenImplemented =>
       deletingThisDetailTypeHasNotBeenImplemented,
     CoreFailure.rereadingThisDetailTypeHasNotBeenImplemented =>

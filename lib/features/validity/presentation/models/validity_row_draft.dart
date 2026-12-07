@@ -4,13 +4,26 @@ import 'package:celta_inventario/utils/utils.dart';
 class ValidityRowDraft {
   ValidityRowDraft(this.original)
     : date = original?.validityDate,
-      quantityText = original?.quantity.toString().toBrl() ?? '',
+      quantityText = original?.quantity.toString().toBrl(3, true) ?? '',
       notes = original?.observations ?? '';
 
+  ValidityRowDraft._(this.original, this.date, this.quantityText, this.notes);
+
   final BSFValidityRecordEntity? original;
-  DateTime? date;
-  String quantityText;
-  String notes;
+  final DateTime? date;
+  final String quantityText;
+  final String notes;
+
+  ValidityRowDraft copyWith({
+    DateTime? date,
+    String? quantityText,
+    String? notes,
+  }) => ValidityRowDraft._(
+    original,
+    date ?? this.date,
+    quantityText ?? this.quantityText,
+    notes ?? this.notes,
+  );
 
   double? get quantity => quantityText.toDouble();
 
