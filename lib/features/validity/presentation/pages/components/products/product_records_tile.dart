@@ -19,6 +19,8 @@ class _ProductRecordsTile extends HookConsumerWidget {
 
     final canUpdate = checkPermission(.validityUpdate);
     final canInsert = checkPermission(.validityInsert);
+    final canDelete = checkPermission(.validityDelete);
+    final bool canUpdateInsertOrDelete = canUpdate || canInsert || canDelete;
 
     final actionsProvider = validityActionsControllerProvider(
       firstRecord.enterpriseCode,
@@ -29,12 +31,12 @@ class _ProductRecordsTile extends HookConsumerWidget {
       firstRecord.productCode,
       firstRecord.productPackingCode,
     );
-    final draftCount = ref.watch(draftsProvider.select((s) => s?.rows.length));
+    final drafts = ref.watch(draftsProvider.select((s) => s?.rows));
     // Isolate field scroll offsets from the tile's saved expansion state.
     final draftStorageBucket = useMemoized(PageStorageBucket.new);
     final formKey = useMemoized(GlobalKey<FormState>.new);
     final showErrors = useState(false);
-    final isEditing = draftCount != null;
+    final isEditing = drafts != null;
 
     useEffect(() {
       if (!isEditing) return null;
@@ -82,7 +84,7 @@ class _ProductRecordsTile extends HookConsumerWidget {
     return ExpansionTile(
       maintainState: isEditing,
       childrenPadding: padding,
-      tilePadding: padding,
+      tilePadding: padding.copyWith(bottom: 0),
       title: _ProductTitle(
         firstRecord: firstRecord,
         totalQuantities: records.fold(0.0, (p, e) => p + e.quantity),
@@ -91,41 +93,54 @@ class _ProductRecordsTile extends HookConsumerWidget {
           ? BaseText(firstRecord.observations ?? '')
           : null,
       children: [
-        if (draftCount == null) ...[
-          if (canUpdate)
-            Align(
-              alignment: .centerRight,
-              child: PrimaryTextButton(
-                onPressed: () =>
-                    ref.read(draftsProvider.notifier).open(records),
-                text: l10n.change,
-                platformIcon: const PlatformIcon(
-                  cupertinoIcon: CupertinoIcons.pencil,
-                  materialIcon: Icons.edit,
-                ),
+        if (drafts == null) ...[
+          for (final record in records) _RecordRows(item: record),
+          if (canUpdateInsertOrDelete)
+            PrimaryTextButton(
+              onPressed: () => ref.read(draftsProvider.notifier).open(records),
+              text: l10n.change,
+              platformIcon: const PlatformIcon(
+                cupertinoIcon: CupertinoIcons.pencil,
+                materialIcon: Icons.edit,
               ),
-            ),
-          for (final (index, record) in records.indexed)
-            _RecordRows(
-              key: ValueKey(record.code),
-              item: record,
-              index: index,
-              totalItemsLength: records.length,
             ),
         ] else ...[
           Form(
             key: formKey,
             child: Column(
               children: [
-                for (var index = 0; index < draftCount; index++) ...[
+                for (final (index, draft) in drafts.indexed) ...[
                   if (index > 0) const Divider(),
                   PageStorage(
-                    key: ValueKey(index),
+                    key: ValueKey(draft.id),
                     bucket: draftStorageBucket,
-                    child: _ValidityRowFields(
-                      draftsProvider: draftsProvider,
-                      index: index,
-                      showErrors: showErrors.value,
+                    child: Column(
+                      crossAxisAlignment: .stretch,
+                      children: [
+                        if (draft.original == null ? canInsert : canUpdate)
+                          _ValidityRowFields(
+                            draftsProvider: draftsProvider,
+                            index: index,
+                            showErrors: showErrors.value,
+                          )
+                        else if (draft.original case final record?)
+                          _RecordRows(item: record),
+                        if (draft.original == null || canDelete)
+                          Align(
+                            alignment: .topRight,
+                            child: IconButton(
+                              tooltip: l10n.remove,
+                              onPressed: () => ref
+                                  .read(draftsProvider.notifier)
+                                  .removeRow(index),
+                              icon: PlatformIcon(
+                                cupertinoIcon: CupertinoIcons.delete,
+                                materialIcon: Icons.delete,
+                                color: context.theme.colorScheme.error,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ],
@@ -133,7 +148,7 @@ class _ProductRecordsTile extends HookConsumerWidget {
             ),
           ),
           const Divider(),
-          if (showErrors.value && draftCount > 4)
+          if (showErrors.value && drafts.length > 4)
             BaseText.error(l10n.validityRowContainsError),
           Wrap(
             spacing: Sizes.p8,
@@ -145,7 +160,15 @@ class _ProductRecordsTile extends HookConsumerWidget {
                 text: l10n.cancel,
                 color: Colors.red,
               ),
-              //TODO improve
+              if (canDelete &&
+                  drafts.length > 1 &&
+                  drafts.any((draft) => draft.original != null))
+                PrimaryTextButton(
+                  text: l10n.deleteAllProductRecords,
+                  color: context.theme.colorScheme.error,
+                  onPressed: () =>
+                      ref.read(draftsProvider.notifier).removeAllRows(),
+                ),
               if (canInsert)
                 PrimaryTextButton(
                   text: l10n.add,

@@ -8,6 +8,7 @@ import 'package:celta_inventario/core/presentation/controllers/user_session/user
 import 'package:celta_inventario/core/providers/ec_request_params/ec_request_params.dart';
 import 'package:celta_inventario/core/providers/enterprise/enterprise.dart';
 import 'package:celta_inventario/core/providers/resource/resource.dart';
+import 'package:celta_inventario/features/validity/domain/entities/entities.dart';
 import 'package:celta_inventario/features/validity/domain/repository/repository.dart';
 import 'package:celta_inventario/features/validity/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/validity/presentation/pages/pages.dart';
@@ -254,6 +255,111 @@ void main() {
       find.descendant(of: tile, matching: find.byType(EditableText)),
       findsWidgets,
     );
+  });
+
+  final deletionRecords = [
+    for (final code in [15, 16, 17])
+      ValidityEntityFactory.makeRecord(
+        enterpriseCode: enterpriseCode,
+        code: code,
+      ),
+  ];
+  final editorFields = find.descendant(
+    of: find.byType(ExpansionTile),
+    matching: find.byType(EditableText),
+  );
+
+  Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openDeletionEditor(
+    WidgetTester tester, {
+    required bool canUpdate,
+  }) async {
+    when(
+      () => permission(BsResource.validityUpdate),
+    ).thenAnswer((_) async => canUpdate);
+    when(
+      () => permission(BsResource.validityInsert),
+    ).thenAnswer((_) async => false);
+    when(
+      () => permission(BsResource.validityDelete),
+    ).thenAnswer((_) async => true);
+    when(
+      () => repository.search(params: params, criteria: criteria),
+    ).thenAnswer((_) async => [...deletionRecords]);
+
+    await open(tester, '/home/$enterpriseCode/validity');
+    await tester.pumpAndSettle();
+    await submitSearch(tester);
+    await tapVisible(tester, find.textContaining('Milk', findRichText: true));
+    expect(find.byTooltip('Remove'), findsNothing);
+    await tapVisible(tester, find.text('Change'));
+    clearInteractions(repository);
+  }
+
+  routeTest('removing a middle draft keeps text in the adjacent row', (
+    tester,
+  ) async {
+    await openDeletionEditor(tester, canUpdate: true);
+    await tester.ensureVisible(editorFields.last);
+    await tester.enterText(editorFields.last, 'Third row');
+    await tester.pump();
+
+    await tapVisible(tester, find.byTooltip('Remove').at(1));
+
+    expect(find.byTooltip('Remove'), findsNWidgets(2));
+    expect(
+      tester.widget<EditableText>(editorFields.last).controller.text,
+      'Third row',
+    );
+    verifyZeroInteractions(repository);
+  });
+
+  routeTest('delete-only users can cancel a staged bulk removal', (
+    tester,
+  ) async {
+    await openDeletionEditor(tester, canUpdate: false);
+    expect(editorFields, findsNothing);
+    await tapVisible(tester, find.text('Delete all product records'));
+    expect(find.byTooltip('Remove'), findsNothing);
+    await tapVisible(tester, find.text('Cancel'));
+
+    expect(find.text('Change'), findsOneWidget);
+    expect(find.text('Counted'), findsWidgets);
+    verifyZeroInteractions(repository);
+  });
+
+  routeTest('saving an empty editor sends one batch for all removed records', (
+    tester,
+  ) async {
+    await openDeletionEditor(tester, canUpdate: false);
+    final first = deletionRecords.first;
+    final batch = BSFValidityBatchSaveRequestEntity(
+      enterpriseCode: first.enterpriseCode,
+      productCode: first.productCode,
+      productPackingCode: first.productPackingCode,
+      deletedCodes: deletionRecords.map((record) => record.code).toList(),
+    );
+    when(
+      () => repository.saveBatch(params: params, request: batch),
+    ).thenAnswer((_) async {});
+    when(
+      () => repository.search(params: params, criteria: criteria),
+    ).thenAnswer((_) async => []);
+
+    await tapVisible(tester, find.text('Delete all product records'));
+    verifyZeroInteractions(repository);
+    await tapVisible(tester, find.text('Save'));
+
+    verify(
+      () => repository.saveBatch(params: params, request: batch),
+    ).called(1);
+    expect(find.textContaining('Milk', findRichText: true), findsNothing);
   });
 
   routeTest('direct URL leaves authorization to the API', (tester) async {

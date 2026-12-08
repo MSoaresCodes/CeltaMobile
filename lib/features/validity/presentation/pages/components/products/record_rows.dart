@@ -1,23 +1,13 @@
-﻿part of './validity_products.dart';
+﻿part of 'validity_products.dart';
 
-class _RecordRows extends ConsumerWidget {
-  const _RecordRows({
-    super.key,
-    required this.item,
-    required this.index,
-    required this.totalItemsLength,
-  });
+class _RecordRows extends StatelessWidget {
+  const _RecordRows({required this.item});
+
   final BSFValidityRecordEntity item;
-  final int index;
-  final int totalItemsLength;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final canDelete = ref.watch(
-      canAccessResourceStateControllerProvider(.generic, .validityDelete),
-    );
-
-    final rowInfo = Column(
+  Widget build(BuildContext context) {
+    return Column(
       crossAxisAlignment: .stretch,
       children: [
         TitleAndSubTitle(
@@ -33,79 +23,7 @@ class _RecordRows extends ConsumerWidget {
             title: context.l10n.notes,
             subTitle: item.observations,
           ),
-      ],
-    );
-
-    Future<void> confirmDeletion({required bool allRecords}) async {
-      final l10n = context.l10n;
-      final confirmed = await showAlertDialog(
-        context: context,
-        title: allRecords ? l10n.deleteAllProductRecords : l10n.removeItem,
-        contentWidget: SingleChildScrollView(
-          child: allRecords ? BaseText(l10n.confirmQuestion) : rowInfo,
-        ),
-        cancelActionText: l10n.cancel,
-        defaultActionText: l10n.remove,
-        isDestructiveAction: true,
-      );
-      if (confirmed != true || !context.mounted) return;
-
-      final controller = ref.read(
-        validityActionsControllerProvider(item.enterpriseCode).notifier,
-      );
-      if (allRecords) {
-        await controller.deleteAllProductRecords(
-          item.productCode,
-          productPackingCode: item.productPackingCode,
-        );
-      } else {
-        await controller.deleteRecord(item.code);
-      }
-    }
-
-    return Column(
-      mainAxisAlignment: .end,
-      children: [
-        Row(
-          crossAxisAlignment: .end,
-          children: [
-            Expanded(child: rowInfo),
-            Consumer(
-              builder: (_, ref, _) {
-                return Column(
-                  mainAxisAlignment: .end,
-                  children: [
-                    if (canDelete.value == true)
-                      IconButton(
-                        onPressed: () => confirmDeletion(allRecords: false),
-                        icon: const PlatformIcon(
-                          cupertinoIcon: CupertinoIcons.delete,
-                          materialIcon: Icons.delete,
-                          color: Colors.red,
-                        ),
-                      ),
-                  ],
-                );
-              },
-            ), //TODO create PrimaryButton.icon
-          ],
-        ),
-        if (index + 1 < totalItemsLength) const Divider(),
-        if (canDelete.value == true &&
-            totalItemsLength > 1 &&
-            index == totalItemsLength - 1) ...[
-          const Divider(),
-          PrimaryTextButton(
-            text: context.l10n.deleteAllProductRecords,
-            color: Colors.red,
-            iconAlignment: .start,
-            onPressed: () => confirmDeletion(allRecords: true),
-            platformIcon: const PlatformIcon(
-              cupertinoIcon: CupertinoIcons.delete,
-              materialIcon: Icons.delete,
-            ),
-          ),
-        ],
+        const Divider(),
       ],
     );
   }

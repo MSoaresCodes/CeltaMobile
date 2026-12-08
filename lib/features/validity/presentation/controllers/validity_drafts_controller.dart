@@ -33,6 +33,18 @@ class ValidityDraftsController extends _$ValidityDraftsController {
     state = state!.copyWith(rows: [...state!.rows, ValidityRowDraft(null)]);
   }
 
+  void removeAllRows() {
+    final current = state!;
+    state = current.copyWith(
+      rows: [],
+      deletedCodes: {
+        ...current.deletedCodes,
+        for (final row in current.rows)
+          if (row.original case final record?) record.code,
+      },
+    );
+  }
+
   void updateRow(int index, ValidityRowDraft draft) {
     state = state!.copyWith(rows: [...state!.rows]..[index] = draft);
   }

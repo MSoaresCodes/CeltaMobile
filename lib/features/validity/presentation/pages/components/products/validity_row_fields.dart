@@ -80,15 +80,18 @@ class _ValidityRowFields extends HookConsumerWidget {
                             : lastDate,
                       );
                       if (!context.mounted || selected == null) return;
-                      final current = ref
-                          .read(draftsProvider)
-                          ?.rows
-                          .elementAtOrNull(index);
-                      if (current == null) return;
+                      final rows = ref.read(draftsProvider)?.rows;
+                      final currentIndex =
+                          rows?.indexWhere((row) => row.id == draft.id) ?? -1;
+                      if (rows == null || currentIndex < 0) return;
+                      final current = rows[currentIndex];
                       if (!DateUtils.isSameDay(current.date, selected)) {
                         ref
                             .read(draftsProvider.notifier)
-                            .updateRow(index, current.copyWith(date: selected));
+                            .updateRow(
+                              currentIndex,
+                              current.copyWith(date: selected),
+                            );
                       }
                       quantityFocus.requestFocus();
                     },
@@ -127,7 +130,7 @@ class _ValidityRowFields extends HookConsumerWidget {
           controller: notes,
           labelText: l10n.notes,
           maxLength: 30,
-          maxLines: 2,
+          maxLines: 4,
         ),
       ],
     );
