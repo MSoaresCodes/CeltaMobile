@@ -31,6 +31,10 @@ class ValidityProducts extends ConsumerWidget {
         tryAgain: () => ref.invalidate(searchProvider),
         data: (records) {
           if (records.isEmpty) {
+            if (!ref.read(searchProvider.notifier).hasSearched) {
+              return const SizedBox.shrink();
+            }
+
             return Center(
               child: Column(
                 children: [
