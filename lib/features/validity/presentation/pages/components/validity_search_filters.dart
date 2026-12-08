@@ -5,7 +5,7 @@ import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/features/validity/domain/entities/entities.dart';
 import 'package:celta_inventario/features/validity/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/validity/presentation/pages/components/components.dart';
-import 'package:celta_inventario/utils/extensions/extensions.dart';
+import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -27,6 +27,9 @@ class ValiditySearchFilters extends HookConsumerWidget {
     );
     final product = useState<ProductEntity?>(null);
     final l10n = context.l10n;
+    final expansibleController = useExpansibleController();
+
+    final searchProvider = validitySearchControllerProvider(enterpriseCode);
 
     Future<void> selectDate({required bool isStart}) async {
       final field = isStart ? startDate : endDate;
@@ -45,8 +48,19 @@ class ValiditySearchFilters extends HookConsumerWidget {
     final selectedProduct = product.value;
     final hasRequiredDates = startDate.value != null && endDate.value != null;
 
+    ref.listen(searchProvider, (previous, next) {
+      if (previous?.isLoading == true &&
+          !next.isLoading &&
+          next.hasValue &&
+          !next.hasError &&
+          ref.read(searchProvider.notifier).hasSearched) {
+        expansibleController.collapse();
+      }
+    });
+
     return ExpansionTile(
       title: BaseText(l10n.filter),
+      controller: expansibleController,
       initiallyExpanded: true,
       children: [
         IntrinsicHeight(
@@ -118,9 +132,6 @@ class ValiditySearchFilters extends HookConsumerWidget {
         gapH8,
         Consumer(
           builder: (_, ref, _) {
-            final searchProvider = validitySearchControllerProvider(
-              enterpriseCode,
-            );
             final isSearching = ref.watch(
               searchProvider.select((s) => s.isLoading),
             );

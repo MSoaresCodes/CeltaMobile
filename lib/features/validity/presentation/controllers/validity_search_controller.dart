@@ -1,6 +1,7 @@
 import 'package:celta_inventario/core/providers/ec_request_params/ec_request_params.dart';
 import 'package:celta_inventario/features/validity/domain/entities/entities.dart';
 import 'package:celta_inventario/features/validity/providers.dart';
+import 'package:celta_inventario/utils/extensions/extensions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'validity_search_controller.g.dart';
@@ -13,6 +14,7 @@ class ValiditySearchController extends _$ValiditySearchController {
 
   @override
   FutureOr<List<BSFValidityRecordEntity>> build(int enterpriseCode) async {
+    ref.cache();
     final criteria = _criteria;
     if (criteria == null) return const [];
 

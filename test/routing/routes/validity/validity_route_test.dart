@@ -11,6 +11,7 @@ import 'package:celta_inventario/core/providers/resource/resource.dart';
 import 'package:celta_inventario/features/validity/domain/entities/entities.dart';
 import 'package:celta_inventario/features/validity/domain/repository/repository.dart';
 import 'package:celta_inventario/features/validity/presentation/controllers/controllers.dart';
+import 'package:celta_inventario/features/validity/presentation/pages/components/components.dart';
 import 'package:celta_inventario/features/validity/presentation/pages/pages.dart';
 import 'package:celta_inventario/features/validity/providers.dart';
 import 'package:celta_inventario/localization/localization.dart';
@@ -153,6 +154,32 @@ void main() {
         .search(criteria);
     await tester.pumpAndSettle();
   }
+
+  routeTest('filters stay expanded until a search succeeds', (tester) async {
+    final results = Completer<List<BSFValidityRecordEntity>>();
+    when(
+      () => repository.search(params: params, criteria: criteria),
+    ).thenAnswer((_) => results.future);
+
+    await open(tester, '/home/$enterpriseCode/validity');
+    await tester.pumpAndSettle();
+    final tile = find.descendant(
+      of: find.byType(ValiditySearchFilters),
+      matching: find.byType(ExpansionTile),
+    );
+    final controller = tester.widget<ExpansionTile>(tile).controller!;
+    expect(controller.isExpanded, isTrue);
+
+    container
+        .read(validitySearchControllerProvider(enterpriseCode).notifier)
+        .search(criteria);
+    await tester.pump();
+    expect(controller.isExpanded, isTrue);
+
+    results.complete([]);
+    await tester.pumpAndSettle();
+    expect(controller.isExpanded, isFalse);
+  });
 
   routeTest('module tap opens validity after both permissions pass', (
     tester,
