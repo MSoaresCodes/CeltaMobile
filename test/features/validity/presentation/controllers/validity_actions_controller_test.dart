@@ -163,14 +163,12 @@ void main() {
     editor.addRow();
     final rows = container.read(drafts)!.rows;
     editor.updateRow(
-      0,
       rows.first.copyWith(
         date: productUpdate.rows.single.validityDate,
         notes: '',
       ),
     );
     editor.updateRow(
-      1,
       rows.last.copyWith(
         date: productInsert.rows.single.validityDate,
         quantityText: '0,125',

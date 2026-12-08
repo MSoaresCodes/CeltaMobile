@@ -45,8 +45,12 @@ class ValidityDraftsController extends _$ValidityDraftsController {
     );
   }
 
-  void updateRow(int index, ValidityRowDraft draft) {
-    state = state!.copyWith(rows: [...state!.rows]..[index] = draft);
+  void updateRow(ValidityRowDraft draft) {
+    final current = state;
+    if (current == null) return;
+    final index = current.rows.indexWhere((e) => e.id == draft.id);
+    if (index < 0) return;
+    state = current.copyWith(rows: [...current.rows]..[index] = draft);
   }
 
   bool hasInvalidDates(DateTime today) =>

@@ -361,6 +361,28 @@ void main() {
     clearInteractions(repository);
   }
 
+  routeTest('invalid quantity cannot save a previous valid draft value', (
+    tester,
+  ) async {
+    await openDeletionEditor(tester, canUpdate: true);
+    await tester.enterText(editorFields.first, '2,125');
+    await tester.pump();
+    await tester.enterText(editorFields.first, '2,1259');
+    await tester.pump();
+    await tapVisible(tester, find.text('Save'));
+
+    final record = deletionRecords.first;
+    final drafts = container.read(
+      validityDraftsControllerProvider(
+        enterpriseCode,
+        record.productCode,
+        record.productPackingCode,
+      ),
+    );
+    expect(drafts!.rows.first.quantity, isNull);
+    verifyZeroInteractions(repository);
+  });
+
   routeTest('removing a middle draft keeps text in the adjacent row', (
     tester,
   ) async {

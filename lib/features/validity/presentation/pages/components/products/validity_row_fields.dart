@@ -1,55 +1,47 @@
-part of 'validity_products.dart';
+import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
+import 'package:celta_inventario/constants/constants.dart';
+import 'package:celta_inventario/core/validators/validators.dart';
+import 'package:celta_inventario/features/validity/domain/entities/entities.dart';
+import 'package:celta_inventario/features/validity/presentation/models/models.dart';
+import 'package:celta_inventario/utils/utils.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 
-class _ValidityRowFields extends HookConsumerWidget {
-  const _ValidityRowFields({
-    required this.draftsProvider,
-    required this.index,
+class ValidityRowFields extends HookWidget {
+  const ValidityRowFields({
+    super.key,
+    required this.draft,
     required this.showErrors,
+    required this.onChanged,
   });
 
-  final ValidityDraftsControllerProvider draftsProvider;
-  final int index;
+  final ValidityRowDraft draft;
   final bool showErrors;
+  final ValueChanged<ValidityRowDraft> onChanged;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final draft = ref.watch(
-      draftsProvider.select((s) => s?.rows.elementAtOrNull(index)),
+  Widget build(BuildContext context) {
+    final quantity = useTextEditingController(
+      text: draft.quantityText.toBrl(3),
     );
-    final quantity = useTextEditingController(text: draft?.quantityText);
-    final notes = useTextEditingController(text: draft?.notes);
+    final notes = useTextEditingController(text: draft.notes);
     final quantityFocus = useFocusNode();
+    final latestDraft = useRef(draft)..value = draft;
     final currentDate = DateTime.now();
-
-    useEffect(() {
-      void updateQuantity() {
-        final current = ref.read(draftsProvider)?.rows.elementAtOrNull(index);
-        if (current == null || current.quantityText == quantity.text) return;
-        ref
-            .read(draftsProvider.notifier)
-            .updateRow(index, current.copyWith(quantityText: quantity.text));
-      }
-
-      void updateNotes() {
-        final current = ref.read(draftsProvider)?.rows.elementAtOrNull(index);
-        if (current == null || current.notes == notes.text) return;
-        ref
-            .read(draftsProvider.notifier)
-            .updateRow(index, current.copyWith(notes: notes.text));
-      }
-
-      quantity.addListener(updateQuantity);
-      notes.addListener(updateNotes);
-      return () {
-        quantity.removeListener(updateQuantity);
-        notes.removeListener(updateNotes);
-      };
-    }, [draftsProvider, index, quantity, notes]);
-    if (draft == null) return const SizedBox.shrink();
     final date = draft.date;
     final l10n = context.l10n;
+    final quantityValidator = NumberValidator(
+      allowDecimal: true,
+      maxDecimalHouses: 3,
+      translations: l10n,
+    );
     final today = brasiliaToday();
     final validate = showErrors && draft.isChanged;
+
+    void apply(ValidityRowDraft updated) {
+      latestDraft.value = updated;
+      onChanged(updated);
+    }
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -80,18 +72,15 @@ class _ValidityRowFields extends HookConsumerWidget {
                             : lastDate,
                       );
                       if (!context.mounted || selected == null) return;
-                      final rows = ref.read(draftsProvider)?.rows;
-                      final currentIndex =
-                          rows?.indexWhere((row) => row.id == draft.id) ?? -1;
-                      if (rows == null || currentIndex < 0) return;
-                      final current = rows[currentIndex];
-                      if (!DateUtils.isSameDay(current.date, selected)) {
-                        ref
-                            .read(draftsProvider.notifier)
-                            .updateRow(
-                              currentIndex,
-                              current.copyWith(date: selected),
-                            );
+                      final updated = latestDraft.value.copyWith(
+                        date: selected,
+                      );
+                      if (updated.hasValidDate(brasiliaToday()) &&
+                          !DateUtils.isSameDay(
+                            latestDraft.value.date,
+                            selected,
+                          )) {
+                        apply(updated);
                       }
                       quantityFocus.requestFocus();
                     },
@@ -112,15 +101,20 @@ class _ValidityRowFields extends HookConsumerWidget {
             Expanded(
               child: BaseTextFormField(
                 controller: quantity,
+                onChanged: (value) => apply(
+                  latestDraft.value.copyWith(
+                    quantityText: quantityValidator.isValid(value) ? value : '',
+                  ),
+                ),
                 focusNode: quantityFocus,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
                 labelText: l10n.quantity,
-                autovalidateMode: .onUserInteractionIfError,
-                validator: FormValidators.compose([
-                  NumberValidator(allowDecimal: true, maxDecimalHouses: 3),
-                ]),
+                autovalidateMode: showErrors
+                    ? .always
+                    : .onUserInteractionIfError,
+                validator: FormValidators.compose([quantityValidator]),
               ),
             ),
           ],
@@ -128,6 +122,11 @@ class _ValidityRowFields extends HookConsumerWidget {
 
         BaseTextFormField(
           controller: notes,
+          onChanged: (value) {
+            if (value.characters.length <= 30) {
+              apply(latestDraft.value.copyWith(notes: value));
+            }
+          },
           labelText: l10n.notes,
           maxLength: 30,
           maxLines: 4,

@@ -2,9 +2,9 @@
 import 'package:celta_inventario/constants/constants.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/presentation/controllers/resource/resource.dart';
-import 'package:celta_inventario/core/validators/validators.dart';
 import 'package:celta_inventario/features/validity/domain/entities/entities.dart';
 import 'package:celta_inventario/features/validity/presentation/controllers/controllers.dart';
+import 'package:celta_inventario/features/validity/presentation/pages/components/components.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/cupertino.dart';
@@ -13,9 +13,9 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 part './product_title.dart';
+part 'product_record_fields.dart';
 part 'product_records_tile.dart';
 part 'record_rows.dart';
-part 'validity_row_fields.dart';
 
 class ValidityProducts extends ConsumerWidget {
   const ValidityProducts({super.key, required this.enterpriseCode});

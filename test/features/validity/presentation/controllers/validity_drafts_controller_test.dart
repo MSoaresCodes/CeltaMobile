@@ -65,7 +65,7 @@ void main() {
       controller.open([record]);
       controller.addRow();
       final before = container.read(provider)!.rows;
-      controller.updateRow(0, before.first.copyWith(notes: 'Recounted'));
+      controller.updateRow(before.first.copyWith(notes: 'Recounted'));
 
       final after = container.read(provider)!.rows;
       expect(after.first.notes, 'Recounted');
@@ -84,7 +84,7 @@ void main() {
     expect(controller.hasInvalidDates(today), isTrue);
 
     final draft = container.read(provider)!.rows.last;
-    controller.updateRow(1, draft.copyWith(date: today));
+    controller.updateRow(draft.copyWith(date: today));
     expect(controller.hasInvalidDates(today), isFalse);
   });
 
