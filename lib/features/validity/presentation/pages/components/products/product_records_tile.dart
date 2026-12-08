@@ -58,10 +58,13 @@ class _ProductRecordsTile extends HookConsumerWidget {
       showErrors.value = false;
     }
 
+    bool allFieldsAreValid() =>
+        formKey.currentState?.validate() == true &&
+        !ref.read(draftsProvider.notifier).hasInvalidDates(brasiliaToday());
+
     Future<void> save() async {
       if (!isEditing || ref.read(actionsProvider).isLoading) return;
-      if (formKey.currentState?.validate() != true ||
-          ref.read(draftsProvider.notifier).hasInvalidDates(brasiliaToday())) {
+      if (!allFieldsAreValid()) {
         showErrors.value = true;
         return;
       }
@@ -128,6 +131,8 @@ class _ProductRecordsTile extends HookConsumerWidget {
             ),
           ),
           const Divider(),
+          if (showErrors.value && draftCount > 4)
+            BaseText.error(l10n.validityRowContainsError),
           Wrap(
             spacing: Sizes.p8,
             runSpacing: Sizes.p8,
@@ -142,7 +147,13 @@ class _ProductRecordsTile extends HookConsumerWidget {
               if (canInsert)
                 PrimaryTextButton(
                   text: l10n.add,
-                  onPressed: ref.read(draftsProvider.notifier).addRow,
+                  onPressed: () {
+                    if (!allFieldsAreValid()) {
+                      showErrors.value = true;
+                      return;
+                    }
+                    ref.read(draftsProvider.notifier).addRow();
+                  },
                   platformIcon: const PlatformIcon(
                     cupertinoIcon: CupertinoIcons.add,
                     materialIcon: Icons.add,

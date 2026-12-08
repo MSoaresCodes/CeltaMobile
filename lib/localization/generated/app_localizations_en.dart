@@ -2025,6 +2025,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorDescription => 'Error description';
 
   @override
+  String get validityRowContainsError => 'At least one row contains an error.';
+
+  @override
   String get moreErrorInformation => 'More error information';
 
   @override

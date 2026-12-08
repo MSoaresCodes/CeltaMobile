@@ -628,6 +628,7 @@
   "selectProduct": "Select product",
   "productIdOnWebsite": "Product ID on website",
   "errorDescription": "Error description",
+  "validityRowContainsError": "At least one row contains an error.",
   "moreErrorInformation": "More error information",
   "productUpload": "Product upload",
   "priceUpload": "Price upload",

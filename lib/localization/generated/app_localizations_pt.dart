@@ -2038,6 +2038,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get errorDescription => 'Descrição do erro';
 
   @override
+  String get validityRowContainsError => 'Pelo menos uma linha contém um erro.';
+
+  @override
   String get moreErrorInformation => 'Mais informações do erro';
 
   @override

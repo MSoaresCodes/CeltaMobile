@@ -1970,6 +1970,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorDescription => '错误描述';
 
   @override
+  String get validityRowContainsError => '至少有一行存在错误。';
+
+  @override
   String get moreErrorInformation => '更多错误信息';
 
   @override

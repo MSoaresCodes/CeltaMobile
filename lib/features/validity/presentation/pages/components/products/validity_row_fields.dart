@@ -54,48 +54,74 @@ class _ValidityRowFields extends HookConsumerWidget {
     return Column(
       crossAxisAlignment: .stretch,
       children: [
-        OutlinedButton(
-          //TODO create SecondaryButton or BaseButton.secondary
-          onPressed: () async {
-            final lastDate = DateTime(currentDate.year + 100, 12, 31);
-            final selected = await GetNewDate.get(
-              context: context,
-              insertHoursAndMinutes: false,
-              currentSelectedDate: date == null
-                  ? null
-                  : DateUtils.dateOnly(date),
-              minimumDate: today,
-              maximumDate: date != null && date.isAfter(lastDate)
-                  ? DateUtils.dateOnly(date)
-                  : lastDate,
-            );
-            if (!context.mounted || selected == null) return;
-            final current = ref.read(draftsProvider)?.elementAtOrNull(index);
-            if (current == null) return;
-            if (!DateUtils.isSameDay(current.date, selected)) {
-              ref
-                  .read(draftsProvider.notifier)
-                  .updateRow(index, current.copyWith(date: selected));
-            }
-            quantityFocus.requestFocus();
-          },
-          child: BaseText(
-            [l10n.expiration, if (date != null) date.formatDate()].join(' '),
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                children: [
+                  OutlinedButton(
+                    style: const ButtonStyle(
+                      maximumSize: WidgetStatePropertyAll(
+                        Size(double.infinity, double.infinity),
+                      ),
+                    ),
+                    //TODO create SecondaryButton or BaseButton.secondary
+                    onPressed: () async {
+                      final lastDate = DateTime(currentDate.year + 100, 12, 31);
+                      final selected = await GetNewDate.get(
+                        context: context,
+                        insertHoursAndMinutes: false,
+                        currentSelectedDate: date == null
+                            ? null
+                            : DateUtils.dateOnly(date),
+                        minimumDate: today,
+                        maximumDate: date != null && date.isAfter(lastDate)
+                            ? DateUtils.dateOnly(date)
+                            : lastDate,
+                      );
+                      if (!context.mounted || selected == null) return;
+                      final current = ref
+                          .read(draftsProvider)
+                          ?.elementAtOrNull(index);
+                      if (current == null) return;
+                      if (!DateUtils.isSameDay(current.date, selected)) {
+                        ref
+                            .read(draftsProvider.notifier)
+                            .updateRow(index, current.copyWith(date: selected));
+                      }
+                      quantityFocus.requestFocus();
+                    },
+                    child: BaseText(
+                      [
+                        l10n.expiration,
+                        if (date != null) date.formatDate(),
+                      ].join(' '),
+                      textAlign: .center,
+                    ),
+                  ),
+                  if (validate && !draft.hasValidDate(today))
+                    BaseText.error(l10n.invalidDate),
+                ],
+              ),
+            ),
+            gapW8,
+            Expanded(
+              child: BaseTextFormField(
+                controller: quantity,
+                focusNode: quantityFocus,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                labelText: l10n.quantity,
+                autovalidateMode: .onUserInteractionIfError,
+                validator: FormValidators.compose([
+                  NumberValidator(allowDecimal: true, maxDecimalHouses: 3),
+                ]),
+              ),
+            ),
+          ],
         ),
-        if (validate && !draft.hasValidDate(today))
-          BaseText.error(l10n.invalidDate),
-        BaseTextFormField(
-          controller: quantity,
-          focusNode: quantityFocus,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          labelText: l10n.quantity,
-          autovalidateMode: .onUserInteractionIfError,
-          validator: FormValidators.compose([
-            const NonEmptyValidator(),
-            NumberValidator(allowDecimal: true, maxDecimalHouses: 3),
-          ]),
-        ),
+
         BaseTextFormField(
           controller: notes,
           labelText: l10n.notes,

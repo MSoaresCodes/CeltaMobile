@@ -788,6 +788,7 @@
   "selectProduct": "Selecionar produto",
   "productIdOnWebsite": "ID do Produto no Site",
   "errorDescription": "Descrição do erro",
+  "validityRowContainsError": "Pelo menos uma linha contém um erro.",
   "moreErrorInformation": "Mais informações do erro",
   "productUpload": "Carga do produto",
   "priceUpload": "Carga de preços",

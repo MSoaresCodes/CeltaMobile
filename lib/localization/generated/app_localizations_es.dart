@@ -2046,6 +2046,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get errorDescription => 'Descripción del error';
 
   @override
+  String get validityRowContainsError => 'Al menos una fila contiene un error.';
+
+  @override
   String get moreErrorInformation => 'Más información de errores';
 
   @override

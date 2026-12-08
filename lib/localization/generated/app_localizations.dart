@@ -3870,6 +3870,12 @@ abstract class AppLocalizations {
   /// **'Descrição do erro'**
   String get errorDescription;
 
+  /// No description provided for @validityRowContainsError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pelo menos uma linha contém um erro.'**
+  String get validityRowContainsError;
+
   /// No description provided for @moreErrorInformation.
   ///
   /// In pt, this message translates to:

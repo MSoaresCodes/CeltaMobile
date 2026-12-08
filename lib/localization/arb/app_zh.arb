@@ -626,6 +626,7 @@
   "selectProduct": "选择产品",
   "productIdOnWebsite": "网站上的产品 ID",
   "errorDescription": "错误描述",
+  "validityRowContainsError": "至少有一行存在错误。",
   "moreErrorInformation": "更多错误信息",
   "productUpload": "产品上传",
   "priceUpload": "价格上传",
