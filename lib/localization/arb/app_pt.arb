@@ -142,6 +142,7 @@
   "coreModulesStockReplacement": "Substituição de estoque",
   "coreModulesTransferBetweenStocks": "Transferência (estoques)",
   "coreModulesTransferRequest": "Pedido de transferência",
+  "addValidityRecords": "Adicionar registros de validade",
   "coreModulesValidity": "Controle de validade",
   "coreBsResourceAdjustStock": "Ajuste de estoque",
   "coreBsResourceAdjustSalePrice": "Ajuste de preços",

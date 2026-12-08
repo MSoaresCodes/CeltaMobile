@@ -3,9 +3,11 @@ import 'package:celta_inventario/constants/constants.dart';
 import 'package:celta_inventario/core/presentation/controllers/resource/resource.dart';
 import 'package:celta_inventario/features/validity/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/validity/presentation/pages/components/components.dart';
+import 'package:celta_inventario/routing/routing.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 class ValiditySearchPage extends ConsumerWidget {
@@ -22,6 +24,12 @@ class ValiditySearchPage extends ConsumerWidget {
       canAccessResourceStateControllerProvider(.generic, .validityDelete),
     );
 
+    final canInsert = ref.watch(
+      canAccessResourceStateControllerProvider(
+        .generic,
+        .validityInsert,
+      ).select((permission) => permission.value == true),
+    );
     final actionsProvider = validityActionsControllerProvider(enterpriseCode);
     ref.listen(actionsProvider, (_, next) {
       next.showAlertDialogOnError(context);
@@ -30,6 +38,19 @@ class ValiditySearchPage extends ConsumerWidget {
 
     return BaseScaffold(
       isScrollable: false,
+      floatingActionButton: canInsert
+          ? FloatingActionButton(
+              tooltip: context.l10n.addValidityRecords,
+              onPressed: () => context.pushNamed(
+                Routes.validityAddProducts.name,
+                pathParameters: {'enterpriseCode': '$enterpriseCode'},
+              ),
+              child: const PlatformIcon(
+                materialIcon: Icons.add,
+                cupertinoIcon: CupertinoIcons.add,
+              ),
+            )
+          : null,
       appBar: BaseAppBar(
         title: context.l10n.coreModulesValidity,
         selectedEnterpriseCode: enterpriseCode,

@@ -351,6 +351,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get coreModulesTransferRequest => 'Solicitud de transferencia';
 
   @override
+  String get addValidityRecords => 'Agregar registros de caducidad';
+
+  @override
   String get coreModulesValidity => 'Control de caducidad';
 
   @override

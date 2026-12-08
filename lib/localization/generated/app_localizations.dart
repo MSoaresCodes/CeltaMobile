@@ -738,6 +738,12 @@ abstract class AppLocalizations {
   /// **'Pedido de transferência'**
   String get coreModulesTransferRequest;
 
+  /// No description provided for @addValidityRecords.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar registros de validade'**
+  String get addValidityRecords;
+
   /// No description provided for @coreModulesValidity.
   ///
   /// In pt, this message translates to:

@@ -106,6 +106,7 @@
   "coreModulesStockReplacement": "Stock replacement",
   "coreModulesTransferBetweenStocks": "Transfer between stocks",
   "coreModulesTransferRequest": "Transfer request",
+  "addValidityRecords": "Add validity records",
   "coreModulesValidity": "Expiry tracking",
   "coreBsResourceAdjustStock": "Stock adjustment",
   "coreBsResourceAdjustSalePrice": "Price adjustment",

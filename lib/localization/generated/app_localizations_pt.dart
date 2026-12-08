@@ -347,6 +347,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get coreModulesTransferRequest => 'Pedido de transferência';
 
   @override
+  String get addValidityRecords => 'Adicionar registros de validade';
+
+  @override
   String get coreModulesValidity => 'Controle de validade';
 
   @override

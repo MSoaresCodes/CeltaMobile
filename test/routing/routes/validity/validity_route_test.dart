@@ -106,7 +106,9 @@ void main() {
               child: const Text('Open Validity'),
             ),
           ),
-          routes: [validityRoute()],
+          routes: [
+            validityRoute([validityAddProductsRoute()]),
+          ],
         ),
       ],
     );
@@ -154,6 +156,36 @@ void main() {
         .search(criteria);
     await tester.pumpAndSettle();
   }
+
+  routeTest('insert permission opens batch entry for the current enterprise', (
+    tester,
+  ) async {
+    when(
+      () => permission(BsResource.validityInsert),
+    ).thenAnswer((_) async => true);
+    await open(tester, '/home/$enterpriseCode/validity');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Add validity records'));
+    await tester.pumpAndSettle();
+
+    final page = tester.widget<ValidityAddProductsPage>(
+      find.byType(ValidityAddProductsPage),
+    );
+    expect(page.enterpriseCode, enterpriseCode);
+  });
+
+  routeTest('batch entry action is hidden without insert permission', (
+    tester,
+  ) async {
+    when(
+      () => permission(BsResource.validityInsert),
+    ).thenAnswer((_) async => false);
+    await open(tester, '/home/$enterpriseCode/validity');
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Add validity records'), findsNothing);
+  });
 
   routeTest('filters stay expanded until a search succeeds', (tester) async {
     final results = Completer<List<BSFValidityRecordEntity>>();

@@ -345,6 +345,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coreModulesTransferRequest => 'Transfer request';
 
   @override
+  String get addValidityRecords => 'Add validity records';
+
+  @override
   String get coreModulesValidity => 'Expiry tracking';
 
   @override

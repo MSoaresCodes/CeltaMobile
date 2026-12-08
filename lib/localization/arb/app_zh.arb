@@ -104,6 +104,7 @@
   "coreModulesStockReplacement": "库存更换",
   "coreModulesTransferBetweenStocks": "股票之间的转让",
   "coreModulesTransferRequest": "转账请求",
+  "addValidityRecords": "添加有效期记录",
   "coreModulesValidity": "有效期管理",
   "coreBsResourceAdjustStock": "库存调整",
   "coreBsResourceAdjustSalePrice": "价格调整",

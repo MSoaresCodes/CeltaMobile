@@ -64,4 +64,5 @@ enum Routes {
   transferRequestRequestsTypes,
   transferBetweenStocks,
   validity,
+  validityAddProducts,
 }

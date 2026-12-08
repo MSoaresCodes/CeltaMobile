@@ -146,7 +146,7 @@ GoRouter goRouter(Ref ref) {
           ]),
         ]),
         pdfViewerRoute(),
-        validityRoute(),
+        validityRoute([validityAddProductsRoute()]),
       ]),
       splashRoute(),
     ],
