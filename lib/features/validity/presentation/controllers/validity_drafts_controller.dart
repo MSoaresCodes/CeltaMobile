@@ -7,27 +7,39 @@ part 'validity_drafts_controller.g.dart';
 @riverpod
 class ValidityDraftsController extends _$ValidityDraftsController {
   @override
-  List<ValidityRowDraft>? build(
+  ValidityDraftState? build(
     int enterpriseCode,
     int productCode,
     int productPackingCode,
   ) => null;
 
   void open(List<BSFValidityRecordEntity> records) {
-    state = List.unmodifiable(records.map(ValidityRowDraft.new));
+    state = ValidityDraftState(rows: records.map(ValidityRowDraft.new));
   }
 
   void close() => state = null;
 
+  void removeRow(int index) {
+    final current = state!;
+    final rows = [...current.rows];
+    final code = rows.removeAt(index).original?.code;
+    state = current.copyWith(
+      rows: rows,
+      deletedCodes: code == null ? null : {...current.deletedCodes, code},
+    );
+  }
+
   void addRow() {
-    state = List.unmodifiable([...state!, ValidityRowDraft(null)]);
+    state = state!.copyWith(rows: [...state!.rows, ValidityRowDraft(null)]);
   }
 
   void updateRow(int index, ValidityRowDraft draft) {
-    state = List.unmodifiable([...state!]..[index] = draft);
+    state = state!.copyWith(rows: [...state!.rows]..[index] = draft);
   }
 
   bool hasInvalidDates(DateTime today) =>
-      state?.any((draft) => draft.isChanged && !draft.hasValidDate(today)) ??
+      state?.rows.any(
+        (draft) => draft.isChanged && !draft.hasValidDate(today),
+      ) ??
       false;
 }

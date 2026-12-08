@@ -28,6 +28,20 @@ class EcValidityDatasource implements IEcValidityDatasource {
   }) => _postRecords(params, 'Update', request.toJson());
 
   @override
+  Future<void> saveBatch({
+    required EcRequestParams params,
+    required BSFValidityBatchSaveRequestModel request,
+  }) async {
+    await _httpClient.request(
+      url: '${params.workingUrl}/api/Validity/BatchSave',
+      method: 'post',
+      headers: params.toHeaders(),
+      body: {...params.toMap(), ...request.toJson()},
+      decodeBody: false,
+    );
+  }
+
+  @override
   Future<void> deleteRecords({
     required EcRequestParams params,
     required int enterpriseCode,

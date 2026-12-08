@@ -5,6 +5,7 @@ import 'package:celta_inventario/core/domain/errors/errors.dart';
 import 'package:celta_inventario/core/presentation/controllers/resource/resource.dart';
 import 'package:celta_inventario/core/providers/ec_request_params/ec_request_params.dart';
 import 'package:celta_inventario/exceptions/exceptions.dart';
+import 'package:celta_inventario/features/validity/domain/entities/entities.dart';
 import 'package:celta_inventario/features/validity/domain/repository/repository.dart';
 import 'package:celta_inventario/features/validity/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/validity/providers.dart';
@@ -34,10 +35,21 @@ void main() {
     product.productPackingCode,
   );
   final productUpdate = ValidityEntityFactory.makeUpdateRequest(
-    rows: [ValidityEntityFactory.makeUpdate(record: product, observations: '')],
+    rows: [
+      ValidityEntityFactory.makeUpdate(
+        record: product,
+        observations: '',
+        validityDate: brasiliaToday(),
+      ),
+    ],
   );
   final productInsert = ValidityEntityFactory.makeInsertRequest(
-    rows: [ValidityEntityFactory.makeInsert(observations: '')],
+    rows: [
+      ValidityEntityFactory.makeInsert(
+        observations: '',
+        validityDate: brasiliaToday(),
+      ),
+    ],
   );
   late _RepositoryMock repository;
   late ProviderContainer container;
@@ -51,6 +63,10 @@ void main() {
       retry: (_, _) => null,
       overrides: [
         ecValidityRepositoryProvider.overrideWithValue(repository),
+        canAccessResourceStateControllerProvider(
+          .generic,
+          .validityDelete,
+        ).overrideWithBuild((_, _) => true),
         ecRequestParamsProvider().overrideWith((ref) => params),
         canAccessResourceStateControllerProvider(
           .generic,
@@ -145,7 +161,7 @@ void main() {
     final editor = container.read(drafts.notifier);
     editor.open(records);
     editor.addRow();
-    final rows = container.read(drafts)!;
+    final rows = container.read(drafts)!.rows;
     editor.updateRow(
       0,
       rows.first.copyWith(
@@ -167,42 +183,80 @@ void main() {
     productPackingCode: product.productPackingCode,
   );
 
-  test('saving mixed drafts writes both batches and refreshes once', () async {
+  final batch = BSFValidityBatchSaveRequestEntity(
+    enterpriseCode: product.enterpriseCode,
+    productCode: product.productCode,
+    productPackingCode: product.productPackingCode,
+    inserts: productInsert.rows,
+    updates: productUpdate.rows,
+  );
+
+  test('saving mixed drafts sends one batch and refreshes once', () async {
     await container.read(search.future);
     openMixedDrafts();
+    final pending = Completer<void>();
     when(
-      () => repository.update(params: params, request: productUpdate),
-    ).thenAnswer((_) async => records);
-    when(
-      () => repository.insertProduct(params: params, request: productInsert),
-    ).thenAnswer((_) async => records);
+      () => repository.saveBatch(params: params, request: batch),
+    ).thenAnswer((_) => pending.future);
 
-    expect(await saveMixedDrafts(), isTrue);
+    final saving = saveMixedDrafts();
+    expect(await saveMixedDrafts(), isFalse);
+    pending.complete();
+    expect(await saving, isTrue);
     await container.read(search.future);
 
-    expect(container.read(actions).hasValue, isTrue);
-    verifyInOrder([
-      () => repository.update(params: params, request: productUpdate),
-      () => repository.insertProduct(params: params, request: productInsert),
+    verify(
+      () => repository.saveBatch(params: params, request: batch),
+    ).called(1);
+    verify(
       () => repository.search(params: params, criteria: criteria),
-    ]);
+    ).called(2);
   });
 
-  test('saving mixed drafts reports a failed update', () async {
+  test(
+    'a failed batch exposes its error and preserves drafts for retry',
+    () async {
+      await container.read(search.future);
+      openMixedDrafts();
+      when(
+        () => repository.saveBatch(params: params, request: batch),
+      ).thenAnswer((_) async => throw TimeoutException('response lost'));
+
+      expect(await saveMixedDrafts(), isFalse);
+      expect(container.read(actions).error, isA<TimeoutException>());
+      expect(container.read(drafts)?.rows, hasLength(2));
+      when(
+        () => repository.saveBatch(params: params, request: batch),
+      ).thenAnswer((_) async {});
+
+      expect(await saveMixedDrafts(), isTrue);
+      expect(container.read(actions).hasValue, isTrue);
+      verify(
+        () => repository.saveBatch(params: params, request: batch),
+      ).called(2);
+    },
+  );
+
+  test('removing the last saved row sends a delete-only batch', () async {
     await container.read(search.future);
-    openMixedDrafts();
+    container.listen(drafts, (_, _) {});
+    container.read(drafts.notifier)
+      ..open(records)
+      ..removeRow(0);
+    final deletion = BSFValidityBatchSaveRequestEntity(
+      enterpriseCode: product.enterpriseCode,
+      productCode: product.productCode,
+      productPackingCode: product.productPackingCode,
+      deletedCodes: [product.code],
+    );
     when(
-      () => repository.update(params: params, request: productUpdate),
-    ).thenAnswer((_) async => throw HttpError.serverError);
-    when(
-      () => repository.insertProduct(params: params, request: productInsert),
-    ).thenAnswer((_) async => records);
+      () => repository.saveBatch(params: params, request: deletion),
+    ).thenAnswer((_) async {});
 
-    expect(await saveMixedDrafts(), isFalse);
-
-    expect(container.read(actions).error, HttpError.serverError);
-    expect(container.read(search).requireValue, records);
-    expect(container.read(drafts), hasLength(2));
+    expect(await saveMixedDrafts(), isTrue);
+    verify(
+      () => repository.saveBatch(params: params, request: deletion),
+    ).called(1);
   });
 
   for (final resource in [
@@ -221,9 +275,7 @@ void main() {
           parseErrorMessage(container.read(actions).error),
           defaultLocalizations.yourUserDoesNotHavePermissionToPerformThisAction,
         );
-        verifyNever(
-          () => repository.update(params: params, request: productUpdate),
-        );
+        verifyNever(() => repository.saveBatch(params: params, request: batch));
         verifyNever(
           () =>
               repository.insertProduct(params: params, request: productInsert),

@@ -46,6 +46,15 @@ class EcValidityRepositoryImpl implements IEcValidityRepository {
   }
 
   @override
+  Future<void> saveBatch({
+    required EcRequestParams params,
+    required BSFValidityBatchSaveRequestEntity request,
+  }) => _datasource.saveBatch(
+    params: params,
+    request: BSFValidityBatchSaveRequestModel.fromEntity(request),
+  );
+
+  @override
   Future<void> deleteRecords({
     required EcRequestParams params,
     required int enterpriseCode,

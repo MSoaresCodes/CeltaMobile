@@ -3,12 +3,20 @@ import 'package:celta_inventario/utils/utils.dart';
 
 class ValidityRowDraft {
   ValidityRowDraft(this.original)
-    : date = original?.validityDate,
+    : id = Object(),
+      date = original?.validityDate,
       quantityText = original?.quantity.toString().toBrl(3, true) ?? '',
       notes = original?.observations ?? '';
 
-  ValidityRowDraft._(this.original, this.date, this.quantityText, this.notes);
+  ValidityRowDraft._(
+    this.id,
+    this.original,
+    this.date,
+    this.quantityText,
+    this.notes,
+  );
 
+  final Object id;
   final BSFValidityRecordEntity? original;
   final DateTime? date;
   final String quantityText;
@@ -19,6 +27,7 @@ class ValidityRowDraft {
     String? quantityText,
     String? notes,
   }) => ValidityRowDraft._(
+    id,
     original,
     date ?? this.date,
     quantityText ?? this.quantityText,

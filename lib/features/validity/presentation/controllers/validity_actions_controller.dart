@@ -45,21 +45,28 @@ class ValidityActionsController extends _$ValidityActionsController {
     required int productPackingCode,
   }) async {
     if (state.isLoading) return false;
-    final drafts = ref.read(
-      validityDraftsControllerProvider(
-        enterpriseCode,
-        productCode,
-        productPackingCode,
-      ),
+    final draftsProvider = validityDraftsControllerProvider(
+      enterpriseCode,
+      productCode,
+      productPackingCode,
     );
+    final drafts = ref.read(draftsProvider);
     if (drafts == null) return false;
 
     final updates = <BSFValidityUpdateRowEntity>[];
     final inserts = <BSFValidityInsertRowEntity>[];
-    for (final draft in drafts.where((draft) => draft.isChanged)) {
+    final deletedCodes = drafts.deletedCodes.toList();
+    final today = brasiliaToday();
+    for (final draft in drafts.rows.where((draft) => draft.isChanged)) {
       final date = draft.date;
       final quantity = draft.quantity;
-      if (date == null || quantity == null) return false;
+      if (date == null ||
+          !draft.hasValidDate(today) ||
+          quantity == null ||
+          !quantity.isFinite ||
+          quantity <= 0) {
+        return false;
+      }
 
       final original = draft.original;
       if (original == null) {
@@ -83,33 +90,25 @@ class ValidityActionsController extends _$ValidityActionsController {
         );
       }
     }
-    if (updates.isEmpty && inserts.isEmpty) return true;
+    if (updates.isEmpty && inserts.isEmpty && deletedCodes.isEmpty) return true;
 
+    final request = BSFValidityBatchSaveRequestEntity(
+      enterpriseCode: enterpriseCode,
+      productCode: productCode,
+      productPackingCode: productPackingCode,
+      inserts: inserts,
+      updates: updates,
+      deletedCodes: deletedCodes,
+    );
     await _run((repository, params) async {
       await Future.wait([
         if (updates.isNotEmpty) _requirePermission(.validityUpdate),
         if (inserts.isNotEmpty) _requirePermission(.validityInsert),
+        if (deletedCodes.isNotEmpty) _requirePermission(.validityDelete),
       ]);
       if (!ref.mounted) return;
 
-      await Future.wait([
-        if (updates.isNotEmpty)
-          repository.update(
-            params: params,
-            request: BSFValidityUpdateRequestEntity(
-              enterpriseCode: enterpriseCode,
-              rows: updates,
-            ),
-          ),
-        if (inserts.isNotEmpty)
-          repository.insertProduct(
-            params: params,
-            request: BSFValidityInsertRequestEntity(
-              enterpriseCode: enterpriseCode,
-              rows: inserts,
-            ),
-          ),
-      ]);
+      await repository.saveBatch(params: params, request: request);
     });
     return ref.mounted && state is AsyncData<void>;
   }

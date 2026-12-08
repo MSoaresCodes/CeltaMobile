@@ -42,6 +42,55 @@ void main() {
     datasource = EcValidityDatasource(client);
   });
 
+  test(
+    'batch save posts the three operation lists and accepts HTTP 204',
+    () async {
+      final batch = BSFValidityBatchSaveRequestModel.fromJson({
+        'enterpriseCode': 25,
+        'productCode': 4,
+        'productPackingCode': 8,
+        'inserts': [
+          BSFValidityInsertRowModel.fromEntity(
+            insertRequest.rows.first,
+          ).toJson(),
+        ],
+        'updates': [
+          BSFValidityUpdateRowModel.fromEntity(
+            updateRequest.rows.single,
+          ).toJson(),
+        ],
+        'deletedCodes': const [16],
+      });
+      Future<dynamic> request() => client.request(
+        url: '${params.workingUrl}/api/Validity/BatchSave',
+        method: 'post',
+        headers: headers,
+        body: {
+          ...params.toMap(),
+          'enterpriseCode': 25,
+          'productCode': 4,
+          'productPackingCode': 8,
+          'inserts': [
+            BSFValidityInsertRowModel.fromEntity(
+              insertRequest.rows.first,
+            ).toJson(),
+          ],
+          'updates': [
+            BSFValidityUpdateRowModel.fromEntity(
+              updateRequest.rows.single,
+            ).toJson(),
+          ],
+          'deletedCodes': [16],
+        },
+        decodeBody: false,
+      );
+      when(request).thenAnswer((_) async => null);
+
+      await datasource.saveBatch(params: params, request: batch);
+      verify(request).called(1);
+    },
+  );
+
   final operations = [
     (
       endpoint: 'Search',

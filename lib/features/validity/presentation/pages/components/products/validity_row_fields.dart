@@ -14,7 +14,7 @@ class _ValidityRowFields extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final draft = ref.watch(
-      draftsProvider.select((rows) => rows?.elementAtOrNull(index)),
+      draftsProvider.select((s) => s?.rows.elementAtOrNull(index)),
     );
     final quantity = useTextEditingController(text: draft?.quantityText);
     final notes = useTextEditingController(text: draft?.notes);
@@ -23,7 +23,7 @@ class _ValidityRowFields extends HookConsumerWidget {
 
     useEffect(() {
       void updateQuantity() {
-        final current = ref.read(draftsProvider)?.elementAtOrNull(index);
+        final current = ref.read(draftsProvider)?.rows.elementAtOrNull(index);
         if (current == null || current.quantityText == quantity.text) return;
         ref
             .read(draftsProvider.notifier)
@@ -31,7 +31,7 @@ class _ValidityRowFields extends HookConsumerWidget {
       }
 
       void updateNotes() {
-        final current = ref.read(draftsProvider)?.elementAtOrNull(index);
+        final current = ref.read(draftsProvider)?.rows.elementAtOrNull(index);
         if (current == null || current.notes == notes.text) return;
         ref
             .read(draftsProvider.notifier)
@@ -82,7 +82,8 @@ class _ValidityRowFields extends HookConsumerWidget {
                       if (!context.mounted || selected == null) return;
                       final current = ref
                           .read(draftsProvider)
-                          ?.elementAtOrNull(index);
+                          ?.rows
+                          .elementAtOrNull(index);
                       if (current == null) return;
                       if (!DateUtils.isSameDay(current.date, selected)) {
                         ref

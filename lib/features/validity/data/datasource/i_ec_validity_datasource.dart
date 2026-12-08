@@ -18,6 +18,11 @@ abstract interface class IEcValidityDatasource {
     required BSFValidityUpdateRequestModel request,
   });
 
+  Future<void> saveBatch({
+    required EcRequestParams params,
+    required BSFValidityBatchSaveRequestModel request,
+  });
+
   Future<void> deleteRecords({
     required EcRequestParams params,
     required int enterpriseCode,

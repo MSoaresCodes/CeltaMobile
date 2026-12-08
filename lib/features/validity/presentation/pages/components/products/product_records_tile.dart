@@ -29,7 +29,7 @@ class _ProductRecordsTile extends HookConsumerWidget {
       firstRecord.productCode,
       firstRecord.productPackingCode,
     );
-    final draftCount = ref.watch(draftsProvider.select((rows) => rows?.length));
+    final draftCount = ref.watch(draftsProvider.select((s) => s?.rows.length));
     // Isolate field scroll offsets from the tile's saved expansion state.
     final draftStorageBucket = useMemoized(PageStorageBucket.new);
     final formKey = useMemoized(GlobalKey<FormState>.new);

@@ -273,6 +273,7 @@ void main() {
       container.read(validitySearchControllerProvider(enterpriseCode)).error,
       HttpError.unauthorized,
     );
-    verifyZeroInteractions(permissions);
+    verifyNever(() => permission(BsResource.validity));
+    verifyNever(() => permission(BsResource.validityBrowse));
   });
 }

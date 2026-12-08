@@ -32,13 +32,14 @@ class ValidityEntityFactory {
 
   static BSFValidityInsertRowEntity makeInsert({
     int day = 3,
+    DateTime? validityDate,
     double quantity = 0.125,
     int packingCode = 8,
     String? observations,
   }) => BSFValidityInsertRowEntity(
     productCode: 4,
     productPackingCode: packingCode,
-    validityDate: makeDate(day: day),
+    validityDate: validityDate ?? makeDate(day: day),
     quantity: quantity,
     observations: observations,
   );
@@ -70,11 +71,12 @@ class ValidityEntityFactory {
   static BSFValidityUpdateRowEntity makeUpdate({
     required BSFValidityRecordEntity record,
     int day = 3,
+    DateTime? validityDate,
     double quantity = 0.125,
     String? observations,
   }) => BSFValidityUpdateRowEntity(
     code: record.code,
-    validityDate: makeDate(day: day),
+    validityDate: validityDate ?? makeDate(day: day),
     quantity: quantity,
     observations: observations,
   );
