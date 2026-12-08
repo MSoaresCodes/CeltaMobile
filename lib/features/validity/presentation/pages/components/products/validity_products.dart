@@ -48,6 +48,8 @@ class ValidityProducts extends ConsumerWidget {
             );
           }
 
+          records.sort((a, b) => a.validityDate.compareTo(b.validityDate));
+
           final productGroups = groupBy(
             records,
             (record) => (record.productCode, record.productPackingCode),
