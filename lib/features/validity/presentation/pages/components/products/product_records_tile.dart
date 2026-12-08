@@ -87,7 +87,9 @@ class _ProductRecordsTile extends HookConsumerWidget {
         firstRecord: firstRecord,
         totalQuantities: records.fold(0.0, (p, e) => p + e.quantity),
       ),
-      subtitle: BaseText(firstRecord.observations ?? ''),
+      subtitle: firstRecord.observations?.isNotEmpty ?? false
+          ? BaseText(firstRecord.observations ?? '')
+          : null,
       children: [
         if (draftCount == null) ...[
           if (canUpdate)
