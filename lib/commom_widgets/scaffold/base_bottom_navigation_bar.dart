@@ -130,26 +130,6 @@ class BaseBottomNavigationBar extends StatelessWidget {
         ),
       );
     }
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        bottomBar,
-        Positioned(
-          top: -2,
-          left: 0,
-          right: 0,
-          height: 8.0,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Colors.transparent, Colors.black.withAlpha(15)],
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
+    return bottomBar;
   }
 }
