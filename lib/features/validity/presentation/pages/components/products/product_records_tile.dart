@@ -233,15 +233,15 @@ class ValidityProductTile extends HookConsumerWidget {
                 text: l10n.cancel,
                 color: Colors.red,
               ),
-              if (canDelete &&
-                  drafts.length > 1 &&
-                  (staged != null ||
-                      drafts.any((draft) => draft.original != null)))
-                PrimaryTextButton(
-                  text: l10n.deleteAllProductRecords,
-                  color: context.theme.colorScheme.error,
-                  onPressed: draftsController.removeAllRows,
-                ),
+              // if (canDelete &&
+              //     drafts.length > 1 &&
+              //     (staged != null ||
+              //         drafts.any((draft) => draft.original != null)))
+              //   PrimaryTextButton(
+              //     text: l10n.deleteAllProductRecords,
+              //     color: context.theme.colorScheme.error,
+              //     onPressed: draftsController.removeAllRows,
+              //   ),
               if (canInsert)
                 PrimaryTextButton(
                   text: l10n.add,
