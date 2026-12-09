@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/constants/constants.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
-import 'package:celta_inventario/core/presentation/controllers/resource/resource.dart';
 import 'package:celta_inventario/features/enterprises/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/home/presentation/model/model.dart';
 import 'package:celta_inventario/features/home/presentation/pages/components/components.dart';
@@ -93,23 +92,15 @@ class DefaultModuleButton extends HookConsumerWidget {
       color: Colors.transparent,
       child: Consumer(
         builder: (context, ref, child) {
-          final isLoading =
-              internalLoading.value ||
-              (module == Modules.adjustPrice &&
-                  ref.watch(
-                    canAccessResourceStateControllerProvider(
-                      BsRoutine.adjustSalePrice,
-                      BsResource.adjustSalePrice,
-                    ).select((s) => s.isLoading),
-                  ));
-
           final hasSelectedEnterprise = ref.watch(
             selectedEnterpriseStateControllerProvider.select((s) => s != null),
           );
 
           return InkWell(
             borderRadius: BorderRadius.circular(Sizes.p12),
-            onTap: !hasSelectedEnterprise || isLoading ? null : accessModule,
+            onTap: !hasSelectedEnterprise || internalLoading.value
+                ? null
+                : accessModule,
             child: Stack(
               children: [
                 Stack(
@@ -119,7 +110,7 @@ class DefaultModuleButton extends HookConsumerWidget {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          if (isLoading)
+                          if (internalLoading.value)
                             const SizedBox.square(
                               dimension: Sizes.p48,
                               child: Center(child: LoadingWidget()),
