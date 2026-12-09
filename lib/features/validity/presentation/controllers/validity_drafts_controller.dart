@@ -1,3 +1,5 @@
+import 'package:celta_inventario/core/domain/errors/errors.dart';
+import 'package:celta_inventario/exceptions/exceptions.dart';
 import 'package:celta_inventario/features/validity/domain/entities/entities.dart';
 import 'package:celta_inventario/features/validity/presentation/models/models.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -63,4 +65,14 @@ class ValidityDraftsController extends _$ValidityDraftsController {
         (draft) => draft.isChanged && !draft.hasValidDate(today),
       ) ??
       false;
+
+  void validateNoDuplicateRows() {
+    final seen = <UniqueDraftIdentifier>{};
+    for (final row in state?.rows ?? const <ValidityRowDraft>[]) {
+      final key = row.uniqueDraftIdentifier;
+      if (key != null && !seen.add(key)) {
+        throw AppException.localized(CoreFailure.validityDuplicateRows);
+      }
+    }
+  }
 }

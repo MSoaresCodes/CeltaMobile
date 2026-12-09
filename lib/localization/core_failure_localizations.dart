@@ -20,6 +20,7 @@ extension CoreFailureLocalizations on AppLocalizations {
     CoreFailure.httpForbidden => httpForbidden,
     CoreFailure.httpInvalidData => httpInvalidData,
     CoreFailure.validityRowContainsError => validityRowContainsError,
+    CoreFailure.validityDuplicateRows => validityDuplicateRows,
     CoreFailure.companyNotFound => companyNotFound,
     CoreFailure.purchasePeriodTooLong => purchasePeriodTooLong,
     CoreFailure.quotationBuyerRequired => quotationBuyerRequired,

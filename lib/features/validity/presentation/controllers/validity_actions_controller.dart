@@ -140,7 +140,7 @@ class ValidityActionsController extends _$ValidityActionsController {
       if (!ref.mounted) return;
 
       await repository.saveBatch(params: params, request: request);
-    });
+    }, validate: ref.read(draftsProvider.notifier).validateNoDuplicateRows);
     return ref.mounted && state is AsyncData<void>;
   }
 
@@ -198,6 +198,7 @@ class ValidityActionsController extends _$ValidityActionsController {
   Future<void> _run(
     Future<void> Function(IEcValidityRepository, EcRequestParams) action, {
     bool refreshOnError = false,
+    void Function()? validate,
   }) async {
     if (state.isLoading) return;
 
@@ -205,6 +206,7 @@ class ValidityActionsController extends _$ValidityActionsController {
     try {
       state = const AsyncLoading();
       final result = await AsyncValue.guard(() async {
+        validate?.call();
         final repository = ref.read(ecValidityRepositoryProvider);
         final params = await ref.read(ecRequestParamsProvider().future);
         if (!ref.mounted) return;

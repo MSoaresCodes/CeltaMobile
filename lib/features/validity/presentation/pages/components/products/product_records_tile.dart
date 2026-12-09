@@ -96,20 +96,31 @@ class ValidityProductTile extends HookConsumerWidget {
         return;
       }
       FocusScope.of(context).unfocus();
-      final saved = staged != null
-          ? ref
-                .read(
-                  validityAddProductsDraftsControllerProvider(
-                    enterpriseCode,
-                  ).notifier,
-                )
-                .saveGroup(staged, drafts)
-          : await ref
-                .read(actionsProvider.notifier)
-                .saveProductRows(
-                  productCode: productCode,
-                  productPackingCode: packingCode,
-                );
+      if (staged != null) {
+        final (saved, error) = ref
+            .read(
+              validityAddProductsDraftsControllerProvider(
+                enterpriseCode,
+              ).notifier,
+            )
+            .updateDraftRows(staged, drafts);
+        if (saved) {
+          closeEditor();
+        } else if (error != null && error.isNotEmpty) {
+          await showAlertDialog(
+            context: context,
+            title: l10n.error,
+            content: error,
+          );
+        }
+        return;
+      }
+      final saved = await ref
+          .read(actionsProvider.notifier)
+          .saveProductRows(
+            productCode: productCode,
+            productPackingCode: packingCode,
+          );
       if (context.mounted && saved) closeEditor();
     }
 

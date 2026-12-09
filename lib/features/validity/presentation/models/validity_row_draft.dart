@@ -1,6 +1,13 @@
 import 'package:celta_inventario/features/validity/domain/entities/entities.dart';
 import 'package:celta_inventario/utils/utils.dart';
 
+typedef UniqueDraftIdentifier = (int year, int month, int day, double quantity);
+typedef UniqueRowIdentifier = (
+  int? productCode,
+  int? productPackingCode,
+  UniqueDraftIdentifier uniqueDraftIdentifier,
+);
+
 class ValidityRowDraft {
   ValidityRowDraft(this.original)
     : id = Object(),
@@ -35,6 +42,13 @@ class ValidityRowDraft {
   );
 
   double? get quantity => quantityText.toDouble();
+
+  UniqueDraftIdentifier? get uniqueDraftIdentifier {
+    final day = date;
+    final amount = quantity;
+    if (day == null || amount == null || !amount.isFinite) return null;
+    return (day.year, day.month, day.day, amount);
+  }
 
   bool isValidFor(DateTime today) {
     final amount = quantity;

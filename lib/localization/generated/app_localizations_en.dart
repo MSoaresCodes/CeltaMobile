@@ -2031,6 +2031,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get validityRowContainsError => 'At least one row contains an error.';
 
   @override
+  String get validityDuplicateRows =>
+      'This action is not allowed because more than one row has the same validity date and quantity for the same product and packing.';
+
+  @override
   String get moreErrorInformation => 'More error information';
 
   @override

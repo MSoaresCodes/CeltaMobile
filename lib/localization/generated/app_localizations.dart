@@ -3882,6 +3882,12 @@ abstract class AppLocalizations {
   /// **'Pelo menos uma linha contém um erro.'**
   String get validityRowContainsError;
 
+  /// No description provided for @validityDuplicateRows.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta ação não é permitida porque há mais de uma linha com a mesma data de validade e quantidade para o mesmo produto e embalagem.'**
+  String get validityDuplicateRows;
+
   /// No description provided for @moreErrorInformation.
   ///
   /// In pt, this message translates to:

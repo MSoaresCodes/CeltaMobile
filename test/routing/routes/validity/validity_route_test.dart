@@ -182,12 +182,12 @@ void main() {
       find.byType(ValidityAddProductsPage),
     );
     expect(page.enterpriseCode, enterpriseCode);
-    expect(
-      tester
-          .widget<TextButton>(find.widgetWithText(TextButton, 'Save'))
-          .onPressed,
-      isNull,
+    final saveButton = find.ancestor(
+      of: find.byIcon(Icons.save),
+      matching: find.byType(IconButton),
     );
+    await tapVisible(tester, saveButton);
+    expect(find.byType(ValidityAddProductsPage), findsOneWidget);
     final provider = validityAddProductsDraftsControllerProvider(
       enterpriseCode,
     );
@@ -246,7 +246,7 @@ void main() {
     when(
       () => repository.insertProduct(params: params, request: request),
     ).thenAnswer((_) async => throw HttpError.serverError);
-    await tapVisible(tester, find.widgetWithText(TextButton, 'Save'));
+    await tapVisible(tester, saveButton);
     expect(find.byType(ValidityAddProductsPage), findsOneWidget);
     expect(container.read(provider).rows, hasLength(2));
     expect(find.text('Error'), findsOneWidget);
@@ -258,7 +258,7 @@ void main() {
     when(
       () => repository.insertProduct(params: params, request: request),
     ).thenAnswer((_) async => []);
-    await tapVisible(tester, find.widgetWithText(TextButton, 'Save'));
+    await tapVisible(tester, saveButton);
     expect(find.byType(ValidityAddProductsPage), findsNothing);
     expect(find.byType(ValiditySearchPage), findsOneWidget);
     verify(

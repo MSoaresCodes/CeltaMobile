@@ -18,6 +18,9 @@ enum CoreFailure {
   httpForbidden("Acesso negado"),
   httpInvalidData("Dados inválidos"),
   validityRowContainsError("Pelo menos uma linha contém um erro"),
+  validityDuplicateRows(
+    "Esta ação não é permitida porque há mais de uma linha com a mesma data de validade e quantidade para o mesmo produto e embalagem",
+  ),
   companyNotFound('Empresa não encontrada'),
   purchasePeriodTooLong(
     'A diferença do período não pode ser maior que 90 dias',

@@ -1,6 +1,8 @@
 import 'package:celta_inventario/features/validity/domain/entities/entities.dart';
-import 'package:celta_inventario/features/validity/presentation/models/models.dart';
 import 'package:celta_inventario/features/validity/presentation/controllers/controllers.dart';
+import 'package:celta_inventario/features/validity/presentation/models/models.dart';
+import 'package:celta_inventario/localization/localization.dart';
+import 'package:celta_inventario/localization/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -21,7 +23,11 @@ void main() {
   late ValidityAddProductsDraftsController controller;
 
   setUp(() {
-    container = ProviderContainer.test();
+    container = ProviderContainer.test(
+      overrides: [
+        appLocalizationsProvider.overrideWithValue(defaultLocalizations),
+      ],
+    );
     container.listen(provider, (_, _) {});
     controller = container.read(provider.notifier);
   });
@@ -40,12 +46,49 @@ void main() {
     expect(container.read(provider).rows.single.product, first);
   });
 
+  final duplicateError = (false, defaultLocalizations.validityDuplicateRows);
+
+  test('blocks duplicate additions by calendar day and numeric quantity', () {
+    final draft = makeDraft('1');
+    controller.addRow(first, draft);
+
+    expect(
+      controller.addRow(
+        first,
+        makeDraft(
+          '1,000',
+        ).copyWith(date: draft.date!.add(const Duration(hours: 8))),
+      ),
+      duplicateError,
+    );
+    expect(controller.addRow(first, makeDraft('2')), (true, null));
+    expect(controller.addRow(first, makeDraft('1', days: 1)), (true, null));
+    expect(controller.addRow(otherPacking, makeDraft('1')), (true, null));
+    expect(controller.addRow(second, makeDraft('1')), (true, null));
+    expect(container.read(provider).rows, hasLength(5));
+  });
+
+  test('rejects staged edits that match a row outside the edited rows', () {
+    controller.addRow(first, makeDraft('1'));
+    controller.addRow(first, makeDraft('2'));
+    final rows = container.read(provider).rows;
+
+    expect(
+      controller.updateDraftRows(
+        [rows.last],
+        [rows.last.draft.copyWith(quantityText: '1')],
+      ),
+      duplicateError,
+    );
+    expect(container.read(provider).rows, same(rows));
+  });
+
   test('rejects invalid group edits and can remove an entire group', () {
     controller.addRow(first, makeDraft('1'));
     final row = container.read(provider).rows.single;
-    expect(controller.saveGroup([row], [makeDraft('0')]), isFalse);
+    expect(controller.updateDraftRows([row], [makeDraft('0')]), (false, null));
     expect(container.read(provider).rows.single, row);
-    expect(controller.saveGroup([row], []), isTrue);
+    expect(controller.updateDraftRows([row], []), (true, null));
     expect(container.read(provider).rows, isEmpty);
   });
 
@@ -66,10 +109,10 @@ void main() {
       ]);
       expect(initial.map((row) => row.draft.id).toSet(), hasLength(4));
       expect(
-        controller.saveGroup(initial.take(2).toList(), [
+        controller.updateDraftRows(initial.take(2).toList(), [
           initial.first.draft.copyWith(quantityText: '5,250'),
         ]),
-        isTrue,
+        (true, null),
       );
       expect(
         container.read(provider).rows.first.draft.id,
@@ -88,9 +131,9 @@ void main() {
   );
 
   test('rejects missing dates, expired dates, and nonpositive quantities', () {
-    expect(controller.addRow(first, ValidityRowDraft(null)), isFalse);
-    expect(controller.addRow(first, makeDraft('1', days: -1)), isFalse);
-    expect(controller.addRow(first, makeDraft('0')), isFalse);
+    expect(controller.addRow(first, ValidityRowDraft(null)), (false, null));
+    expect(controller.addRow(first, makeDraft('1', days: -1)), (false, null));
+    expect(controller.addRow(first, makeDraft('0')), (false, null));
     expect(container.read(provider).rows, isEmpty);
   });
 }

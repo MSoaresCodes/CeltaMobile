@@ -112,11 +112,22 @@ class ValidityAddProductsPage extends HookConsumerWidget {
                   onPressed: () {
                     final product = selectedProduct.value;
                     if (product == null) return;
-                    final saved =
-                        rowFormKey.currentState?.validate() == true &&
-                        controller.addRow(product, draft.value);
-                    if (saved) {
+                    if (rowFormKey.currentState?.validate() != true) {
+                      showErrors.value = true;
+                      return;
+                    }
+                    final (added, error) = controller.addRow(
+                      product,
+                      draft.value,
+                    );
+                    if (added) {
                       resetDraft();
+                    } else if (error != null && error.isNotEmpty) {
+                      showAlertDialog(
+                        context: context,
+                        title: l10n.error,
+                        content: error,
+                      );
                     } else {
                       showErrors.value = true;
                     }

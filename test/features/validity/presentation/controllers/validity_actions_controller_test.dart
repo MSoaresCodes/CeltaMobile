@@ -47,7 +47,7 @@ void main() {
     rows: [
       ValidityEntityFactory.makeInsert(
         observations: '',
-        validityDate: brasiliaToday(),
+        validityDate: brasiliaToday().add(const Duration(days: 1)),
       ),
     ],
   );
@@ -234,6 +234,36 @@ void main() {
     verify(
       () => repository.search(params: params, criteria: criteria),
     ).called(2);
+  });
+
+  test('rejects an update matching an unchanged saved row', () async {
+    await container.read(search.future);
+    container.listen(drafts, (_, _) {});
+    final unchanged = ValidityEntityFactory.makeRecord(
+      code: product.code + 1,
+      validityDate: brasiliaToday(),
+    );
+    final editor = container.read(drafts.notifier);
+    editor.open([product, unchanged]);
+    final rows = container.read(drafts)!.rows;
+    editor.updateRow(
+      rows.first.copyWith(
+        date: rows.last.date,
+        quantityText: rows.last.quantityText,
+        notes: 'changed',
+      ),
+    );
+
+    expect(await saveMixedDrafts(), isFalse);
+    expect(
+      parseErrorMessage(container.read(actions).error),
+      defaultLocalizations.validityDuplicateRows,
+    );
+    expect(container.read(drafts)!.rows.first.notes, 'changed');
+    verify(
+      () => repository.search(params: params, criteria: criteria),
+    ).called(1);
+    verifyNoMoreInteractions(repository);
   });
 
   test(

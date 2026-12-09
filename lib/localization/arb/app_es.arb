@@ -628,6 +628,7 @@
   "productIdOnWebsite": "ID del producto en el sitio web",
   "errorDescription": "Descripción del error",
   "validityRowContainsError": "Al menos una fila contiene un error.",
+  "validityDuplicateRows": "Esta acción no está permitida porque hay más de una fila con la misma fecha de caducidad y cantidad para el mismo producto y empaque.",
   "moreErrorInformation": "Más información de errores",
   "productUpload": "Subida de producto",
   "priceUpload": "Subir precio",
