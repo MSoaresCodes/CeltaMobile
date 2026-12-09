@@ -19,19 +19,18 @@ class ValidityAddProductsPage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = validityAddProductsDraftsControllerProvider(
       enterpriseCode,
-    ); //TODO review this page entirely
+    );
     final drafts = ref.watch(provider);
     final controller = ref.read(provider.notifier);
     final selectedProduct = useState<ProductEntity?>(null);
-    final selectedRow = drafts.selected;
     final draft = useState(ValidityRowDraft(null));
     final rowFormKey = useMemoized(GlobalKey<FormState>.new, [draft.value.id]);
     final showErrors = useState(false);
     final tab = useState(0);
     final l10n = context.l10n;
 
-    void resetDraft([ValidityStagedRow? row]) {
-      draft.value = row?.draft ?? ValidityRowDraft(null);
+    void resetDraft() {
+      draft.value = ValidityRowDraft(null);
       showErrors.value = false;
     }
 
@@ -64,14 +63,12 @@ class ValidityAddProductsPage extends HookConsumerWidget {
           ValidityProductPicker(
             enterpriseCode: enterpriseCode,
             selected: selectedProduct.value,
-            includeSelected: selectedRow != null,
             onSelected: (product) {
               final current = selectedProduct.value;
               final isSelected =
                   current?.ProductCode == product.ProductCode &&
                   current?.ProductPackingCode == product.ProductPackingCode;
               selectedProduct.value = isSelected ? null : product;
-              controller.selectDraftRow(null);
               resetDraft();
             },
             editor: Column(
@@ -87,7 +84,7 @@ class ValidityAddProductsPage extends HookConsumerWidget {
                   ),
                 ),
                 PrimaryTextButton(
-                  text: selectedRow != null ? l10n.confirm : l10n.add,
+                  text: l10n.add,
                   onPressed: () {
                     final product = selectedProduct.value;
                     if (product == null) return;
@@ -104,20 +101,7 @@ class ValidityAddProductsPage extends HookConsumerWidget {
               ],
             ),
           ),
-          ValidityStagedRows(
-            rows: drafts.rows,
-            onEdit: (row) {
-              controller.selectDraftRow(row);
-              final nextRow = row == selectedRow ? null : row;
-              selectedProduct.value = nextRow?.product;
-              resetDraft(nextRow);
-              tab.value = 0;
-            },
-            onRemove: (row) {
-              controller.remove(row);
-              if (row == selectedRow) resetDraft();
-            },
-          ),
+          ValidityStagedRows(enterpriseCode: enterpriseCode, rows: drafts.rows),
         ],
       ),
       bottomNavigationBar: BaseBottomNavigationBar(

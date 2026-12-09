@@ -1,8 +1,8 @@
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
-import 'package:celta_inventario/commom_widgets/product_item/properties/properties.dart';
 import 'package:celta_inventario/constants/constants.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/presentation/controllers/products/products.dart';
+import 'package:celta_inventario/features/validity/presentation/pages/components/components.dart';
 import 'package:celta_inventario/utils/extensions/extensions.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -17,14 +17,12 @@ class ValidityProductPicker extends HookConsumerWidget {
     this.selected,
     this.onSelected,
     this.editor,
-    this.includeSelected = false,
   });
 
   final int enterpriseCode;
   final ProductEntity? selected;
   final ValueChanged<ProductEntity>? onSelected;
   final Widget? editor;
-  final bool includeSelected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -80,9 +78,6 @@ class ValidityProductPicker extends HookConsumerWidget {
                       product.ProductCode == selected?.ProductCode &&
                       product.ProductPackingCode ==
                           selected?.ProductPackingCode;
-                  if (selected case final product? when includeSelected) {
-                    if (!packings.any(isSelected)) packings.add(product);
-                  }
                   if (packings.isEmpty) {
                     return Center(
                       child: BaseText(context.l10n.noProductsFound),
@@ -96,21 +91,13 @@ class ValidityProductPicker extends HookConsumerWidget {
                     itemBuilder: (context, index) {
                       final product = packings[index];
 
-                      final packing = NameAndPacking(product: product).subtitle;
-                      final title = BaseRichText(
-                        texts: [
-                          if (product.PLU?.isNotEmpty ?? false)
-                            BaseText.title(
-                              '[${product.PLU!}] ',
-                              color: context.theme.primaryColor,
-                            ),
-                          BaseText.titleMedium(product.Name ?? ''),
-                          if (packing.isNotEmpty)
-                            BaseText.titleMedium(
-                              packing,
-                              color: context.theme.colorScheme.secondary,
-                            ),
-                        ],
+                      final title = ValidityProductTitle(
+                        plu: product.PLU ?? '',
+                        name: product.Name ?? '',
+                        packing:
+                            product.PackingAbbreviation ??
+                            product.PackingQuantity?.toBrl(3, true) ??
+                            product.formattedPacking,
                       );
 
                       final select = onSelected;

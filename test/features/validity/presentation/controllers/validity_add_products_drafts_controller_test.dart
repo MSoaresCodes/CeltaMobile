@@ -40,17 +40,17 @@ void main() {
     expect(container.read(provider).rows.single.product, first);
   });
 
-  test('selecting the same row again clears selection', () {
+  test('rejects invalid group edits and can remove an entire group', () {
     controller.addRow(first, makeDraft('1'));
     final row = container.read(provider).rows.single;
-    controller.selectDraftRow(row);
-    expect(container.read(provider).selected, row);
-    controller.selectDraftRow(row);
-    expect(container.read(provider).selected, isNull);
+    expect(controller.saveGroup([row], [makeDraft('0')]), isFalse);
+    expect(container.read(provider).rows.single, row);
+    expect(controller.saveGroup([row], []), isTrue);
+    expect(container.read(provider).rows, isEmpty);
   });
 
   test(
-    'adds rows for multiple products and packings and replaces the selected row',
+    'adds rows for multiple products and packings and saves group edits by ID',
     () {
       controller.addRow(first, makeDraft('1,125'));
       controller.addRow(first, makeDraft('2', days: 1));
@@ -65,10 +65,11 @@ void main() {
         5,
       ]);
       expect(initial.map((row) => row.draft.id).toSet(), hasLength(4));
-      controller.selectDraftRow(initial.first);
-      controller.addRow(
-        first,
-        initial.first.draft.copyWith(quantityText: '5,250'),
+      expect(
+        controller.saveGroup(initial.take(2).toList(), [
+          initial.first.draft.copyWith(quantityText: '5,250'),
+        ]),
+        isTrue,
       );
       expect(
         container.read(provider).rows.first.draft.id,
@@ -76,7 +77,6 @@ void main() {
       );
       expect(container.read(provider).rows.first.draft.quantity, 5.25);
 
-      controller.remove(initial[1]);
       expect(container.read(provider).rows.map((row) => row.draft.quantity), [
         5.25,
         3,

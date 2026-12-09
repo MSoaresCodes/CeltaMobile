@@ -11,6 +11,7 @@ import 'package:celta_inventario/core/providers/resource/resource.dart';
 import 'package:celta_inventario/features/validity/domain/entities/entities.dart';
 import 'package:celta_inventario/features/validity/domain/repository/repository.dart';
 import 'package:celta_inventario/features/validity/presentation/controllers/controllers.dart';
+import 'package:celta_inventario/features/validity/presentation/models/models.dart';
 import 'package:celta_inventario/features/validity/presentation/pages/components/components.dart';
 import 'package:celta_inventario/features/validity/presentation/pages/pages.dart';
 import 'package:celta_inventario/features/validity/providers.dart';
@@ -157,6 +158,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
   routeTest('insert permission opens batch entry for the current enterprise', (
     tester,
   ) async {
@@ -173,6 +181,42 @@ void main() {
       find.byType(ValidityAddProductsPage),
     );
     expect(page.enterpriseCode, enterpriseCode);
+    final provider = validityAddProductsDraftsControllerProvider(
+      enterpriseCode,
+    );
+    final controller = container.read(provider.notifier);
+    final product = EntityFactory.makeProductEntity(
+      productCode: 12,
+      productPackingCode: 34,
+    ).copyWith(PackingAbbreviation: 'BX');
+    controller.addRow(
+      product,
+      ValidityRowDraft(null).copyWith(
+        date: brasiliaToday(),
+        quantityText: '1,125',
+        notes: 'First observation',
+      ),
+    );
+    controller.addRow(
+      product.copyWith(ProductPackingCode: 35),
+      ValidityRowDraft(
+        null,
+      ).copyWith(date: brasiliaToday(), quantityText: '2,125'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Unsaved changes'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ValidityProductTile), findsOneWidget);
+    expect(find.textContaining('3,25'), findsOneWidget);
+    await tester.tap(find.text('First observation'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ValidityRowFields), findsNothing);
+    await tapVisible(tester, find.text('Change'));
+    expect(find.byType(ValidityRowFields), findsNWidgets(2));
+    await tapVisible(tester, find.text('Delete all product records'));
+    expect(container.read(provider).rows, hasLength(2));
+    await tapVisible(tester, find.text('Cancel'));
+    expect(find.byType(ValidityRowFields), findsNothing);
   });
 
   routeTest('batch entry action is hidden without insert permission', (
@@ -327,13 +371,6 @@ void main() {
     of: find.byType(ExpansionTile),
     matching: find.byType(EditableText),
   );
-
-  Future<void> tapVisible(WidgetTester tester, Finder finder) async {
-    await tester.ensureVisible(finder);
-    await tester.pumpAndSettle();
-    await tester.tap(finder);
-    await tester.pumpAndSettle();
-  }
 
   Future<void> openDeletionEditor(
     WidgetTester tester, {

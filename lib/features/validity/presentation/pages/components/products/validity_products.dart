@@ -4,6 +4,7 @@ import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/presentation/controllers/resource/resource.dart';
 import 'package:celta_inventario/features/validity/domain/entities/entities.dart';
 import 'package:celta_inventario/features/validity/presentation/controllers/controllers.dart';
+import 'package:celta_inventario/features/validity/presentation/models/models.dart';
 import 'package:celta_inventario/features/validity/presentation/pages/components/components.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:collection/collection.dart';
@@ -12,7 +13,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-part './product_title.dart';
 part 'product_record_fields.dart';
 part 'product_records_tile.dart';
 part 'record_rows.dart';
@@ -65,7 +65,8 @@ class ValidityProducts extends ConsumerWidget {
               final productRecords = productGroups[groupIndex];
               final firstRecord = productRecords.first;
 
-              return _ProductRecordsTile(
+              return ValidityProductTile.recorded(
+                enterpriseCode: enterpriseCode,
                 key: PageStorageKey((
                   enterpriseCode,
                   firstRecord.productCode,

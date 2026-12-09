@@ -10,11 +10,16 @@ class ValidityDraftsController extends _$ValidityDraftsController {
   ValidityDraftState? build(
     int enterpriseCode,
     int productCode,
-    int productPackingCode,
-  ) => null;
+    int productPackingCode, [
+    String? stagedGroup,
+  ]) => null;
 
   void open(List<BSFValidityRecordEntity> records) {
-    state = ValidityDraftState(rows: records.map(ValidityRowDraft.new));
+    openDrafts(records.map(ValidityRowDraft.new));
+  }
+
+  void openDrafts(Iterable<ValidityRowDraft> drafts) {
+    state = ValidityDraftState(rows: drafts);
   }
 
   void close() => state = null;

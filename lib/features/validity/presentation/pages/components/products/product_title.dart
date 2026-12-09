@@ -1,12 +1,20 @@
-part of 'validity_products.dart';
+import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
+import 'package:celta_inventario/constants/constants.dart';
+import 'package:celta_inventario/utils/utils.dart';
+import 'package:flutter/material.dart';
 
-class _ProductTitle extends StatelessWidget {
-  const _ProductTitle({
-    required this.firstRecord,
-    required this.totalQuantities,
+class ValidityProductTitle extends StatelessWidget {
+  const ValidityProductTitle({
+    super.key,
+    required this.plu,
+    required this.name,
+    required this.packing,
+    this.totalQuantities,
   });
-  final BSFValidityRecordEntity firstRecord;
-  final double totalQuantities;
+  final String plu;
+  final String name;
+  final String packing;
+  final double? totalQuantities;
 
   @override
   Widget build(BuildContext context) {
@@ -17,21 +25,21 @@ class _ProductTitle extends StatelessWidget {
       children: [
         BaseRichText(
           texts: [
-            BaseText.title(
-              "[${firstRecord.plu}] ",
-              color: context.theme.primaryColor,
-            ),
-            BaseText.title(firstRecord.product.name),
-            BaseText.title(
-              ' (${firstRecord.product.packingDescription.toString()})',
-              color: context.theme.colorScheme.secondary,
-            ),
+            if (plu.isNotEmpty)
+              BaseText.title("[$plu] ", color: context.theme.primaryColor),
+            BaseText.title(name),
+            if (packing.isNotEmpty)
+              BaseText.title(
+                ' ($packing)',
+                color: context.theme.colorScheme.secondary,
+              ),
           ],
         ),
-        BaseText.title(
-          "${totalQuantities.toString().toBrl(3, true)} ${context.l10n.quantityShort.toLowerCase()}",
-          color: context.theme.primaryColor,
-        ),
+        if (totalQuantities case final total?)
+          BaseText.title(
+            "${total.toString().toBrl(3, true)} ${context.l10n.quantityShort.toLowerCase()}",
+            color: context.theme.primaryColor,
+          ),
       ],
     );
   }

@@ -12,33 +12,40 @@ class ValidityAddProductsDraftsController
   ValidityAddProductsDraftState build(int enterpriseCode) =>
       ValidityAddProductsDraftState();
 
-  void selectDraftRow(ValidityStagedRow? row) {
-    if (row != null && !state.rows.contains(row)) return;
-    state = ValidityAddProductsDraftState(
-      rows: state.rows,
-      selected: row == state.selected ? null : row,
-    );
-  }
-
   bool addRow(ProductEntity product, ValidityRowDraft draft) {
     if (!draft.isValidFor(brasiliaToday())) return false;
-    final replacing = state.selected;
-
-    final staged = ValidityStagedRow(product, draft);
     state = ValidityAddProductsDraftState(
-      rows: [
-        for (final row in state.rows)
-          if (row == replacing) staged else row,
-        if (replacing == null) staged,
-      ],
+      rows: [...state.rows, ValidityStagedRow(product, draft)],
     );
     return true;
   }
 
-  void remove(ValidityStagedRow removed) {
+  bool saveGroup(
+    List<ValidityStagedRow> original,
+    List<ValidityRowDraft> drafts,
+  ) {
+    if (original.isEmpty || !original.every(state.rows.contains)) return false;
+    final today = brasiliaToday();
+    if (drafts.any((draft) => !draft.isValidFor(today))) return false;
+
+    final products = {for (final row in original) row.draft.id: row.product};
+    final updates = {
+      for (final draft in drafts)
+        draft.id: ValidityStagedRow(
+          products[draft.id] ?? original.first.product,
+          draft,
+        ),
+    };
     state = ValidityAddProductsDraftState(
-      rows: state.rows.where((row) => row != removed),
-      selected: state.selected == removed ? null : state.selected,
+      rows: [
+        for (final row in state.rows)
+          if (products.containsKey(row.draft.id))
+            ?updates.remove(row.draft.id)
+          else
+            row,
+        ...updates.values,
+      ],
     );
+    return true;
   }
 }

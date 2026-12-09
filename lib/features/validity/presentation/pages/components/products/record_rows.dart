@@ -1,9 +1,11 @@
-﻿part of 'validity_products.dart';
+part of 'validity_products.dart';
 
 class _RecordRows extends StatelessWidget {
-  const _RecordRows({required this.item});
+  const _RecordRows({required this.date, required this.quantity, this.notes});
 
-  final BSFValidityRecordEntity item;
+  final DateTime? date;
+  final double quantity;
+  final String? notes;
 
   @override
   Widget build(BuildContext context) {
@@ -12,17 +14,14 @@ class _RecordRows extends StatelessWidget {
       children: [
         TitleAndSubTitle(
           title: context.l10n.expiration,
-          subTitle: item.validityDate.formatDate(),
+          subTitle: date?.formatDate(),
         ),
         TitleAndSubTitle(
           title: context.l10n.quantity,
-          subTitle: item.quantity.toString().toBrl(3, true),
+          subTitle: quantity.toString().toBrl(3, true),
         ),
-        if (item.observations?.isNotEmpty ?? false)
-          TitleAndSubTitle(
-            title: context.l10n.notes,
-            subTitle: item.observations,
-          ),
+        if (notes?.isNotEmpty ?? false)
+          TitleAndSubTitle(title: context.l10n.notes, subTitle: notes),
         const Divider(),
       ],
     );

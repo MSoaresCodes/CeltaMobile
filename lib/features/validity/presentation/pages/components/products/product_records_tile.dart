@@ -1,13 +1,33 @@
 part of 'validity_products.dart';
 
-class _ProductRecordsTile extends HookConsumerWidget {
-  const _ProductRecordsTile({super.key, required this.records});
+class ValidityProductTile extends HookConsumerWidget {
+  const ValidityProductTile.recorded({
+    super.key,
+    required this.enterpriseCode,
+    required List<BSFValidityRecordEntity> this.records,
+  }) : stagedRows = null;
 
-  final List<BSFValidityRecordEntity> records;
+  const ValidityProductTile.staged({
+    super.key,
+    required this.enterpriseCode,
+    required List<ValidityStagedRow> rows,
+  }) : stagedRows = rows,
+       records = null;
+
+  final int enterpriseCode;
+  final List<BSFValidityRecordEntity>? records;
+  final List<ValidityStagedRow>? stagedRows;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final firstRecord = records.first;
+    final firstRecord = records?.first;
+    final staged = stagedRows;
+    final product = staged?.first.product;
+    final packing = product?.PackingAbbreviation?.trim() ?? '';
+    final productCode = firstRecord?.productCode ?? product!.ProductCode!;
+    final packingCode =
+        firstRecord?.productPackingCode ??
+        (packing.isEmpty ? product?.ProductPackingCode ?? 0 : 0);
     bool checkPermission(BsResource resource) {
       return ref
               .watch(
@@ -17,20 +37,19 @@ class _ProductRecordsTile extends HookConsumerWidget {
           true;
     }
 
-    final canUpdate = checkPermission(.validityUpdate);
-    final canInsert = checkPermission(.validityInsert);
-    final canDelete = checkPermission(.validityDelete);
+    final canUpdate = staged != null || checkPermission(.validityUpdate);
+    final canInsert = staged != null || checkPermission(.validityInsert);
+    final canDelete = staged != null || checkPermission(.validityDelete);
     final bool canUpdateInsertOrDelete = canUpdate || canInsert || canDelete;
 
-    final actionsProvider = validityActionsControllerProvider(
-      firstRecord.enterpriseCode,
-    );
-
+    final actionsProvider = validityActionsControllerProvider(enterpriseCode);
     final draftsProvider = validityDraftsControllerProvider(
-      firstRecord.enterpriseCode,
-      firstRecord.productCode,
-      firstRecord.productPackingCode,
+      enterpriseCode,
+      productCode,
+      packingCode,
+      staged == null ? null : packing,
     );
+    final draftsController = ref.read(draftsProvider.notifier);
     final drafts = ref.watch(draftsProvider.select((s) => s?.rows));
     // Isolate field scroll offsets from the tile's saved expansion state.
     final draftStorageBucket = useMemoized(PageStorageBucket.new);
@@ -56,48 +75,84 @@ class _ProductRecordsTile extends HookConsumerWidget {
     final l10n = context.l10n;
 
     void closeEditor() {
-      ref.read(draftsProvider.notifier).close();
+      draftsController.close();
       showErrors.value = false;
     }
 
     bool allFieldsAreValid() =>
         formKey.currentState?.validate() == true &&
-        !ref.read(draftsProvider.notifier).hasInvalidDates(brasiliaToday());
+        !draftsController.hasInvalidDates(brasiliaToday());
 
     Future<void> save() async {
-      if (!isEditing || ref.read(actionsProvider).isLoading) return;
+      if (drafts == null ||
+          (staged == null && ref.read(actionsProvider).isLoading)) {
+        return;
+      }
       if (!allFieldsAreValid()) {
         showErrors.value = true;
         return;
       }
       FocusScope.of(context).unfocus();
-      final saved = await ref
-          .read(actionsProvider.notifier)
-          .saveProductRows(
-            productCode: firstRecord.productCode,
-            productPackingCode: firstRecord.productPackingCode,
-          );
+      final saved = staged != null
+          ? ref
+                .read(
+                  validityAddProductsDraftsControllerProvider(
+                    enterpriseCode,
+                  ).notifier,
+                )
+                .saveGroup(staged, drafts)
+          : await ref
+                .read(actionsProvider.notifier)
+                .saveProductRows(
+                  productCode: productCode,
+                  productPackingCode: packingCode,
+                );
       if (context.mounted && saved) closeEditor();
     }
 
     const padding = EdgeInsets.fromLTRB(Sizes.p8, 0, Sizes.p8, Sizes.p8);
+    final observation =
+        (firstRecord?.observations ?? staged?.first.draft.notes ?? '').trim();
     return ExpansionTile(
       maintainState: isEditing,
       childrenPadding: padding,
       tilePadding: padding.copyWith(bottom: 0),
-      title: _ProductTitle(
-        firstRecord: firstRecord,
-        totalQuantities: records.fold(0.0, (p, e) => p + e.quantity),
+      title: ValidityProductTitle(
+        plu: firstRecord?.plu ?? product?.PLU ?? '',
+        name: firstRecord?.product.name ?? product?.Name ?? '',
+        packing: firstRecord?.product.packingDescription ?? packing,
+        totalQuantities: staged != null
+            ? staged.fold<double>(
+                0,
+                (sum, row) => sum + (row.draft.quantity ?? 0),
+              )
+            : records!.fold<double>(0, (sum, row) => sum + row.quantity),
       ),
-      subtitle: firstRecord.observations?.isNotEmpty ?? false
-          ? BaseText(firstRecord.observations ?? '')
-          : null,
+      subtitle: observation.isEmpty ? null : BaseText(observation),
       children: [
         if (drafts == null) ...[
-          for (final record in records) _RecordRows(item: record),
+          for (final record in records ?? const <BSFValidityRecordEntity>[])
+            _RecordRows(
+              date: record.validityDate,
+              quantity: record.quantity,
+              notes: record.observations,
+            ),
+          if (staged != null)
+            for (final row in staged)
+              _RecordRows(
+                date: row.draft.date,
+                quantity: row.draft.quantity ?? 0,
+                notes: row.draft.notes,
+              ),
           if (canUpdateInsertOrDelete)
             PrimaryTextButton(
-              onPressed: () => ref.read(draftsProvider.notifier).open(records),
+              onPressed: () {
+                if (staged == null) {
+                  draftsController.open(records!);
+                } else {
+                  draftsController.openDrafts(staged.map((row) => row.draft));
+                }
+              },
               text: l10n.change,
               platformIcon: const PlatformIcon(
                 cupertinoIcon: CupertinoIcons.pencil,
@@ -124,7 +179,11 @@ class _ProductRecordsTile extends HookConsumerWidget {
                             showErrors: showErrors.value,
                           )
                         else if (draft.original case final record?)
-                          _RecordRows(item: record),
+                          _RecordRows(
+                            date: record.validityDate,
+                            quantity: record.quantity,
+                            notes: record.observations,
+                          ),
                         if (draft.original == null || canDelete)
                           Align(
                             alignment: .topRight,
@@ -162,12 +221,12 @@ class _ProductRecordsTile extends HookConsumerWidget {
               ),
               if (canDelete &&
                   drafts.length > 1 &&
-                  drafts.any((draft) => draft.original != null))
+                  (staged != null ||
+                      drafts.any((draft) => draft.original != null)))
                 PrimaryTextButton(
                   text: l10n.deleteAllProductRecords,
                   color: context.theme.colorScheme.error,
-                  onPressed: () =>
-                      ref.read(draftsProvider.notifier).removeAllRows(),
+                  onPressed: draftsController.removeAllRows,
                 ),
               if (canInsert)
                 PrimaryTextButton(
@@ -177,7 +236,7 @@ class _ProductRecordsTile extends HookConsumerWidget {
                       showErrors.value = true;
                       return;
                     }
-                    ref.read(draftsProvider.notifier).addRow();
+                    draftsController.addRow();
                   },
                   platformIcon: const PlatformIcon(
                     cupertinoIcon: CupertinoIcons.add,
