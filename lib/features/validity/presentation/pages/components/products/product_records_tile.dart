@@ -127,148 +127,148 @@ class ValidityProductTile extends HookConsumerWidget {
     const padding = EdgeInsets.fromLTRB(Sizes.p8, 0, Sizes.p8, Sizes.p8);
     final observation =
         (firstRecord?.observations ?? staged?.first.draft.notes ?? '').trim();
-    return ExpansionTile(
-      maintainState: isEditing,
-      childrenPadding: padding,
-      tilePadding: padding.copyWith(bottom: 0),
-      title: ValidityProductTitle(
-        plu: firstRecord?.plu ?? product?.PLU ?? '',
-        name: firstRecord?.product.name ?? product?.Name ?? '',
-        packing: firstRecord?.product.packingDescription ?? packing,
-        totalQuantities: staged != null
-            ? staged.fold<double>(
-                0,
-                (sum, row) => sum + (row.draft.quantity ?? 0),
-              )
-            : records!.fold<double>(0, (sum, row) => sum + row.quantity),
-      ),
-      subtitle: observation.isEmpty ? null : BaseText(observation),
-      children: [
-        if (drafts == null) ...[
-          for (final record in records ?? const <BSFValidityRecordEntity>[])
-            _RecordRows(
-              date: record.validityDate,
-              quantity: record.quantity,
-              notes: record.observations,
-            ),
-          if (staged != null)
-            for (final row in staged)
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Sizes.p8),
+      child: ExpansionTile(
+        maintainState: isEditing,
+        childrenPadding: padding,
+        tilePadding: padding.copyWith(bottom: 0),
+        title: ValidityProductTitle(
+          plu: firstRecord?.plu ?? product?.PLU ?? '',
+          name: firstRecord?.product.name ?? product?.Name ?? '',
+          packing: firstRecord?.product.packingDescription ?? packing,
+          totalQuantities: staged != null
+              ? staged.fold<double>(0, (p, e) => p + (e.draft.quantity ?? 0))
+              : records!.fold<double>(0, (sum, row) => sum + row.quantity),
+        ),
+        subtitle: observation.isEmpty ? null : BaseText(observation),
+        children: [
+          if (drafts == null) ...[
+            for (final record in records ?? const <BSFValidityRecordEntity>[])
               _RecordRows(
-                date: row.draft.date,
-                quantity: row.draft.quantity ?? 0,
-                notes: row.draft.notes,
+                date: record.validityDate,
+                quantity: record.quantity,
+                notes: record.observations,
               ),
-          if (canUpdateInsertOrDelete)
-            PrimaryTextButton(
-              onPressed: () {
-                if (staged == null) {
-                  draftsController.open(records!);
-                } else {
-                  draftsController.openDrafts(staged.map((row) => row.draft));
-                }
-              },
-              text: l10n.change,
-              platformIcon: const PlatformIcon(
-                cupertinoIcon: CupertinoIcons.pencil,
-                materialIcon: Icons.edit,
+            if (staged != null)
+              for (final row in staged)
+                _RecordRows(
+                  date: row.draft.date,
+                  quantity: row.draft.quantity ?? 0,
+                  notes: row.draft.notes,
+                ),
+            if (canUpdateInsertOrDelete)
+              PrimaryTextButton(
+                onPressed: () {
+                  if (staged == null) {
+                    draftsController.open(records!);
+                  } else {
+                    draftsController.openDrafts(staged.map((row) => row.draft));
+                  }
+                },
+                text: l10n.change,
+                platformIcon: const PlatformIcon(
+                  cupertinoIcon: CupertinoIcons.pencil,
+                  materialIcon: Icons.edit,
+                ),
               ),
-            ),
-        ] else ...[
-          Form(
-            key: formKey,
-            child: Column(
-              children: [
-                for (final (index, draft) in drafts.indexed) ...[
-                  if (index > 0) const Divider(),
-                  PageStorage(
-                    key: ValueKey(draft.id),
-                    bucket: draftStorageBucket,
-                    child: Column(
-                      crossAxisAlignment: .stretch,
-                      children: [
-                        if (draft.original == null ? canInsert : canUpdate)
-                          _ValidityRowFields(
-                            draftsProvider: draftsProvider,
-                            index: index,
-                            showErrors: showErrors.value,
-                          )
-                        else if (draft.original case final record?)
-                          _RecordRows(
-                            date: record.validityDate,
-                            quantity: record.quantity,
-                            notes: record.observations,
-                          ),
-                        if (draft.original == null || canDelete)
-                          Align(
-                            alignment: .topRight,
-                            child: IconButton(
-                              tooltip: l10n.remove,
-                              onPressed: () => ref
-                                  .read(draftsProvider.notifier)
-                                  .removeRow(index),
-                              icon: PlatformIcon(
-                                cupertinoIcon: CupertinoIcons.delete,
-                                materialIcon: Icons.delete,
-                                color: context.theme.colorScheme.error,
+          ] else ...[
+            Form(
+              key: formKey,
+              child: Column(
+                children: [
+                  for (final (index, draft) in drafts.indexed) ...[
+                    if (index > 0) const Divider(),
+                    PageStorage(
+                      key: ValueKey(draft.id),
+                      bucket: draftStorageBucket,
+                      child: Column(
+                        crossAxisAlignment: .stretch,
+                        children: [
+                          if (draft.original == null ? canInsert : canUpdate)
+                            _ValidityRowFields(
+                              draftsProvider: draftsProvider,
+                              index: index,
+                              showErrors: showErrors.value,
+                            )
+                          else if (draft.original case final record?)
+                            _RecordRows(
+                              date: record.validityDate,
+                              quantity: record.quantity,
+                              notes: record.observations,
+                            ),
+                          if (draft.original == null || canDelete)
+                            Align(
+                              alignment: .topRight,
+                              child: IconButton(
+                                tooltip: l10n.remove,
+                                onPressed: () => ref
+                                    .read(draftsProvider.notifier)
+                                    .removeRow(index),
+                                icon: PlatformIcon(
+                                  cupertinoIcon: CupertinoIcons.delete,
+                                  materialIcon: Icons.delete,
+                                  color: context.theme.colorScheme.error,
+                                ),
                               ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const Divider(),
+            if (showErrors.value && drafts.length > 4)
+              BaseText.error(l10n.validityRowContainsError),
+            Wrap(
+              spacing: Sizes.p8,
+              runSpacing: Sizes.p8,
+              alignment: .spaceEvenly,
+              children: [
+                PrimaryTextButton(
+                  onPressed: closeEditor,
+                  text: l10n.cancel,
+                  color: Colors.red,
+                ),
+                // if (canDelete &&
+                //     drafts.length > 1 &&
+                //     (staged != null ||
+                //         drafts.any((draft) => draft.original != null)))
+                //   PrimaryTextButton(
+                //     text: l10n.deleteAllProductRecords,
+                //     color: context.theme.colorScheme.error,
+                //     onPressed: draftsController.removeAllRows,
+                //   ),
+                if (canInsert)
+                  PrimaryTextButton(
+                    text: l10n.add,
+                    onPressed: () {
+                      if (!allFieldsAreValid()) {
+                        showErrors.value = true;
+                        return;
+                      }
+                      draftsController.addRow();
+                    },
+                    platformIcon: const PlatformIcon(
+                      cupertinoIcon: CupertinoIcons.add,
+                      materialIcon: Icons.add,
                     ),
                   ),
-                ],
-              ],
-            ),
-          ),
-          const Divider(),
-          if (showErrors.value && drafts.length > 4)
-            BaseText.error(l10n.validityRowContainsError),
-          Wrap(
-            spacing: Sizes.p8,
-            runSpacing: Sizes.p8,
-            alignment: .spaceEvenly,
-            children: [
-              PrimaryTextButton(
-                onPressed: closeEditor,
-                text: l10n.cancel,
-                color: Colors.red,
-              ),
-              // if (canDelete &&
-              //     drafts.length > 1 &&
-              //     (staged != null ||
-              //         drafts.any((draft) => draft.original != null)))
-              //   PrimaryTextButton(
-              //     text: l10n.deleteAllProductRecords,
-              //     color: context.theme.colorScheme.error,
-              //     onPressed: draftsController.removeAllRows,
-              //   ),
-              if (canInsert)
                 PrimaryTextButton(
-                  text: l10n.add,
-                  onPressed: () {
-                    if (!allFieldsAreValid()) {
-                      showErrors.value = true;
-                      return;
-                    }
-                    draftsController.addRow();
-                  },
+                  text: l10n.save,
+                  onPressed: save,
                   platformIcon: const PlatformIcon(
-                    cupertinoIcon: CupertinoIcons.add,
-                    materialIcon: Icons.add,
+                    cupertinoIcon: CupertinoIcons.checkmark,
+                    materialIcon: Icons.check,
                   ),
                 ),
-              PrimaryTextButton(
-                text: l10n.save,
-                onPressed: save,
-                platformIcon: const PlatformIcon(
-                  cupertinoIcon: CupertinoIcons.checkmark,
-                  materialIcon: Icons.check,
-                ),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
