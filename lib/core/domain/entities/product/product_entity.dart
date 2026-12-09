@@ -289,7 +289,7 @@ class ProductEntity extends Equatable {
   }
 
   String get formattedPacking =>
-      '($PackingAbbreviation ${PackingQuantity.toString().toBrl(3, true)})';
+      '(${PackingAbbreviation == null ? '' : '$PackingAbbreviation '}${PackingQuantity.toString().toBrl(3, true)})';
 
   PracticedPriceType getPracticedPriceType({
     required double quantity,

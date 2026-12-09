@@ -95,9 +95,11 @@ class ValidityProductPicker extends HookConsumerWidget {
                         plu: product.PLU ?? '',
                         name: product.Name ?? '',
                         packing:
-                            product.PackingAbbreviation ??
-                            product.PackingQuantity?.toBrl(3, true) ??
-                            product.formattedPacking,
+                            (product.PackingAbbreviation ??
+                                    product.PackingQuantity?.toBrl(3, true) ??
+                                    product.formattedPacking)
+                                .formattedPacking() ??
+                            '',
                       );
 
                       final select = onSelected;

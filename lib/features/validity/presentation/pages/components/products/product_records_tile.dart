@@ -23,7 +23,10 @@ class ValidityProductTile extends HookConsumerWidget {
     final firstRecord = records?.first;
     final staged = stagedRows;
     final product = staged?.first.product;
-    final packing = product?.PackingAbbreviation?.trim() ?? '';
+    final packing =
+        (product?.PackingAbbreviation?.trim() ?? product?.PackingQuantity ?? '')
+            .formattedPacking() ??
+        '';
     final productCode = firstRecord?.productCode ?? product!.ProductCode!;
     final packingCode =
         firstRecord?.productPackingCode ??
