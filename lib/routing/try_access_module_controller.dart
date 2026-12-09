@@ -135,7 +135,7 @@ class TryAccessModuleController extends _$TryAccessModuleController {
           Modules.validity => (
             BsRoutine.generic,
             const [BsResource.validity, BsResource.validityBrowse],
-          ),
+          ), //TODO test with a user without permission to check whether we should validate this before or after accessing the validity page
           Modules.adjustPrice => (
             BsRoutine.adjustSalePrice,
             const [BsResource.adjustSalePrice],
