@@ -127,6 +127,10 @@ class ValidityProductTile extends HookConsumerWidget {
     const padding = EdgeInsets.fromLTRB(Sizes.p8, 0, Sizes.p8, Sizes.p8);
     final observation =
         (firstRecord?.observations ?? staged?.first.draft.notes ?? '').trim();
+
+    final totalQuantities = staged != null
+        ? staged.fold<double>(0, (p, e) => p + (e.draft.quantity ?? 0))
+        : records!.fold<double>(0, (sum, row) => sum + row.quantity);
     return Padding(
       padding: const EdgeInsets.only(bottom: Sizes.p8),
       child: ExpansionTile(
@@ -137,11 +141,23 @@ class ValidityProductTile extends HookConsumerWidget {
           plu: firstRecord?.plu ?? product?.PLU ?? '',
           name: firstRecord?.product.name ?? product?.Name ?? '',
           packing: firstRecord?.product.packingDescription ?? packing,
-          totalQuantities: staged != null
-              ? staged.fold<double>(0, (p, e) => p + (e.draft.quantity ?? 0))
-              : records!.fold<double>(0, (sum, row) => sum + row.quantity),
         ),
-        subtitle: observation.isEmpty ? null : BaseText(observation),
+        subtitle: Column(
+          crossAxisAlignment: .start,
+          children: [
+            if (totalQuantities > 0)
+              TitleAndSubTitle(
+                title: context.l10n.quantity,
+                subTitle: totalQuantities.toString().toBrl(3, true),
+                subTitleStyle: TextStyle(
+                  color: context.theme.primaryColor,
+                  fontWeight: .bold,
+                ),
+              ),
+            if (observation.isNotEmpty)
+              BaseText(observation, fontStyle: .italic),
+          ],
+        ),
         children: [
           if (drafts == null) ...[
             for (final record in records ?? const <BSFValidityRecordEntity>[])
