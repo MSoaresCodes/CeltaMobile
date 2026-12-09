@@ -1,6 +1,7 @@
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../commom_widgets.dart';
 
@@ -39,6 +40,9 @@ class BaseBottomNavigationBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).bottomNavigationBarTheme;
+    final backgroundColor =
+        context.theme.appBarTheme.backgroundColor ??
+        context.colorScheme.surfaceContainerLow;
     final isCupertino = PlatformUtil.isCupertino;
 
     List<BottomNavigationBarItem> localItems = items.map((e) {
@@ -110,7 +114,7 @@ class BaseBottomNavigationBar extends StatelessWidget {
         onTap: onTap,
         activeColor: theme.selectedItemColor,
         inactiveColor: theme.unselectedItemColor ?? const Color(0xFF64748B),
-        backgroundColor: theme.backgroundColor,
+        backgroundColor: backgroundColor,
         border: border,
         items: localItems,
         height: height,
@@ -123,13 +127,24 @@ class BaseBottomNavigationBar extends StatelessWidget {
           child: BottomNavigationBar(
             currentIndex: currentIndex,
             onTap: onTap,
-            backgroundColor: Colors.transparent,
-            elevation: 0,
+            backgroundColor: backgroundColor,
+            elevation: 2,
             items: localItems,
           ),
         ),
       );
     }
+    if (PlatformUtil.isAndroid) {
+      return AnnotatedRegion<SystemUiOverlayStyle>(
+        value: context.systemOverlayStyle.copyWith(
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarDividerColor: Colors.transparent,
+          systemNavigationBarContrastEnforced: false,
+        ),
+        child: ColoredBox(color: backgroundColor, child: bottomBar),
+      );
+    }
+
     return bottomBar;
   }
 }
