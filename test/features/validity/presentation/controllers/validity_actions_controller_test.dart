@@ -8,6 +8,7 @@ import 'package:celta_inventario/exceptions/exceptions.dart';
 import 'package:celta_inventario/features/validity/domain/entities/entities.dart';
 import 'package:celta_inventario/features/validity/domain/repository/repository.dart';
 import 'package:celta_inventario/features/validity/presentation/controllers/controllers.dart';
+import 'package:celta_inventario/features/validity/presentation/models/models.dart';
 import 'package:celta_inventario/features/validity/providers.dart';
 import 'package:celta_inventario/localization/localization.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,7 +22,6 @@ class _RepositoryMock extends Mock implements IEcValidityRepository {}
 
 void main() {
   final params = EntityFactory.makeEcRequestParams();
-  final insert = ValidityEntityFactory.makeInsertRequest();
   final update = ValidityEntityFactory.makeUpdateRequest();
   final deletion = ValidityEntityFactory.makeDeletion();
   final criteria = ValidityEntityFactory.makeSearch([8]);
@@ -92,6 +92,31 @@ void main() {
     () async {
       final pending = Completer<void>();
       final filtered = ValidityEntityFactory.makeSearch([9]);
+      final today = brasiliaToday();
+      final insert = ValidityEntityFactory.makeInsertRequest(
+        enterpriseCode: criteria.enterpriseCode,
+        rows: [
+          ValidityEntityFactory.makeInsert(
+            validityDate: today,
+            observations: 'Counted',
+          ),
+        ],
+      );
+      final staged = validityAddProductsDraftsControllerProvider(
+        criteria.enterpriseCode,
+      );
+      container.listen(staged, (_, _) {});
+      container
+          .read(staged.notifier)
+          .addRow(
+            EntityFactory.makeProductEntity(
+              productCode: 4,
+              productPackingCode: 8,
+            ),
+            ValidityRowDraft(
+              null,
+            ).copyWith(date: today, quantityText: '0,125', notes: 'Counted'),
+          );
       await container.read(search.future);
       when(
         () => repository.insertProduct(params: params, request: insert),
@@ -103,10 +128,10 @@ void main() {
         () => repository.search(params: params, criteria: filtered),
       ).thenAnswer((_) async => []);
 
-      final write = controller.insertProduct(insert.rows);
+      final write = controller.insertAddProductsDrafts();
       expect(container.read(actions).isLoading, isTrue);
       expect(container.read(search).requireValue, records);
-      await controller.insertProduct(insert.rows);
+      expect(await controller.insertAddProductsDrafts(), isFalse);
       await controller.deleteProduct(deletion.productPackingCode);
       verifyNever(
         () => repository.deleteProduct(params: params, group: deletion),
@@ -115,7 +140,7 @@ void main() {
       await container.read(search.future);
 
       pending.complete();
-      await write;
+      expect(await write, isTrue);
       await container.read(search.future);
 
       expect(container.read(actions).hasValue, isTrue);

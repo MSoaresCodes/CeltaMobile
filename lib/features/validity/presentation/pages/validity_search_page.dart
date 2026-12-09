@@ -31,8 +31,9 @@ class ValiditySearchPage extends ConsumerWidget {
       ).select((permission) => permission.value == true),
     );
     final actionsProvider = validityActionsControllerProvider(enterpriseCode);
+    final route = ModalRoute.of(context);
     ref.listen(actionsProvider, (_, next) {
-      next.showAlertDialogOnError(context);
+      if (route?.isCurrent ?? true) next.showAlertDialogOnError(context);
     });
     ref.observeLoading([actionsProvider]);
 

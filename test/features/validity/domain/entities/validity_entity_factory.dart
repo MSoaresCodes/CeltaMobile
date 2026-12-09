@@ -35,9 +35,10 @@ class ValidityEntityFactory {
     DateTime? validityDate,
     double quantity = 0.125,
     int packingCode = 8,
+    int productCode = 4,
     String? observations,
   }) => BSFValidityInsertRowEntity(
-    productCode: 4,
+    productCode: productCode,
     productPackingCode: packingCode,
     validityDate: validityDate ?? makeDate(day: day),
     quantity: quantity,
@@ -45,9 +46,10 @@ class ValidityEntityFactory {
   );
 
   static BSFValidityInsertRequestEntity makeInsertRequest({
+    int enterpriseCode = 25,
     List<BSFValidityInsertRowEntity>? rows,
   }) => BSFValidityInsertRequestEntity(
-    enterpriseCode: 25,
+    enterpriseCode: enterpriseCode,
     rows:
         rows ??
         [

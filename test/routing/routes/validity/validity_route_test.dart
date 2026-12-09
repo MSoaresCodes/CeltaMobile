@@ -165,7 +165,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  routeTest('insert permission opens batch entry for the current enterprise', (
+  routeTest('batch entry keeps failed drafts and closes and reloads on save', (
     tester,
   ) async {
     when(
@@ -173,6 +173,7 @@ void main() {
     ).thenAnswer((_) async => true);
     await open(tester, '/home/$enterpriseCode/validity');
     await tester.pumpAndSettle();
+    await submitSearch(tester);
 
     await tester.tap(find.byTooltip('Add validity records'));
     await tester.pumpAndSettle();
@@ -181,10 +182,17 @@ void main() {
       find.byType(ValidityAddProductsPage),
     );
     expect(page.enterpriseCode, enterpriseCode);
+    expect(
+      tester
+          .widget<TextButton>(find.widgetWithText(TextButton, 'Save'))
+          .onPressed,
+      isNull,
+    );
     final provider = validityAddProductsDraftsControllerProvider(
       enterpriseCode,
     );
     final controller = container.read(provider.notifier);
+    final today = brasiliaToday();
     final product = EntityFactory.makeProductEntity(
       productCode: 12,
       productPackingCode: 34,
@@ -192,16 +200,14 @@ void main() {
     controller.addRow(
       product,
       ValidityRowDraft(null).copyWith(
-        date: brasiliaToday(),
+        date: today,
         quantityText: '1,125',
         notes: 'First observation',
       ),
     );
     controller.addRow(
       product.copyWith(ProductPackingCode: 35),
-      ValidityRowDraft(
-        null,
-      ).copyWith(date: brasiliaToday(), quantityText: '2,125'),
+      ValidityRowDraft(null).copyWith(date: today, quantityText: '2,125'),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Unsaved changes'));
@@ -217,6 +223,50 @@ void main() {
     expect(container.read(provider).rows, hasLength(2));
     await tapVisible(tester, find.text('Cancel'));
     expect(find.byType(ValidityRowFields), findsNothing);
+
+    final request = ValidityEntityFactory.makeInsertRequest(
+      enterpriseCode: enterpriseCode,
+      rows: [
+        ValidityEntityFactory.makeInsert(
+          productCode: 12,
+          packingCode: 34,
+          validityDate: today,
+          quantity: 1.125,
+          observations: 'First observation',
+        ),
+        ValidityEntityFactory.makeInsert(
+          productCode: 12,
+          packingCode: 35,
+          validityDate: today,
+          quantity: 2.125,
+          observations: '',
+        ),
+      ],
+    );
+    when(
+      () => repository.insertProduct(params: params, request: request),
+    ).thenAnswer((_) async => throw HttpError.serverError);
+    await tapVisible(tester, find.widgetWithText(TextButton, 'Save'));
+    expect(find.byType(ValidityAddProductsPage), findsOneWidget);
+    expect(container.read(provider).rows, hasLength(2));
+    expect(find.text('Error'), findsOneWidget);
+    verify(
+      () => repository.search(params: params, criteria: criteria),
+    ).called(1);
+    await tapVisible(tester, find.text('OK'));
+
+    when(
+      () => repository.insertProduct(params: params, request: request),
+    ).thenAnswer((_) async => []);
+    await tapVisible(tester, find.widgetWithText(TextButton, 'Save'));
+    expect(find.byType(ValidityAddProductsPage), findsNothing);
+    expect(find.byType(ValiditySearchPage), findsOneWidget);
+    verify(
+      () => repository.insertProduct(params: params, request: request),
+    ).called(2);
+    verify(
+      () => repository.search(params: params, criteria: criteria),
+    ).called(1);
   });
 
   routeTest('batch entry action is hidden without insert permission', (

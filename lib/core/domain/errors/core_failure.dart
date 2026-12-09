@@ -17,6 +17,7 @@ enum CoreFailure {
   httpUnauthorized("Não autorizado. Por favor, faça login novamente"),
   httpForbidden("Acesso negado"),
   httpInvalidData("Dados inválidos"),
+  validityRowContainsError("Pelo menos uma linha contém um erro"),
   companyNotFound('Empresa não encontrada'),
   purchasePeriodTooLong(
     'A diferença do período não pode ser maior que 90 dias',

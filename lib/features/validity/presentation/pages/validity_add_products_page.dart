@@ -22,6 +22,12 @@ class ValidityAddProductsPage extends HookConsumerWidget {
     );
     final drafts = ref.watch(provider);
     final controller = ref.read(provider.notifier);
+    final actionsProvider = validityActionsControllerProvider(enterpriseCode);
+
+    ref.listen(actionsProvider, (_, next) {
+      next.showAlertDialogOnError(context);
+    });
+    ref.observeLoading([actionsProvider]);
     final selectedProduct = useState<ProductEntity?>(null);
     final draft = useState(ValidityRowDraft(null));
     final rowFormKey = useMemoized(GlobalKey<FormState>.new, [draft.value.id]);
@@ -44,6 +50,15 @@ class ValidityAddProductsPage extends HookConsumerWidget {
           true;
     }
 
+    Future<void> save() async {
+      final saved = await ref
+          .read(actionsProvider.notifier)
+          .insertAddProductsDrafts();
+      if (!context.mounted || !saved) return;
+      ref.invalidate(provider);
+      context.pop();
+    }
+
     return BaseScaffold(
       onPopInvokedWithResult: drafts.hasPendingChanges
           ? () async {
@@ -54,6 +69,15 @@ class ValidityAddProductsPage extends HookConsumerWidget {
       appBar: BaseAppBar(
         title: l10n.addValidityRecords,
         selectedEnterpriseCode: enterpriseCode,
+        actions: [
+          IconButton(
+            onPressed: save,
+            icon: const PlatformIcon(
+              cupertinoIcon: CupertinoIcons.check_mark,
+              materialIcon: Icons.save,
+            ),
+          ),
+        ],
       ),
 
       body: IndexedStack(

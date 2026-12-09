@@ -18,14 +18,45 @@ class ValidityActionsController extends _$ValidityActionsController {
   @override
   FutureOr<void> build(int enterpriseCode) {}
 
-  Future<void> insertProduct(List<BSFValidityInsertRowEntity> rows) {
-    final request = BSFValidityInsertRequestEntity(
-      enterpriseCode: enterpriseCode,
-      rows: rows,
-    );
-    return _run((repository, params) async {
+  Future<bool> insertAddProductsDrafts() async {
+    if (state.isLoading) return false;
+    final stagedRows = ref
+        .read(validityAddProductsDraftsControllerProvider(enterpriseCode))
+        .rows;
+    if (stagedRows.isEmpty) return false;
+    await _run((repository, params) async {
+      final today = brasiliaToday();
+      final inserts = <BSFValidityInsertRowEntity>[];
+      for (final row in stagedRows) {
+        final productCode = row.product.ProductCode;
+        final packingCode = row.product.ProductPackingCode;
+        final date = row.draft.date;
+        final quantity = row.draft.quantity;
+        if (productCode == null ||
+            packingCode == null ||
+            date == null ||
+            quantity == null) {
+          throw AppException.localized(CoreFailure.validityRowContainsError);
+        }
+        final insert = BSFValidityInsertRowEntity(
+          productCode: productCode,
+          productPackingCode: packingCode,
+          validityDate: date,
+          quantity: quantity,
+          observations: row.draft.notes,
+        );
+        if (!insert.isValidFor(today)) {
+          throw AppException.localized(CoreFailure.validityRowContainsError);
+        }
+        inserts.add(insert);
+      }
+      final request = BSFValidityInsertRequestEntity(
+        enterpriseCode: enterpriseCode,
+        rows: inserts,
+      );
       await repository.insertProduct(params: params, request: request);
     });
+    return ref.mounted && state is AsyncData<void>;
   }
 
   Future<void> updateRecords(List<BSFValidityUpdateRowEntity> rows) {
