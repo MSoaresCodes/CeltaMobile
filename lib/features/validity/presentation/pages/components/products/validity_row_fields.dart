@@ -21,7 +21,7 @@ class ValidityRowFields extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final quantity = useTextEditingController(
+    final quantityController = useTextEditingController(
       text: draft.quantityText.toBrl(3),
     );
     final notes = useTextEditingController(text: draft.notes);
@@ -100,13 +100,21 @@ class ValidityRowFields extends HookWidget {
             gapW8,
             Expanded(
               child: BaseTextFormField(
-                controller: quantity,
+                controller: quantityController,
+                focusNode: quantityFocus,
                 onChanged: (value) => apply(
                   latestDraft.value.copyWith(
                     quantityText: quantityValidator.isValid(value) ? value : '',
                   ),
                 ),
-                focusNode: quantityFocus,
+                onTap: () {
+                  if (!quantityFocus.hasFocus) {
+                    quantityController.selection = TextSelection(
+                      baseOffset: 0,
+                      extentOffset: quantityController.text.length,
+                    );
+                  }
+                },
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
