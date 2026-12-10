@@ -790,6 +790,8 @@
   "productIdOnWebsite": "ID do Produto no Site",
   "errorDescription": "Descrição do erro",
   "validityRowContainsError": "Pelo menos uma linha contém um erro.",
+  "addLine": "Adicionar linha",
+  "removeLine": "Remover linha",
   "validityDuplicateRows": "Esta ação não é permitida porque há mais de uma linha com a mesma data de validade e quantidade para o mesmo produto e embalagem.",
   "moreErrorInformation": "Mais informações do erro",
   "productUpload": "Carga do produto",

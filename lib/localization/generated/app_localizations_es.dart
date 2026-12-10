@@ -2052,6 +2052,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get validityRowContainsError => 'Al menos una fila contiene un error.';
 
   @override
+  String get addLine => 'Añadir fila';
+
+  @override
+  String get removeLine => 'Eliminar fila';
+
+  @override
   String get validityDuplicateRows =>
       'Esta acción no está permitida porque hay más de una fila con la misma fecha de caducidad y cantidad para el mismo producto y empaque.';
 

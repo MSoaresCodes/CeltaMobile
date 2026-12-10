@@ -61,6 +61,7 @@ class ValidityProducts extends ConsumerWidget {
 
           return ResponsiveListFlow(
             itemCount: productGroups.length,
+            padding: const .only(bottom: Sizes.p100),
             itemBuilder: (context, groupIndex) {
               final productRecords = productGroups[groupIndex];
               final firstRecord = productRecords.first;

@@ -5,11 +5,13 @@ class _ValidityRowFields extends ConsumerWidget {
     required this.draftsProvider,
     required this.index,
     required this.showErrors,
+    required this.onDelete,
   });
 
   final ValidityDraftsControllerProvider draftsProvider;
   final int index;
   final bool showErrors;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,6 +24,7 @@ class _ValidityRowFields extends ConsumerWidget {
       draft: draft,
       showErrors: showErrors,
       onChanged: ref.read(draftsProvider.notifier).updateRow,
+      onDelete: onDelete,
     );
   }
 }

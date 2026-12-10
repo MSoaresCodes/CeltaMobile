@@ -206,27 +206,15 @@ class ValidityProductTile extends HookConsumerWidget {
                               draftsProvider: draftsProvider,
                               index: index,
                               showErrors: showErrors.value,
+                              onDelete: () => ref
+                                  .read(draftsProvider.notifier)
+                                  .removeRow(index),
                             )
                           else if (draft.original case final record?)
                             _RecordRows(
                               date: record.validityDate,
                               quantity: record.quantity,
                               notes: record.observations,
-                            ),
-                          if (draft.original == null || canDelete)
-                            Align(
-                              alignment: .topRight,
-                              child: IconButton(
-                                tooltip: l10n.remove,
-                                onPressed: () => ref
-                                    .read(draftsProvider.notifier)
-                                    .removeRow(index),
-                                icon: PlatformIcon(
-                                  cupertinoIcon: CupertinoIcons.delete,
-                                  materialIcon: Icons.delete,
-                                  color: context.theme.colorScheme.error,
-                                ),
-                              ),
                             ),
                         ],
                       ),
@@ -259,7 +247,7 @@ class ValidityProductTile extends HookConsumerWidget {
                 //   ),
                 if (canInsert)
                   PrimaryTextButton(
-                    text: l10n.add,
+                    text: l10n.addLine,
                     onPressed: () {
                       if (!allFieldsAreValid()) {
                         showErrors.value = true;

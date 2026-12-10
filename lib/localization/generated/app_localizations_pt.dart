@@ -2044,6 +2044,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get validityRowContainsError => 'Pelo menos uma linha contém um erro.';
 
   @override
+  String get addLine => 'Adicionar linha';
+
+  @override
+  String get removeLine => 'Remover linha';
+
+  @override
   String get validityDuplicateRows =>
       'Esta ação não é permitida porque há mais de uma linha com a mesma data de validade e quantidade para o mesmo produto e embalagem.';
 

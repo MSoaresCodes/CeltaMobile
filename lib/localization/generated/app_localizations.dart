@@ -3882,6 +3882,18 @@ abstract class AppLocalizations {
   /// **'Pelo menos uma linha contém um erro.'**
   String get validityRowContainsError;
 
+  /// No description provided for @addLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar linha'**
+  String get addLine;
+
+  /// No description provided for @removeLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover linha'**
+  String get removeLine;
+
   /// No description provided for @validityDuplicateRows.
   ///
   /// In pt, this message translates to:

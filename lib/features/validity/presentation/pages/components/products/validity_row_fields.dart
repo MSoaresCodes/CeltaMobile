@@ -4,23 +4,27 @@ import 'package:celta_inventario/core/validators/validators.dart';
 import 'package:celta_inventario/features/validity/domain/entities/entities.dart';
 import 'package:celta_inventario/features/validity/presentation/models/models.dart';
 import 'package:celta_inventario/utils/utils.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-class ValidityRowFields extends HookWidget {
+class ValidityRowFields extends HookConsumerWidget {
   const ValidityRowFields({
     super.key,
     required this.draft,
     required this.showErrors,
     required this.onChanged,
+    required this.onDelete,
   });
 
   final ValidityRowDraft draft;
   final bool showErrors;
   final ValueChanged<ValidityRowDraft> onChanged;
+  final VoidCallback? onDelete;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final quantityController = useTextEditingController(
       text: draft.quantityText.toBrl(3),
     );
@@ -128,16 +132,32 @@ class ValidityRowFields extends HookWidget {
           ],
         ),
 
-        BaseTextFormField(
-          controller: notes,
-          onChanged: (value) {
-            if (value.characters.length <= 30) {
-              apply(latestDraft.value.copyWith(notes: value));
-            }
-          },
-          labelText: l10n.notes,
-          maxLength: 30,
-          maxLines: 4,
+        Row(
+          children: [
+            Expanded(
+              child: BaseTextFormField(
+                controller: notes,
+                onChanged: (value) {
+                  if (value.characters.length <= 30) {
+                    apply(latestDraft.value.copyWith(notes: value));
+                  }
+                },
+                labelText: l10n.notes,
+                maxLength: 30,
+                maxLines: 4,
+              ),
+            ),
+            if (onDelete != null)
+              PrimaryTextButton(
+                text: l10n.removeLine,
+                onPressed: onDelete,
+                color: Colors.red,
+                platformIcon: const PlatformIcon(
+                  cupertinoIcon: CupertinoIcons.delete,
+                  materialIcon: Icons.delete,
+                ),
+              ),
+          ],
         ),
       ],
     );

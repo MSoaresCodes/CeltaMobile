@@ -1976,6 +1976,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get validityRowContainsError => '至少有一行存在错误。';
 
   @override
+  String get addLine => '添加行';
+
+  @override
+  String get removeLine => '删除行';
+
+  @override
   String get validityDuplicateRows => '不允许执行此操作，因为同一商品和包装有多行使用相同的有效期和数量。';
 
   @override

@@ -630,6 +630,8 @@
   "productIdOnWebsite": "Product ID on website",
   "errorDescription": "Error description",
   "validityRowContainsError": "At least one row contains an error.",
+  "addLine": "Add line",
+  "removeLine": "Remove line",
   "validityDuplicateRows": "This action is not allowed because more than one row has the same validity date and quantity for the same product and packing.",
   "moreErrorInformation": "More error information",
   "productUpload": "Product upload",

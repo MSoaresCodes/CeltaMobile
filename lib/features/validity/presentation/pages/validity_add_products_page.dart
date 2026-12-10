@@ -105,6 +105,7 @@ class ValidityAddProductsPage extends HookConsumerWidget {
                     onChanged: (updated) {
                       if (updated.id == draft.value.id) draft.value = updated;
                     },
+                    onDelete: null,
                   ),
                 ),
                 PrimaryTextButton(
