@@ -153,7 +153,8 @@ class BSFSaleRequestModel extends Equatable {
     );
   }
 
-  Map<String, dynamic> toJson() => {
+  /// Includes local pricing metadata when serializing a Hive draft.
+  Map<String, dynamic> toJson({bool forDraft = false}) => {
     'Code': code,
     'DateOfEmission': dateOfEmission?.toIso8601String(),
     'DateOfDelivery': dateOfDelivery?.toIso8601String(),
@@ -163,7 +164,7 @@ class BSFSaleRequestModel extends Equatable {
     'Instructions': instructions,
     'Observations': observations,
     'Financials': financials?.map((e) => e.toJson()).toList(),
-    'RequestType': requestType?.toJson(),
+    'RequestType': requestType?.toJson(forDraft: forDraft),
     'Enterprise': enterprise?.toJson(),
     'Customer': customer?.toJson(),
     'DeliveryAddress': deliveryAddress?.toJson(),
@@ -175,7 +176,7 @@ class BSFSaleRequestModel extends Equatable {
     'ExpeditionControlCode': expeditionControlCode,
     'IsOnExpedition': isOnExpedition,
     'Freight': freight?.toJson(),
-    'Products': products?.map((e) => e.toJson()).toList(),
+    'Products': products?.map((e) => e.toJson(forDraft: forDraft)).toList(),
     'Discounts': discounts?.map((e) => e.toJson()).toList(),
     'Seller': seller?.toJson(),
   };

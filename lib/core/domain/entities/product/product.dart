@@ -1,4 +1,6 @@
 export './bsf/bsf.dart';
+export './bsf_internal_price_type.dart';
+export './bsf_product_price_type_entity.dart';
 export './last_buy_entrance_entity.dart';
 export './price_cost_entity.dart';
 export './product_entity.dart';

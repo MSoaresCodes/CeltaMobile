@@ -35,6 +35,7 @@ extension SaleRequestLocalizations on AppLocalizations {
         SaleBlockadeDiscountType.blockadeBySaleNegotiation =>
           salesAgreementBlockade,
         SaleBlockadeDiscountType.blockadeByWholePrice => wholesalePriceBlockade,
+        SaleBlockadeDiscountType.blockadeByPriceType => priceTableBlockade,
       };
 
   String discountOriginName(DiscountOrigin value) => switch (value) {

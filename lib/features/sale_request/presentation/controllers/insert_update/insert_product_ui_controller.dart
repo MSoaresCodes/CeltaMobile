@@ -44,7 +44,7 @@ class InsertProductUIController extends _$InsertProductUIController {
   }
 
   void updatePrice(double price) {
-    state = state.copyWith(price: price);
+    state = state.copyWith(price: price, hasTypedPrice: true);
   }
 
   void updateDeliveryTaxValue(double value) {

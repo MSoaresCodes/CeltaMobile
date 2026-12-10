@@ -6678,6 +6678,12 @@ abstract class AppLocalizations {
   /// **'Bloqueio por preço de atacado'**
   String get wholesalePriceBlockade;
 
+  /// No description provided for @priceTableBlockade.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bloqueio pela tabela de preço'**
+  String get priceTableBlockade;
+
   /// No description provided for @promotionOrigin.
   ///
   /// In pt, this message translates to:

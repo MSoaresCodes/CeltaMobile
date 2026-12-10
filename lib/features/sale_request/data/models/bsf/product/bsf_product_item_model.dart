@@ -23,11 +23,27 @@ class BSFProductItemModel extends BSFProductItemEntity {
     required super.priceCost,
     required super.productPackingCode,
     super.saleBlockadeDiscountType = SaleBlockadeDiscountType.none,
+    super.classCode,
+    super.priceTypes,
+    super.priceTypeCode,
+    super.priceTypeMinimumQuantity,
+    super.priceOrigin,
+    super.manualUnitPrice,
   });
 
   factory BSFProductItemModel.fromJson(Map json) => BSFProductItemModel(
     code: json['Code'],
     productPackingCode: json['ProductPackingCode'],
+    classCode: json['ClassCode'] as int?,
+    priceTypes: (json['PriceTypes'] as List?)
+        ?.map((row) => BSFProductPriceTypeModel.fromJson(row as Map).toEntity())
+        .toList(growable: false),
+    priceTypeCode: json['PriceTypeCode'] as int?,
+    priceTypeMinimumQuantity: json['PriceTypeMinimumQuantity'] as int?,
+    priceOrigin: SaleRequestPriceOrigin.values
+        .where((origin) => origin.name == json['PriceOrigin'])
+        .firstOrNull,
+    manualUnitPrice: (json['ManualUnitPrice'] as num?)?.toDouble(),
     icms: json['Icms'] != null ? BSFIcmsModel.fromJson(json['Icms']) : null,
     ipi: json['Ipi'] != null ? BSFIpiModel.fromJson(json['Ipi']) : null,
     priceCost:
@@ -79,7 +95,18 @@ class BSFProductItemModel extends BSFProductItemEntity {
     ),
   );
 
-  Map<String, dynamic> toJson() => {
+  Map<String, dynamic> toJson({bool forDraft = false}) => {
+    if (forDraft) ...{
+      'ClassCode': classCode,
+      if (priceTypes != null)
+        'PriceTypes': priceTypes!
+            .map((row) => BSFProductPriceTypeModel.fromEntity(row).toJson())
+            .toList(),
+      'PriceTypeCode': priceTypeCode,
+      'PriceTypeMinimumQuantity': priceTypeMinimumQuantity,
+      'PriceOrigin': priceOrigin?.name,
+      'ManualUnitPrice': manualUnitPrice,
+    },
     'ProductPackingCode': productPackingCode,
     'Product': product != null
         ? BSFProductModel.fromEntity(product!).toJson()
@@ -127,6 +154,12 @@ class BSFProductItemModel extends BSFProductItemEntity {
   factory BSFProductItemModel.fromEntity(BSFProductItemEntity entity) =>
       BSFProductItemModel(
         productPackingCode: entity.productPackingCode,
+        classCode: entity.classCode,
+        priceTypes: entity.priceTypes,
+        priceTypeCode: entity.priceTypeCode,
+        priceTypeMinimumQuantity: entity.priceTypeMinimumQuantity,
+        priceOrigin: entity.priceOrigin,
+        manualUnitPrice: entity.manualUnitPrice,
         icms: entity.icms == null
             ? null
             : BSFIcmsModel.fromEntity(entity.icms!),
@@ -169,6 +202,12 @@ class BSFProductItemModel extends BSFProductItemEntity {
 
   BSFProductItemEntity toEntity() => BSFProductItemEntity(
     productPackingCode: productPackingCode,
+    classCode: classCode,
+    priceTypes: priceTypes,
+    priceTypeCode: priceTypeCode,
+    priceTypeMinimumQuantity: priceTypeMinimumQuantity,
+    priceOrigin: priceOrigin,
+    manualUnitPrice: manualUnitPrice,
     code: code,
     icms: icms is BSFIcmsModel ? (icms as BSFIcmsModel?)?.toEntity() : icms,
     ipi: ipi is BSFIpiModel ? (ipi as BSFIpiModel?)?.toEntity() : ipi,

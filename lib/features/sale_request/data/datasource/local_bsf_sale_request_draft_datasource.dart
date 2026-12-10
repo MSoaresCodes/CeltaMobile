@@ -18,7 +18,10 @@ class LocalBSFSaleRequestDraftDatasource implements ILocalBSFSaleRequestDraftDat
     required int enterpriseCode,
     required int requestTypeCode,
   }) async {
-    await hiveBox.put(_getKey(enterpriseCode, requestTypeCode), value.toJson());
+    await hiveBox.put(
+      _getKey(enterpriseCode, requestTypeCode),
+      value.toJson(forDraft: true),
+    );
   }
 
   @override

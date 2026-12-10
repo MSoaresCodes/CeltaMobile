@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 class InsertProductUIState extends Equatable {
   final double quantity;
   final double price;
+  final bool hasTypedPrice;
   final double deliveryTaxValue;
   final PercentageOrValue deliveryTaxType;
   final double incrementValue;
@@ -14,6 +15,7 @@ class InsertProductUIState extends Equatable {
   const InsertProductUIState({
     required this.quantity,
     required this.price,
+    this.hasTypedPrice = false,
     required this.deliveryTaxValue,
     required this.deliveryTaxType,
     required this.incrementValue,
@@ -41,6 +43,7 @@ class InsertProductUIState extends Equatable {
   List<Object?> get props => [
     quantity,
     price,
+    hasTypedPrice,
     deliveryTaxValue,
     deliveryTaxType,
     incrementValue,
@@ -53,6 +56,7 @@ class InsertProductUIState extends Equatable {
   InsertProductUIState copyWith({
     double? quantity,
     double? price,
+    bool? hasTypedPrice,
     double? deliveryTaxValue,
     PercentageOrValue? deliveryTaxType,
     double? incrementValue,
@@ -63,6 +67,7 @@ class InsertProductUIState extends Equatable {
     return InsertProductUIState(
       quantity: quantity ?? this.quantity,
       price: price ?? this.price,
+      hasTypedPrice: hasTypedPrice ?? this.hasTypedPrice,
       deliveryTaxValue: deliveryTaxValue ?? this.deliveryTaxValue,
       deliveryTaxType: deliveryTaxType ?? this.deliveryTaxType,
       incrementValue: incrementValue ?? this.incrementValue,
@@ -73,6 +78,7 @@ class InsertProductUIState extends Equatable {
   }
 
   BSFProductItemEntity applyTo(BSFProductItemEntity product) {
+    final priceChanged = price != product.value;
     return BSFProductItemEntity(
       product: product.product,
       fiscalCode: product.fiscalCode,
@@ -93,6 +99,18 @@ class InsertProductUIState extends Equatable {
       productPackingCode: product.productPackingCode,
       quantity: quantity,
       value: price,
+      classCode: product.classCode,
+      priceTypes: product.priceTypes,
+      priceTypeCode: product.priceTypeCode,
+      priceTypeMinimumQuantity: product.priceTypeMinimumQuantity,
+      manualUnitPrice: hasTypedPrice
+          ? price
+          : (priceChanged ? null : product.manualUnitPrice),
+      priceOrigin: hasTypedPrice
+          ? SaleRequestPriceOrigin.manual
+          : (priceChanged
+                ? SaleRequestPriceOrigin.estimate
+                : product.priceOrigin),
       code: product.code,
       icms: product.icms,
       ipi: product.ipi,

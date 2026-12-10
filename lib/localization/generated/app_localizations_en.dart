@@ -3494,6 +3494,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wholesalePriceBlockade => 'Blocked by wholesale price';
 
   @override
+  String get priceTableBlockade => 'Blocked by price table';
+
+  @override
   String get promotionOrigin => 'Promotion';
 
   @override

@@ -1096,6 +1096,7 @@
   "automaticDiscountBlockade": "Blocked by automatic discount",
   "salesAgreementBlockade": "Blocked by sales agreement",
   "wholesalePriceBlockade": "Blocked by wholesale price",
+  "priceTableBlockade": "Blocked by price table",
   "promotionOrigin": "Promotion",
   "salesAgreementOrigin": "Sales agreement",
   "taxExemptionOrigin": "Tax exemption",

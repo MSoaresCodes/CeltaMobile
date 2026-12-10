@@ -137,6 +137,8 @@ class InsertUpdateStateController extends _$InsertUpdateStateController {
     if (index != -1) {
       targetItem = items[index].copyWith(
         quantity: (items[index].quantity ?? 0) + 1,
+        classCode: product.classCode,
+        priceTypes: product.priceTypes,
       );
     } else {
       targetItem = product.toBSFProductItemEntity().copyWith(quantity: 1);

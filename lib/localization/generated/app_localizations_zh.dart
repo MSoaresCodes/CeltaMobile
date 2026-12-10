@@ -3385,6 +3385,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wholesalePriceBlockade => '被批发价封锁';
 
   @override
+  String get priceTableBlockade => '受价格表限制';
+
+  @override
   String get promotionOrigin => '促销';
 
   @override

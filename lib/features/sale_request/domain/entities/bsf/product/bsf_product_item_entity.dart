@@ -22,6 +22,12 @@ class BSFProductItemEntity extends Equatable {
   final BSFIpiEntity? ipi;
   final BSFPriceCostEntity? priceCost;
   final SaleBlockadeDiscountType? saleBlockadeDiscountType;
+  final int? classCode;
+  final List<BSFProductPriceTypeEntity>? priceTypes;
+  final int? priceTypeCode;
+  final int? priceTypeMinimumQuantity;
+  final SaleRequestPriceOrigin? priceOrigin;
+  final double? manualUnitPrice;
 
   const BSFProductItemEntity({
     required this.product,
@@ -43,6 +49,12 @@ class BSFProductItemEntity extends Equatable {
     required this.ipi,
     required this.priceCost,
     required this.saleBlockadeDiscountType,
+    this.classCode,
+    this.priceTypes,
+    this.priceTypeCode,
+    this.priceTypeMinimumQuantity,
+    this.priceOrigin,
+    this.manualUnitPrice,
   });
 
   @override
@@ -66,6 +78,12 @@ class BSFProductItemEntity extends Equatable {
     ipi,
     priceCost,
     saleBlockadeDiscountType,
+    classCode,
+    priceTypes,
+    priceTypeCode,
+    priceTypeMinimumQuantity,
+    priceOrigin,
+    manualUnitPrice,
   ];
 
   BSFProductItemEntity copyWith({
@@ -88,6 +106,13 @@ class BSFProductItemEntity extends Equatable {
     BSFIpiEntity? ipi,
     BSFPriceCostEntity? priceCost,
     SaleBlockadeDiscountType? saleBlockadeDiscountType,
+    int? classCode,
+    List<BSFProductPriceTypeEntity>? priceTypes,
+    int? priceTypeCode,
+    int? priceTypeMinimumQuantity,
+    SaleRequestPriceOrigin? priceOrigin,
+    double? manualUnitPrice,
+    bool annulPricingMetadata = false,
     bool? annulIncrement,
     bool? annulDeliveryTax,
     bool? annulDiscounts,
@@ -117,6 +142,20 @@ class BSFProductItemEntity extends Equatable {
       priceCost: annulPriceCost == true ? null : priceCost ?? this.priceCost,
       saleBlockadeDiscountType:
           saleBlockadeDiscountType ?? this.saleBlockadeDiscountType,
+      classCode: annulPricingMetadata ? null : classCode ?? this.classCode,
+      priceTypes: annulPricingMetadata ? null : priceTypes ?? this.priceTypes,
+      priceTypeCode: annulPricingMetadata
+          ? null
+          : priceTypeCode ?? this.priceTypeCode,
+      priceTypeMinimumQuantity: annulPricingMetadata
+          ? null
+          : priceTypeMinimumQuantity ?? this.priceTypeMinimumQuantity,
+      priceOrigin: annulPricingMetadata
+          ? null
+          : priceOrigin ?? this.priceOrigin,
+      manualUnitPrice: annulPricingMetadata
+          ? null
+          : manualUnitPrice ?? this.manualUnitPrice,
     );
   }
 

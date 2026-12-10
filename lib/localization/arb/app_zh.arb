@@ -1094,6 +1094,7 @@
   "automaticDiscountBlockade": "被自动折扣阻止",
   "salesAgreementBlockade": "因销售协议而受阻",
   "wholesalePriceBlockade": "被批发价封锁",
+  "priceTableBlockade": "受价格表限制",
   "promotionOrigin": "促销",
   "salesAgreementOrigin": "销售协议",
   "taxExemptionOrigin": "免税",

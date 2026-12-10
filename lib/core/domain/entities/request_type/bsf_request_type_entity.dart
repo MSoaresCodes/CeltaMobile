@@ -11,6 +11,8 @@ class BSFRequestTypeEntity extends Equatable {
   final OperationType? operationType;
   final bool? generatePendencyFinancialTitle;
   final bool? allowAlterCostOrSalePrice;
+  final int? fixedPriceTypeCode;
+  final String? fixedPriceTypeName;
   final bool? utilizeSaleLikePdvModel;
   final bool? insertProductAutomatically;
   final bool? allowsQuantityLikeProduct;
@@ -47,6 +49,8 @@ class BSFRequestTypeEntity extends Equatable {
     required this.operationType,
     required this.generatePendencyFinancialTitle,
     required this.allowAlterCostOrSalePrice,
+    this.fixedPriceTypeCode,
+    this.fixedPriceTypeName,
     required this.utilizeSaleLikePdvModel,
     required this.insertProductAutomatically,
     required this.allowsQuantityLikeProduct,
@@ -85,6 +89,8 @@ class BSFRequestTypeEntity extends Equatable {
     operationType,
     generatePendencyFinancialTitle,
     allowAlterCostOrSalePrice,
+    fixedPriceTypeCode,
+    fixedPriceTypeName,
     utilizeSaleLikePdvModel,
     insertProductAutomatically,
     allowsQuantityLikeProduct,
@@ -122,6 +128,9 @@ class BSFRequestTypeEntity extends Equatable {
     OperationType? operationType,
     bool? generatePendencyFinancialTitle,
     bool? allowAlterCostOrSalePrice,
+    int? fixedPriceTypeCode,
+    String? fixedPriceTypeName,
+    bool annulFixedPriceType = false,
     bool? utilizeSaleLikePdvModel,
     bool? insertProductAutomatically,
     bool? allowsQuantityLikeProduct,
@@ -161,6 +170,12 @@ class BSFRequestTypeEntity extends Equatable {
           generatePendencyFinancialTitle ?? this.generatePendencyFinancialTitle,
       allowAlterCostOrSalePrice:
           allowAlterCostOrSalePrice ?? this.allowAlterCostOrSalePrice,
+      fixedPriceTypeCode: annulFixedPriceType
+          ? null
+          : fixedPriceTypeCode ?? this.fixedPriceTypeCode,
+      fixedPriceTypeName: annulFixedPriceType
+          ? null
+          : fixedPriceTypeName ?? this.fixedPriceTypeName,
       utilizeSaleLikePdvModel:
           utilizeSaleLikePdvModel ?? this.utilizeSaleLikePdvModel,
       insertProductAutomatically:

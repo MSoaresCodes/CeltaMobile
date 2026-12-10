@@ -3525,6 +3525,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get wholesalePriceBlockade => 'Bloqueado por precio mayorista';
 
   @override
+  String get priceTableBlockade => 'Bloqueado por la tabla de precios';
+
+  @override
   String get promotionOrigin => 'Promoción';
 
   @override

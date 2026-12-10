@@ -14,6 +14,8 @@ class BSFRequestTypeModel extends BSFRequestTypeEntity {
     super.operationType,
     super.generatePendencyFinancialTitle,
     super.allowAlterCostOrSalePrice,
+    super.fixedPriceTypeCode,
+    super.fixedPriceTypeName,
     super.utilizeSaleLikePdvModel,
     super.insertProductAutomatically,
     super.allowsQuantityLikeProduct,
@@ -52,6 +54,8 @@ class BSFRequestTypeModel extends BSFRequestTypeEntity {
     operationType,
     generatePendencyFinancialTitle,
     allowAlterCostOrSalePrice,
+    fixedPriceTypeCode,
+    fixedPriceTypeName,
     utilizeSaleLikePdvModel,
     insertProductAutomatically,
     allowsQuantityLikeProduct,
@@ -92,6 +96,13 @@ class BSFRequestTypeModel extends BSFRequestTypeEntity {
     ),
     generatePendencyFinancialTitle: json['GeneratePendencyFinancialTitle'],
     allowAlterCostOrSalePrice: json['AllowAlterCostOrSalePrice'],
+    fixedPriceTypeCode:
+        (json['FixedPriceTypeCode'] ?? json['PriceTypeCode']) as int?,
+    fixedPriceTypeName:
+        (json['PriceTypeName'] ??
+                ((json['PriceTypeInForce'] ?? json['PriceType'])
+                    as Map?)?['Name'])
+            as String?,
     utilizeSaleLikePdvModel: json['UtilizeSaleLikePdvModel'],
     insertProductAutomatically: json['InsertProductAutomatically'],
     allowsQuantityLikeProduct: json['AllowsQuantityLikeProduct'],
@@ -125,7 +136,11 @@ class BSFRequestTypeModel extends BSFRequestTypeEntity {
     allowSaleConvene: json['AllowSaleConvene'] == 1,
   );
 
-  Map<String, dynamic> toJson() => {
+  Map<String, dynamic> toJson({bool forDraft = false}) => {
+    if (forDraft && fixedPriceTypeCode != null)
+      'FixedPriceTypeCode': fixedPriceTypeCode,
+    if (forDraft && fixedPriceTypeName != null)
+      'PriceTypeName': fixedPriceTypeName,
     'Code': code,
     'Name': name,
     'Description': description,
@@ -175,6 +190,8 @@ class BSFRequestTypeModel extends BSFRequestTypeEntity {
         operationType: entity.operationType,
         generatePendencyFinancialTitle: entity.generatePendencyFinancialTitle,
         allowAlterCostOrSalePrice: entity.allowAlterCostOrSalePrice,
+        fixedPriceTypeCode: entity.fixedPriceTypeCode,
+        fixedPriceTypeName: entity.fixedPriceTypeName,
         utilizeSaleLikePdvModel: entity.utilizeSaleLikePdvModel,
         insertProductAutomatically: entity.insertProductAutomatically,
         allowsQuantityLikeProduct: entity.allowsQuantityLikeProduct,
@@ -215,6 +232,8 @@ class BSFRequestTypeModel extends BSFRequestTypeEntity {
     operationType: operationType,
     generatePendencyFinancialTitle: generatePendencyFinancialTitle,
     allowAlterCostOrSalePrice: allowAlterCostOrSalePrice,
+    fixedPriceTypeCode: fixedPriceTypeCode,
+    fixedPriceTypeName: fixedPriceTypeName,
     utilizeSaleLikePdvModel: utilizeSaleLikePdvModel,
     insertProductAutomatically: insertProductAutomatically,
     allowsQuantityLikeProduct: allowsQuantityLikeProduct,

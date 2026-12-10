@@ -306,6 +306,42 @@ void main() {
         expect(states.first.price, newPrice);
         expect(states.first.quantity, testProduct.quantity ?? 1);
       });
+
+      test('preserves a seller-entered price when the quantity changes', () {
+        final container = makeProviderContainer();
+        final provider = insertProductUIControllerProvider(testProduct);
+        final controller = container.read(provider.notifier);
+
+        controller.updatePrice(77);
+        controller.updateQuantity(12);
+
+        final item = container.read(provider).applyTo(testProduct);
+        expect(item.quantity, 12);
+        expect(item.value, 77);
+        expect(item.manualUnitPrice, 77);
+        expect(item.priceOrigin, SaleRequestPriceOrigin.manual);
+      });
+
+      test('uses wholesale when no price was typed in this editor', () {
+        final item = testProduct.copyWith(
+          value: 77,
+          manualUnitPrice: 77,
+          priceOrigin: SaleRequestPriceOrigin.manual,
+          priceCost: testProduct.priceCost?.copyWith(
+            wholeSalePricePractice: 50,
+            mininumQuantityForWholeSale: 6,
+          ),
+        );
+        final container = makeProviderContainer();
+        final provider = insertProductUIControllerProvider(item);
+
+        container.read(provider.notifier).updateQuantity(6);
+
+        final updated = container.read(provider).applyTo(item);
+        expect(updated.value, 50);
+        expect(updated.manualUnitPrice, isNull);
+        expect(updated.priceOrigin, SaleRequestPriceOrigin.estimate);
+      });
     });
 
     group('updateDeliveryTaxValue', () {

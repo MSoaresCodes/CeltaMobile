@@ -40,9 +40,10 @@ class PriceField extends ConsumerWidget {
         context.l10n.priceTypeName(practicedPriceType),
       ),
       enabled: allowPriceChange,
-      onChanged: (value) {
-        ref.read(uiProvider.notifier).updatePrice(value.toDouble() ?? 0);
-      },
+      onChanged: allowPriceChange
+          ? (value) =>
+                ref.read(uiProvider.notifier).updatePrice(value.toDouble() ?? 0)
+          : null,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       textInputAction: textInputAction,
       validator: FormValidators.compose([

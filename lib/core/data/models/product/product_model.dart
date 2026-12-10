@@ -39,6 +39,8 @@ class ProductModel extends Equatable implements ProductModelType {
   final bool? IsFatherOfGrate;
   final bool? IsChildOfGrate;
   final bool? InClass;
+  final int? classCode;
+  final List<BSFProductPriceTypeModel>? priceTypes;
   final bool? MarkUpdateClassInAdjustSalePriceIndividual;
   final PriceCostModel? PriceCost;
   final List<StockByEnterpriseAssociatedModel>? StockByEnterpriseAssociateds;
@@ -83,6 +85,8 @@ class ProductModel extends Equatable implements ProductModelType {
     required this.IsFatherOfGrate,
     required this.IsChildOfGrate,
     required this.InClass,
+    this.classCode,
+    this.priceTypes,
     required this.MarkUpdateClassInAdjustSalePriceIndividual,
     required this.PriceCost,
     required this.StockByEnterpriseAssociateds,
@@ -127,6 +131,8 @@ class ProductModel extends Equatable implements ProductModelType {
     IsFatherOfGrate,
     IsChildOfGrate,
     InClass,
+    classCode,
+    priceTypes,
     MarkUpdateClassInAdjustSalePriceIndividual,
     PriceCost,
     StockByEnterpriseAssociateds,
@@ -178,6 +184,10 @@ class ProductModel extends Equatable implements ProductModelType {
       IsFatherOfGrate: json['IsFatherOfGrate'] ?? false,
       IsChildOfGrate: json['IsChildOfGrate'] ?? false,
       InClass: json['InClass'] ?? false,
+      classCode: json['ClassCode'] as int?,
+      priceTypes: (json['PriceTypes'] as List?)
+          ?.map((row) => BSFProductPriceTypeModel.fromJson(row as Map))
+          .toList(growable: false),
       MarkUpdateClassInAdjustSalePriceIndividual:
           json['MarkUpdateClassInAdjustSalePriceIndividual'] ?? false,
       PriceCost: json['PriceCost'] == null
@@ -238,6 +248,9 @@ class ProductModel extends Equatable implements ProductModelType {
     'IsFatherOfGrate': IsFatherOfGrate,
     'IsChildOfGrate': IsChildOfGrate,
     'InClass': InClass,
+    if (classCode != null) 'ClassCode': classCode,
+    if (priceTypes != null)
+      'PriceTypes': priceTypes!.map((row) => row.toJson()).toList(),
     'MarkUpdateClassInAdjustSalePriceIndividual':
         MarkUpdateClassInAdjustSalePriceIndividual,
     'PriceCost': PriceCost?.toJson(),
@@ -289,6 +302,10 @@ class ProductModel extends Equatable implements ProductModelType {
       IsFatherOfGrate: entity.IsFatherOfGrate,
       IsChildOfGrate: entity.IsChildOfGrate,
       InClass: entity.InClass,
+      classCode: entity.classCode,
+      priceTypes: entity.priceTypes
+          ?.map(BSFProductPriceTypeModel.fromEntity)
+          .toList(growable: false),
       MarkUpdateClassInAdjustSalePriceIndividual:
           entity.MarkUpdateClassInAdjustSalePriceIndividual,
       PriceCost: entity.PriceCost == null
@@ -345,6 +362,10 @@ class ProductModel extends Equatable implements ProductModelType {
     IsFatherOfGrate: IsFatherOfGrate,
     IsChildOfGrate: IsChildOfGrate,
     InClass: InClass,
+    classCode: classCode,
+    priceTypes: priceTypes
+        ?.map((row) => row.toEntity())
+        .toList(growable: false),
     MarkUpdateClassInAdjustSalePriceIndividual:
         MarkUpdateClassInAdjustSalePriceIndividual,
     PriceCost: PriceCost?.toEntity(),

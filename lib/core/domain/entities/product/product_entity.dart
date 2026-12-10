@@ -38,6 +38,8 @@ class ProductEntity extends Equatable {
   final bool? IsFatherOfGrate;
   final bool? IsChildOfGrate;
   final bool? InClass;
+  final int? classCode;
+  final List<BSFProductPriceTypeEntity>? priceTypes;
   final bool? MarkUpdateClassInAdjustSalePriceIndividual;
   final int? ResearchOfPriceCode;
   final int? ConcurrentCode;
@@ -91,6 +93,8 @@ class ProductEntity extends Equatable {
     required this.IsFatherOfGrate,
     required this.IsChildOfGrate,
     required this.InClass,
+    this.classCode,
+    this.priceTypes,
     required this.MarkUpdateClassInAdjustSalePriceIndividual,
     required this.PriceCost,
     required this.StockByEnterpriseAssociateds,
@@ -145,6 +149,8 @@ class ProductEntity extends Equatable {
     IsFatherOfGrate,
     IsChildOfGrate,
     InClass,
+    classCode,
+    priceTypes,
     MarkUpdateClassInAdjustSalePriceIndividual,
     PriceCost,
     StockByEnterpriseAssociateds,
@@ -198,6 +204,10 @@ class ProductEntity extends Equatable {
     bool? IsFatherOfGrate,
     bool? IsChildOfGrate,
     bool? InClass,
+    int? classCode,
+    List<BSFProductPriceTypeEntity>? priceTypes,
+    bool annulClassCode = false,
+    bool annulPriceTypes = false,
     bool? MarkUpdateClassInAdjustSalePriceIndividual,
     PriceCostEntity? PriceCost,
     List<StockByEnterpriseAssociatedEntity>? StockByEnterpriseAssociateds,
@@ -252,6 +262,8 @@ class ProductEntity extends Equatable {
       IsFatherOfGrate: IsFatherOfGrate ?? this.IsFatherOfGrate,
       IsChildOfGrate: IsChildOfGrate ?? this.IsChildOfGrate,
       InClass: InClass ?? this.InClass,
+      classCode: annulClassCode ? null : classCode ?? this.classCode,
+      priceTypes: annulPriceTypes ? null : priceTypes ?? this.priceTypes,
       MarkUpdateClassInAdjustSalePriceIndividual:
           MarkUpdateClassInAdjustSalePriceIndividual ??
           this.MarkUpdateClassInAdjustSalePriceIndividual,
@@ -570,6 +582,8 @@ class ProductEntity extends Equatable {
     IsFatherOfGrate: annulIsFatherOfGrate == true ? null : IsFatherOfGrate,
     IsChildOfGrate: annulIsChildOfGrate == true ? null : IsChildOfGrate,
     InClass: annulInClass == true ? null : InClass,
+    classCode: classCode,
+    priceTypes: priceTypes,
     MarkUpdateClassInAdjustSalePriceIndividual:
         annulMarkUpdateClassInAdjustSalePriceIndividual == true
         ? null

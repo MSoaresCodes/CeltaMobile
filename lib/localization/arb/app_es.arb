@@ -1094,6 +1094,7 @@
   "automaticDiscountBlockade": "Bloqueado por descuento automático",
   "salesAgreementBlockade": "Bloqueado por acuerdo de venta",
   "wholesalePriceBlockade": "Bloqueado por precio mayorista",
+  "priceTableBlockade": "Bloqueado por la tabla de precios",
   "promotionOrigin": "Promoción",
   "salesAgreementOrigin": "Acuerdo de venta",
   "taxExemptionOrigin": "Exención de impuestos",

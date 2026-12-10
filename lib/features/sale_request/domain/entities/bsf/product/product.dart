@@ -7,3 +7,4 @@ export './bsf_product_freight_entity.dart';
 export './bsf_product_item_entity.dart';
 export './bsf_tributary_situation_entity.dart';
 export './sale_blockade_discount_type.dart';
+export './sale_request_price_origin.dart';

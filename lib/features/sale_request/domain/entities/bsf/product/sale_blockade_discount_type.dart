@@ -3,7 +3,8 @@ enum SaleBlockadeDiscountType {
   blockadeByOfferPrice(2, 'Bloqueio por preço de oferta'),
   blockadeByAutomaticDiscount(3, 'Bloqueio por desconto automático'),
   blockadeBySaleNegotiation(4, 'Bloqueio por negociação de venda'),
-  blockadeByWholePrice(5, 'Bloqueio por preço de atacado');
+  blockadeByWholePrice(5, 'Bloqueio por preço de atacado'),
+  blockadeByPriceType(6, 'Bloqueio pela tabela de preço');
 
   final int value;
   final String description;

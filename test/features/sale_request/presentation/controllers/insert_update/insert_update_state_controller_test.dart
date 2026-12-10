@@ -3110,8 +3110,15 @@ void main() {
             insertUpdateStateControllerProvider.notifier,
           );
           await container.read(insertUpdateStateControllerProvider.future);
+          final initial = container
+              .read(insertUpdateStateControllerProvider)
+              .value!;
           controller.updateProcessedCart(
-            container.read(insertUpdateStateControllerProvider).value!,
+            initial.copyWith(
+              products: [
+                initial.products!.first.copyWith(productPackingCode: 101),
+              ],
+            ),
           );
 
           // Initially matches the database loaded value, so no processing is needed
@@ -3120,6 +3127,8 @@ void main() {
           // Edit cart
           final product = EntityFactory.makeProductEntity(
             plu: 'plu123',
+            productPackingCode: 102,
+            RetailPracticedPrice: 50,
             enterpriseCode: fakeArgs.enterpriseCode,
           );
           controller.addItem(product);
