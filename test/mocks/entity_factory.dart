@@ -1525,6 +1525,26 @@ class EntityFactory {
         tributation: faker.randomGenerator.integer(100),
       );
 
+  static BSFProductPriceTypeEntity makeBSFProductPriceTypeEntity({
+    required int code,
+    required double salePrice,
+    double effectiveMinimum = 1,
+    double? classMinimum,
+    double offerPrice = 0,
+    bool allowsOffer = false,
+    bool allowedToUser = true,
+  }) => BSFProductPriceTypeEntity(
+    priceTypeCode: code,
+    name: 'Table $code',
+    allowsOffer: allowsOffer,
+    salePrice: salePrice,
+    offerPrice: offerPrice,
+    minimumQuantity: null,
+    effectiveMinimumQuantity: effectiveMinimum,
+    classMinimumQuantity: classMinimum,
+    isAllowedToUser: allowedToUser,
+  );
+
   static BSFProductItemEntity makeBSFProductItemEntity() =>
       BSFProductItemEntity(
         productPackingCode: faker.randomGenerator.integer(100),

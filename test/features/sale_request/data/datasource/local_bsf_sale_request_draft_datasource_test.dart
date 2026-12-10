@@ -66,7 +66,7 @@ void main() {
             EntityFactory.makeProductEntity(),
           ).toJson(),
           'ClassCode': 30,
-          'PriceTypes': [
+          'PriceTypes': const [
             <dynamic, dynamic>{
               'PriceTypeCode': 10,
               'Name': 'Case',
@@ -109,7 +109,7 @@ void main() {
         final loaded = draft!.toEntity().products!.single;
         expect(loaded.value, 77);
         expect(loaded.priceOrigin, SaleRequestPriceOrigin.manual);
-      expect(loaded.manualUnitPrice, 77);
+        expect(loaded.manualUnitPrice, 77);
         expect(loaded.priceTypeCode, 0);
         expect(loaded.priceTypeMinimumQuantity, 10);
         expect(

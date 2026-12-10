@@ -5,6 +5,7 @@ export './processed_cart_entity.dart';
 export './sale_request_args.dart';
 export './sale_request_cart_product_entity.dart';
 export './sale_request_entity.dart';
+export './sale_request_price_type_resolver.dart';
 export './sale_request_type_entity.dart';
 export 'bsf/bsf.dart';
 export 'ec_get_seller_params.dart';
