@@ -55,7 +55,7 @@ class TryAccessModuleController extends _$TryAccessModuleController {
       Routes.synchronizer => DateTime(2026, 8, 10),
       Routes.customerRegister => DateTime(2026, 8, 27),
       Routes.printLabelLayoutSummaries => DateTime(2026, 9, 9),
-      Routes.validity => DateTime(2026, 12, 8),
+      Routes.validity => DateTime(2026, 12, 10),
       _ => null,
     };
 
