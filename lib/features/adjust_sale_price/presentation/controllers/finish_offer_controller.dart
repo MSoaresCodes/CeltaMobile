@@ -14,7 +14,7 @@ class FinishOfferController extends _$FinishOfferController {
 
   Future<void> finish({
     required ProductEntity product,
-    required SaleType saleType,
+    required int priceTypeCode,
     required DateTime now,
   }) async {
     state = const AsyncValue.loading();
@@ -33,7 +33,7 @@ class FinishOfferController extends _$FinishOfferController {
             enterpriseCode: enterpriseCode ?? selectedEnterprise!.Code!,
             productCode: product.ProductCode!,
             productPackingCode: productPackingCode,
-            saleType: saleType,
+            priceTypeCode: priceTypeCode,
             replications: [],
             offerParams: OfferParams(
               price: 0,

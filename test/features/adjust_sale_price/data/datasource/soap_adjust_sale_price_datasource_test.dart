@@ -55,6 +55,54 @@ void main() {
 
   group("Offer", () {
     test(
+      'ends a custom-table offer with its code and no replication',
+      () async {
+        final now = DateTime(2026, 12, 11, 10);
+        await sut.confirm(
+          workingUrl: workingUrl,
+          crossIdentity: crossIdentity,
+          enterpriseCode: enterpriseCode,
+          productCode: productCode,
+          productPackingCode: productPackingCode,
+          priceTypeCode: 1017,
+          replications: [],
+          offerParams: OfferParams(
+            price: 0,
+            effectuationDateOffer: now,
+            endDateOffer: null,
+          ),
+          retailParams: null,
+          now: now,
+        );
+
+        verify(
+          () => soapAdapter.post(
+            url: workingUrl,
+            parameters: {
+              'parameters': json.encode({
+                'CrossIdentity': crossIdentity,
+                'EnterpriseCode': enterpriseCode,
+                'ProductCode': productCode,
+                'ProductPackingCode': productPackingCode,
+                'UpdatePriceClass': false,
+                'UpdatePackings': false,
+                'UpdateEnterpriseGroup': false,
+                'UpdateGrate': false,
+                'PriceTypeCode': 1017,
+                'Offer': 0.0,
+                'EffectuationDateOffer': now.toIso8601String(),
+              }),
+            },
+            typeOfResponse: 'AdjustSalePriceResponse',
+            typeOfResult: 'AdjustSalePriceResult',
+            soapAction: 'AdjustSalePrice',
+            serviceASMX: 'CeltaProductService.asmx',
+          ),
+        ).called(1);
+      },
+    );
+
+    test(
       'should save with correct params when pass offer WITHOUT effectuation date and end date',
       () async {
         final now = DateTime.now();
@@ -66,7 +114,7 @@ void main() {
           enterpriseCode: enterpriseCode,
           productCode: productCode,
           productPackingCode: productPackingCode,
-          saleType: saleType,
+          priceTypeCode: saleType.code,
           replications: replications,
           now: now,
           offerParams: OfferParams(
@@ -99,7 +147,7 @@ void main() {
                   ReplicationTypes.operationalGrouping,
                 ),
                 "UpdateGrate": replications.contains(ReplicationTypes.grid),
-                "SaleTypeInt": saleType.code,
+                "PriceTypeCode": saleType.code,
                 "Offer": price,
                 "EffectuationDateOffer": now.toIso8601String(),
               }),
@@ -126,7 +174,7 @@ void main() {
           enterpriseCode: enterpriseCode,
           productCode: productCode,
           productPackingCode: productPackingCode,
-          saleType: saleType,
+          priceTypeCode: saleType.code,
           replications: replications,
           now: now,
           offerParams: OfferParams(
@@ -159,7 +207,7 @@ void main() {
                   ReplicationTypes.operationalGrouping,
                 ),
                 "UpdateGrate": replications.contains(ReplicationTypes.grid),
-                "SaleTypeInt": saleType.code,
+                "PriceTypeCode": saleType.code,
                 "Offer": price,
                 "EffectuationDateOffer": effectuationDateOffer
                     .toIso8601String(),
@@ -188,7 +236,7 @@ void main() {
           enterpriseCode: enterpriseCode,
           productCode: productCode,
           productPackingCode: productPackingCode,
-          saleType: saleType,
+          priceTypeCode: saleType.code,
           replications: replications,
           now: now,
           offerParams: null,
@@ -214,7 +262,7 @@ void main() {
                   ReplicationTypes.operationalGrouping,
                 ),
                 "UpdateGrate": replications.contains(ReplicationTypes.grid),
-                "SaleTypeInt": saleType.code,
+                "PriceTypeCode": saleType.code,
                 "Price": price,
                 "EffectuationDatePrice": now.toIso8601String(),
               }),
@@ -240,7 +288,7 @@ void main() {
           enterpriseCode: enterpriseCode,
           productCode: productCode,
           productPackingCode: productPackingCode,
-          saleType: saleType,
+          priceTypeCode: saleType.code,
           replications: replications,
           now: now,
           offerParams: null,
@@ -269,7 +317,7 @@ void main() {
                   ReplicationTypes.operationalGrouping,
                 ),
                 "UpdateGrate": replications.contains(ReplicationTypes.grid),
-                "SaleTypeInt": saleType.code,
+                "PriceTypeCode": saleType.code,
                 "Price": price,
                 "EffectuationDatePrice": effectuationDatePrice
                     .toIso8601String(),

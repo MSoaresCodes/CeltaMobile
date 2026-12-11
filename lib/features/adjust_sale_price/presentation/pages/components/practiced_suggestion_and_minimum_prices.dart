@@ -4,6 +4,7 @@ import 'package:celta_inventario/features/adjust_sale_price/domain/entities/enti
 import 'package:celta_inventario/features/adjust_sale_price/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/adjust_sale_price/presentation/localization/localization.dart';
 import 'package:celta_inventario/utils/utils.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -27,41 +28,47 @@ extension _ProductPriceExt on ProductEntity {
       _ => null,
     };
   }
-
-  double? getPracticed(SaleType? saleType, PriceType? priceType) {
-    final isOffer = priceType == PriceType.offer;
-    return switch (saleType) {
-      SaleType.retail => isOffer ? RetailOfferPrice : RetailSalePrice,
-      SaleType.whole => isOffer ? WholeOfferPrice : WholeSalePrice,
-      SaleType.ecommerce => isOffer ? ECommerceOfferPrice : ECommerceSalePrice,
-      _ => null,
-    };
-  }
 }
 
 class PracticedSuggestionAndMinimumPrices extends ConsumerWidget {
   final ProductEntity product;
-  const PracticedSuggestionAndMinimumPrices({super.key, required this.product});
+  final int enterpriseCode;
+  const PracticedSuggestionAndMinimumPrices({
+    super.key,
+    required this.product,
+    required this.enterpriseCode,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final selectedSaleType = ref.watch(
-      uIStateControllerProvider(
-        product.PLU!,
-      ).select((s) => s.value?.selectedSaleType),
+    final (selectedTable, legacySaleType, selectedPriceType) = ref.watch(
+      uIStateControllerProvider(enterpriseCode, product.PLU!).select(
+        (s) => (
+          s.value?.selectedTable,
+          s.value?.legacySaleType,
+          s.value?.selectedPriceType,
+        ),
+      ),
     );
-    final selectedPriceType = ref.watch(
-      uIStateControllerProvider(
-        product.PLU!,
-      ).select((s) => s.value?.selectedPriceType),
-    );
+    if (selectedTable == null) return const SizedBox.shrink();
 
-    final practicedPrice = product.getPracticed(
-      selectedSaleType,
-      selectedPriceType,
+    final row = product.priceTypes?.firstWhereOrNull(
+      (e) => e.priceTypeCode == selectedTable.code,
     );
-    final suggestionPrice = product.getSuggestion(selectedSaleType);
-    final minimumPrice = product.getMinimumPrice(selectedSaleType);
+    final isOffer = selectedPriceType == PriceType.offer;
+    final practicedPrice = isOffer && row?.offerPrice == 0
+        ? null
+        : isOffer
+        ? row?.offerPrice
+        : row?.salePrice;
+    final suggestionPrice = product.getSuggestion(legacySaleType);
+    final minimumPrice = product.getMinimumPrice(legacySaleType);
+    final emptyMessage = switch (row) {
+      null when product.priceTypes == null =>
+        context.l10n.adjustmentCurrentPriceUnavailable,
+      null => context.l10n.adjustmentNoTablePrice,
+      _ => context.l10n.adjustmentNoActiveOffer,
+    };
 
     return RepaintBoundary(
       child: Column(
@@ -71,10 +78,7 @@ class PracticedSuggestionAndMinimumPrices extends ConsumerWidget {
             child: _SuggestionItem(
               title: "${context.l10n.currentPrice} ",
               value: practicedPrice,
-              emptyMessage: context.l10n.missingCurrentPrice(
-                selectedPriceType,
-                selectedSaleType,
-              ),
+              emptyMessage: emptyMessage,
               anotherMessage:
                   minimumPrice != null &&
                       minimumPrice > 0 &&
@@ -89,14 +93,15 @@ class PracticedSuggestionAndMinimumPrices extends ConsumerWidget {
                   : null,
             ),
           ),
-          _SuggestionItem(
-            title: "${context.l10n.suggestedPrice} ",
-            value: suggestionPrice,
-            emptyMessage: context.l10n.missingSuggestedPrice(
-              selectedPriceType,
-              selectedSaleType,
+          if (legacySaleType != null)
+            _SuggestionItem(
+              title: "${context.l10n.suggestedPrice} ",
+              value: suggestionPrice == 0 ? null : suggestionPrice,
+              emptyMessage: context.l10n.missingSuggestedPrice(
+                selectedPriceType,
+                legacySaleType,
+              ),
             ),
-          ),
           if (minimumPrice != null && minimumPrice > 0)
             _SuggestionItem(
               title: "${context.l10n.minimumPrice} ",
@@ -123,7 +128,7 @@ class _SuggestionItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (value == null || value == 0) {
+    if (value == null) {
       return BaseText.title(
         emptyMessage,
         color: Colors.red,

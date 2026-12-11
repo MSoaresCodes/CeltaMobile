@@ -149,7 +149,7 @@ void main() async {
                   effectuationDatePrice: uiState.selectedStartDate,
                 )
               : null,
-          saleType: uiState.legacySaleType!,
+          priceTypeCode: uiState.legacySaleType!.code,
           now: now,
         ),
       ).called(1);

@@ -1,7 +1,6 @@
 import 'package:celta_inventario/features/adjust_sale_price/data/datasource/datasource.dart';
 import 'package:celta_inventario/features/adjust_sale_price/domain/entities/price_params.dart';
 import 'package:celta_inventario/features/adjust_sale_price/domain/entities/replication_types.dart';
-import 'package:celta_inventario/features/adjust_sale_price/domain/entities/sale_type.dart';
 import 'package:celta_inventario/features/adjust_sale_price/domain/repositories/repositories.dart';
 
 class SoapAdjustSalePriceRepositoryImpl
@@ -19,7 +18,7 @@ class SoapAdjustSalePriceRepositoryImpl
     required int enterpriseCode,
     required int productCode,
     required int productPackingCode,
-    required SaleType saleType,
+    required int priceTypeCode,
     required List<ReplicationTypes> replications,
     required OfferParams? offerParams,
     required RetailParams? retailParams,
@@ -31,7 +30,7 @@ class SoapAdjustSalePriceRepositoryImpl
       enterpriseCode: enterpriseCode,
       productCode: productCode,
       productPackingCode: productPackingCode,
-      saleType: saleType,
+      priceTypeCode: priceTypeCode,
       replications: replications,
       offerParams: offerParams,
       retailParams: retailParams,

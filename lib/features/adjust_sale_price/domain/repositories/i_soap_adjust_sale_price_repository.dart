@@ -7,7 +7,7 @@ abstract class ISoapAdjustSalePriceRepository {
     required int enterpriseCode,
     required int productCode,
     required int productPackingCode,
-    required SaleType saleType,
+    required int priceTypeCode,
     required List<ReplicationTypes> replications,
     required OfferParams? offerParams,
     required RetailParams? retailParams,

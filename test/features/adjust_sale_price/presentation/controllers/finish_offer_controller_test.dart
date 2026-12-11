@@ -15,7 +15,7 @@ import '../../../../mocks/mocks.dart';
 void main() async {
   late SoapAdjustSalePriceRepositorySpy mockRepository;
 
-  late SaleType saleType;
+  const priceTypeCode = 1017;
   late OfferParams offerParams;
   late UserSessionEntity userSessionEntity;
   late DateTime now;
@@ -24,17 +24,8 @@ void main() async {
   late int productPackingCode;
 
   setUp(() {
-    for (final saleType in SaleType.values) {
-      registerFallbackValue(saleType);
-    }
-    for (final priceType in PriceType.values) {
-      registerFallbackValue(priceType);
-    }
-
     mockRepository = SoapAdjustSalePriceRepositorySpy();
 
-    saleType =
-        SaleType.values[faker.randomGenerator.integer(SaleType.values.length)];
     now = DateTime.now();
     offerParams = OfferParams(
       price: 0,
@@ -64,8 +55,8 @@ void main() async {
     );
   }
 
-  group('ConfirmAdjustController confirm', () {
-    test('should emit [loading, data] on success', () async {
+  group('FinishOfferController finish', () {
+    test('ends the offer on the requested custom table', () async {
       final container = makeProviderContainer();
       addTearDown(container.dispose);
       final states = <AsyncValue<void>>[];
@@ -84,7 +75,11 @@ void main() async {
               productEntity.EnterpriseCode!,
             ).notifier,
           )
-          .finish(product: productEntity, saleType: saleType, now: now);
+          .finish(
+            product: productEntity,
+            priceTypeCode: priceTypeCode,
+            now: now,
+          );
 
       expect(states, [isA<AsyncLoading>(), isA<AsyncData>()]);
       verify(
@@ -97,7 +92,7 @@ void main() async {
           offerParams: offerParams,
           replications: [],
           retailParams: null,
-          saleType: saleType,
+          priceTypeCode: priceTypeCode,
           now: now,
         ),
       ).called(1);
@@ -124,7 +119,11 @@ void main() async {
               productEntity.EnterpriseCode!,
             ).notifier,
           )
-          .finish(product: productEntity, saleType: saleType, now: now);
+          .finish(
+            product: productEntity,
+            priceTypeCode: priceTypeCode,
+            now: now,
+          );
 
       expect(states, [isA<AsyncLoading>(), isA<AsyncError>()]);
     });
@@ -144,7 +143,11 @@ void main() async {
             .read(
               finishOfferControllerProvider(productPackingCode, null).notifier,
             )
-            .finish(product: productEntity, saleType: saleType, now: now);
+            .finish(
+              product: productEntity,
+              priceTypeCode: priceTypeCode,
+              now: now,
+            );
 
         expect(states, [isA<AsyncLoading>(), isA<AsyncData>()]);
         verify(
@@ -157,7 +160,7 @@ void main() async {
             offerParams: offerParams,
             replications: [],
             retailParams: null,
-            saleType: saleType,
+            priceTypeCode: priceTypeCode,
             now: now,
           ),
         ).called(1);

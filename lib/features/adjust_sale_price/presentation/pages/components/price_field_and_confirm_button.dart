@@ -34,6 +34,13 @@ class _PriceFieldAndConfirmButtonState
   }
 
   Future<void> onPressed() async {
+    final provider = uIStateControllerProvider(
+      widget.enterpriseCode,
+      widget.plu,
+    );
+    final state = ref.read(provider);
+    final edit = state.asData?.value;
+    if (state.isLoading || edit?.legacySaleType == null) return;
     if (formKey.currentState?.validate() != true) {
       return;
     }
@@ -50,7 +57,7 @@ class _PriceFieldAndConfirmButtonState
       defaultActionText: context.l10n.yes,
     );
 
-    if (confirmed != true) {
+    if (!mounted || confirmed != true) {
       return;
     }
 
@@ -66,6 +73,23 @@ class _PriceFieldAndConfirmButtonState
 
   @override
   Widget build(BuildContext context) {
+    final provider = uIStateControllerProvider(
+      widget.enterpriseCode,
+      widget.plu,
+    );
+    final (hasTable, canConfirm) = ref.watch(
+      provider.select(
+        (s) => (
+          s.value?.selectedTable != null,
+          !s.isLoading && !s.hasError && s.value?.legacySaleType != null,
+        ),
+      ),
+    );
+
+    if (!hasTable) return const SizedBox.shrink();
+
+    final uiStateValue = ref.read(provider).asData?.value;
+
     return Form(
       key: formKey,
       child: Padding(
@@ -82,7 +106,7 @@ class _PriceFieldAndConfirmButtonState
                 hintText: context.l10n.newPrice,
                 labelText: context.l10n.newPrice,
                 autovalidateMode: AutovalidateMode.onUserInteraction,
-                onFieldSubmitted: (_) => onPressed(),
+                onFieldSubmitted: canConfirm ? (_) => onPressed() : null,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
@@ -105,9 +129,14 @@ class _PriceFieldAndConfirmButtonState
                     padding: const EdgeInsets.only(top: Sizes.p8),
                     child: PrimaryButton(
                       text: context.l10n.confirm,
-                      onPressed: onPressed,
+                      onPressed: canConfirm ? onPressed : null,
                     ),
                   ),
+                  if (uiStateValue != null &&
+                      uiStateValue.legacySaleType == null)
+                    BaseText.bodySmall(
+                      context.l10n.adjustmentTableSaveUnavailable,
+                    ),
                 ],
               ),
             ),

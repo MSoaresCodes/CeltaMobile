@@ -15,12 +15,19 @@ class SoapAdjustSalePriceDatasource implements ISoapAdjustSalePriceDatasource {
     required int enterpriseCode,
     required int productCode,
     required int productPackingCode,
-    required SaleType saleType,
+    required int priceTypeCode,
     required List<ReplicationTypes> replications,
     required OfferParams? offerParams,
     required RetailParams? retailParams,
     required DateTime now,
   }) async {
+    if (priceTypeCode <= 0) {
+      throw ArgumentError.value(
+        priceTypeCode,
+        'priceTypeCode',
+        'Must be positive',
+      );
+    }
     Map<String, dynamic> params = {
       "CrossIdentity": crossIdentity,
       "EnterpriseCode": enterpriseCode,
@@ -32,7 +39,7 @@ class SoapAdjustSalePriceDatasource implements ISoapAdjustSalePriceDatasource {
         ReplicationTypes.operationalGrouping,
       ),
       "UpdateGrate": replications.contains(ReplicationTypes.grid),
-      "SaleTypeInt": saleType.code, //1 == varejo; 2 == atacado; 3 == ecommerce
+      "PriceTypeCode": priceTypeCode,
     };
 
     if (offerParams != null) {
