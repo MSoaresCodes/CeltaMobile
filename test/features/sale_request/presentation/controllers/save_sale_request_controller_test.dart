@@ -355,6 +355,37 @@ void main() {
       );
 
       test(
+        'offers confirmation when an authorized cart has estimated prices',
+        () async {
+          final saleRequest = fakeBSFSaleRequestEntity.copyWith(
+            requestType: fakeBSFSaleRequestEntity.requestType!.copyWith(
+              allowAlterCostOrSalePrice: true,
+            ),
+            products: [
+              fakeBSFSaleRequestEntity.products!.first.copyWith(
+                priceOrigin: SaleRequestPriceOrigin.estimate,
+                priceTypeCode: 1,
+              ),
+            ],
+          );
+          final container = makeProviderContainer(
+            insertUpdateSaleRequestEntity: saleRequest,
+            mockNeedsProcessing: true,
+          );
+          final result = await container
+              .read(
+                saveSaleRequestControllerProvider(
+                  fakeEnterprise.Code!,
+                ).notifier,
+              )
+              .saveBsfSaleRequest(true);
+
+          expect(result.$1, isNotEmpty);
+          expect(result.$2, isTrue);
+        },
+      );
+
+      test(
         'should emit [loading, error] with AppException if needProcessingCart is true and canChangePrice is false',
         () async {
           final container = makeProviderContainer(

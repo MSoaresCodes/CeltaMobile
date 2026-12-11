@@ -25,7 +25,7 @@ class SaveSaleRequestController extends _$SaveSaleRequestController {
 
   Future<(String?, bool)> saveBsfSaleRequest(bool isOnlyValidating) async {
     if (state.isLoading) {
-      return (_l10n.thisOrderHasNotBeenProcessedToCalculatePricesBased, false);
+      return (_l10n.pleaseWait, false);
     }
     String? errorMessage;
     bool canSaveAndNeedProcessCart = false;
@@ -58,13 +58,11 @@ class SaveSaleRequestController extends _$SaveSaleRequestController {
         return;
       }
 
-      final needsProcessingCart = ref.read(saleRequestNeedsProcessingProvider);
-      if (ref
-          .read(insertUpdateStateControllerProvider.notifier)
-          .requiresPriceConfirmation) {
-        errorMessage = _l10n.thisOrderHasNotBeenProcessedToCalculatePricesBased;
-        return;
-      }
+      final needsProcessingCart =
+          ref.read(saleRequestNeedsProcessingProvider) ||
+          ref
+              .read(insertUpdateStateControllerProvider.notifier)
+              .requiresPriceConfirmation;
 
       if (needsProcessingCart) {
         final requestTypeAllowChangePriceOrCost =
