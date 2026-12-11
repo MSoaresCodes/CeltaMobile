@@ -10,16 +10,27 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class PracticedPrice extends ConsumerWidget {
-  final SaleType saleType;
+class PracticedPrice extends StatelessWidget {
   final ProductEntity product;
-  const PracticedPrice({
+  final BSFProductPriceTypeEntity? priceTable;
+  final SaleType? saleType;
+
+  const PracticedPrice.legacy({
     super.key,
-    required this.saleType,
     required this.product,
-  });
+    required SaleType this.saleType,
+  }) : priceTable = null;
+
+  const PracticedPrice.table({
+    super.key,
+    required this.product,
+    required BSFProductPriceTypeEntity table,
+  }) : priceTable = table,
+       saleType = null;
 
   double get salePrice {
+    final table = priceTable;
+    if (table != null) return table.salePrice;
     switch (saleType) {
       case SaleType.retail:
         return (product.RetailPracticedPrice ?? 0);
@@ -27,10 +38,14 @@ class PracticedPrice extends ConsumerWidget {
         return (product.WholePracticedPrice ?? 0);
       case SaleType.ecommerce:
         return (product.ECommercePracticedPrice ?? 0);
+      case null:
+        return 0;
     }
   }
 
   double get offerPrice {
+    final table = priceTable;
+    if (table != null) return table.offerPrice;
     switch (saleType) {
       case SaleType.retail:
         return (product.RetailOfferPrice ?? 0);
@@ -38,11 +53,19 @@ class PracticedPrice extends ConsumerWidget {
         return (product.WholeOfferPrice ?? 0);
       case SaleType.ecommerce:
         return (product.ECommerceOfferPrice ?? 0);
+      case null:
+        return 0;
     }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    final table = priceTable;
+    final tableName = table?.name ?? context.l10n.saleTypeName(saleType!);
+    final priceTypeCode = table?.priceTypeCode ?? saleType!.code;
+    final hasEditableOffer =
+        offerPrice > 0 &&
+        (table == null || (table.allowsOffer && table.isAllowedToUser));
     return Card(
       margin: const EdgeInsets.only(bottom: Sizes.p8),
       child: Padding(
@@ -55,11 +78,17 @@ class PracticedPrice extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   TitleAndSubTitle(
-                    title: context.l10n.saleTypeName(saleType),
+                    title: tableName,
                     subTitle: salePrice,
                     subTitleIsPrice: true,
                   ),
-                  if (offerPrice > 0)
+                  if (table != null && offerPrice > 0)
+                    TitleAndSubTitle(
+                      title: context.l10n.offerPrice,
+                      subTitle: offerPrice,
+                      subTitleIsPrice: true,
+                    ),
+                  if (table == null && offerPrice > 0)
                     TitleAndSubTitle(
                       title: null,
                       subTitle: context.l10n.onOffer,
@@ -86,8 +115,12 @@ class PracticedPrice extends ConsumerWidget {
                 ],
               ),
             ),
-            if (offerPrice > 0)
-              _FinishOffer(product: product, saleType: saleType),
+            if (priceTypeCode > 0 && hasEditableOffer)
+              _FinishOffer(
+                product: product,
+                priceTypeCode: priceTypeCode,
+                tableName: tableName,
+              ),
           ],
         ),
       ),
@@ -96,10 +129,15 @@ class PracticedPrice extends ConsumerWidget {
 }
 
 class _FinishOffer extends ConsumerWidget {
-  const _FinishOffer({required this.product, required this.saleType});
+  const _FinishOffer({
+    required this.product,
+    required this.priceTypeCode,
+    required this.tableName,
+  });
 
   final ProductEntity product;
-  final SaleType saleType;
+  final int priceTypeCode;
+  final String tableName;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -132,7 +170,7 @@ class _FinishOffer extends ConsumerWidget {
                 isLoading: ref.watch(
                   finishOfferControllerProvider(
                     product.ProductPackingCode!,
-                    product.EnterpriseCode!,
+                    product.EnterpriseCode,
                   ).select((s) => s.isLoading),
                 ),
                 platformIcon: mediaSize.width < 300
@@ -145,14 +183,10 @@ class _FinishOffer extends ConsumerWidget {
                 onPressed: () async {
                   final confirmed = await showAlertDialog(
                     context: context,
-                    title: context.l10n.endNamedOffer(
-                      context.l10n.saleTypeName(saleType).toUpperCase(),
-                    ),
+                    title: context.l10n.endNamedOffer(tableName),
                     cancelActionText: context.l10n.cancel,
                     defaultActionText: context.l10n.yes,
-                    content: context.l10n.confirmEndNamedOffer(
-                      context.l10n.saleTypeName(saleType).toUpperCase(),
-                    ),
+                    content: context.l10n.confirmEndNamedOffer(tableName),
                   );
 
                   if (confirmed != true || !context.mounted) return;
@@ -160,12 +194,12 @@ class _FinishOffer extends ConsumerWidget {
                       .read(
                         finishOfferControllerProvider(
                           product.ProductPackingCode!,
-                          product.EnterpriseCode!,
+                          product.EnterpriseCode,
                         ).notifier,
                       )
                       .finish(
                         product: product,
-                        saleType: saleType,
+                        priceTypeCode: priceTypeCode,
                         now: DateTime.now(),
                       );
                 },

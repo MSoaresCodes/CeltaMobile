@@ -9,22 +9,28 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class StartAndEndDates extends ConsumerWidget {
   final String plu;
-  const StartAndEndDates({super.key, required this.plu});
+  final int enterpriseCode;
+  const StartAndEndDates({
+    super.key,
+    required this.plu,
+    required this.enterpriseCode,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final selectedStartDate = ref.watch(
-      uIStateControllerProvider(plu).select((s) => s.value?.selectedStartDate),
-    );
-    final selectedEndDate = ref.watch(
-      uIStateControllerProvider(plu).select((s) => s.value?.selectedEndDate),
-    );
-
-    final enableEndDate = ref.watch(
-      uIStateControllerProvider(
-        plu,
-      ).select((s) => s.value?.selectedPriceType == PriceType.offer),
-    );
+    final uiProvider = uIStateControllerProvider(enterpriseCode, plu);
+    final (selectedStartDate, selectedEndDate, allowsOffer, enableEndDate) = ref
+        .watch(
+          uiProvider.select((s) {
+            final value = s.value;
+            return (
+              value?.selectedStartDate,
+              value?.selectedEndDate,
+              value?.selectedTable?.allowsOffer == true,
+              value?.selectedPriceType == PriceType.offer,
+            );
+          }),
+        );
 
     void changeStartDate(DateTime? date) {
       if (selectedEndDate != null &&
@@ -32,9 +38,7 @@ class StartAndEndDates extends ConsumerWidget {
           selectedEndDate.isBefore(date)) {
         showToastMessage(context.l10n.startBeforeEnd, type: ToastType.error);
       } else {
-        ref
-            .read(uIStateControllerProvider(plu).notifier)
-            .updateValues(selectedStartDate: date);
+        ref.read(uiProvider.notifier).updateValues(selectedStartDate: date);
       }
     }
 
@@ -45,7 +49,7 @@ class StartAndEndDates extends ConsumerWidget {
         showToastMessage(context.l10n.endAfterStart, type: ToastType.error);
       } else {
         ref
-            .read(uIStateControllerProvider(plu).notifier)
+            .read(uiProvider.notifier)
             .updateValues(selectedEndDate: date, isChangingEndDate: true);
       }
     }
@@ -62,16 +66,18 @@ class StartAndEndDates extends ConsumerWidget {
               onDateChanged: changeStartDate,
             ),
           ),
-          const VerticalDivider(),
-          Expanded(
-            child: _GetDateItem(
-              enabled: enableEndDate,
-              title: context.l10n.endDate,
-              isEndDate: true,
-              currentSelectedDate: selectedEndDate,
-              onDateChanged: changeEndDate,
+          if (allowsOffer) ...[
+            const VerticalDivider(),
+            Expanded(
+              child: _GetDateItem(
+                enabled: enableEndDate,
+                title: context.l10n.endDate,
+                isEndDate: true,
+                currentSelectedDate: selectedEndDate,
+                onDateChanged: changeEndDate,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

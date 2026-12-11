@@ -3,7 +3,8 @@ import 'package:celta_inventario/features/adjust_sale_price/domain/entities/enti
 import 'package:equatable/equatable.dart';
 
 class AdjustPriceUIModel extends Equatable {
-  final SaleType? selectedSaleType;
+  final BSFPriceTableEntity? selectedTable;
+  final List<BSFPriceTableEntity> editableTables;
   final PriceType? selectedPriceType;
   final bool? isSelectedClass;
   final bool? isSelectedGrid;
@@ -15,7 +16,8 @@ class AdjustPriceUIModel extends Equatable {
   final List<ReplicationTypes> availableReplications;
 
   const AdjustPriceUIModel({
-    this.selectedSaleType = SaleType.retail,
+    this.selectedTable,
+    this.editableTables = const [],
     this.selectedPriceType = PriceType.sale,
     this.isSelectedClass,
     this.isSelectedGrid,
@@ -29,7 +31,8 @@ class AdjustPriceUIModel extends Equatable {
 
   @override
   List<Object?> get props => [
-    selectedSaleType,
+    selectedTable,
+    editableTables,
     selectedPriceType,
     isSelectedClass,
     isSelectedGrid,
@@ -41,8 +44,16 @@ class AdjustPriceUIModel extends Equatable {
     availableReplications,
   ];
 
+  // The legacy write contract accepts only these three table codes.
+  SaleType? get legacySaleType => switch (selectedTable?.code) {
+    1 => SaleType.retail,
+    2 => SaleType.whole,
+    3 => SaleType.ecommerce,
+    _ => null,
+  };
+
   AdjustPriceUIModel copyWith({
-    SaleType? selectedSaleType,
+    BSFPriceTableEntity? selectedTable,
     PriceType? selectedPriceType,
     bool? isSelectedClass,
     bool? isSelectedGrid,
@@ -54,7 +65,8 @@ class AdjustPriceUIModel extends Equatable {
     List<ReplicationTypes>? availableReplications,
   }) {
     return AdjustPriceUIModel(
-      selectedSaleType: selectedSaleType ?? this.selectedSaleType,
+      selectedTable: selectedTable ?? this.selectedTable,
+      editableTables: editableTables,
       selectedPriceType: selectedPriceType ?? this.selectedPriceType,
       isSelectedClass: isSelectedClass ?? this.isSelectedClass,
       isSelectedGrid: isSelectedGrid ?? this.isSelectedGrid,
@@ -71,7 +83,8 @@ class AdjustPriceUIModel extends Equatable {
 
   AdjustPriceUIModel annulValues({bool? annulEndDate}) {
     return AdjustPriceUIModel(
-      selectedSaleType: this.selectedSaleType,
+      selectedTable: selectedTable,
+      editableTables: editableTables,
       selectedPriceType: this.selectedPriceType,
       isSelectedClass: this.isSelectedClass,
       isSelectedGrid: this.isSelectedGrid,

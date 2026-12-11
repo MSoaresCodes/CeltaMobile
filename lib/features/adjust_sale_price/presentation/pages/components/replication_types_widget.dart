@@ -9,25 +9,32 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class ReplicationTypesWidget extends ConsumerWidget {
   final String plu;
-  const ReplicationTypesWidget({super.key, required this.plu});
+  final int enterpriseCode;
+  const ReplicationTypesWidget({
+    super.key,
+    required this.plu,
+    required this.enterpriseCode,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final availableReplications = ref.watch(
       uIStateControllerProvider(
+        enterpriseCode,
         plu,
       ).select((s) => s.value?.availableReplications),
     );
 
     void onChanged(ReplicationTypes? replication) {
       ref
-          .read(uIStateControllerProvider(plu).notifier)
+          .read(uIStateControllerProvider(enterpriseCode, plu).notifier)
           .updateValues(selectedReplication: replication);
     }
 
     return AsyncValueWidget(
-      value: ref.watch(uIStateControllerProvider(plu)),
-      tryAgain: () => ref.invalidate(uIStateControllerProvider(plu)),
+      value: ref.watch(uIStateControllerProvider(enterpriseCode, plu)),
+      tryAgain: () =>
+          ref.invalidate(uIStateControllerProvider(enterpriseCode, plu)),
       data: (uiState) {
         return Column(
           children: [

@@ -23,7 +23,14 @@ void main() {
     userSessionEntity = EntityFactory.makeUserSessionEntity(
       selectedEnterpriseCode: enterpriseCode,
     );
-    productEntity = EntityFactory.makeProductEntity();
+    productEntity = EntityFactory.makeProductEntity().copyWith(
+      priceTypes: [
+        EntityFactory.makeBSFProductPriceTypeEntity(
+          code: 1017,
+          salePrice: 23.45,
+        ),
+      ],
+    );
 
     registerFallbackValue(BsRoutine.adjustSalePrice);
     registerFallbackValue(SearchType.dynamic);
@@ -90,14 +97,19 @@ void main() {
 
         final state = await container.read(provider.future);
         expect(state, productEntity);
+        expect(state?.priceTypes?.single.priceTypeCode, 1017);
 
         verify(
           () => mockSoapProductsRepository.load(
-            workingUrl: any(named: 'workingUrl'),
-            searchType: any(named: 'searchType'),
-            crossIdentity: any(named: 'crossIdentity'),
-            enterpriseEntity: any(named: 'enterpriseEntity'),
-            getProductsDefaultParams: any(named: 'getProductsDefaultParams'),
+            workingUrl: userSessionEntity.supabaseEnterprise!.workingUrl!,
+            searchType: SearchType.dynamic,
+            crossIdentity: userSessionEntity.user.CrossIdentity_Usuario!,
+            enterpriseEntity: userSessionEntity.supabaseEnterprise!,
+            getProductsDefaultParams: GetProductsJsonParams(
+              searchValue: productEntity.PLU!,
+              routine: BsRoutine.adjustSalePrice,
+              enterpriseCodes: [enterpriseCode],
+            ),
           ),
         ).called(1);
       },

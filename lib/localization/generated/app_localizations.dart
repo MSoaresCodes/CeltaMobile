@@ -102,6 +102,42 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @adjustmentPriceTable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tabela de preço'**
+  String get adjustmentPriceTable;
+
+  /// No description provided for @adjustmentNoTablePrice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem preço nesta tabela'**
+  String get adjustmentNoTablePrice;
+
+  /// No description provided for @adjustmentCurrentPriceUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preço atual indisponível'**
+  String get adjustmentCurrentPriceUnavailable;
+
+  /// No description provided for @adjustmentNoActiveOffer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem oferta ativa'**
+  String get adjustmentNoActiveOffer;
+
+  /// No description provided for @adjustmentNoEditableTables.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma tabela de preço disponível para edição'**
+  String get adjustmentNoEditableTables;
+
+  /// No description provided for @adjustmentTableSaveUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'O envio de ajustes para esta tabela ainda não está disponível'**
+  String get adjustmentTableSaveUnavailable;
+
   /// No description provided for @homeGroupStock.
   ///
   /// In pt, this message translates to:
@@ -129,14 +165,14 @@ abstract class AppLocalizations {
   /// No description provided for @homeFavoriteGroup.
   ///
   /// In pt, this message translates to:
-  /// **'Favoritar {group}'**
-  String homeFavoriteGroup(String group);
+  /// **'Favoritar {groupName}'**
+  String homeFavoriteGroup(String groupName);
 
   /// No description provided for @homeUnfavoriteGroup.
   ///
   /// In pt, this message translates to:
-  /// **'Remover {group} dos favoritos'**
-  String homeUnfavoriteGroup(String group);
+  /// **'Remover {groupName} dos favoritos'**
+  String homeUnfavoriteGroup(String groupName);
 
   /// Application title
   ///

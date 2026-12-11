@@ -151,6 +151,54 @@ void main() {
   }
 
   group('Load products', () {
+    test(
+      'preserves packing price rows when searching for price adjustments',
+      () async {
+        final row = EntityFactory.makeBSFProductPriceTypeEntity(
+          code: 1017,
+          salePrice: 23.45,
+        );
+        final product = productsEntities.first.copyWith(priceTypes: [row]);
+        sut.mockLoad([product]);
+        final enterpriseCode = enterpriseEntity.Code!;
+        final key = SearchProductKey(
+          enterpriseCode,
+          BsRoutine.adjustSalePrice,
+          Modules.adjustPrice,
+        );
+        final container = makeProviderContainer();
+        final provider = searchProductsStateControllerProvider(key);
+        container.listen(provider, (_, _) {});
+        await container.read(provider.future);
+        await container
+            .read(provider.notifier)
+            .loadProducts(
+              exactProductCode: null,
+              GetProductsJsonParams(
+                searchValue: searchValue,
+                enterpriseCodes: [enterpriseCode],
+              ),
+            );
+
+        expect((await container.read(provider.future)).single.priceTypes, [
+          row,
+        ]);
+        verify(
+          () => sut.load(
+            workingUrl: userSessionEntity.supabaseEnterprise!.workingUrl!,
+            crossIdentity: userSessionEntity.user.CrossIdentity_Usuario!,
+            enterpriseEntity: enterpriseEntity,
+            searchType: appSettingsEntity.searchPreference.searchType,
+            getProductsDefaultParams: GetProductsJsonParams(
+              searchValue: searchValue,
+              routine: BsRoutine.adjustSalePrice,
+              enterpriseCodes: [enterpriseCode],
+            ),
+          ),
+        ).called(1);
+      },
+    );
+
     test('should behave correctly on success', () async {
       final container = makeProviderContainer();
 

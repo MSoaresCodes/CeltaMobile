@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:celta_inventario/core/domain/entities/entities.dart';
+import 'package:celta_inventario/core/domain/errors/errors.dart';
 import 'package:celta_inventario/core/presentation/controllers/app_usage/app_usage.dart';
 import 'package:celta_inventario/core/presentation/controllers/user_session/user_session.dart';
 import 'package:celta_inventario/features/adjust_sale_price/domain/entities/entities.dart';
@@ -23,11 +24,20 @@ class ConfirmAdjustController extends _$ConfirmAdjustController {
   }) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
+      final uiProvider = uIStateControllerProvider(enterpriseCode, plu);
+      final uiState = await ref.read(uiProvider.future);
       final userSession = await ref.watch(validatedUserSessionProvider.future);
       final selectedProduct = await ref.read(
         selectedProductStateControllerProvider(enterpriseCode, plu).future,
       );
-      final uiState = await ref.read(uIStateControllerProvider(plu).future);
+      final saleType = uiState.legacySaleType;
+      final currentEdit = ref.read(uiProvider);
+      if (saleType == null ||
+          uiState.selectedTable?.userCanChange != true ||
+          currentEdit.isLoading ||
+          currentEdit.asData?.value != uiState) {
+        throw HttpError.invalidData();
+      }
 
       ref
           .read(appUsageStateControllerProvider.notifier)
@@ -41,7 +51,7 @@ class ConfirmAdjustController extends _$ConfirmAdjustController {
             enterpriseCode: enterpriseCode,
             productCode: selectedProduct!.ProductCode!,
             productPackingCode: selectedProduct.ProductPackingCode!,
-            saleType: uiState.selectedSaleType!,
+            priceTypeCode: saleType.code,
             replications: uiState.selectedReplications.toList(),
             offerParams: uiState.selectedPriceType == PriceType.offer
                 ? OfferParams(

@@ -1,12 +1,30 @@
 {
+  "adjustmentPriceTable": "Tabela de preço",
+  "adjustmentNoTablePrice": "Sem preço nesta tabela",
+  "adjustmentCurrentPriceUnavailable": "Preço atual indisponível",
+  "adjustmentNoActiveOffer": "Sem oferta ativa",
+  "adjustmentNoEditableTables": "Nenhuma tabela de preço disponível para edição",
+  "adjustmentTableSaveUnavailable": "O envio de ajustes para esta tabela ainda não está disponível",
   "homeGroupStock": "Estoque",
   "homeGroupAdjustments": "Ajustes",
   "homeGroupOperations": "Operações",
   "homeGroupInquiries": "Consultas",
-  "homeFavoriteGroup": "Favoritar {group}",
-  "@homeFavoriteGroup": { "placeholders": { "group": { "type": "String" } } },
-  "homeUnfavoriteGroup": "Remover {group} dos favoritos",
-  "@homeUnfavoriteGroup": { "placeholders": { "group": { "type": "String" } } },
+  "homeFavoriteGroup": "Favoritar {groupName}",
+  "@homeFavoriteGroup": {
+    "placeholders": {
+      "groupName": {
+        "type": "String"
+      }
+    }
+  },
+  "homeUnfavoriteGroup": "Remover {groupName} dos favoritos",
+  "@homeUnfavoriteGroup": {
+    "placeholders": {
+      "groupName": {
+        "type": "String"
+      }
+    }
+  },
   "@@locale": "pt",
   "appTitle": "Celta mobile",
   "@appTitle": {

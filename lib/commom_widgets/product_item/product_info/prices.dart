@@ -16,6 +16,7 @@ class Prices extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final priceTables = widget.product.priceTypes;
     final cost = widget.product.PriceCost;
     final retailSuggestion = cost?.RetailSuggestionPrice ?? 0;
     final wholeSuggestion = cost?.WholeSuggestionPrice ?? 0;
@@ -90,9 +91,14 @@ class Prices extends ConsumerWidget {
             },
           ),
           gapH8,
-          PracticedPrice(saleType: SaleType.retail, product: widget.product),
-          PracticedPrice(saleType: SaleType.whole, product: widget.product),
-          PracticedPrice(saleType: SaleType.ecommerce, product: widget.product),
+          if (priceTables == null)
+            for (final saleType in SaleType.values)
+              PracticedPrice.legacy(saleType: saleType, product: widget.product)
+          else if (priceTables.isEmpty)
+            BaseText(context.l10n.noCurrentPrice)
+          else
+            for (final table in priceTables)
+              PracticedPrice.table(table: table, product: widget.product),
           if (retailSuggestion > 0 ||
               wholeSuggestion > 0 ||
               ecommerceSuggestion > 0) ...[

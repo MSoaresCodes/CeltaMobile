@@ -18,7 +18,7 @@ class FakeUIStateController extends UIStateController {
   FakeUIStateController(this.uiStateToReturn);
 
   @override
-  Future<AdjustPriceUIModel> build(String plu) async {
+  Future<AdjustPriceUIModel> build(int enterpriseCode, String plu) async {
     return uiStateToReturn;
   }
 }
@@ -70,6 +70,7 @@ void main() async {
           productEntity.PLU!,
         ).overrideWith(() => FakeSelectedProductStateController(productEntity)),
         uIStateControllerProvider(
+          enterpriseCode,
           productEntity.PLU!,
         ).overrideWith(() => FakeUIStateController(uiState)),
         appUsageStateControllerProvider.overrideWith(() => fakeUsageController),
@@ -78,6 +79,26 @@ void main() async {
   }
 
   group('ConfirmAdjustController confirm', () {
+    test('rejects custom tables with the legacy write contract', () async {
+      final container = makeProviderContainer(
+        uiState: EntityFactory.makeAdjustPriceUIModel(
+          selectedTable: EntityFactory.makeBSFPriceTableEntity(code: 1017),
+        ),
+      );
+      addTearDown(container.dispose);
+      container.listen(confirmAdjustControllerProvider, (_, _) {});
+      await container
+          .read(confirmAdjustControllerProvider.notifier)
+          .confirm(
+            enterpriseCode: enterpriseCode,
+            plu: productEntity.PLU!,
+            price: price,
+            now: now,
+          );
+      expect(container.read(confirmAdjustControllerProvider).hasError, isTrue);
+      verifyZeroInteractions(mockRepository);
+    });
+
     test('should emit [loading, data] on success', () async {
       final uiState = EntityFactory.makeAdjustPriceUIModel(
         selectedReplications: {
@@ -128,7 +149,7 @@ void main() async {
                   effectuationDatePrice: uiState.selectedStartDate,
                 )
               : null,
-          saleType: uiState.selectedSaleType!,
+          saleType: uiState.legacySaleType!,
           now: now,
         ),
       ).called(1);

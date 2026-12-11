@@ -9,6 +9,25 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get adjustmentPriceTable => 'Price table';
+
+  @override
+  String get adjustmentNoTablePrice => 'No price in this table';
+
+  @override
+  String get adjustmentCurrentPriceUnavailable => 'Current price unavailable';
+
+  @override
+  String get adjustmentNoActiveOffer => 'No active offer';
+
+  @override
+  String get adjustmentNoEditableTables => 'No editable price tables';
+
+  @override
+  String get adjustmentTableSaveUnavailable =>
+      'Saving adjustments for this table is not available yet';
+
+  @override
   String get homeGroupStock => 'Stock';
 
   @override
@@ -21,13 +40,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeGroupInquiries => 'Inquiries';
 
   @override
-  String homeFavoriteGroup(String group) {
-    return 'Favorite $group';
+  String homeFavoriteGroup(String groupName) {
+    return 'Favorite $groupName';
   }
 
   @override
-  String homeUnfavoriteGroup(String group) {
-    return 'Remove $group from favorites';
+  String homeUnfavoriteGroup(String groupName) {
+    return 'Remove $groupName from favorites';
   }
 
   @override

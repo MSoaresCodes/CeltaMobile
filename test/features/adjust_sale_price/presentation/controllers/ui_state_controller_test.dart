@@ -2,6 +2,7 @@ import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/features/adjust_sale_price/domain/entities/entities.dart';
 import 'package:celta_inventario/features/adjust_sale_price/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/adjust_sale_price/presentation/models/models.dart';
+import 'package:celta_inventario/features/adjust_sale_price/providers.dart';
 import 'package:celta_inventario/features/enterprises/presentation/controllers/controllers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,6 +36,7 @@ void main() {
   ProviderContainer makeProviderContainer({
     EnterpriseEntity? enterprise,
     ProductEntity? product,
+    List<BSFPriceTableEntity>? tables,
   }) {
     return ProviderContainer(
       retry: (retryCount, error) => null,
@@ -46,11 +48,112 @@ void main() {
           enterprise!.Code!,
           fakeProduct.PLU!,
         ).overrideWith(() => FakeSelectedProductStateController(product)),
+        adjustSalePriceCatalogProvider(enterprise.Code!).overrideWith(
+          (ref) async =>
+              tables ??
+              [
+                EntityFactory.makeBSFPriceTableEntity(),
+                EntityFactory.makeBSFPriceTableEntity(
+                  code: 2,
+                  name: 'Wholesale',
+                ),
+              ],
+        ),
       ],
     );
   }
 
   group('UIStateController', () {
+    test(
+      'keeps an editable selection across reloads and falls back if revoked',
+      () async {
+        final enterpriseCode = fakeEnterprise.Code!;
+        final plu = fakeProduct.PLU!;
+        final tables = [
+          EntityFactory.makeBSFPriceTableEntity(code: 1017, name: 'Club'),
+          EntityFactory.makeBSFPriceTableEntity(
+            code: 1018,
+            name: 'Sale only',
+            allowsOffer: false,
+          ),
+          EntityFactory.makeBSFPriceTableEntity(),
+          EntityFactory.makeBSFPriceTableEntity(
+            code: 1019,
+            userCanChange: false,
+          ),
+        ];
+        final container = makeProviderContainer(
+          enterprise: fakeEnterprise,
+          product: fakeProduct,
+          tables: tables,
+        );
+        addTearDown(container.dispose);
+        final provider = uIStateControllerProvider(enterpriseCode, plu);
+        container.listen(provider, (_, _) {});
+        final initial = await container.read(provider.future);
+        expect(initial.editableTables.map((table) => table.code), [
+          1017,
+          1018,
+          1,
+        ]);
+        expect(initial.selectedTable?.code, 1);
+
+        final controller = container.read(provider.notifier);
+        await controller.updateValues(
+          selectedTableCode: 1017,
+          selectedPriceType: PriceType.offer,
+        );
+        await controller.updateValues(selectedTableCode: 1019);
+        expect(
+          (await container.read(provider.future)).selectedTable?.code,
+          1017,
+        );
+
+        await container
+            .read(
+              selectedProductStateControllerProvider(
+                enterpriseCode,
+                plu,
+              ).notifier,
+            )
+            .updateSelectedProduct(fakeProduct.copyWith(Name: 'Reloaded'));
+        final reloaded = await container.read(provider.future);
+        expect(reloaded.selectedTable?.code, 1017);
+        expect(reloaded.selectedPriceType, PriceType.offer);
+
+        tables.removeWhere((table) => table.code == 1017 || table.code == 1);
+        container.invalidate(adjustSalePriceCatalogProvider(enterpriseCode));
+        final fallback = await container.read(provider.future);
+        expect(fallback.selectedTable?.code, 1018);
+        expect(fallback.selectedPriceType, PriceType.sale);
+
+        await container
+            .read(provider.notifier)
+            .updateValues(selectedPriceType: PriceType.offer);
+        expect(
+          (await container.read(provider.future)).selectedPriceType,
+          PriceType.sale,
+        );
+      },
+    );
+
+    test('leaves the selection empty when every table is restricted', () async {
+      final container = makeProviderContainer(
+        enterprise: fakeEnterprise,
+        tables: [EntityFactory.makeBSFPriceTableEntity(userCanChange: false)],
+      );
+      addTearDown(container.dispose);
+      final state = await container.read(
+        uIStateControllerProvider(
+          fakeEnterprise.Code!,
+          fakeProduct.PLU!,
+        ).future,
+      );
+      expect(state.editableTables, isEmpty);
+      expect(state.selectedTable, isNull);
+      expect(state.legacySaleType, isNull);
+    });
+
     group('build', () {
       test(
         'should initialize with grid replication if product is father of grate',
@@ -65,7 +168,10 @@ void main() {
 
           // Act
           final state = await container.read(
-            uIStateControllerProvider(product.PLU!).future,
+            uIStateControllerProvider(
+              fakeEnterprise.Code!,
+              product.PLU!,
+            ).future,
           );
 
           // Assert
@@ -85,7 +191,10 @@ void main() {
 
           // Act
           final state = await container.read(
-            uIStateControllerProvider(fakeProduct.PLU!).future,
+            uIStateControllerProvider(
+              fakeEnterprise.Code!,
+              fakeProduct.PLU!,
+            ).future,
           );
 
           // Assert
@@ -116,7 +225,10 @@ void main() {
 
           // Act
           final state = await container.read(
-            uIStateControllerProvider(product.PLU!).future,
+            uIStateControllerProvider(
+              fakeEnterprise.Code!,
+              product.PLU!,
+            ).future,
           );
 
           // Assert
@@ -136,10 +248,16 @@ void main() {
 
         // Wait for build
         await container.read(
-          uIStateControllerProvider(fakeProduct.PLU!).future,
+          uIStateControllerProvider(
+            fakeEnterprise.Code!,
+            fakeProduct.PLU!,
+          ).future,
         );
         final notifier = container.read(
-          uIStateControllerProvider(fakeProduct.PLU!).notifier,
+          uIStateControllerProvider(
+            fakeEnterprise.Code!,
+            fakeProduct.PLU!,
+          ).notifier,
         );
 
         // Act
@@ -147,7 +265,9 @@ void main() {
 
         // Assert
         final finalState = container
-            .read(uIStateControllerProvider(fakeProduct.PLU!))
+            .read(
+              uIStateControllerProvider(fakeEnterprise.Code!, fakeProduct.PLU!),
+            )
             .value;
         expect(
           finalState!.selectedReplications,
@@ -166,9 +286,14 @@ void main() {
         );
         addTearDown(container.dispose);
 
-        await container.read(uIStateControllerProvider(product.PLU!).future);
+        await container.read(
+          uIStateControllerProvider(fakeEnterprise.Code!, product.PLU!).future,
+        );
         final notifier = container.read(
-          uIStateControllerProvider(product.PLU!).notifier,
+          uIStateControllerProvider(
+            fakeEnterprise.Code!,
+            product.PLU!,
+          ).notifier,
         );
 
         // Act
@@ -178,7 +303,7 @@ void main() {
 
         // Assert
         final finalState = container
-            .read(uIStateControllerProvider(product.PLU!))
+            .read(uIStateControllerProvider(fakeEnterprise.Code!, product.PLU!))
             .value;
         expect(
           finalState!.selectedReplications,
@@ -192,10 +317,16 @@ void main() {
         addTearDown(container.dispose);
 
         await container.read(
-          uIStateControllerProvider(fakeProduct.PLU!).future,
+          uIStateControllerProvider(
+            fakeEnterprise.Code!,
+            fakeProduct.PLU!,
+          ).future,
         );
         final notifier = container.read(
-          uIStateControllerProvider(fakeProduct.PLU!).notifier,
+          uIStateControllerProvider(
+            fakeEnterprise.Code!,
+            fakeProduct.PLU!,
+          ).notifier,
         );
 
         final startDate = DateTime.now();
@@ -207,17 +338,19 @@ void main() {
         await notifier.updateValues(
           selectedStartDate: startDate,
           selectedEndDate: endDate,
-          selectedSaleType: saleType,
+          selectedTableCode: saleType.code,
           selectedPriceType: priceType,
         );
 
         // Assert
         final finalState = container
-            .read(uIStateControllerProvider(fakeProduct.PLU!))
+            .read(
+              uIStateControllerProvider(fakeEnterprise.Code!, fakeProduct.PLU!),
+            )
             .value!;
         expect(finalState.selectedStartDate, startDate);
         expect(finalState.selectedEndDate, endDate);
-        expect(finalState.selectedSaleType, saleType);
+        expect(finalState.selectedTable?.code, saleType.code);
         expect(finalState.selectedPriceType, priceType);
       });
 
@@ -227,15 +360,23 @@ void main() {
         addTearDown(container.dispose);
 
         await container.read(
-          uIStateControllerProvider(fakeProduct.PLU!).future,
+          uIStateControllerProvider(
+            fakeEnterprise.Code!,
+            fakeProduct.PLU!,
+          ).future,
         );
         final state1 = container
-            .read(uIStateControllerProvider(fakeProduct.PLU!))
+            .read(
+              uIStateControllerProvider(fakeEnterprise.Code!, fakeProduct.PLU!),
+            )
             .value!;
         expect(state1.selectedStartDate, isNull);
 
         final notifier = container.read(
-          uIStateControllerProvider(fakeProduct.PLU!).notifier,
+          uIStateControllerProvider(
+            fakeEnterprise.Code!,
+            fakeProduct.PLU!,
+          ).notifier,
         );
 
         final startDate = DateTime.now();
@@ -248,7 +389,9 @@ void main() {
         );
         // Assert
         final state2 = container
-            .read(uIStateControllerProvider(fakeProduct.PLU!))
+            .read(
+              uIStateControllerProvider(fakeEnterprise.Code!, fakeProduct.PLU!),
+            )
             .value!;
         expect(state2.selectedStartDate, isNotNull);
         expect(state2.selectedEndDate, isNotNull);
@@ -260,7 +403,9 @@ void main() {
         );
         // Assert
         final state3 = container
-            .read(uIStateControllerProvider(fakeProduct.PLU!))
+            .read(
+              uIStateControllerProvider(fakeEnterprise.Code!, fakeProduct.PLU!),
+            )
             .value!;
         expect(state3.selectedEndDate, isNull);
       });
@@ -271,18 +416,26 @@ void main() {
         final container = makeProviderContainer(enterprise: fakeEnterprise);
         addTearDown(container.dispose);
         await container.read(
-          uIStateControllerProvider(fakeProduct.PLU!).future,
+          uIStateControllerProvider(
+            fakeEnterprise.Code!,
+            fakeProduct.PLU!,
+          ).future,
         );
 
         final states = <AsyncValue<AdjustPriceUIModel>>[];
         container.listen(
-          uIStateControllerProvider(fakeProduct.PLU!),
+          uIStateControllerProvider(fakeEnterprise.Code!, fakeProduct.PLU!),
           (p, n) => states.add(n),
         );
 
         // Act
         await container
-            .read(uIStateControllerProvider(fakeProduct.PLU!).notifier)
+            .read(
+              uIStateControllerProvider(
+                fakeEnterprise.Code!,
+                fakeProduct.PLU!,
+              ).notifier,
+            )
             .updateValues(isSelectedClass: true);
 
         // Assert

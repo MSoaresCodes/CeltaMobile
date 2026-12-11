@@ -10,21 +10,37 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class PricesTypesWidget extends ConsumerWidget {
   final String plu;
-  const PricesTypesWidget({super.key, required this.plu});
+  final int enterpriseCode;
+  const PricesTypesWidget({
+    super.key,
+    required this.plu,
+    required this.enterpriseCode,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final allowsOffer = ref.watch(
+      uIStateControllerProvider(
+        enterpriseCode,
+        plu,
+      ).select((s) => s.value?.selectedTable?.allowsOffer == true),
+    );
+    if (!allowsOffer) return const SizedBox.shrink();
+
     const items = [PriceType.sale, PriceType.offer];
     final width = MediaQuery.sizeOf(context).width;
     bool showVertical = width < 200;
 
     final selectedPriceType = ref.watch(
-      uIStateControllerProvider(plu).select((s) => s.value?.selectedPriceType),
+      uIStateControllerProvider(
+        enterpriseCode,
+        plu,
+      ).select((s) => s.value?.selectedPriceType),
     );
 
     void unTap(PriceType? priceType) {
       ref
-          .read(uIStateControllerProvider(plu).notifier)
+          .read(uIStateControllerProvider(enterpriseCode, plu).notifier)
           .updateValues(selectedPriceType: priceType);
     }
 

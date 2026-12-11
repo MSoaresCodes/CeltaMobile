@@ -79,7 +79,7 @@ class _AdjustSalePricePageState extends ConsumerState<AdjustSalePricePage> {
       body: AsyncValueWidget(
         value: ref.watch(catalogProvider),
         tryAgain: () => ref.invalidate(catalogProvider),
-        data: (value) {
+        data: (_) {
           return CustomScrollView(
             physics: const ClampingScrollPhysics(),
             slivers: [
@@ -97,13 +97,25 @@ class _AdjustSalePricePageState extends ConsumerState<AdjustSalePricePage> {
                     child: Column(
                       children: [
                         _DefaultDivider(),
-                        SalesTypeWidget(plu: widget.plu),
+                        PriceTableSelector(
+                          enterpriseCode: widget.enterpriseCode,
+                          plu: widget.plu,
+                        ),
                         _DefaultDivider(),
-                        PricesTypesWidget(plu: widget.plu),
+                        PricesTypesWidget(
+                          enterpriseCode: widget.enterpriseCode,
+                          plu: widget.plu,
+                        ),
                         _DefaultDivider(),
-                        ReplicationTypesWidget(plu: widget.plu),
+                        ReplicationTypesWidget(
+                          enterpriseCode: widget.enterpriseCode,
+                          plu: widget.plu,
+                        ),
                         _DefaultDivider(),
-                        StartAndEndDates(plu: widget.plu),
+                        StartAndEndDates(
+                          enterpriseCode: widget.enterpriseCode,
+                          plu: widget.plu,
+                        ),
                         _DefaultDivider(),
                         if (selectedProduct != null) ...[
                           RepaintBoundary(
@@ -115,6 +127,7 @@ class _AdjustSalePricePageState extends ConsumerState<AdjustSalePricePage> {
                             ),
                           ),
                           PracticedSuggestionAndMinimumPrices(
+                            enterpriseCode: widget.enterpriseCode,
                             product: selectedProduct,
                           ),
                           _DefaultDivider(),

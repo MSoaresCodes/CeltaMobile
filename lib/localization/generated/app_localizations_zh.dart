@@ -9,6 +9,24 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get adjustmentPriceTable => '价格表';
+
+  @override
+  String get adjustmentNoTablePrice => '此价格表中没有价格';
+
+  @override
+  String get adjustmentCurrentPriceUnavailable => '当前价格不可用';
+
+  @override
+  String get adjustmentNoActiveOffer => '没有生效的促销价';
+
+  @override
+  String get adjustmentNoEditableTables => '没有可编辑的价格表';
+
+  @override
+  String get adjustmentTableSaveUnavailable => '暂不支持保存此价格表的调整';
+
+  @override
   String get homeGroupStock => '库存';
 
   @override
@@ -21,13 +39,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeGroupInquiries => '查询';
 
   @override
-  String homeFavoriteGroup(String group) {
-    return '收藏$group';
+  String homeFavoriteGroup(String groupName) {
+    return '收藏$groupName';
   }
 
   @override
-  String homeUnfavoriteGroup(String group) {
-    return '取消收藏$group';
+  String homeUnfavoriteGroup(String groupName) {
+    return '取消收藏$groupName';
   }
 
   @override

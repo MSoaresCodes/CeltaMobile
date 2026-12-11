@@ -999,8 +999,21 @@ class EntityFactory {
         Quantity: faker.randomGenerator.decimal(),
       );
 
+  static BSFPriceTableEntity makeBSFPriceTableEntity({
+    int code = 1,
+    String name = 'Retail',
+    bool allowsOffer = true,
+    bool userCanChange = true,
+  }) => BSFPriceTableEntity(
+    code: code,
+    name: name,
+    allowsOffer: allowsOffer,
+    minimumQuantity: 1,
+    userCanChange: userCanChange,
+  );
+
   static AdjustPriceUIModel makeAdjustPriceUIModel({
-    SaleType? selectedSaleType,
+    BSFPriceTableEntity? selectedTable,
     PriceType? selectedPriceType,
     bool? isSelectedClass,
     bool? isSelectedGrid,
@@ -1011,9 +1024,7 @@ class EntityFactory {
     Set<ReplicationTypes>? selectedReplications,
     List<ReplicationTypes>? availableReplications,
   }) => AdjustPriceUIModel(
-    selectedSaleType:
-        selectedSaleType ??
-        SaleType.values[faker.randomGenerator.integer(SaleType.values.length)],
+    selectedTable: selectedTable ?? makeBSFPriceTableEntity(),
     selectedPriceType:
         selectedPriceType ??
         PriceType.values[faker.randomGenerator.integer(
