@@ -10,10 +10,24 @@ void main() {
 
     setUp(() {
       original = EntityFactory.makeBSFSaleRequestEntity();
+      original = original.copyWith(
+        products: [
+          for (final (index, product) in original.products!.indexed)
+            product.copyWith(productPackingCode: index + 1),
+        ],
+      );
     });
 
     test('should return true when compared to null', () {
       expect(original.needsProcessingComparedTo(null), isTrue);
+    });
+
+    test('should return false for an empty draft without a baseline', () {
+      final draft = original.copyWith(
+        annulCustomer: true,
+        products: const [],
+      );
+      expect(draft.needsProcessingComparedTo(null), isFalse);
     });
 
     test(

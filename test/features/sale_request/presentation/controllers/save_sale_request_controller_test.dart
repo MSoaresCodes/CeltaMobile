@@ -79,7 +79,7 @@ void main() {
     ValidatedUserSession? fakeValidatedUserSession,
     SaleRequestsStateController? spySaleRequestsStateController,
     BSFSaleRequestEntity? insertUpdateSaleRequestEntity,
-    bool mockNeedsProcessing = false,
+    bool? mockNeedsProcessing = false,
     bool canChangePrice = true,
     SaleRequestArgs? fakeSaleRequestArgs,
   }) {
@@ -125,9 +125,10 @@ void main() {
               spySaleRequestsStateController ??
               SpySaleRequestsStateController(),
         ),
-        saleRequestNeedsProcessingProvider.overrideWithValue(
-          mockNeedsProcessing,
-        ),
+        if (mockNeedsProcessing != null)
+          saleRequestNeedsProcessingProvider.overrideWithValue(
+            mockNeedsProcessing,
+          ),
       ],
     );
     addTearDown(container.dispose);
@@ -462,9 +463,66 @@ void main() {
       );
     });
     group('Update', () {
+      test('clears the pricing flag when saving without recalculating', () async {
+        final submitted = fakeBSFSaleRequestEntity.copyWith(
+          requestType: fakeBSFSaleRequestEntity.requestType!.copyWith(
+            allowAlterCostOrSalePrice: true,
+          ),
+        );
+        final args = SaleRequestArgs(
+          enterpriseCode: fakeEnterprise.Code!,
+          customerCode: submitted.customer!.code!,
+          saleRequestId: submitted.code!,
+        );
+        final container = makeProviderContainer(
+          insertUpdateSaleRequestEntity: submitted,
+          fakeSaleRequestArgs: args,
+          mockNeedsProcessing: null,
+        );
+        when(
+          () => mockEcSaleRequestsRepository.update(
+            saleRequest: submitted,
+            enterpriseCode: args.enterpriseCode,
+            params: fakeParams,
+          ),
+        ).thenAnswer((_) async {});
+        when(
+          () => mockEcSaleRequestsRepository.getComplete(
+            saleRequestCode: args.saleRequestId,
+            enterpriseCode: args.enterpriseCode,
+            customerCode: args.customerCode,
+            params: fakeParams,
+          ),
+        ).thenAnswer((_) async => submitted.copyWith());
+
+        await container.read(insertUpdateStateControllerProvider.future);
+        final needsProcessing = container.listen(
+          saleRequestNeedsProcessingProvider,
+          (_, _) {},
+        );
+        expect(needsProcessing.read(), isTrue);
+
+        final saveProvider = saveSaleRequestControllerProvider(
+          args.enterpriseCode,
+        );
+        container.listen(saveProvider, (_, _) {});
+        final (errorMessage, _) = await container
+            .read(saveProvider.notifier)
+            .saveBsfSaleRequest(false);
+
+        expect(errorMessage, isNull);
+        expect(needsProcessing.read(), isFalse);
+      });
+
       test('should behave correctly on success', () async {
         // ARRANGE
-        final container = makeProviderContainer();
+        final container = makeProviderContainer(
+          fakeSaleRequestArgs: SaleRequestArgs(
+            enterpriseCode: fakeEnterprise.Code!,
+            customerCode: fakeBSFSaleRequestEntity.customer!.code!,
+            saleRequestId: fakeBSFSaleRequestEntity.code!,
+          ),
+        );
 
         when(
           () => mockEcSaleRequestsRepository.update(

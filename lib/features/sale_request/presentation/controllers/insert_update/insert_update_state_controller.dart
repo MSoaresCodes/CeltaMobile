@@ -742,6 +742,18 @@ class InsertUpdateStateController extends _$InsertUpdateStateController {
     state = AsyncData(_lastProcessedSaleRequest!);
   }
 
+  void applySavedRequest(
+    BSFSaleRequestEntity submittedValue,
+    BSFSaleRequestEntity savedValue,
+  ) {
+    if (state is! AsyncData<BSFSaleRequestEntity> ||
+        state.value != submittedValue) {
+      return;
+    }
+    _lastProcessedSaleRequest = savedValue;
+    state = AsyncData(savedValue);
+  }
+
   void updateInstructions(String? value) {
     if (state is! AsyncData<BSFSaleRequestEntity>) return;
 
@@ -841,5 +853,7 @@ bool saleRequestHasChanges(Ref ref) {
 @Riverpod(dependencies: [InsertUpdateStateController])
 bool saleRequestNeedsProcessing(Ref ref) {
   ref.watch(insertUpdateStateControllerProvider);
-  return ref.read(insertUpdateStateControllerProvider.notifier).needsProcessing;
+  return ref
+      .watch(insertUpdateStateControllerProvider.notifier)
+      .needsProcessing;
 }

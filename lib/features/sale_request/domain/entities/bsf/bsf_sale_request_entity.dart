@@ -358,13 +358,13 @@ class BSFSaleRequestEntity extends Equatable {
   }
 
   bool needsProcessingComparedTo(BSFSaleRequestEntity? other) {
-    if (other == null) return true;
-
     if (customer?.code == null ||
         (products?.isEmpty ?? true) ||
         requestType?.code == null) {
       return false;
     }
+    if (other == null) return true;
+    if (identical(this, other)) return false;
 
     final changedCustomer = customer?.code != other.customer?.code;
     final changedTemplate = requestType?.code != other.requestType?.code;

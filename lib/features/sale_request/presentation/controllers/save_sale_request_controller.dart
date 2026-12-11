@@ -141,6 +141,12 @@ class SaveSaleRequestController extends _$SaveSaleRequestController {
             );
 
         ref
+            .read(insertUpdateStateControllerProvider.notifier)
+            .applySavedRequest(saleRequest, updatedBsfEntity);
+        // Equal responses can change the pricing baseline without emitting state.
+        ref.invalidate(saleRequestNeedsProcessingProvider);
+
+        ref
             .read(saleRequestsStateControllerProvider(enterpriseCode).notifier)
             .updateSingleRequestInList(updatedBsfEntity.toSaleRequestEntity());
 
