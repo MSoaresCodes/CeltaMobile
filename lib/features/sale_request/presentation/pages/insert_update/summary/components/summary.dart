@@ -12,11 +12,18 @@ class Summary extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(insertUpdateStateControllerProvider.notifier);
-    final saleRequest = ref.watch(
+    final cart = ref.watch(
       insertUpdateStateControllerProvider.select((s) => s.value),
     );
 
-    if (saleRequest == null) return const SizedBox();
+    if (cart == null) return const SizedBox();
+    final products = cart.products;
+    final saleRequest =
+        products != null && products.any((item) => item.value == null)
+        ? cart.copyWith(
+            products: products.map((item) => item.forPriceDisplay).toList(),
+          )
+        : cart;
 
     return ExpansionTile(
       title: Center(

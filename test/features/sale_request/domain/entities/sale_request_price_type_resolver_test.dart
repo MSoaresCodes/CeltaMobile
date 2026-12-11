@@ -11,12 +11,12 @@ const ecommerce = 3;
 const caseTable = 10;
 const bundle = 11;
 
-const active = (
+const active = SaleRequestPriceTable(
   isActiveForStore: true,
   isAllowedToUser: true,
   fallbackCode: null,
 );
-const toRetail = (
+const toRetail = SaleRequestPriceTable(
   isActiveForStore: true,
   isAllowedToUser: true,
   fallbackCode: retail,
@@ -65,12 +65,15 @@ void expectTable(
   double price,
   int minimum,
 ) {
-  expect(actual, (
-    source: SaleRequestPriceSource.table,
-    unitPrice: price,
-    priceTypeCode: code,
-    minimumQuantity: minimum,
-  ));
+  expect(
+    actual,
+    SaleRequestResolvedPrice(
+      source: SaleRequestPriceSource.table,
+      unitPrice: price,
+      priceTypeCode: code,
+      minimumQuantity: minimum,
+    ),
+  );
 }
 
 void main() {
@@ -89,7 +92,7 @@ void main() {
     BSFProductItemEntity item, {
     int? fixed,
     SaleRequestPriceTypeLevel? level = SaleRequestPriceTypeLevel.scale,
-    SaleRequestPriceTablesByCode? tables = catalog,
+    Map<int, SaleRequestPriceTable>? tables = catalog,
   }) => resolver
       .resolveCart(
         items: [item],
@@ -129,12 +132,12 @@ void main() {
   test('excludes inactive and restricted ladder candidates', () {
     final tables = {
       ...catalog,
-      caseTable: (
+      caseTable: const SaleRequestPriceTable(
         isActiveForStore: false,
         isAllowedToUser: true,
         fallbackCode: retail,
       ),
-      bundle: (
+      bundle: const SaleRequestPriceTable(
         isActiveForStore: true,
         isAllowedToUser: false,
         fallbackCode: retail,
@@ -167,8 +170,16 @@ void main() {
     'inactive, restricted and rowless fixed tables follow their fallback',
     () {
       for (final table in [
-        (isActiveForStore: false, isAllowedToUser: true, fallbackCode: retail),
-        (isActiveForStore: true, isAllowedToUser: false, fallbackCode: retail),
+        const SaleRequestPriceTable(
+          isActiveForStore: false,
+          isAllowedToUser: true,
+          fallbackCode: retail,
+        ),
+        const SaleRequestPriceTable(
+          isActiveForStore: true,
+          isAllowedToUser: false,
+          fallbackCode: retail,
+        ),
         toRetail,
       ]) {
         expectTable(
@@ -218,12 +229,12 @@ void main() {
     ];
     final tables = {
       ...catalog,
-      caseTable: (
+      caseTable: const SaleRequestPriceTable(
         isActiveForStore: true,
         isAllowedToUser: true,
         fallbackCode: wholesale,
       ),
-      wholesale: (
+      wholesale: const SaleRequestPriceTable(
         isActiveForStore: true,
         isAllowedToUser: false,
         fallbackCode: retail,
@@ -267,7 +278,11 @@ void main() {
       requestType: template,
       level: SaleRequestPriceTypeLevel.scale,
       tables: catalog,
-      change: (item: c, quantity: 6, addToExistingQuantity: true),
+      change: SaleRequestQuantityChange(
+        item: c,
+        quantity: 6,
+        addToExistingQuantity: true,
+      ),
     );
     expectTable(result[1].price, caseTable, 110, 10);
     expectTable(result[2].price, caseTable, 110, 10);
@@ -285,7 +300,11 @@ void main() {
       requestType: template,
       level: SaleRequestPriceTypeLevel.scale,
       tables: catalog,
-      change: (item: c, quantity: 0, addToExistingQuantity: false),
+      change: SaleRequestQuantityChange(
+        item: c,
+        quantity: 0,
+        addToExistingQuantity: false,
+      ),
     );
     expectTable(removed.single.price, retail, 101, 1);
     expect(b.quantity, 4);
@@ -298,7 +317,11 @@ void main() {
       requestType: template,
       level: SaleRequestPriceTypeLevel.scale,
       tables: catalog,
-      change: (item: a, quantity: 6, addToExistingQuantity: true),
+      change: SaleRequestQuantityChange(
+        item: a,
+        quantity: 6,
+        addToExistingQuantity: true,
+      ),
     );
     expect(added.single.item.quantity, 12);
     expectTable(added.single.price, caseTable, 110, 12);
@@ -307,7 +330,11 @@ void main() {
       requestType: template,
       level: SaleRequestPriceTypeLevel.scale,
       tables: catalog,
-      change: (item: a, quantity: 7, addToExistingQuantity: false),
+      change: SaleRequestQuantityChange(
+        item: a,
+        quantity: 7,
+        addToExistingQuantity: false,
+      ),
     );
     expect(edited.single.item.quantity, 7);
     expectTable(edited.single.price, wholesale, 102, 6);
@@ -419,7 +446,7 @@ void main() {
     final result = resolve(
       line(12, [row(caseTable, 0, minimum: 12)]),
       tables: {
-        caseTable: (
+        caseTable: const SaleRequestPriceTable(
           isActiveForStore: true,
           isAllowedToUser: true,
           fallbackCode: caseTable,

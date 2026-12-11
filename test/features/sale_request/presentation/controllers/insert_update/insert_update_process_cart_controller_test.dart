@@ -87,11 +87,12 @@ void main() {
 
       // Update the customer so processCart has a valid customerCode
       final customer = EntityFactory.makeBSFCustomerEntity().copyWith(code: 1);
-      insertUpdateStateNotifier.updateCustomerOrCovenant(
-        customer,
-      );
+      insertUpdateStateNotifier.updateCustomerOrCovenant(customer);
 
-      final processedRequest = EntityFactory.makeBSFSaleRequestEntity();
+      final order = EntityFactory.makeBSFSaleRequestEntity();
+      final processedRequest = order.copyWith(
+        products: [order.products!.first.copyWith(productPackingCode: 101)],
+      );
       final currentCustomer = container
           .read(insertUpdateStateControllerProvider)
           .value
@@ -165,9 +166,7 @@ void main() {
         final customer = EntityFactory.makeBSFCustomerEntity().copyWith(
           code: 1,
         );
-        insertUpdateStateNotifier.updateCustomerOrCovenant(
-          customer,
-        );
+        insertUpdateStateNotifier.updateCustomerOrCovenant(customer);
 
         final draftValue = container
             .read(insertUpdateStateControllerProvider)

@@ -29,6 +29,13 @@ class BSFProductItemEntity extends Equatable {
   final SaleRequestPriceOrigin? priceOrigin;
   final double? manualUnitPrice;
 
+  bool get pricePending =>
+      priceOrigin == SaleRequestPriceOrigin.estimate && value == null;
+
+  bool get isTablePriceCalculatedLocally =>
+      priceOrigin == SaleRequestPriceOrigin.estimate &&
+      (priceTypeCode ?? 0) > 0;
+
   const BSFProductItemEntity({
     required this.product,
     required this.fiscalCode,
@@ -112,7 +119,9 @@ class BSFProductItemEntity extends Equatable {
     int? priceTypeMinimumQuantity,
     SaleRequestPriceOrigin? priceOrigin,
     double? manualUnitPrice,
+    bool clearManualPrice = false,
     bool annulPricingMetadata = false,
+    bool annulAppliedPriceType = false,
     bool? annulIncrement,
     bool? annulDeliveryTax,
     bool? annulDiscounts,
@@ -144,16 +153,20 @@ class BSFProductItemEntity extends Equatable {
           saleBlockadeDiscountType ?? this.saleBlockadeDiscountType,
       classCode: annulPricingMetadata ? null : classCode ?? this.classCode,
       priceTypes: annulPricingMetadata ? null : priceTypes ?? this.priceTypes,
-      priceTypeCode: annulPricingMetadata
+      priceTypeCode: annulPricingMetadata || annulAppliedPriceType
           ? null
           : priceTypeCode ?? this.priceTypeCode,
-      priceTypeMinimumQuantity: annulPricingMetadata
+      priceTypeMinimumQuantity:
+          annulPricingMetadata || annulAppliedPriceType || priceTypeCode == 0
           ? null
           : priceTypeMinimumQuantity ?? this.priceTypeMinimumQuantity,
       priceOrigin: annulPricingMetadata
           ? null
-          : priceOrigin ?? this.priceOrigin,
-      manualUnitPrice: annulPricingMetadata
+          : (clearManualPrice &&
+                    this.priceOrigin == SaleRequestPriceOrigin.manual
+                ? SaleRequestPriceOrigin.estimate
+                : priceOrigin ?? this.priceOrigin),
+      manualUnitPrice: annulPricingMetadata || clearManualPrice
           ? null
           : manualUnitPrice ?? this.manualUnitPrice,
     );
@@ -225,6 +238,11 @@ class BSFProductItemEntity extends Equatable {
   double get retailPrice => (priceCost?.saleRetailPricePractice ?? 0) > 0
       ? priceCost!.saleRetailPricePractice!
       : priceCost?.salePracticedInSaleRetail ?? 0;
+
+  double get displayUnitPrice => value ?? (retailPrice > 0 ? retailPrice : 0);
+
+  BSFProductItemEntity get forPriceDisplay =>
+      value == null ? copyWith(value: displayUnitPrice) : this;
 
   bool get hasNoPrice => (value ?? 0) <= 0 && retailPrice <= 0;
 

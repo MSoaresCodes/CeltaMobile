@@ -15,33 +15,6 @@ enum SaleRequestPriceTypeLevel {
 
 enum SaleRequestPriceSource { pending, columns, table }
 
-typedef SaleRequestPriceTable = ({
-  bool isActiveForStore,
-  bool isAllowedToUser,
-  int? fallbackCode,
-});
-
-/// Store and user pricing configuration indexed by ERP price type code.
-typedef SaleRequestPriceTablesByCode = Map<int, SaleRequestPriceTable>;
-
-typedef SaleRequestQuantityChange = ({
-  BSFProductItemEntity item,
-  double quantity,
-  bool addToExistingQuantity,
-});
-
-typedef SaleRequestResolvedPrice = ({
-  SaleRequestPriceSource source,
-  double? unitPrice,
-  int? priceTypeCode,
-  int? minimumQuantity,
-});
-
-typedef SaleRequestPricedLine = ({
-  BSFProductItemEntity item,
-  SaleRequestResolvedPrice price,
-});
-
 /// Computes the estimated unit price from the ERP's price tables.
 ///
 /// The estimate covers table selection and that table's offer. ProcessCart
@@ -50,14 +23,73 @@ typedef SaleRequestPricedLine = ({
 class SaleRequestPriceTypeResolver {
   const SaleRequestPriceTypeResolver();
 
-  static const SaleRequestResolvedPrice _pending = (
+  SaleRequestPriceTypeLevel? releaseLevelForTemplate(
+    BSFRequestTypeEntity? template,
+  ) {
+    // Match BSF's wire codes explicitly. An unknown level needs confirmation.
+    return switch (template?.salePriceTypeLevel) {
+      0 => SaleRequestPriceTypeLevel.shadow,
+      1 => SaleRequestPriceTypeLevel.indicated,
+      2 => SaleRequestPriceTypeLevel.scale,
+      _ => null,
+    };
+  }
+
+  bool shouldPreviewTablePrices(
+    BSFRequestTypeEntity? template,
+    Iterable<BSFProductItemEntity> items,
+  ) {
+    if (template?.unitValueType != PracticedPriceType.definedBySystem) {
+      return false;
+    }
+    return switch (releaseLevelForTemplate(template)) {
+      SaleRequestPriceTypeLevel.shadow => false,
+      SaleRequestPriceTypeLevel.indicated =>
+        (template?.fixedPriceTypeCode ?? 0) > 0,
+      SaleRequestPriceTypeLevel.scale => true,
+      null => items.any((item) => item.priceTypes != null),
+    };
+  }
+
+  BSFProductItemEntity itemWithResolvedPrice(
+    SaleRequestPricedLine line,
+    BSFRequestTypeEntity? template,
+  ) {
+    final item = line.item;
+    if (template?.allowAlterCostOrSalePrice == true &&
+        item.priceOrigin == SaleRequestPriceOrigin.manual) {
+      return item;
+    }
+    final price = line.price;
+    final value = price.source == SaleRequestPriceSource.columns
+        ? _columnPriceForQuantity(item)
+        : price.unitPrice;
+    return item.copyWith(
+      value: value,
+      annulValue: value == null,
+      priceTypeCode: price.priceTypeCode,
+      priceTypeMinimumQuantity: price.minimumQuantity,
+      annulAppliedPriceType: price.source == SaleRequestPriceSource.pending,
+      priceOrigin: SaleRequestPriceOrigin.estimate,
+    );
+  }
+
+  double _columnPriceForQuantity(BSFProductItemEntity item) {
+    final minimum = item.priceCost?.mininumQuantityForWholeSale ?? 0;
+    if (minimum > 0 && (item.quantity ?? 0) >= minimum && item.wholePrice > 0) {
+      return item.wholePrice;
+    }
+    return item.retailPrice;
+  }
+
+  static const SaleRequestResolvedPrice _pending = SaleRequestResolvedPrice(
     source: SaleRequestPriceSource.pending,
     unitPrice: null,
     priceTypeCode: null,
     minimumQuantity: null,
   );
 
-  static const SaleRequestResolvedPrice _columns = (
+  static const SaleRequestResolvedPrice _columns = SaleRequestResolvedPrice(
     source: SaleRequestPriceSource.columns,
     unitPrice: null,
     priceTypeCode: 0,
@@ -65,7 +97,11 @@ class SaleRequestPriceTypeResolver {
   );
 
   // ERP base priority is distinct from the numeric order of the table codes.
-  static const _baseTables = BSFInternalPriceType.values;
+  static const _baseTables = [
+    BSFInternalPriceType.retail,
+    BSFInternalPriceType.ecommerce,
+    BSFInternalPriceType.wholesale,
+  ];
 
   /// Pass a catalog for the current store and pricing user only when it is
   /// complete. With a null catalog, product rows can establish direct prices.
@@ -74,8 +110,10 @@ class SaleRequestPriceTypeResolver {
     required Iterable<BSFProductItemEntity> items,
     required BSFRequestTypeEntity? requestType,
     required SaleRequestPriceTypeLevel? level,
-    SaleRequestPriceTablesByCode? tables,
+    Map<int, SaleRequestPriceTable>? tables,
     SaleRequestQuantityChange? change,
+    // Each search result is a separate one-unit addition to the same cart.
+    Iterable<BSFProductItemEntity>? unitPricesForSearchedItemsAtQuantityOne,
   }) {
     final cart = _cartAppliedQuantityChanges(items, change);
     final packingQuantities = <int, double>{};
@@ -109,18 +147,24 @@ class SaleRequestPriceTypeResolver {
     }
 
     return <SaleRequestPricedLine>[
-      for (final item in cart)
-        (
+      for (final item in unitPricesForSearchedItemsAtQuantityOne ?? cart)
+        SaleRequestPricedLine(
           item: item,
           price: _resolveLine(
             item: item,
             requestType: requestType,
             level: level,
-            packingQuantity:
-                packingQuantities[item.productPackingCode] ??
-                item.quantity ??
-                0,
-            classQuantity: classQuantities[item.classCode] ?? 0,
+            packingQuantity: unitPricesForSearchedItemsAtQuantityOne == null
+                ? packingQuantities[item.productPackingCode] ??
+                      item.quantity ??
+                      0
+                : (packingQuantities[item.productPackingCode] ?? 0) + 1,
+            classQuantity:
+                (classQuantities[item.classCode] ?? 0) +
+                (unitPricesForSearchedItemsAtQuantityOne != null &&
+                        (item.classCode ?? 0) > 0
+                    ? 1
+                    : 0),
             unknownClassQuantity: unknownClassQuantity,
             tables: tables,
           ),
@@ -166,7 +210,7 @@ class SaleRequestPriceTypeResolver {
     required double packingQuantity,
     required double classQuantity,
     required double unknownClassQuantity,
-    required SaleRequestPriceTablesByCode? tables,
+    required Map<int, SaleRequestPriceTable>? tables,
   }) {
     final mode = requestType?.unitValueType;
     // BSF enables table prices in stages. Shadow and cost/manual templates
@@ -276,7 +320,7 @@ class SaleRequestPriceTypeResolver {
   SaleRequestResolvedPrice _followFallback(
     int? code,
     Map<int, BSFProductPriceTypeEntity> rows,
-    SaleRequestPriceTablesByCode? tables, {
+    Map<int, SaleRequestPriceTable>? tables, {
     double? reachedMinimum,
   }) {
     final visited = <int>{};
@@ -297,7 +341,7 @@ class SaleRequestPriceTypeResolver {
           final minimum =
               (current == code ? reachedMinimum : null) ??
               row.effectiveMinimumQuantity;
-          return (
+          return SaleRequestResolvedPrice(
             source: SaleRequestPriceSource.table,
             unitPrice: price,
             priceTypeCode: current,

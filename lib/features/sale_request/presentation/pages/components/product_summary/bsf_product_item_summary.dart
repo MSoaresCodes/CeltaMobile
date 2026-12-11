@@ -1,6 +1,7 @@
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/features/sale_request/domain/entities/entities.dart';
+import 'package:celta_inventario/features/sale_request/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/sale_request/presentation/pages/components/components.dart';
 import 'package:celta_inventario/features/sale_request/providers.dart';
 import 'package:celta_inventario/routing/routing.dart';
@@ -30,7 +31,11 @@ class BSFProductItemSummary extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final size = MediaQuery.of(context).size;
+    final size = MediaQuery.sizeOf(context);
+    final controller = ref.read(insertUpdateStateControllerProvider.notifier);
+    final usesTablePricing = controller.usesTablePreview(item);
+    final tableName = controller.priceTableName(item);
+    final priceSummary = CartSummaryTable(item: item, tableName: tableName);
     final breakLine =
         item.totalDiscountValue > 0 ||
         item.totalIncrement > 0 ||
@@ -50,10 +55,7 @@ class BSFProductItemSummary extends ConsumerWidget {
                 children: [
                   FittedBox(child: DeleteSummaryButton(item: item)),
                   Expanded(
-                    child: Visibility(
-                      visible: !breakLine,
-                      child: CartSummaryTable(item: item),
-                    ),
+                    child: Visibility(visible: !breakLine, child: priceSummary),
                   ),
                   QuantityControlButton(item: item, isAdding: false),
                   Column(
@@ -77,7 +79,7 @@ class BSFProductItemSummary extends ConsumerWidget {
                   QuantityControlButton(item: item, isAdding: true),
                 ],
               ),
-            if (breakLine) CartSummaryTable(item: item),
+            if (breakLine) priceSummary,
           ],
         ),
       ),
@@ -96,6 +98,10 @@ class BSFProductItemSummary extends ConsumerWidget {
         child: SingleChildScrollView(
           child: ProductItemWidget(
             hideCost: true,
+            hidePrice:
+                usesTablePricing ||
+                item.pricePending ||
+                item.isTablePriceCalculatedLocally,
             showInfoButton: showInfoButton,
             hideCurrentAndSaleStocks: !showStock,
             showEditIcon: PlatformUtil.isCupertino,

@@ -50,11 +50,13 @@ class _InsertProductPageState extends ConsumerState<InsertProductPage> {
     final product = widget.product;
 
     _quantityController = TextEditingController(
-      text: (product.quantity ?? 1).toString().toBrl(3, true),
+      text: ((product.quantity ?? 0) > 0 ? product.quantity! : 1)
+          .toString()
+          .toBrl(3, true),
     );
 
     _priceController = TextEditingController(
-      text: (product.value ?? 0).toString().toBrl(),
+      text: product.displayUnitPrice.toString().toBrl(),
     );
 
     final deliveryTax = product.deliveryTax?.value ?? 0;
@@ -172,14 +174,19 @@ class _InsertProductPageState extends ConsumerState<InsertProductPage> {
               widget.product,
             );
 
-            ref.listen(uiProvider.select((s) => s.price), (p, n) {
-              if (!_priceFocusNode.hasPrimaryFocus) {
-                final nextPriceStr = n.toString().toBrl();
-                if (_priceController.text != nextPriceStr) {
-                  _priceController.text = nextPriceStr;
+            ref.listen(
+              uiProvider.select(
+                (s) => s.applyTo(widget.product).displayUnitPrice,
+              ),
+              (p, n) {
+                if (!_priceFocusNode.hasPrimaryFocus) {
+                  final nextPriceStr = n.toString().toBrl();
+                  if (_priceController.text != nextPriceStr) {
+                    _priceController.text = nextPriceStr;
+                  }
                 }
-              }
-            });
+              },
+            );
 
             void requestNextFocusFromQuantity() {
               if (allowPriceChange) {
@@ -248,6 +255,12 @@ class _InsertProductPageState extends ConsumerState<InsertProductPage> {
                             child: ProductItemWidget(
                               product: widget.originalProduct,
                               routine: BsRoutine.saleRequest,
+                              hidePrice: ref
+                                  .read(
+                                    insertUpdateStateControllerProvider
+                                        .notifier,
+                                  )
+                                  .usesTablePreview(widget.product),
                             ),
                           ),
                         ),

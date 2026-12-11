@@ -1,4 +1,5 @@
 import 'package:celta_inventario/features/sale_request/domain/entities/entities.dart';
+import 'package:celta_inventario/features/sale_request/presentation/controllers/insert_update/insert_update.dart';
 import 'package:celta_inventario/features/sale_request/presentation/models/models.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -9,7 +10,7 @@ BSFProductItemEntity currentProductItem(Ref ref) => throw UnimplementedError(
   'You should override this provider passing the current product',
 );
 
-@riverpod
+@Riverpod(dependencies: [InsertUpdateStateController])
 class InsertProductUIController extends _$InsertProductUIController {
   @override
   InsertProductUIState build(BSFProductItemEntity product) {
@@ -23,8 +24,24 @@ class InsertProductUIController extends _$InsertProductUIController {
   }
 
   void updateQuantity(double quantity) {
+    if (state.hasTypedPrice && quantity == state.quantity) return;
+    // The typed price belongs to the quantity the seller entered with it.
+    final cart = ref.read(insertUpdateStateControllerProvider.notifier);
+    final itemPricedAtNewQuantity =
+        quantity > 0 && cart.usesTablePreview(product)
+        ? cart.previewQuantity(product, quantity)
+        : null;
+    if (itemPricedAtNewQuantity != null) {
+      state = state.copyWith(
+        quantity: quantity,
+        hasTypedPrice: false,
+        price: itemPricedAtNewQuantity.value ?? 0,
+        pricingPreview: itemPricedAtNewQuantity,
+      );
+      return;
+    }
     final pc = product.priceCost;
-    double newPrice = state.price;
+    double newPrice = product.value ?? 0;
 
     if (pc != null) {
       final minWhole = pc.mininumQuantityForWholeSale ?? 0;
@@ -40,7 +57,12 @@ class InsertProductUIController extends _$InsertProductUIController {
       }
     }
 
-    state = state.copyWith(quantity: quantity, price: newPrice);
+    state = state.copyWith(
+      quantity: quantity,
+      price: newPrice,
+      hasTypedPrice: false,
+      clearPricingPreview: true,
+    );
   }
 
   void updatePrice(double price) {

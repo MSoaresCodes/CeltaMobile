@@ -36,9 +36,13 @@ class PriceField extends ConsumerWidget {
       controller: controller,
       focusNode: focusNode,
       onFieldSubmitted: onFieldSubmitted,
-      labelText: context.l10n.priceWithTypeAbbreviation(
-        context.l10n.priceTypeName(practicedPriceType),
-      ),
+      labelText:
+          currentProduct.isTablePriceCalculatedLocally ||
+              currentProduct.pricePending
+          ? context.l10n.price
+          : context.l10n.priceWithTypeAbbreviation(
+              context.l10n.priceTypeName(practicedPriceType),
+            ),
       enabled: allowPriceChange,
       onChanged: allowPriceChange
           ? (value) =>

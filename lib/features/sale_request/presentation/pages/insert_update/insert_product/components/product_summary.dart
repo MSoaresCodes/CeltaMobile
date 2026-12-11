@@ -12,7 +12,7 @@ class ProductSummary extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final product = ref.watch(currentProductItemProvider);
     final uiState = ref.watch(insertProductUIControllerProvider(product));
-    final item = uiState.applyTo(product);
+    final item = uiState.applyTo(product).forPriceDisplay;
 
     final labelStyle = context.theme.textTheme.labelMedium?.copyWith(
       color: context.theme.hintColor,

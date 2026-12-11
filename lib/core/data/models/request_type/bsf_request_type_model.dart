@@ -15,6 +15,7 @@ class BSFRequestTypeModel extends BSFRequestTypeEntity {
     super.generatePendencyFinancialTitle,
     super.allowAlterCostOrSalePrice,
     super.fixedPriceTypeCode,
+    super.salePriceTypeLevel,
     super.fixedPriceTypeName,
     super.utilizeSaleLikePdvModel,
     super.insertProductAutomatically,
@@ -55,6 +56,7 @@ class BSFRequestTypeModel extends BSFRequestTypeEntity {
     generatePendencyFinancialTitle,
     allowAlterCostOrSalePrice,
     fixedPriceTypeCode,
+    salePriceTypeLevel,
     fixedPriceTypeName,
     utilizeSaleLikePdvModel,
     insertProductAutomatically,
@@ -96,6 +98,7 @@ class BSFRequestTypeModel extends BSFRequestTypeEntity {
     ),
     generatePendencyFinancialTitle: json['GeneratePendencyFinancialTitle'],
     allowAlterCostOrSalePrice: json['AllowAlterCostOrSalePrice'],
+    salePriceTypeLevel: json['SalePriceTypeLevel'] as int?,
     fixedPriceTypeCode:
         (json['FixedPriceTypeCode'] ?? json['PriceTypeCode']) as int?,
     fixedPriceTypeName:
@@ -137,6 +140,8 @@ class BSFRequestTypeModel extends BSFRequestTypeEntity {
   );
 
   Map<String, dynamic> toJson({bool forDraft = false}) => {
+    if (forDraft && salePriceTypeLevel != null)
+      'SalePriceTypeLevel': salePriceTypeLevel,
     if (forDraft && fixedPriceTypeCode != null)
       'FixedPriceTypeCode': fixedPriceTypeCode,
     if (forDraft && fixedPriceTypeName != null)
@@ -191,6 +196,7 @@ class BSFRequestTypeModel extends BSFRequestTypeEntity {
         generatePendencyFinancialTitle: entity.generatePendencyFinancialTitle,
         allowAlterCostOrSalePrice: entity.allowAlterCostOrSalePrice,
         fixedPriceTypeCode: entity.fixedPriceTypeCode,
+        salePriceTypeLevel: entity.salePriceTypeLevel,
         fixedPriceTypeName: entity.fixedPriceTypeName,
         utilizeSaleLikePdvModel: entity.utilizeSaleLikePdvModel,
         insertProductAutomatically: entity.insertProductAutomatically,
@@ -233,6 +239,7 @@ class BSFRequestTypeModel extends BSFRequestTypeEntity {
     generatePendencyFinancialTitle: generatePendencyFinancialTitle,
     allowAlterCostOrSalePrice: allowAlterCostOrSalePrice,
     fixedPriceTypeCode: fixedPriceTypeCode,
+    salePriceTypeLevel: salePriceTypeLevel,
     fixedPriceTypeName: fixedPriceTypeName,
     utilizeSaleLikePdvModel: utilizeSaleLikePdvModel,
     insertProductAutomatically: insertProductAutomatically,

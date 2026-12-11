@@ -10,3 +10,7 @@ export './sale_request_type_entity.dart';
 export 'bsf/bsf.dart';
 export 'ec_get_seller_params.dart';
 export 'ec_seller_entity.dart';
+export 'sale_request_price_table.dart';
+export 'sale_request_quantity_change.dart';
+export 'sale_request_resolved_price.dart';
+export 'sale_request_priced_line.dart';

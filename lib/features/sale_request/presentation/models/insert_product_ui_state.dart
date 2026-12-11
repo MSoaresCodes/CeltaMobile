@@ -5,6 +5,7 @@ class InsertProductUIState extends Equatable {
   final double quantity;
   final double price;
   final bool hasTypedPrice;
+  final BSFProductItemEntity? pricingPreview;
   final double deliveryTaxValue;
   final PercentageOrValue deliveryTaxType;
   final double incrementValue;
@@ -16,6 +17,7 @@ class InsertProductUIState extends Equatable {
     required this.quantity,
     required this.price,
     this.hasTypedPrice = false,
+    this.pricingPreview,
     required this.deliveryTaxValue,
     required this.deliveryTaxType,
     required this.incrementValue,
@@ -26,7 +28,7 @@ class InsertProductUIState extends Equatable {
 
   factory InsertProductUIState.fromProduct(BSFProductItemEntity product) {
     return InsertProductUIState(
-      quantity: product.quantity ?? 1,
+      quantity: (product.quantity ?? 0) > 0 ? product.quantity! : 1,
       price: product.value ?? 0,
       deliveryTaxValue: product.deliveryTax?.value ?? 0,
       deliveryTaxType: product.deliveryTax?.type ?? PercentageOrValue.reais,
@@ -44,6 +46,7 @@ class InsertProductUIState extends Equatable {
     quantity,
     price,
     hasTypedPrice,
+    pricingPreview,
     deliveryTaxValue,
     deliveryTaxType,
     incrementValue,
@@ -57,6 +60,8 @@ class InsertProductUIState extends Equatable {
     double? quantity,
     double? price,
     bool? hasTypedPrice,
+    bool clearPricingPreview = false,
+    BSFProductItemEntity? pricingPreview,
     double? deliveryTaxValue,
     PercentageOrValue? deliveryTaxType,
     double? incrementValue,
@@ -68,6 +73,9 @@ class InsertProductUIState extends Equatable {
       quantity: quantity ?? this.quantity,
       price: price ?? this.price,
       hasTypedPrice: hasTypedPrice ?? this.hasTypedPrice,
+      pricingPreview: clearPricingPreview
+          ? null
+          : pricingPreview ?? this.pricingPreview,
       deliveryTaxValue: deliveryTaxValue ?? this.deliveryTaxValue,
       deliveryTaxType: deliveryTaxType ?? this.deliveryTaxType,
       incrementValue: incrementValue ?? this.incrementValue,
@@ -78,7 +86,12 @@ class InsertProductUIState extends Equatable {
   }
 
   BSFProductItemEntity applyTo(BSFProductItemEntity product) {
-    final priceChanged = price != product.value;
+    final priceChanged = price != product.value || quantity != product.quantity;
+    final preview = hasTypedPrice ? null : pricingPreview;
+    final pricePending =
+        !hasTypedPrice &&
+        (preview ?? product).priceOrigin == SaleRequestPriceOrigin.estimate &&
+        (preview ?? product).value == null;
     return BSFProductItemEntity(
       product: product.product,
       fiscalCode: product.fiscalCode,
@@ -98,19 +111,24 @@ class InsertProductUIState extends Equatable {
       compensation: product.compensation,
       productPackingCode: product.productPackingCode,
       quantity: quantity,
-      value: price,
+      value: pricePending ? null : price,
       classCode: product.classCode,
       priceTypes: product.priceTypes,
-      priceTypeCode: product.priceTypeCode,
-      priceTypeMinimumQuantity: product.priceTypeMinimumQuantity,
+      priceTypeCode: preview == null
+          ? product.priceTypeCode
+          : preview.priceTypeCode,
+      priceTypeMinimumQuantity: preview == null
+          ? product.priceTypeMinimumQuantity
+          : preview.priceTypeMinimumQuantity,
       manualUnitPrice: hasTypedPrice
           ? price
           : (priceChanged ? null : product.manualUnitPrice),
       priceOrigin: hasTypedPrice
           ? SaleRequestPriceOrigin.manual
-          : (priceChanged
-                ? SaleRequestPriceOrigin.estimate
-                : product.priceOrigin),
+          : preview?.priceOrigin ??
+                (priceChanged
+                    ? SaleRequestPriceOrigin.estimate
+                    : product.priceOrigin),
       code: product.code,
       icms: product.icms,
       ipi: product.ipi,

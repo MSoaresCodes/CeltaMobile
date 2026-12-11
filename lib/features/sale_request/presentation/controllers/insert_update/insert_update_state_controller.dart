@@ -29,9 +29,12 @@ class InsertUpdateStateController extends _$InsertUpdateStateController {
 
   BSFSaleRequestEntity? _lastProcessedSaleRequest;
   Timer? _debounceTimer;
+  static const _priceResolver = SaleRequestPriceTypeResolver();
+  final _searchPricingByPackingCode = <int, BSFProductItemEntity>{};
 
   @override
   FutureOr<BSFSaleRequestEntity> build() async {
+    _searchPricingByPackingCode.clear();
     ref.read(
       canAccessResourceStateControllerProvider(
         BsRoutine.saleRequest,
@@ -111,13 +114,159 @@ class InsertUpdateStateController extends _$InsertUpdateStateController {
     return state.value!.needsProcessingComparedTo(_lastProcessedSaleRequest);
   }
 
-  (List<BSFProductItemEntity>, int) _getItemsAndIndexByPlu(String? plu) {
+  bool get requiresPriceConfirmation =>
+      state.value?.products?.any(
+        (item) =>
+            item.priceOrigin == SaleRequestPriceOrigin.estimate &&
+            (item.priceTypeCode != null || item.value == null),
+      ) ??
+      false;
+
+  bool usesTablePreview(BSFProductItemEntity item) =>
+      _priceResolver.shouldPreviewTablePrices(
+        state.value?.requestType,
+        [item].followedBy(state.value?.products ?? const []),
+      );
+
+  // ProcessCart can omit the class and table rows supplied by product search.
+  BSFProductItemEntity _restoreSearchPricingForPacking(
+    BSFProductItemEntity item,
+  ) {
+    final inputs = _searchPricingByPackingCode[item.productPackingCode];
+    return inputs == null || item.priceTypes != null
+        ? item
+        : item.copyWith(
+            classCode: inputs.classCode,
+            priceTypes: inputs.priceTypes,
+          );
+  }
+
+  String? priceTableName(BSFProductItemEntity item) =>
+      (item.priceTypes ??
+              _searchPricingByPackingCode[item.productPackingCode]?.priceTypes)
+          ?.firstWhereOrNull((row) => row.priceTypeCode == item.priceTypeCode)
+          ?.name;
+
+  List<BSFProductItemEntity> _recalculateCartItemPricesLocally(
+    List<BSFProductItemEntity> items,
+    BSFRequestTypeEntity? template,
+  ) {
+    if (!_priceResolver.shouldPreviewTablePrices(template, items)) return items;
+    return _priceResolver
+        .resolveCart(
+          items: items.map(_restoreSearchPricingForPacking),
+          requestType: template,
+          level: _priceResolver.releaseLevelForTemplate(template),
+        )
+        .map((line) => _priceResolver.itemWithResolvedPrice(line, template))
+        .toList();
+  }
+
+  void _commitProducts(List<BSFProductItemEntity> items) {
+    for (final item in items) {
+      final packing = item.productPackingCode;
+      if (packing != null && packing > 0 && item.priceTypes != null) {
+        _searchPricingByPackingCode[packing] = item;
+      }
+    }
+    state = AsyncData(state.value!.copyWith(products: items));
+  }
+
+  BSFProductItemEntity previewQuantity(
+    BSFProductItemEntity item,
+    double quantity,
+  ) {
+    final current = state.value!;
+    final preview = _priceResolver.resolveCart(
+      items: (current.products ?? const <BSFProductItemEntity>[]).map(
+        _restoreSearchPricingForPacking,
+      ),
+      requestType: current.requestType,
+      level: _priceResolver.releaseLevelForTemplate(current.requestType),
+      change: SaleRequestQuantityChange(
+        item: _restoreSearchPricingForPacking(
+          item,
+        ).copyWith(priceOrigin: SaleRequestPriceOrigin.estimate),
+        quantity: quantity,
+        addToExistingQuantity: false,
+      ),
+    );
+    final line = preview.firstWhereOrNull((e) => _samePacking(e.item, item));
+    return line == null
+        ? item
+        : _priceResolver.itemWithResolvedPrice(line, current.requestType);
+  }
+
+  List<BSFProductItemEntity> previewSearchProducts({
+    required List<BSFProductItemEntity>? cartItems,
+    required BSFRequestTypeEntity? template,
+    required List<ProductEntity> products,
+  }) {
+    final cart = cartItems ?? const <BSFProductItemEntity>[];
+    final byPacking = {
+      for (final item in cart)
+        if ((item.productPackingCode ?? 0) > 0) item.productPackingCode: item,
+    };
+    final byPlu = {
+      for (final item in cart)
+        item.product?.productPackingPriceLookUpString: item,
+    };
+    final searchItems = products
+        .map((product) => product.toBSFProductItemEntity())
+        .toList();
+    final existing = [
+      for (final item in searchItems)
+        byPacking[item.productPackingCode] ??
+            ((item.productPackingCode ?? 0) <= 0
+                ? byPlu[item.product?.productPackingPriceLookUpString]
+                : null),
+    ];
+    if (!_priceResolver.shouldPreviewTablePrices(template, [
+      ...cart,
+      ...searchItems,
+    ])) {
+      return List.generate(
+        products.length,
+        (index) => existing[index] ?? searchItems[index],
+      );
+    }
+    final previews = _priceResolver
+        .resolveCart(
+          items: cart.map(_restoreSearchPricingForPacking),
+          requestType: template,
+          level: _priceResolver.releaseLevelForTemplate(template),
+          unitPricesForSearchedItemsAtQuantityOne: [
+            for (var index = 0; index < searchItems.length; index++)
+              if (existing[index] == null)
+                searchItems[index].copyWith(quantity: 1),
+          ],
+        )
+        .iterator;
+    return List.generate(products.length, (index) {
+      final selected = existing[index];
+      if (selected != null) return selected;
+      previews.moveNext();
+      return _priceResolver
+          .itemWithResolvedPrice(previews.current, template)
+          .copyWith(quantity: 0);
+    });
+  }
+
+  bool _samePacking(BSFProductItemEntity a, BSFProductItemEntity b) {
+    final aCode = a.productPackingCode ?? 0;
+    final bCode = b.productPackingCode ?? 0;
+    if (aCode > 0 && bCode > 0) return aCode == bCode;
+    final plu = a.product?.productPackingPriceLookUpString;
+    return plu != null && plu == b.product?.productPackingPriceLookUpString;
+  }
+
+  (List<BSFProductItemEntity>, int) _getItemsAndIndex(
+    BSFProductItemEntity item,
+  ) {
     final current = state.value!;
     final items = List<BSFProductItemEntity>.from(current.products ?? []);
 
-    final index = items.indexWhere(
-      (e) => e.product?.productPackingPriceLookUpString == plu,
-    );
+    final index = items.indexWhere((other) => _samePacking(other, item));
 
     return (items, index);
   }
@@ -127,25 +276,24 @@ class InsertUpdateStateController extends _$InsertUpdateStateController {
     if (state is! AsyncData<BSFSaleRequestEntity>) {
       return (null, const []);
     }
-    if (product.getPrice <= 0) {
+    final searchItem = product.toBSFProductItemEntity();
+    final usePreview = usesTablePreview(searchItem);
+    if (!usePreview && product.getPrice <= 0) {
       return (_l10n.thisProductHasNoPrice, const []);
     }
 
-    final (items, index) = _getItemsAndIndexByPlu(product.PLU);
+    final (items, index) = _getItemsAndIndex(searchItem);
     final BSFProductItemEntity targetItem;
 
     if (index != -1) {
       targetItem = items[index].copyWith(
+        clearManualPrice: true,
         quantity: (items[index].quantity ?? 0) + 1,
         classCode: product.classCode,
         priceTypes: product.priceTypes,
       );
     } else {
-      targetItem = product.toBSFProductItemEntity().copyWith(quantity: 1);
-    }
-
-    if (targetItem.totalLiquid < 0) {
-      return (_l10n.theProductSNetAmountCannotBeNegative, const []);
+      targetItem = searchItem.copyWith(quantity: 1);
     }
 
     if (index != -1) {
@@ -154,20 +302,31 @@ class InsertUpdateStateController extends _$InsertUpdateStateController {
       items.add(targetItem);
     }
 
-    state = AsyncData(state.value!.copyWith(products: items));
+    final priced = _recalculateCartItemPricesLocally(
+      items,
+      state.value!.requestType,
+    );
+    final effective = priced[index == -1 ? priced.length - 1 : index];
+    if (effective.value != null && effective.value! <= 0) {
+      return (_l10n.thisProductHasNoPrice, const []);
+    }
+    if (effective.value != null && effective.totalLiquid < 0) {
+      return (_l10n.theProductSNetAmountCannotBeNegative, const []);
+    }
+    _commitProducts(priced);
     return (null, const []);
   }
 
   void removeItem(BSFProductItemEntity item) {
     if (state is! AsyncData<BSFSaleRequestEntity>) return;
 
-    final (items, index) = _getItemsAndIndexByPlu(
-      item.product?.productPackingPriceLookUpString,
-    );
+    final (items, index) = _getItemsAndIndex(item);
 
     if (index != -1) {
       items.removeAt(index);
-      state = AsyncData(state.value!.copyWith(products: items));
+      _commitProducts(
+        _recalculateCartItemPricesLocally(items, state.value!.requestType),
+      );
     }
   }
 
@@ -187,7 +346,8 @@ class InsertUpdateStateController extends _$InsertUpdateStateController {
     final wholePrice = item.wholePrice;
     final retailPrice = item.retailPrice;
 
-    if (item.hasNoPrice) {
+    final usePreview = usesTablePreview(item);
+    if (!usePreview && item.hasNoPrice) {
       return (_l10n.thisProductHasNoPrice, const []);
     }
 
@@ -202,9 +362,7 @@ class InsertUpdateStateController extends _$InsertUpdateStateController {
       return (null, const []);
     }
 
-    final (items, index) = _getItemsAndIndexByPlu(
-      item.product?.productPackingPriceLookUpString,
-    );
+    final (items, index) = _getItemsAndIndex(item);
 
     if (index == -1) {
       final args = ref.read(saleRequestArgsProvider);
@@ -212,15 +370,16 @@ class InsertUpdateStateController extends _$InsertUpdateStateController {
       final tempItem = productEntity.toBSFProductItemEntity().copyWith(
         quantity: 1,
       );
-      if (tempItem.totalLiquid <= 0) {
+      final prospective = usePreview ? previewQuantity(item, 1) : tempItem;
+      if (prospective.value != null && prospective.totalLiquid <= 0) {
         return (_l10n.theProductSNetAmountMustBeGreaterThanZero, const []);
       }
       if (!onlyValidating) {
-        addItem(productEntity);
+        return addItem(productEntity);
       }
       return (null, const []);
     } else {
-      if (pc != null) {
+      if (!usePreview && pc != null) {
         if (minWhole > 0 && newQuantity >= minWhole && wholePrice > 0) {
           price = wholePrice;
         } else if (retailPrice > 0) {
@@ -228,22 +387,32 @@ class InsertUpdateStateController extends _$InsertUpdateStateController {
         }
       }
 
+      final template = state.value!.requestType;
+      items[index] = items[index].copyWith(
+        quantity: newQuantity,
+        value: price,
+        clearManualPrice: true,
+      );
+      final priced = _recalculateCartItemPricesLocally(items, template);
+      final effective = priced[index];
       final (
         sanitizedItem,
         actions,
       ) = BSFSaleRequestSanitizer.sanitizeProductQuantityChange(
-        items[index],
+        effective,
         newQuantity,
-        price,
+        effective.value ?? 0,
       );
 
-      if (sanitizedItem.totalLiquid <= 0) {
+      if (effective.value != null && sanitizedItem.totalLiquid <= 0) {
         return (_l10n.theProductSNetAmountMustBeGreaterThanZero2, const []);
       }
 
       if (!onlyValidating) {
-        items[index] = sanitizedItem;
-        state = AsyncData(state.value!.copyWith(products: items));
+        priced[index] = effective.value == null
+            ? sanitizedItem.copyWith(annulValue: true)
+            : sanitizedItem;
+        _commitProducts(priced);
       }
       return (null, actions);
     }
@@ -283,21 +452,26 @@ class InsertUpdateStateController extends _$InsertUpdateStateController {
       sanitizedItem = newItem.copyWith(discounts: manualDiscounts);
     }
 
-    if (sanitizedItem.totalLiquid <= 0) {
+    final template = state.value!.requestType;
+    final (items, index) = _getItemsAndIndex(oldItem);
+    final targetIndex = index == -1 ? items.length : index;
+    if (index == -1) {
+      items.add(sanitizedItem);
+    } else {
+      items[index] = sanitizedItem;
+    }
+    final priced = index == -1 || isQuantityChanged
+        ? _recalculateCartItemPricesLocally(items, template)
+        : items;
+    final effective = priced[targetIndex];
+    if (effective.quantity == null ||
+        effective.quantity! <= 0 ||
+        (effective.value != null && effective.totalLiquid <= 0)) {
       return (_l10n.theProductSNetAmountMustBeGreaterThanZero, const []);
     }
 
     if (!onlyValidating) {
-      final (items, index) = _getItemsAndIndexByPlu(
-        oldItem.product?.productPackingPriceLookUpString,
-      );
-
-      if (index != -1) {
-        items[index] = sanitizedItem;
-      } else {
-        items.add(sanitizedItem);
-      }
-      state = AsyncData(state.value!.copyWith(products: items));
+      _commitProducts(priced);
     }
 
     return (null, actions);
@@ -356,7 +530,17 @@ class InsertUpdateStateController extends _$InsertUpdateStateController {
       return actions;
     }
 
-    state = AsyncData(sanitizedState);
+    final products = sanitizedState.products;
+    state = AsyncData(
+      products == null
+          ? sanitizedState
+          : sanitizedState.copyWith(
+              products: _recalculateCartItemPricesLocally(
+                products,
+                sanitizedState.requestType,
+              ),
+            ),
+    );
     return const [];
   }
 

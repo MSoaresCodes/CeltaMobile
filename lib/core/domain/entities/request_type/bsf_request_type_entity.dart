@@ -12,6 +12,9 @@ class BSFRequestTypeEntity extends Equatable {
   final bool? generatePendencyFinancialTitle;
   final bool? allowAlterCostOrSalePrice;
   final int? fixedPriceTypeCode;
+  /// BSF rollout level: 0 = shadow, 1 = fixed tables, 2 = quantity tiers.
+  /// Older Commerce responses omit this field.
+  final int? salePriceTypeLevel;
   final String? fixedPriceTypeName;
   final bool? utilizeSaleLikePdvModel;
   final bool? insertProductAutomatically;
@@ -50,6 +53,7 @@ class BSFRequestTypeEntity extends Equatable {
     required this.generatePendencyFinancialTitle,
     required this.allowAlterCostOrSalePrice,
     this.fixedPriceTypeCode,
+    this.salePriceTypeLevel,
     this.fixedPriceTypeName,
     required this.utilizeSaleLikePdvModel,
     required this.insertProductAutomatically,
@@ -90,6 +94,7 @@ class BSFRequestTypeEntity extends Equatable {
     generatePendencyFinancialTitle,
     allowAlterCostOrSalePrice,
     fixedPriceTypeCode,
+    salePriceTypeLevel,
     fixedPriceTypeName,
     utilizeSaleLikePdvModel,
     insertProductAutomatically,
@@ -129,6 +134,7 @@ class BSFRequestTypeEntity extends Equatable {
     bool? generatePendencyFinancialTitle,
     bool? allowAlterCostOrSalePrice,
     int? fixedPriceTypeCode,
+    int? salePriceTypeLevel,
     String? fixedPriceTypeName,
     bool annulFixedPriceType = false,
     bool? utilizeSaleLikePdvModel,
@@ -176,6 +182,7 @@ class BSFRequestTypeEntity extends Equatable {
       fixedPriceTypeName: annulFixedPriceType
           ? null
           : fixedPriceTypeName ?? this.fixedPriceTypeName,
+      salePriceTypeLevel: salePriceTypeLevel ?? this.salePriceTypeLevel,
       utilizeSaleLikePdvModel:
           utilizeSaleLikePdvModel ?? this.utilizeSaleLikePdvModel,
       insertProductAutomatically:

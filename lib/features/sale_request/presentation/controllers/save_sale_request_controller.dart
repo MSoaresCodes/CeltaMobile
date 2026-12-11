@@ -54,6 +54,12 @@ class SaveSaleRequestController extends _$SaveSaleRequestController {
       }
 
       final needsProcessingCart = ref.read(saleRequestNeedsProcessingProvider);
+      if (ref
+          .read(insertUpdateStateControllerProvider.notifier)
+          .requiresPriceConfirmation) {
+        errorMessage = _l10n.thisOrderHasNotBeenProcessedToCalculatePricesBased;
+        return;
+      }
 
       if (needsProcessingCart) {
         final requestTypeAllowChangePriceOrCost =

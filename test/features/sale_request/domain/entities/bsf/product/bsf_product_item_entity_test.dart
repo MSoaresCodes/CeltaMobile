@@ -4,6 +4,30 @@ import '../../../../../../mocks/entity_factory.dart';
 
 void main() {
   group('BSFProductItemEntity prices', () {
+    test(
+      'displays retail or zero for unresolved prices and preserves explicit prices',
+      () {
+        final cost = EntityFactory.makeBSFPriceCostEntity().copyWith(
+          saleRetailPricePractice: 30,
+          salePracticedInSaleRetail: 0,
+        );
+        final item = EntityFactory.makeBSFProductItemEntity().copyWith(
+          annulValue: true,
+          priceCost: cost,
+        );
+        expect(item.forPriceDisplay.value, 30);
+        expect(item.value, isNull);
+        expect(item.copyWith(value: 0).displayUnitPrice, 0);
+        expect(item.copyWith(value: 12).displayUnitPrice, 12);
+        expect(
+          item
+              .copyWith(priceCost: cost.copyWith(saleRetailPricePractice: 0))
+              .forPriceDisplay
+              .value,
+          0,
+        );
+      },
+    );
     test('should prioritize practice prices when they are positive', () {
       final item = EntityFactory.makeBSFProductItemEntity().copyWith(
         priceCost: EntityFactory.makeBSFPriceCostEntity().copyWith(

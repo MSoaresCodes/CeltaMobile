@@ -281,6 +281,133 @@ void main() {
       );
     });
 
+    group('Local table pricing', () {
+      test(
+        'previews and reprices both class members on add and removal',
+        () async {
+          fakeSaleRequest = fakeSaleRequest.copyWith(
+            requestType: fakeSaleRequest.requestType!.copyWith(
+              unitValueType: PracticedPriceType.definedBySystem,
+              salePriceTypeLevel: SaleRequestPriceTypeLevel.scale.index,
+            ),
+          );
+          fakeRequestTypeStateController = FakeRequestTypeStateController([
+            fakeSaleRequest.requestType!,
+          ]);
+          final container = makeProviderContainer(saleRequestId: 0);
+          await container.read(insertUpdateStateControllerProvider.future);
+          final controller = container.read(
+            insertUpdateStateControllerProvider.notifier,
+          );
+          final rows = [
+            EntityFactory.makeBSFProductPriceTypeEntity(
+              code: 1,
+              salePrice: 100,
+            ),
+            EntityFactory.makeBSFProductPriceTypeEntity(
+              code: 10,
+              salePrice: 80,
+              effectiveMinimum: 50,
+              classMinimum: 2,
+            ),
+          ];
+          ProductEntity product(int code) => EntityFactory.makeProductEntity(
+            productPackingCode: code,
+            plu: 'sku-$code',
+            RetailPracticedPrice: 0,
+          ).copyWith(classCode: 30, priceTypes: rows);
+          final b = product(101);
+          final c = product(102);
+          expect(controller.addItem(b).$1, isNull);
+          final first = container
+              .read(insertUpdateStateControllerProvider)
+              .requireValue;
+          expect(first.products!.single.value, 100);
+          expect(
+            controller
+                .previewSearchProducts(
+                  cartItems: first.products,
+                  template: first.requestType,
+                  products: [c],
+                )
+                .single
+                .value,
+            80,
+          );
+          final preview = controller.previewQuantity(first.products!.single, 2);
+          expect(preview.value, 80);
+          expect(first.products!.single.quantity, 1);
+          expect(controller.addItem(c).$1, isNull);
+          final both = container
+              .read(insertUpdateStateControllerProvider)
+              .requireValue;
+          expect(both.products!.map((item) => item.value), [80, 80]);
+          expect(both.products!.map((item) => item.priceTypeCode), [10, 10]);
+          expect(controller.requiresPriceConfirmation, isTrue);
+
+          controller.removeItem(both.products!.last);
+          final remaining = container
+              .read(insertUpdateStateControllerProvider)
+              .requireValue;
+          expect(remaining.products!.single.value, 100);
+        },
+      );
+
+      test(
+        'stages an unresolved product for server pricing without a stale value',
+        () async {
+          fakeSaleRequest = fakeSaleRequest.copyWith(
+            requestType: fakeSaleRequest.requestType!.copyWith(
+              unitValueType: PracticedPriceType.definedBySystem,
+              salePriceTypeLevel: SaleRequestPriceTypeLevel.scale.index,
+              fixedPriceTypeCode: 20,
+            ),
+          );
+          fakeRequestTypeStateController = FakeRequestTypeStateController([
+            fakeSaleRequest.requestType!,
+          ]);
+          final container = makeProviderContainer(saleRequestId: 0);
+          await container.read(insertUpdateStateControllerProvider.future);
+          final controller = container.read(
+            insertUpdateStateControllerProvider.notifier,
+          );
+          final product =
+              EntityFactory.makeProductEntity(
+                RetailPracticedPrice: 99,
+              ).copyWith(
+                classCode: 0,
+                priceTypes: [
+                  EntityFactory.makeBSFProductPriceTypeEntity(
+                    code: 1,
+                    salePrice: 99,
+                  ),
+                ],
+              );
+
+          expect(controller.addItem(product).$1, isNull);
+          final pending = container
+              .read(insertUpdateStateControllerProvider)
+              .requireValue;
+          expect(pending.products!.single.pricePending, isTrue);
+          expect(pending.products!.single.value, isNull);
+          expect(controller.requiresPriceConfirmation, isTrue);
+
+          controller.updateProcessedCart(
+            pending.copyWith(
+              products: [
+                pending.products!.single.copyWith(
+                  value: 90,
+                  priceTypeCode: 1,
+                  priceOrigin: SaleRequestPriceOrigin.confirmed,
+                ),
+              ],
+            ),
+          );
+          expect(controller.requiresPriceConfirmation, isFalse);
+        },
+      );
+    });
+
     group('Add Item', () {
       test('addItem should add a new product to the cart', () async {
         final container = makeProviderContainer(saleRequestId: 0);

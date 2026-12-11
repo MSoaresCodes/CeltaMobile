@@ -8,10 +8,12 @@ import 'package:flutter/material.dart';
 
 class CartSummaryTable extends StatelessWidget {
   final BSFProductItemEntity item;
-  const CartSummaryTable({super.key, required this.item});
+  final String? tableName;
+  const CartSummaryTable({super.key, required this.item, this.tableName});
 
   @override
   Widget build(BuildContext context) {
+    final item = this.item.forPriceDisplay;
     final practicedPrice = item.practicedPriceType;
 
     return SummaryTable(
@@ -20,12 +22,14 @@ class CartSummaryTable extends StatelessWidget {
           title: context.l10n.price,
           value: item.value,
           isPrice: true,
-          trailing: SummaryTooltip(
-            message: context.l10n.priceWithType(
-              context.l10n.priceTypeName(practicedPrice).toLowerCase(),
-            ),
-            text: practicedPrice.abbreviation,
-          ),
+          trailing: tableName != null
+              ? SummaryTooltip(message: tableName!, text: tableName!)
+              : SummaryTooltip(
+                  message: context.l10n.priceWithType(
+                    context.l10n.priceTypeName(practicedPrice).toLowerCase(),
+                  ),
+                  text: practicedPrice.abbreviation,
+                ),
         ),
         if (item.totalDeliveryTax > 0)
           SummaryTableItem(

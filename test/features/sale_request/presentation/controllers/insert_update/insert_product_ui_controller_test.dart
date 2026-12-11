@@ -1,3 +1,4 @@
+import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/features/sale_request/domain/entities/entities.dart';
 import 'package:celta_inventario/features/sale_request/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/sale_request/presentation/models/models.dart';
@@ -7,13 +8,25 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../../mocks/mocks.dart';
 
+import '../fakers.dart';
+
 void main() {
   final testProduct = EntityFactory.makeBSFSaleRequestEntity().products!.first;
 
-  ProviderContainer makeProviderContainer() {
+  ProviderContainer makeProviderContainer([BSFSaleRequestEntity? cart]) {
     final container = ProviderContainer(
       retry: (retryCount, error) => null,
-      overrides: [],
+      overrides: [
+        insertUpdateStateControllerProvider.overrideWith(
+          () => FakeInsertUpdateStateController(
+            cart ??
+                EntityFactory.makeBSFSaleRequestEntity().copyWith(
+                  requestType: EntityFactory.makeBSFRequestTypeEntity()
+                      .copyWith(salePriceTypeLevel: 0),
+                ),
+          ),
+        ),
+      ],
     );
     addTearDown(container.dispose);
     return container;
@@ -307,19 +320,34 @@ void main() {
         expect(states.first.quantity, testProduct.quantity ?? 1);
       });
 
-      test('preserves a seller-entered price when the quantity changes', () {
-        final container = makeProviderContainer();
-        final provider = insertProductUIControllerProvider(testProduct);
+      test('recalculates a seller-entered price when the quantity changes', () {
+        final product = testProduct.copyWith(
+          quantity: 1,
+          productPackingCode: 201,
+          priceTypes: [
+            EntityFactory.makeBSFProductPriceTypeEntity(code: 1, salePrice: 50),
+          ],
+        );
+        final container = makeProviderContainer(
+          EntityFactory.makeBSFSaleRequestEntity().copyWith(
+            products: [product],
+            requestType: EntityFactory.makeBSFRequestTypeEntity().copyWith(
+              unitValueType: PracticedPriceType.definedBySystem,
+              fixedPriceTypeCode: 1,
+              salePriceTypeLevel: 1,
+            ),
+          ),
+        );
+        final provider = insertProductUIControllerProvider(product);
         final controller = container.read(provider.notifier);
 
         controller.updatePrice(77);
         controller.updateQuantity(12);
-
-        final item = container.read(provider).applyTo(testProduct);
+        final item = container.read(provider).applyTo(product);
         expect(item.quantity, 12);
-        expect(item.value, 77);
-        expect(item.manualUnitPrice, 77);
-        expect(item.priceOrigin, SaleRequestPriceOrigin.manual);
+        expect(item.value, 50);
+        expect(item.manualUnitPrice, isNull);
+        expect(item.priceOrigin, SaleRequestPriceOrigin.estimate);
       });
 
       test('uses wholesale when no price was typed in this editor', () {
