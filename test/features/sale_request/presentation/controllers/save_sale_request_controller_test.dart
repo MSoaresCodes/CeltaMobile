@@ -152,7 +152,15 @@ void main() {
             generatePendencyFinancialTitle: false,
           ),
           financials: [],
+          code: 101,
         );
+    fakeBSFSaleRequestEntity = fakeBSFSaleRequestEntity.copyWith(
+      products: [
+        fakeBSFSaleRequestEntity.products!.first.copyWith(
+          productPackingCode: 101,
+        ),
+      ],
+    );
 
     fakeAppUsage = FakeAppUsageStateController();
     mockEcSaleRequestsRepository = MockEcSaleRequestsRepository();

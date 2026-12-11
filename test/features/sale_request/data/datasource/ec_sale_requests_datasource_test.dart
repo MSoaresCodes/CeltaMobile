@@ -292,6 +292,52 @@ void main() {
   });
 
   group('ProcessCart', () {
+    test(
+      'reads applied table metadata and preserves a zero column code',
+      () async {
+        final json = bSFSaleRequestModel.toJson();
+        final first = (json['Products'] as List).first as Map;
+        httpClient.mockRequest(
+          jsonEncode({
+            ...json,
+            'RequestType': {
+              ...json['RequestType'] as Map,
+              'FixedPriceTypeCode': 10,
+              'SalePriceTypeLevel': 2,
+            },
+            'Products': [
+              {
+                ...first,
+                'ProductPackingCode': 201,
+                'Value': 80,
+                'PriceTypeCode': 10,
+                'PriceTypeMinimumQuantity': 10,
+                'CurrentBlockadeDiscountType': 6,
+              },
+              {...first, 'ProductPackingCode': 202, 'PriceTypeCode': 0},
+            ],
+          }),
+        );
+        final response = await sut.processCart(
+          saleRequest: bSFSaleRequestModel,
+          enterpriseCode: enterpriseCode,
+          requestTypeCode: requestTypeCode,
+          customerCode: customerCode,
+          saleRequestCode: saleRequestCode,
+          params: params,
+        );
+        expect(response.requestType?.fixedPriceTypeCode, 10);
+        expect(response.requestType?.salePriceTypeLevel, 2);
+        final items = response.toEntity().products!;
+        expect(items.first.value, 80);
+        expect(items.first.priceTypeCode, 10);
+        expect(items.first.priceTypeMinimumQuantity, 10);
+        expect(items.first.saleBlockadeDiscountType?.value, 6);
+        expect(items.last.priceTypeCode, 0);
+        expect(items.last.priceTypeMinimumQuantity, isNull);
+      },
+    );
+
     test('should behave correctly on success', () async {
       httpClient.mockRequest(json.encode(bSFSaleRequestModel.toJson()));
 

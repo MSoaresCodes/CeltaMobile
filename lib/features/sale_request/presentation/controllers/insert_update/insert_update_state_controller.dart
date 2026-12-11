@@ -35,6 +35,7 @@ class InsertUpdateStateController extends _$InsertUpdateStateController {
   @override
   FutureOr<BSFSaleRequestEntity> build() async {
     _searchPricingByPackingCode.clear();
+    _lastProcessedSaleRequest = null;
     ref.read(
       canAccessResourceStateControllerProvider(
         BsRoutine.saleRequest,

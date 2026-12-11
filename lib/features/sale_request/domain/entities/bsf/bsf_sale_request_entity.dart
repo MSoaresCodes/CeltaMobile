@@ -367,13 +367,18 @@ class BSFSaleRequestEntity extends Equatable {
     }
 
     final changedCustomer = customer?.code != other.customer?.code;
+    final changedTemplate = requestType?.code != other.requestType?.code;
     final changedCovenant =
         customer?.selectedCovenant?.code !=
         other.customer?.selectedCovenant?.code;
     final changedSeller = seller?.code != other.seller?.code;
-    final changedIncrement = totalIncrement != other.totalIncrement;
-    final changedDiscount = totalDiscount != other.totalDiscount;
-    final changedDeliveryTax = totalDeliveryTax != other.totalDeliveryTax;
+    final changedIncrement = increment != other.increment;
+    final changedDiscount = !const ListEquality().equals(
+      discounts,
+      other.discounts,
+    );
+    final changedDeliveryTax = deliveryTax != other.deliveryTax;
+    final changedFreight = freight != other.freight;
     final changedFinancialIncrement =
         financialIncrementValue != other.financialIncrementValue;
     final changedFinancialDiscount =
@@ -397,7 +402,7 @@ class BSFSaleRequestEntity extends Equatable {
         final correspondent = otherProductsMap[product.productPackingCode];
         return correspondent == null ||
             product.code != correspondent.code ||
-            areDoublesDifferent(product.quantity, correspondent.quantity) ||
+            product.quantity != correspondent.quantity ||
             areDoublesDifferent(
               product.totalLiquid,
               correspondent.totalLiquid,
@@ -408,17 +413,21 @@ class BSFSaleRequestEntity extends Equatable {
               correspondent.discounts,
             ) ||
             product.deliveryTax != correspondent.deliveryTax ||
-            areDoublesDifferent(product.value, correspondent.value);
+            product.freight != correspondent.freight ||
+            product.value != correspondent.value ||
+            product.manualUnitPrice != correspondent.manualUnitPrice;
       });
     }
 
     return changedCustomer ||
+        changedTemplate ||
         changedCovenant ||
         changedSeller ||
         changedProducts ||
         changedIncrement ||
         changedDiscount ||
         changedDeliveryTax ||
+        changedFreight ||
         changedFinancialIncrement ||
         changedFinancialDiscount;
   }

@@ -2910,6 +2910,9 @@ void main() {
             final incompatiblePayment =
                 EntityFactory.makeBSFPaymentFinalizationEntity().copyWith(
                   code: 1,
+                  action: EntityFactory.makeBSFPaymentActionEntity().copyWith(
+                    type: PaymentFinalizationActionType.money,
+                  ),
                 );
 
             // Put incompatible payment in request to trigger paymentsCleared action

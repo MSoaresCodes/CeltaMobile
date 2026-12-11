@@ -24,6 +24,9 @@ class SaveSaleRequestController extends _$SaveSaleRequestController {
   FutureOr<void> build(int enterpriseCode) {}
 
   Future<(String?, bool)> saveBsfSaleRequest(bool isOnlyValidating) async {
+    if (state.isLoading) {
+      return (_l10n.thisOrderHasNotBeenProcessedToCalculatePricesBased, false);
+    }
     String? errorMessage;
     bool canSaveAndNeedProcessCart = false;
     state = const AsyncValue.loading();
@@ -47,7 +50,9 @@ class SaveSaleRequestController extends _$SaveSaleRequestController {
         errorMessage =
             _l10n.noOrderTemplateSelectedThisIsAProgrammingErrorPlease;
         return;
-      } else if (!saleRequest.isPaymentValid) {
+      }
+
+      if (!saleRequest.isPaymentValid) {
         errorMessage =
             _l10n.thisOrderTemplateRequiresPaymentDetailsPleaseFillInThe;
         return;

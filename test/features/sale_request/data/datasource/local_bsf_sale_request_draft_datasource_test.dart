@@ -82,7 +82,7 @@ void main() {
         final item = product.toBSFProductItemEntity().copyWith(
           value: 77,
           manualUnitPrice: 77,
-          priceTypeCode: 0,
+          priceTypeCode: 10,
           priceTypeMinimumQuantity: 10,
           priceOrigin: SaleRequestPriceOrigin.manual,
           saleBlockadeDiscountType:
@@ -110,7 +110,7 @@ void main() {
         expect(loaded.value, 77);
         expect(loaded.priceOrigin, SaleRequestPriceOrigin.manual);
         expect(loaded.manualUnitPrice, 77);
-        expect(loaded.priceTypeCode, 0);
+        expect(loaded.priceTypeCode, 10);
         expect(loaded.priceTypeMinimumQuantity, 10);
         expect(
           loaded.saleBlockadeDiscountType,

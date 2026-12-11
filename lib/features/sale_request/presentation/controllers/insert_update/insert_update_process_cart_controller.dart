@@ -18,11 +18,10 @@ class InsertUpdateProcessCartController
   FutureOr<void> build() {}
 
   Future<void> processCart() async {
+    if (state.isLoading) return;
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
-      final saleRequestState = ref.read(insertUpdateStateControllerProvider);
-
-      final current = saleRequestState.value;
+      final current = ref.read(insertUpdateStateControllerProvider).value;
       if (current == null) {
         throw AppException.localized(CoreFailure.invalidState);
       }

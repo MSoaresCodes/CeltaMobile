@@ -55,6 +55,11 @@ void main() {
       EntityFactory.makeUserSessionEntity(),
     );
     fakeSaleRequest = EntityFactory.makeBSFSaleRequestEntity();
+    fakeSaleRequest = fakeSaleRequest.copyWith(
+      products: [
+        fakeSaleRequest.products!.first.copyWith(productPackingCode: 101),
+      ],
+    );
     fakeArgs = SaleRequestArgs(
       customerCode: fakeSaleRequest.customer?.code ?? 0,
       enterpriseCode: fakeSaleRequest.enterprise?.code ?? 0,
@@ -89,10 +94,9 @@ void main() {
       final customer = EntityFactory.makeBSFCustomerEntity().copyWith(code: 1);
       insertUpdateStateNotifier.updateCustomerOrCovenant(customer);
 
-      final order = EntityFactory.makeBSFSaleRequestEntity();
-      final processedRequest = order.copyWith(
-        products: [order.products!.first.copyWith(productPackingCode: 101)],
-      );
+      final processedRequest = container
+          .read(insertUpdateStateControllerProvider)
+          .requireValue;
       final currentCustomer = container
           .read(insertUpdateStateControllerProvider)
           .value
