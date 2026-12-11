@@ -3,6 +3,7 @@ import 'package:celta_inventario/constants/constants.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/features/adjust_sale_price/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/adjust_sale_price/presentation/pages/components/components.dart';
+import 'package:celta_inventario/features/adjust_sale_price/providers.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -62,6 +63,10 @@ class _AdjustSalePricePageState extends ConsumerState<AdjustSalePricePage> {
 
     ref.observeLoading([confirmAdjustControllerProvider]);
 
+    final catalogProvider = adjustSalePriceCatalogProvider(
+      widget.enterpriseCode,
+    );
+
     return BaseScaffold(
       isScrollable: false,
       resizeToAvoidBottomInset: true,
@@ -71,56 +76,62 @@ class _AdjustSalePricePageState extends ConsumerState<AdjustSalePricePage> {
             ? ""
             : "(${selectedProduct.PLU}) ${selectedProduct.Name}",
       ),
-      body: CustomScrollView(
-        physics: const ClampingScrollPhysics(),
-        slivers: [
-          if (selectedProduct != null)
-            PriceSchedules(
-              enterpriseCode: widget.enterpriseCode,
-              product: selectedProduct,
-            ),
-          OptimazedAsyncValueWidget(
-            isSliver: true,
-            provider: provider,
-            tryAgain: null,
-            child: SliverToBoxAdapter(
-              child: ResponsiveScrollableWidget(
-                child: Column(
-                  children: [
-                    _DefaultDivider(),
-                    SalesTypeWidget(plu: widget.plu),
-                    _DefaultDivider(),
-                    PricesTypesWidget(plu: widget.plu),
-                    _DefaultDivider(),
-                    ReplicationTypesWidget(plu: widget.plu),
-                    _DefaultDivider(),
-                    StartAndEndDates(plu: widget.plu),
-                    _DefaultDivider(),
-                    if (selectedProduct != null) ...[
-                      RepaintBoundary(
-                        child: InfoButton(
-                          ProductItemWidget(
-                            product: selectedProduct,
-                            routine: BsRoutine.adjustSalePrice,
+      body: AsyncValueWidget(
+        value: ref.watch(catalogProvider),
+        tryAgain: () => ref.invalidate(catalogProvider),
+        data: (value) {
+          return CustomScrollView(
+            physics: const ClampingScrollPhysics(),
+            slivers: [
+              if (selectedProduct != null)
+                PriceSchedules(
+                  enterpriseCode: widget.enterpriseCode,
+                  product: selectedProduct,
+                ),
+              OptimazedAsyncValueWidget(
+                isSliver: true,
+                provider: provider,
+                tryAgain: null,
+                child: SliverToBoxAdapter(
+                  child: ResponsiveScrollableWidget(
+                    child: Column(
+                      children: [
+                        _DefaultDivider(),
+                        SalesTypeWidget(plu: widget.plu),
+                        _DefaultDivider(),
+                        PricesTypesWidget(plu: widget.plu),
+                        _DefaultDivider(),
+                        ReplicationTypesWidget(plu: widget.plu),
+                        _DefaultDivider(),
+                        StartAndEndDates(plu: widget.plu),
+                        _DefaultDivider(),
+                        if (selectedProduct != null) ...[
+                          RepaintBoundary(
+                            child: InfoButton(
+                              ProductItemWidget(
+                                product: selectedProduct,
+                                routine: BsRoutine.adjustSalePrice,
+                              ),
+                            ),
                           ),
+                          PracticedSuggestionAndMinimumPrices(
+                            product: selectedProduct,
+                          ),
+                          _DefaultDivider(),
+                        ],
+                        PriceFieldAndConfirmButton(
+                          enterpriseCode: widget.enterpriseCode,
+                          plu: widget.plu,
                         ),
-                      ),
-                      PracticedSuggestionAndMinimumPrices(
-                        product: selectedProduct,
-                      ),
-                      _DefaultDivider(),
-                    ],
-                    PriceFieldAndConfirmButton(
-                      enterpriseCode: widget.enterpriseCode,
-                      plu: widget.plu,
+                        gapH48,
+                      ],
                     ),
-                    gapH48,
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }

@@ -1,3 +1,4 @@
+export './bsf_price_table_entity.dart';
 export './price_params.dart';
 export './price_schedule_entity.dart';
 export './price_type.dart';
