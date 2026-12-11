@@ -3651,7 +3651,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String confirmEndNamedOffer(String type) {
-    return 'Tem certeza que deseja encerrar a oferta $type?';
+    return 'Tem certeza que deseja encerrar a oferta \"$type\"?';
   }
 
   @override

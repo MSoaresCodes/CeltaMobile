@@ -1342,7 +1342,7 @@
       }
     }
   },
-  "confirmEndNamedOffer": "Tem certeza que deseja encerrar a oferta {type}?",
+  "confirmEndNamedOffer": "Tem certeza que deseja encerrar a oferta \"{type}\"?",
   "@confirmEndNamedOffer": {
     "placeholders": {
       "type": {

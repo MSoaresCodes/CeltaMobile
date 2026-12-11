@@ -59,11 +59,12 @@ void main() async {
     test('ends the offer on the requested custom table', () async {
       final container = makeProviderContainer();
       addTearDown(container.dispose);
-      final states = <AsyncValue<void>>[];
+      final states = <AsyncValue<bool>>[];
       container.listen(
         finishOfferControllerProvider(
           productPackingCode,
           productEntity.EnterpriseCode!,
+          priceTypeCode,
         ),
         (_, next) => states.add(next),
       );
@@ -73,13 +74,10 @@ void main() async {
             finishOfferControllerProvider(
               productPackingCode,
               productEntity.EnterpriseCode!,
+              priceTypeCode,
             ).notifier,
           )
-          .finish(
-            product: productEntity,
-            priceTypeCode: priceTypeCode,
-            now: now,
-          );
+          .finish(product: productEntity, now: now);
 
       expect(states, [isA<AsyncLoading>(), isA<AsyncData>()]);
       verify(
@@ -103,11 +101,12 @@ void main() async {
 
       final container = makeProviderContainer();
       addTearDown(container.dispose);
-      final states = <AsyncValue<void>>[];
+      final states = <AsyncValue<bool>>[];
       container.listen(
         finishOfferControllerProvider(
           productPackingCode,
           productEntity.EnterpriseCode!,
+          priceTypeCode,
         ),
         (_, next) => states.add(next),
       );
@@ -117,13 +116,10 @@ void main() async {
             finishOfferControllerProvider(
               productPackingCode,
               productEntity.EnterpriseCode!,
+              priceTypeCode,
             ).notifier,
           )
-          .finish(
-            product: productEntity,
-            priceTypeCode: priceTypeCode,
-            now: now,
-          );
+          .finish(product: productEntity, now: now);
 
       expect(states, [isA<AsyncLoading>(), isA<AsyncError>()]);
     });
@@ -133,21 +129,25 @@ void main() async {
       () async {
         final container = makeProviderContainer();
         addTearDown(container.dispose);
-        final states = <AsyncValue<void>>[];
+        final states = <AsyncValue<bool>>[];
         container.listen(
-          finishOfferControllerProvider(productPackingCode, null),
+          finishOfferControllerProvider(
+            productPackingCode,
+            null,
+            priceTypeCode,
+          ),
           (_, next) => states.add(next),
         );
 
         await container
             .read(
-              finishOfferControllerProvider(productPackingCode, null).notifier,
+              finishOfferControllerProvider(
+                productPackingCode,
+                null,
+                priceTypeCode,
+              ).notifier,
             )
-            .finish(
-              product: productEntity,
-              priceTypeCode: priceTypeCode,
-              now: now,
-            );
+            .finish(product: productEntity, now: now);
 
         expect(states, [isA<AsyncLoading>(), isA<AsyncData>()]);
         verify(

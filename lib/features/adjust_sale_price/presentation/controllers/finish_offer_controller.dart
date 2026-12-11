@@ -10,39 +10,44 @@ part 'finish_offer_controller.g.dart';
 @riverpod
 class FinishOfferController extends _$FinishOfferController {
   @override
-  FutureOr<void> build(int productPackingCode, int? enterpriseCode) {}
+  FutureOr<bool> build(
+    int productPackingCode,
+    int? enterpriseCode,
+    int priceTypeCode,
+  ) => false;
 
   Future<void> finish({
     required ProductEntity product,
-    required int priceTypeCode,
     required DateTime now,
   }) async {
+    if (state.isLoading || state.value == true) return;
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() async {
-      final userSession = await ref.watch(validatedUserSessionProvider.future);
-
+    final result = await AsyncValue.guard(() async {
       final selectedEnterprise = ref.read(
         selectedEnterpriseStateControllerProvider,
       );
 
-      await ref
-          .read(soapAdjustSalePriceRepositoryProvider)
-          .confirm(
-            workingUrl: userSession!.enterprise!.workingUrl!,
-            crossIdentity: userSession.user.CrossIdentity_Usuario!,
-            enterpriseCode: enterpriseCode ?? selectedEnterprise!.Code!,
-            productCode: product.ProductCode!,
-            productPackingCode: productPackingCode,
-            priceTypeCode: priceTypeCode,
-            replications: [],
-            offerParams: OfferParams(
-              price: 0,
-              effectuationDateOffer: now,
-              endDateOffer: null,
-            ),
-            retailParams: null,
-            now: now,
-          );
+      final repository = ref.read(soapAdjustSalePriceRepositoryProvider);
+      final userSession = await ref.read(validatedUserSessionProvider.future);
+
+      await repository.confirm(
+        workingUrl: userSession!.enterprise!.workingUrl!,
+        crossIdentity: userSession.user.CrossIdentity_Usuario!,
+        enterpriseCode: enterpriseCode ?? selectedEnterprise!.Code!,
+        productCode: product.ProductCode!,
+        productPackingCode: productPackingCode,
+        priceTypeCode: priceTypeCode,
+        replications: [],
+        offerParams: OfferParams(
+          price: 0,
+          effectuationDateOffer: now,
+          endDateOffer: null,
+        ),
+        retailParams: null,
+        now: now,
+      );
+      return true;
     });
+    if (ref.mounted) state = result;
   }
 }

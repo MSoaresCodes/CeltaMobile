@@ -6915,7 +6915,7 @@ abstract class AppLocalizations {
   /// No description provided for @confirmEndNamedOffer.
   ///
   /// In pt, this message translates to:
-  /// **'Tem certeza que deseja encerrar a oferta {type}?'**
+  /// **'Tem certeza que deseja encerrar a oferta \"{type}\"?'**
   String confirmEndNamedOffer(String type);
 
   /// No description provided for @paginationRange.

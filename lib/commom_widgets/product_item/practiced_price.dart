@@ -10,7 +10,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class PracticedPrice extends StatelessWidget {
+class PracticedPrice extends ConsumerWidget {
   final ProductEntity product;
   final BSFProductPriceTypeEntity? priceTable;
   final SaleType? saleType;
@@ -59,13 +59,33 @@ class PracticedPrice extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final table = priceTable;
     final tableName = table?.name ?? context.l10n.saleTypeName(saleType!);
     final priceTypeCode = table?.priceTypeCode ?? saleType!.code;
     final hasEditableOffer =
         offerPrice > 0 &&
         (table == null || (table.allowsOffer && table.isAllowedToUser));
+    final packingCode = product.ProductPackingCode;
+    final provider =
+        hasEditableOffer && priceTypeCode > 0 && packingCode != null
+        ? finishOfferControllerProvider(
+            packingCode,
+            product.EnterpriseCode,
+            priceTypeCode,
+          )
+        : null;
+    final offerEnded =
+        provider != null && ref.watch(provider.select((s) => s.value == true));
+    final displayedSalePrice = offerEnded
+        ? switch (saleType) {
+            SaleType.retail => product.RetailSalePrice ?? salePrice,
+            SaleType.whole => product.WholeSalePrice ?? salePrice,
+            SaleType.ecommerce => product.ECommerceSalePrice ?? salePrice,
+            null => salePrice,
+          }
+        : salePrice;
+
     return Card(
       margin: const EdgeInsets.only(bottom: Sizes.p8),
       child: Padding(
@@ -79,16 +99,16 @@ class PracticedPrice extends StatelessWidget {
                 children: [
                   TitleAndSubTitle(
                     title: tableName,
-                    subTitle: salePrice,
+                    subTitle: displayedSalePrice,
                     subTitleIsPrice: true,
                   ),
-                  if (table != null && offerPrice > 0)
+                  if (table != null && offerPrice > 0 && !offerEnded)
                     TitleAndSubTitle(
                       title: context.l10n.offerPrice,
                       subTitle: offerPrice,
                       subTitleIsPrice: true,
                     ),
-                  if (table == null && offerPrice > 0)
+                  if (table == null && offerPrice > 0 && !offerEnded)
                     TitleAndSubTitle(
                       title: null,
                       subTitle: context.l10n.onOffer,
@@ -115,10 +135,10 @@ class PracticedPrice extends StatelessWidget {
                 ],
               ),
             ),
-            if (priceTypeCode > 0 && hasEditableOffer)
+            if (provider != null && !offerEnded)
               _FinishOffer(
                 product: product,
-                priceTypeCode: priceTypeCode,
+                provider: provider,
                 tableName: tableName,
               ),
           ],
@@ -131,12 +151,12 @@ class PracticedPrice extends StatelessWidget {
 class _FinishOffer extends ConsumerWidget {
   const _FinishOffer({
     required this.product,
-    required this.priceTypeCode,
+    required this.provider,
     required this.tableName,
   });
 
   final ProductEntity product;
-  final int priceTypeCode;
+  final FinishOfferControllerProvider provider;
   final String tableName;
 
   @override
@@ -163,16 +183,14 @@ class _FinishOffer extends ConsumerWidget {
         return Expanded(
           flex: 40,
           child: Consumer(
-            builder: (_, ref, _) {
+            builder: (context, ref, _) {
+              ref.listen(provider, (_, next) {
+                next.showAlertDialogOnError(context);
+              });
               return PrimaryTextButton(
                 text: context.l10n.endOfferAction,
                 color: Colors.red,
-                isLoading: ref.watch(
-                  finishOfferControllerProvider(
-                    product.ProductPackingCode!,
-                    product.EnterpriseCode,
-                  ).select((s) => s.isLoading),
-                ),
+                isLoading: ref.watch(provider.select((s) => s.isLoading)),
                 platformIcon: mediaSize.width < 300
                     ? null
                     : const PlatformIcon(
@@ -190,18 +208,9 @@ class _FinishOffer extends ConsumerWidget {
                   );
 
                   if (confirmed != true || !context.mounted) return;
-                  ref
-                      .read(
-                        finishOfferControllerProvider(
-                          product.ProductPackingCode!,
-                          product.EnterpriseCode,
-                        ).notifier,
-                      )
-                      .finish(
-                        product: product,
-                        priceTypeCode: priceTypeCode,
-                        now: DateTime.now(),
-                      );
+                  await ref
+                      .read(provider.notifier)
+                      .finish(product: product, now: DateTime.now());
                 },
               );
             },

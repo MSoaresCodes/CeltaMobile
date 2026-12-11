@@ -2,12 +2,10 @@ import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/commom_widgets/product_item/properties/properties.dart';
 import 'package:celta_inventario/constants/constants.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
-import 'package:celta_inventario/features/adjust_sale_price/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class ProductItemWidget extends ConsumerWidget {
+class ProductItemWidget extends StatelessWidget {
   final ProductEntity product;
   final BsRoutine routine;
   final Widget? notClickableBottom;
@@ -118,25 +116,7 @@ class ProductItemWidget extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    ref.listen(
-      finishOfferControllerProvider(
-        product.ProductPackingCode!,
-        product.EnterpriseCode,
-      ),
-      (p, n) {
-        n.showAlertDialogOnError(context);
-        n.showAlertDialogOnSuccess(
-          context,
-          previous: p,
-          title: context.l10n.offerEnded,
-          message: context
-              .l10n
-              .offerEndedSuccessfullySearchForTheProductAgainToRefresh,
-        );
-      },
-    );
-
+  Widget build(BuildContext context) {
     return Card(
       clipBehavior: Clip.antiAlias,
       margin: context.theme.cardTheme.margin?.add(
