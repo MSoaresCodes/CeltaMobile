@@ -21,6 +21,7 @@ extension CoreEnumLocalizations on AppLocalizations {
     Modules.reports => coreModulesReports,
     Modules.saleRequest => coreModulesSaleRequest,
     Modules.searchProducts => coreModulesSearchProducts,
+    Modules.searchSales => coreModulesSearchSales,
     Modules.synchronizer => coreModulesSynchronizer,
     Modules.stockReplacement => coreModulesStockReplacement,
     Modules.transferBetweenStocks => coreModulesTransferBetweenStocks,

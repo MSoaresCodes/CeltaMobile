@@ -165,6 +165,14 @@ class ButtonsByModuleItems {
         cupertinoIcon: CupertinoIcons.gift,
       ),
     ),
+    Modules.searchSales: DefaultModuleButton(
+      route: Routes.searchSales,
+      module: Modules.searchSales,
+      platformIcon: PlatformIcon(
+        materialIcon: Icons.receipt_long_outlined,
+        cupertinoIcon: CupertinoIcons.doc_text_search,
+      ),
+    ),
     Modules.printLabel: DefaultModuleButton(
       route: Routes.printLabelLayoutSummaries,
       module: Modules.printLabel,

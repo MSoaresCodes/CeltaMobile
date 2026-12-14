@@ -16,6 +16,7 @@ enum Modules {
   reports('Relatórios'),
   saleRequest('Pedido de vendas'),
   searchProducts('Pesquisar produtos'),
+  searchSales('Consulta de vendas'),
   synchronizer('Sincronismo'),
   stockReplacement('Substituição de estoque'),
   transferBetweenStocks('Transferência (estoques)'),

@@ -18,7 +18,7 @@ enum HomeModuleGroup {
     .customerRegister,
     .synchronizer,
   ]),
-  inquiries([.searchProducts, .competingPrices, .reports]);
+  inquiries([.searchProducts, .searchSales, .competingPrices, .reports]);
 
   const HomeModuleGroup(this.modules);
 
