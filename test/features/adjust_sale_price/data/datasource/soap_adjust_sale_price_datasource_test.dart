@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:celta_inventario/core/domain/errors/errors.dart';
+
 import 'package:celta_inventario/features/adjust_sale_price/data/datasource/datasource.dart';
 import 'package:celta_inventario/features/adjust_sale_price/domain/entities/entities.dart';
 import 'package:faker/faker.dart';
@@ -29,7 +31,7 @@ void main() {
     soapAdapter = SoapRequestSpy();
   }
 
-  void mockSuccess() {}
+  void mockSuccess() => soapAdapter.mockPost('OK');
 
   void initEntities() {
     workingUrl = faker.internet.httpUrl();
@@ -54,6 +56,43 @@ void main() {
   });
 
   group("Offer", () {
+    test(
+      'returns permission rejection and rejects an empty result without OK',
+      () async {
+        const rejection = 'Usuário sem permissão para alterar a tabela';
+        final now = DateTime(2026, 12, 11, 10);
+        for (final response in [rejection, []]) {
+          soapAdapter.mockPost(response);
+          await expectLater(
+            sut.confirm(
+              workingUrl: workingUrl,
+              crossIdentity: crossIdentity,
+              enterpriseCode: enterpriseCode,
+              productCode: productCode,
+              productPackingCode: productPackingCode,
+              priceTypeCode: 1017,
+              replications: [],
+              offerParams: null,
+              retailParams: const RetailParams(
+                price: 12,
+                effectuationDatePrice: null,
+              ),
+              now: now,
+            ),
+            throwsA(
+              isA<BsError>().having(
+                (error) => error.message,
+                'message',
+                response is String
+                    ? rejection
+                    : CoreFailure.invalidResponseStructure.message(const []),
+              ),
+            ),
+          );
+        }
+      },
+    );
+
     test(
       'ends a custom-table offer with its code and no replication',
       () async {
@@ -94,7 +133,7 @@ void main() {
               }),
             },
             typeOfResponse: 'AdjustSalePriceResponse',
-            typeOfResult: 'AdjustSalePriceResult',
+            typeOfResult: null,
             soapAction: 'AdjustSalePrice',
             serviceASMX: 'CeltaProductService.asmx',
           ),
@@ -153,7 +192,7 @@ void main() {
               }),
             },
             typeOfResponse: 'AdjustSalePriceResponse',
-            typeOfResult: 'AdjustSalePriceResult',
+            typeOfResult: null,
             soapAction: 'AdjustSalePrice',
             serviceASMX: 'CeltaProductService.asmx',
           ),
@@ -174,7 +213,7 @@ void main() {
           enterpriseCode: enterpriseCode,
           productCode: productCode,
           productPackingCode: productPackingCode,
-          priceTypeCode: saleType.code,
+          priceTypeCode: 1017,
           replications: replications,
           now: now,
           offerParams: OfferParams(
@@ -207,7 +246,7 @@ void main() {
                   ReplicationTypes.operationalGrouping,
                 ),
                 "UpdateGrate": replications.contains(ReplicationTypes.grid),
-                "PriceTypeCode": saleType.code,
+                "PriceTypeCode": 1017,
                 "Offer": price,
                 "EffectuationDateOffer": effectuationDateOffer
                     .toIso8601String(),
@@ -215,7 +254,7 @@ void main() {
               }),
             },
             typeOfResponse: 'AdjustSalePriceResponse',
-            typeOfResult: 'AdjustSalePriceResult',
+            typeOfResult: null,
             soapAction: 'AdjustSalePrice',
             serviceASMX: 'CeltaProductService.asmx',
           ),
@@ -236,7 +275,7 @@ void main() {
           enterpriseCode: enterpriseCode,
           productCode: productCode,
           productPackingCode: productPackingCode,
-          priceTypeCode: saleType.code,
+          priceTypeCode: 1017,
           replications: replications,
           now: now,
           offerParams: null,
@@ -262,13 +301,13 @@ void main() {
                   ReplicationTypes.operationalGrouping,
                 ),
                 "UpdateGrate": replications.contains(ReplicationTypes.grid),
-                "PriceTypeCode": saleType.code,
+                "PriceTypeCode": 1017,
                 "Price": price,
                 "EffectuationDatePrice": now.toIso8601String(),
               }),
             },
             typeOfResponse: 'AdjustSalePriceResponse',
-            typeOfResult: 'AdjustSalePriceResult',
+            typeOfResult: null,
             soapAction: 'AdjustSalePrice',
             serviceASMX: 'CeltaProductService.asmx',
           ),
@@ -324,7 +363,7 @@ void main() {
               }),
             },
             typeOfResponse: 'AdjustSalePriceResponse',
-            typeOfResult: 'AdjustSalePriceResult',
+            typeOfResult: null,
             soapAction: 'AdjustSalePrice',
             serviceASMX: 'CeltaProductService.asmx',
           ),

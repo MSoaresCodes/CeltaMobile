@@ -21,6 +21,28 @@ class _FinishOfferController extends FinishOfferController {
   }) async {
     state = const AsyncLoading();
     await completion.future;
+    await ref
+        .read(
+          selectedProductStateControllerProvider(
+            enterpriseCode!,
+            product.PLU!,
+          ).notifier,
+        )
+        .updateSelectedProduct(
+          product.copyWith(
+            priceTypes: [
+              for (final row in product.priceTypes!)
+                if (row.priceTypeCode == priceTypeCode)
+                  EntityFactory.makeBSFProductPriceTypeEntity(
+                    code: row.priceTypeCode,
+                    salePrice: row.salePrice,
+                    allowsOffer: true,
+                  )
+                else
+                  row,
+            ],
+          ),
+        );
     state = const AsyncData(true);
   }
 }

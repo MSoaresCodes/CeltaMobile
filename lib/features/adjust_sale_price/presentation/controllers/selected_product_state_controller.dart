@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/presentation/controllers/enterprises/enterprises.dart';
+import 'package:celta_inventario/core/presentation/controllers/products/products.dart';
 import 'package:celta_inventario/core/presentation/controllers/user_session/user_session.dart';
 import 'package:celta_inventario/core/providers/products/products.dart';
+import 'package:celta_inventario/features/adjust_sale_price/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -19,42 +21,66 @@ class SelectedProductStateController extends _$SelectedProductStateController {
   }
 
   Future<void> updateSelectedProduct(ProductEntity? product) async {
-    //! when creates the screen, call this function below that treat if need to get the product remotely or not
-
     if (product != null) {
       state = AsyncData(product);
-    } else {
-      state = const AsyncLoading();
-      state = await AsyncValue.guard(() async {
-        if (state.value != null) {
-          return state.value;
-        }
+      return;
+    }
+    state = const AsyncLoading();
+    final result = await AsyncValue.guard(_loadProduct);
+    if (ref.mounted) state = result;
+  }
 
-        final userSession = await ref.watch(
-          validatedUserSessionProvider.future,
+  Future<ProductEntity> _loadProduct() async {
+    final userSession = await ref.read(validatedUserSessionProvider.future);
+    final enterprises = await ref.read(
+      enterprisesStateControllerProvider(enterpriseCode: enterpriseCode).future,
+    );
+    final enterpriseEntity = enterprises.first;
+    final products = await ref
+        .read(soapLoadProductsRepositoryProvider)
+        .load(
+          workingUrl: userSession!.enterprise!.workingUrl!,
+          crossIdentity: userSession.user.CrossIdentity_Usuario!,
+          enterpriseEntity: enterpriseEntity,
+          searchType: SearchType.dynamic,
+          getProductsDefaultParams: GetProductsJsonParams(
+            searchValue: plu,
+            routine: BsRoutine.adjustSalePrice,
+            enterpriseCodes: [enterpriseCode],
+          ),
         );
-        final enterprises = await ref.watch(
-          enterprisesStateControllerProvider(
-            enterpriseCode: enterpriseCode,
-          ).future,
-        );
-        final enterpriseEntity = enterprises.first;
-        final products = await ref
-            .read(soapLoadProductsRepositoryProvider)
-            .load(
-              workingUrl: userSession!.enterprise!.workingUrl!,
-              crossIdentity: userSession.user.CrossIdentity_Usuario!,
-              enterpriseEntity: enterpriseEntity,
-              searchType: SearchType.dynamic,
-              getProductsDefaultParams: GetProductsJsonParams(
-                searchValue: plu,
-                routine: BsRoutine.adjustSalePrice,
-                enterpriseCodes: [enterpriseCode],
-              ),
-            );
 
-        return products.first;
-      });
+    return products.first;
+  }
+
+  Future<void> refreshAfterWrite({
+    required int productCode,
+    required int productPackingCode,
+  }) async {
+    final searchProvider = searchProductsStateControllerProvider(
+      SearchProductKey(
+        enterpriseCode,
+        BsRoutine.adjustSalePrice,
+        Modules.adjustPrice,
+      ),
+    );
+    final schedules = ref.read(
+      priceSchedulesStateControllerProvider(enterpriseCode, plu).notifier,
+    );
+    final (packing, _) = await (
+      AsyncValue.guard(_loadProduct),
+      schedules.getPriceSchedules(
+        enterpriseCode: enterpriseCode,
+        productCode: productCode,
+        productPackingCode: productPackingCode,
+      ),
+    ).wait;
+    if (!ref.mounted) return;
+    final refreshed = packing.asData?.value;
+    if (refreshed == null) return;
+    state = AsyncData(refreshed);
+    if (ref.exists(searchProvider)) {
+      ref.read(searchProvider.notifier).updateProduct(refreshed);
     }
   }
 }

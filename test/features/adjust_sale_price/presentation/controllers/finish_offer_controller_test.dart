@@ -51,6 +51,16 @@ void main() async {
         selectedEnterpriseStateControllerProvider.overrideWith(
           () => FakeSelectedEnterpriseStateController(enterpriseEntity),
         ),
+        for (final code in {
+          productEntity.EnterpriseCode!,
+          enterpriseEntity.Code!,
+        })
+          selectedProductStateControllerProvider(
+            code,
+            productEntity.PLU!,
+          ).overrideWith(
+            () => FakeSelectedProductStateController(productEntity),
+          ),
       ],
     );
   }

@@ -1,6 +1,7 @@
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/presentation/controllers/user_session/user_session.dart';
 import 'package:celta_inventario/features/adjust_sale_price/domain/entities/entities.dart';
+import 'package:celta_inventario/features/adjust_sale_price/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/adjust_sale_price/providers.dart';
 import 'package:celta_inventario/features/enterprises/presentation/controllers/controllers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -21,11 +22,13 @@ class FinishOfferController extends _$FinishOfferController {
     required DateTime now,
   }) async {
     if (state.isLoading || state.value == true) return;
+    final keepAlive = ref.keepAlive();
     state = const AsyncValue.loading();
     final result = await AsyncValue.guard(() async {
       final selectedEnterprise = ref.read(
         selectedEnterpriseStateControllerProvider,
       );
+      final targetEnterprise = enterpriseCode ?? selectedEnterprise!.Code!;
 
       final repository = ref.read(soapAdjustSalePriceRepositoryProvider);
       final userSession = await ref.read(validatedUserSessionProvider.future);
@@ -33,7 +36,7 @@ class FinishOfferController extends _$FinishOfferController {
       await repository.confirm(
         workingUrl: userSession!.enterprise!.workingUrl!,
         crossIdentity: userSession.user.CrossIdentity_Usuario!,
-        enterpriseCode: enterpriseCode ?? selectedEnterprise!.Code!,
+        enterpriseCode: targetEnterprise,
         productCode: product.ProductCode!,
         productPackingCode: productPackingCode,
         priceTypeCode: priceTypeCode,
@@ -46,8 +49,23 @@ class FinishOfferController extends _$FinishOfferController {
         retailParams: null,
         now: now,
       );
+      final plu = product.PLU;
+      if (ref.mounted && plu != null) {
+        await ref
+            .read(
+              selectedProductStateControllerProvider(
+                targetEnterprise,
+                plu,
+              ).notifier,
+            )
+            .refreshAfterWrite(
+              productCode: product.ProductCode!,
+              productPackingCode: productPackingCode,
+            );
+      }
       return true;
     });
     if (ref.mounted) state = result;
+    keepAlive.close();
   }
 }

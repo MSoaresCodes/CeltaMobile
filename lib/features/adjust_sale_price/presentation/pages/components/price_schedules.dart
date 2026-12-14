@@ -34,10 +34,6 @@ class PriceSchedules extends ConsumerWidget {
           );
     }
 
-    ref.listen(provider, (previous, next) {
-      next.showAlertDialogOnError(context);
-    });
-
     return AsyncValueWidget(
       isSliver: true,
       value: ref.watch(provider),

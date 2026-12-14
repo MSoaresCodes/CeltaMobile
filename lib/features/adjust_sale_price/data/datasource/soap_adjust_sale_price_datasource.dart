@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:celta_inventario/core/domain/contracts/contracts.dart';
+import 'package:celta_inventario/core/domain/errors/errors.dart';
 import 'package:celta_inventario/features/adjust_sale_price/data/datasource/datasource.dart';
 import 'package:celta_inventario/features/adjust_sale_price/domain/entities/entities.dart';
 
@@ -59,13 +60,17 @@ class SoapAdjustSalePriceDatasource implements ISoapAdjustSalePriceDatasource {
       });
     }
 
-    await soapRequest.post(
+    final status = await soapRequest.post(
       url: workingUrl,
       parameters: {"parameters": json.encode(params)},
       typeOfResponse: 'AdjustSalePriceResponse',
-      typeOfResult: 'AdjustSalePriceResult',
+      typeOfResult: null,
       soapAction: 'AdjustSalePrice',
       serviceASMX: 'CeltaProductService.asmx',
     );
+    if (status is! String || status.isEmpty) {
+      throw BsError.localized(CoreFailure.invalidResponseStructure);
+    }
+    if (status != 'OK') throw BsError(status);
   }
 }

@@ -79,10 +79,13 @@ void main() async {
   }
 
   group('ConfirmAdjustController confirm', () {
-    test('rejects custom tables with the legacy write contract', () async {
+    test('rejects a table that cannot be edited', () async {
       final container = makeProviderContainer(
         uiState: EntityFactory.makeAdjustPriceUIModel(
-          selectedTable: EntityFactory.makeBSFPriceTableEntity(code: 1017),
+          selectedTable: EntityFactory.makeBSFPriceTableEntity(
+            code: 1017,
+            userCanChange: false,
+          ),
         ),
       );
       addTearDown(container.dispose);
@@ -99,62 +102,78 @@ void main() async {
       verifyZeroInteractions(mockRepository);
     });
 
-    test('should emit [loading, data] on success', () async {
-      final uiState = EntityFactory.makeAdjustPriceUIModel(
-        selectedReplications: {
-          for (var value in ReplicationTypes.values)
-            if (faker.randomGenerator.boolean()) value,
-        },
-        availableReplications: {
-          for (var value in ReplicationTypes.values)
-            if (faker.randomGenerator.boolean()) value,
-        }.toList(),
-      );
-      final container = makeProviderContainer(uiState: uiState);
-      addTearDown(container.dispose);
-      final states = <AsyncValue<void>>[];
-      container.listen(
-        confirmAdjustControllerProvider,
-        (_, next) => states.add(next),
-      );
+    test(
+      'submits a custom table and refreshes its packing on success',
+      () async {
+        final uiState = EntityFactory.makeAdjustPriceUIModel(
+          selectedTable: EntityFactory.makeBSFPriceTableEntity(code: 1017),
+          selectedReplications: {
+            for (var value in ReplicationTypes.values)
+              if (faker.randomGenerator.boolean()) value,
+          },
+          availableReplications: {
+            for (var value in ReplicationTypes.values)
+              if (faker.randomGenerator.boolean()) value,
+          }.toList(),
+        );
+        final container = makeProviderContainer(uiState: uiState);
+        addTearDown(container.dispose);
+        final states = <AsyncValue<void>>[];
+        container.listen(
+          confirmAdjustControllerProvider,
+          (_, next) => states.add(next),
+        );
 
-      await container
-          .read(confirmAdjustControllerProvider.notifier)
-          .confirm(
+        await container
+            .read(confirmAdjustControllerProvider.notifier)
+            .confirm(
+              enterpriseCode: enterpriseCode,
+              plu: productEntity.PLU!,
+              price: price,
+              now: now,
+            );
+
+        expect(states, [isA<AsyncLoading>(), isA<AsyncData>()]);
+        verify(
+          () => mockRepository.confirm(
+            workingUrl: userSessionEntity.supabaseEnterprise!.workingUrl!,
+            crossIdentity: userSessionEntity.user.CrossIdentity_Usuario!,
             enterpriseCode: enterpriseCode,
-            plu: productEntity.PLU!,
-            price: price,
+            productCode: productEntity.ProductCode!,
+            productPackingCode: productEntity.ProductPackingCode!,
+            offerParams: uiState.selectedPriceType == PriceType.offer
+                ? OfferParams(
+                    price: price,
+                    effectuationDateOffer: uiState.selectedStartDate,
+                    endDateOffer: uiState.selectedEndDate,
+                  )
+                : null,
+            replications: uiState.selectedReplications.toList(),
+            retailParams: uiState.selectedPriceType == PriceType.sale
+                ? RetailParams(
+                    price: price,
+                    effectuationDatePrice: uiState.selectedStartDate,
+                  )
+                : null,
+            priceTypeCode: 1017,
             now: now,
-          );
-
-      expect(states, [isA<AsyncLoading>(), isA<AsyncData>()]);
-      verify(
-        () => mockRepository.confirm(
-          workingUrl: userSessionEntity.supabaseEnterprise!.workingUrl!,
-          crossIdentity: userSessionEntity.user.CrossIdentity_Usuario!,
-          enterpriseCode: enterpriseCode,
-          productCode: productEntity.ProductCode!,
-          productPackingCode: productEntity.ProductPackingCode!,
-          offerParams: uiState.selectedPriceType == PriceType.offer
-              ? OfferParams(
-                  price: price,
-                  effectuationDateOffer: uiState.selectedStartDate,
-                  endDateOffer: uiState.selectedEndDate,
+          ),
+        ).called(1);
+        expect(fakeUsageController.lastUsageType, UsageType.adjustSalePrice);
+        final selected =
+            container.read(
+                  selectedProductStateControllerProvider(
+                    enterpriseCode,
+                    productEntity.PLU!,
+                  ).notifier,
                 )
-              : null,
-          replications: uiState.selectedReplications.toList(),
-          retailParams: uiState.selectedPriceType == PriceType.sale
-              ? RetailParams(
-                  price: price,
-                  effectuationDatePrice: uiState.selectedStartDate,
-                )
-              : null,
-          priceTypeCode: uiState.legacySaleType!.code,
-          now: now,
-        ),
-      ).called(1);
-      expect(fakeUsageController.lastUsageType, UsageType.adjustSalePrice);
-    });
+                as FakeSelectedProductStateController;
+        expect(selected.refreshedPacking, (
+          productEntity.ProductCode!,
+          productEntity.ProductPackingCode!,
+        ));
+      },
+    );
 
     test('should emit [loading, error] on failure', () async {
       mockRepository.mockConfirmError();
@@ -179,6 +198,15 @@ void main() async {
           );
 
       expect(states, [isA<AsyncLoading>(), isA<AsyncError>()]);
+      final selected =
+          container.read(
+                selectedProductStateControllerProvider(
+                  enterpriseCode,
+                  productEntity.PLU!,
+                ).notifier,
+              )
+              as FakeSelectedProductStateController;
+      expect(selected.refreshedPacking, isNull);
     });
   });
 }

@@ -20,10 +20,19 @@ class UIStateController extends _$UIStateController {
     final catalogFuture = ref.watch(
       adjustSalePriceCatalogProvider(enterpriseCode).future,
     );
-    final productFuture = ref.watch(
-      selectedProductStateControllerProvider(enterpriseCode, plu).future,
+    final replication = await ref.watch(
+      selectedProductStateControllerProvider(enterpriseCode, plu).selectAsync(
+        (product) => (
+          hasGrid:
+              product?.IsFatherOfGrate == true ||
+              product?.IsChildOfGrate == true,
+          hasClass: product?.InClass == true,
+          defaultPackings: product?.AlterationPriceForAllPackings == true,
+          defaultClass:
+              product?.MarkUpdateClassInAdjustSalePriceIndividual == true,
+        ),
+      ),
     );
-    final product = await productFuture;
     final tables = await catalogFuture;
     final editableTables = List<BSFPriceTableEntity>.unmodifiable(
       tables.where((table) => table.userCanChange),
@@ -43,19 +52,16 @@ class UIStateController extends _$UIStateController {
 
     final availableReplications = <ReplicationTypes>{
       ReplicationTypes.packings,
-      if (product?.IsFatherOfGrate == true || product?.IsChildOfGrate == true)
-        ReplicationTypes.grid,
-      if (product?.InClass == true) ReplicationTypes.classess,
+      if (replication.hasGrid) ReplicationTypes.grid,
+      if (replication.hasClass) ReplicationTypes.classess,
       if (selectedEnterprise?.Code == enterpriseCode &&
           selectedEnterprise?.EnterpriseParticipateEnterpriseGroup == true)
         ReplicationTypes.operationalGrouping,
     }.toList();
 
     final selectedReplications = <ReplicationTypes>{
-      if (product?.AlterationPriceForAllPackings == true)
-        ReplicationTypes.packings,
-      if (product?.MarkUpdateClassInAdjustSalePriceIndividual == true)
-        ReplicationTypes.classess,
+      if (replication.defaultPackings) ReplicationTypes.packings,
+      if (replication.defaultClass) ReplicationTypes.classess,
       if (availableReplications.contains(ReplicationTypes.operationalGrouping))
         ReplicationTypes.operationalGrouping,
     };
@@ -100,9 +106,8 @@ class UIStateController extends _$UIStateController {
           : newSelectedReplications.add(selectedReplication);
     }
 
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(() async {
-      return current
+    state = AsyncData(
+      current
           .annulValues(
             annulEndDate:
                 isChangingEndDate == true ||
@@ -119,7 +124,7 @@ class UIStateController extends _$UIStateController {
             selectedStartDate: selectedStartDate,
             selectedEndDate: selectedEndDate,
             selectedReplications: newSelectedReplications,
-          );
-    });
+          ),
+    );
   }
 }

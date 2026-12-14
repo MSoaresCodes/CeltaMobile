@@ -44,7 +44,16 @@ class AdjustPriceUIModel extends Equatable {
     availableReplications,
   ];
 
-  // The legacy write contract accepts only these three table codes.
+  bool get canSubmit {
+    final table = selectedTable;
+    return table != null &&
+        table.code > 0 &&
+        table.userCanChange &&
+        (selectedPriceType == PriceType.sale ||
+            (selectedPriceType == PriceType.offer && table.allowsOffer));
+  }
+
+  // Only the internal tables have suggested and minimum amounts.
   SaleType? get legacySaleType => switch (selectedTable?.code) {
     1 => SaleType.retail,
     2 => SaleType.whole,

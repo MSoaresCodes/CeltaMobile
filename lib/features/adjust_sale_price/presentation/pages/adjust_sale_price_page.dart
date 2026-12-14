@@ -51,7 +51,7 @@ class _AdjustSalePricePageState extends ConsumerState<AdjustSalePricePage> {
       widget.plu,
     );
     final selectedProduct =
-        widget.product ?? ref.watch(provider.select((s) => s.value));
+        ref.watch(provider.select((s) => s.value)) ?? widget.product;
 
     ref.listen(confirmAdjustControllerProvider, (previous, next) {
       next.showAlertDialogOnError(context);

@@ -4,6 +4,7 @@ import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/presentation/controllers/resource/resource.dart';
 import 'package:celta_inventario/core/providers/resource/resource.dart';
 import 'package:celta_inventario/features/adjust_sale_price/domain/entities/entities.dart';
+import 'package:celta_inventario/features/adjust_sale_price/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/routing/routing.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/cupertino.dart';
@@ -16,8 +17,20 @@ class Prices extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final priceTables = widget.product.priceTypes;
-    final cost = widget.product.PriceCost;
+    final original = widget.product;
+    final enterpriseCode = original.EnterpriseCode;
+    final plu = original.PLU;
+    final product = enterpriseCode != null && plu != null
+        ? ref.watch(
+                selectedProductStateControllerProvider(
+                  enterpriseCode,
+                  plu,
+                ).select((state) => state.value),
+              ) ??
+              original
+        : original;
+    final priceTables = product.priceTypes;
+    final cost = product.PriceCost;
     final retailSuggestion = cost?.RetailSuggestionPrice ?? 0;
     final wholeSuggestion = cost?.WholeSuggestionPrice ?? 0;
     final ecommerceSuggestion = cost?.ECommerceSuggestionPrice ?? 0;
@@ -44,7 +57,7 @@ class Prices extends ConsumerWidget {
                         module: Modules.adjustPrice,
                         route: Routes.adjustSalePrice,
                         enterpriseCode: widget.product.EnterpriseCode,
-                        extra: widget.product,
+                        extra: product,
                         pathParameters: {
                           'enterpriseCode': widget.product.EnterpriseCode
                               .toString(),
@@ -93,12 +106,12 @@ class Prices extends ConsumerWidget {
           gapH8,
           if (priceTables == null)
             for (final saleType in SaleType.values)
-              PracticedPrice.legacy(saleType: saleType, product: widget.product)
+              PracticedPrice.legacy(saleType: saleType, product: product)
           else if (priceTables.isEmpty)
             BaseText(context.l10n.noCurrentPrice)
           else
             for (final table in priceTables)
-              PracticedPrice.table(table: table, product: widget.product),
+              PracticedPrice.table(table: table, product: product),
           if (retailSuggestion > 0 ||
               wholeSuggestion > 0 ||
               ecommerceSuggestion > 0) ...[

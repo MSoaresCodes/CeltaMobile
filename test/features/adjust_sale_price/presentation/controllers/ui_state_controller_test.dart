@@ -410,8 +410,8 @@ void main() {
         expect(state3.selectedEndDate, isNull);
       });
     });
-    group('updateValues loading state', () {
-      test('should emit loading then data', () async {
+    group('updateValues state', () {
+      test('emits the updated edit without loading', () async {
         // Arrange
         final container = makeProviderContainer(enterprise: fakeEnterprise);
         addTearDown(container.dispose);
@@ -439,8 +439,7 @@ void main() {
             .updateValues(isSelectedClass: true);
 
         // Assert
-        expect(states.first, isA<AsyncLoading>());
-        expect(states.last, isA<AsyncData>());
+        expect(states, [isA<AsyncData>()]);
         expect(states.last.value!.isSelectedClass, isTrue);
       });
     });

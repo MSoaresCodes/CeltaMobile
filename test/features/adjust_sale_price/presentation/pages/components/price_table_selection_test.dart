@@ -132,6 +132,9 @@ void main() {
 
       expect(find.textContaining('12,00', findRichText: true), findsOneWidget);
       await tester.enterText(field, '99');
+      await mode.updateValues(selectedStartDate: DateTime(2026, 12, 20));
+      await tester.pumpAndSettle();
+      expect(tester.widget<EditableText>(field).controller.text, '99');
       await selectTable('Clube');
       expect(tester.widget<EditableText>(field).controller.text, isEmpty);
       expect(find.textContaining('23,45', findRichText: true), findsOneWidget);
@@ -146,7 +149,7 @@ void main() {
       expect(find.text('Sem preço nesta tabela'), findsOneWidget);
       expect(
         tester.widget<PrimaryButton>(find.byType(PrimaryButton)).onPressed,
-        isNull,
+        isNotNull,
       );
 
       await selectTable('Somente venda');

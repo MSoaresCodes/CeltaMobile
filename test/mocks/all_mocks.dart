@@ -524,6 +524,7 @@ class FakeValidatedUserSession extends ValidatedUserSession {
 class FakeSelectedProductStateController
     extends SelectedProductStateController {
   final ProductEntity? productToReturn;
+  (int, int)? refreshedPacking;
 
   FakeSelectedProductStateController(this.productToReturn);
 
@@ -531,6 +532,14 @@ class FakeSelectedProductStateController
   @override
   Future<ProductEntity?> build(int enterpriseCode, String plu) async {
     return productToReturn;
+  }
+
+  @override
+  Future<void> refreshAfterWrite({
+    required int productCode,
+    required int productPackingCode,
+  }) async {
+    refreshedPacking = (productCode, productPackingCode);
   }
 }
 

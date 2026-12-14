@@ -22,18 +22,20 @@ class ConfirmAdjustController extends _$ConfirmAdjustController {
     required double price,
     required DateTime now,
   }) async {
+    if (state.isLoading) return;
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       final uiProvider = uIStateControllerProvider(enterpriseCode, plu);
       final uiState = await ref.read(uiProvider.future);
       final userSession = await ref.watch(validatedUserSessionProvider.future);
-      final selectedProduct = await ref.read(
-        selectedProductStateControllerProvider(enterpriseCode, plu).future,
+      final productProvider = selectedProductStateControllerProvider(
+        enterpriseCode,
+        plu,
       );
-      final saleType = uiState.legacySaleType;
+      final selectedProduct = await ref.read(productProvider.future);
       final currentEdit = ref.read(uiProvider);
-      if (saleType == null ||
-          uiState.selectedTable?.userCanChange != true ||
+      if (!uiState.canSubmit ||
+          selectedProduct == null ||
           currentEdit.isLoading ||
           currentEdit.asData?.value != uiState) {
         throw HttpError.invalidData();
@@ -49,9 +51,9 @@ class ConfirmAdjustController extends _$ConfirmAdjustController {
             workingUrl: userSession!.enterprise!.workingUrl!,
             crossIdentity: userSession.user.CrossIdentity_Usuario!,
             enterpriseCode: enterpriseCode,
-            productCode: selectedProduct!.ProductCode!,
+            productCode: selectedProduct.ProductCode!,
             productPackingCode: selectedProduct.ProductPackingCode!,
-            priceTypeCode: saleType.code,
+            priceTypeCode: uiState.selectedTable!.code,
             replications: uiState.selectedReplications.toList(),
             offerParams: uiState.selectedPriceType == PriceType.offer
                 ? OfferParams(
@@ -68,6 +70,14 @@ class ConfirmAdjustController extends _$ConfirmAdjustController {
                 : null,
             now: now,
           );
+      if (ref.mounted) {
+        await ref
+            .read(productProvider.notifier)
+            .refreshAfterWrite(
+              productCode: selectedProduct.ProductCode!,
+              productPackingCode: selectedProduct.ProductPackingCode!,
+            );
+      }
     });
   }
 }

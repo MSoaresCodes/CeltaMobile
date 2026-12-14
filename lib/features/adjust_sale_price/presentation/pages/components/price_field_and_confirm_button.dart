@@ -40,7 +40,11 @@ class _PriceFieldAndConfirmButtonState
     );
     final state = ref.read(provider);
     final edit = state.asData?.value;
-    if (state.isLoading || edit?.legacySaleType == null) return;
+    if (state.isLoading ||
+        edit?.canSubmit != true ||
+        ref.read(confirmAdjustControllerProvider).isLoading) {
+      return;
+    }
     if (formKey.currentState?.validate() != true) {
       return;
     }
@@ -61,6 +65,8 @@ class _PriceFieldAndConfirmButtonState
       return;
     }
 
+    final current = ref.read(provider);
+    if (current.isLoading || current.asData?.value != edit) return;
     await ref
         .read(confirmAdjustControllerProvider.notifier)
         .confirm(
@@ -81,14 +87,27 @@ class _PriceFieldAndConfirmButtonState
       provider.select(
         (s) => (
           s.value?.selectedTable != null,
-          !s.isLoading && !s.hasError && s.value?.legacySaleType != null,
+          !s.isLoading && !s.hasError && s.value?.canSubmit == true,
         ),
       ),
+    );
+    ref.listen(
+      provider.select(
+        (state) =>
+            (state.value?.selectedTable?.code, state.value?.selectedPriceType),
+      ),
+      (p, n) {
+        if (p == n) return;
+        formKey.currentState?.reset();
+        priceController.clear();
+      },
     );
 
     if (!hasTable) return const SizedBox.shrink();
 
-    final uiStateValue = ref.read(provider).asData?.value;
+    final saving = ref.watch(
+      confirmAdjustControllerProvider.select((value) => value.isLoading),
+    );
 
     return Form(
       key: formKey,
@@ -129,14 +148,9 @@ class _PriceFieldAndConfirmButtonState
                     padding: const EdgeInsets.only(top: Sizes.p8),
                     child: PrimaryButton(
                       text: context.l10n.confirm,
-                      onPressed: canConfirm ? onPressed : null,
+                      onPressed: canConfirm && !saving ? onPressed : null,
                     ),
                   ),
-                  if (uiStateValue != null &&
-                      uiStateValue.legacySaleType == null)
-                    BaseText.bodySmall(
-                      context.l10n.adjustmentTableSaveUnavailable,
-                    ),
                 ],
               ),
             ),

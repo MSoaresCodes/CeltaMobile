@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:celta_inventario/core/presentation/controllers/user_session/user_session.dart';
 import 'package:celta_inventario/features/adjust_sale_price/domain/entities/entities.dart';
 import 'package:celta_inventario/features/adjust_sale_price/providers.dart';
-import 'package:celta_inventario/features/enterprises/presentation/controllers/selected_enterprise_state_controller.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -28,17 +27,14 @@ class PriceSchedulesStateController extends _$PriceSchedulesStateController {
   }) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
-      final userSession = await ref.watch(validatedUserSessionProvider.future);
-      final selectedEnterprise = ref.watch(
-        selectedEnterpriseStateControllerProvider,
-      );
+      final userSession = await ref.read(validatedUserSessionProvider.future);
 
       return await ref
           .read(soapGetPriceSchedulesRepositoryProvider)
           .getPriceSchedules(
             workingUrl: userSession!.enterprise!.workingUrl!,
             crossIdentity: userSession.user.CrossIdentity_Usuario!,
-            enterpriseCode: selectedEnterprise!.Code!,
+            enterpriseCode: enterpriseCode,
             productCode: productCode,
             productPackingCode: productPackingCode,
           );

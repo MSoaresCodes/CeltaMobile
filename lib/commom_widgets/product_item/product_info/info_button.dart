@@ -1,6 +1,5 @@
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
-import 'package:celta_inventario/features/adjust_sale_price/domain/entities/entities.dart';
 import 'package:celta_inventario/features/adjust_sale_price/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/cupertino.dart';
@@ -78,38 +77,18 @@ class InfoButton extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
-    final product = widget.product;
-    final packingCode = product.ProductPackingCode;
-    if (showPrices && packingCode != null) {
-      final tables = product.priceTypes;
-      final offerCodes = tables == null
-          ? [
-              if ((product.RetailOfferPrice ?? 0) > 0) SaleType.retail.code,
-              if ((product.WholeOfferPrice ?? 0) > 0) SaleType.whole.code,
-              if ((product.ECommerceOfferPrice ?? 0) > 0)
-                SaleType.ecommerce.code,
-            ]
-          : [
-              for (final table in tables)
-                if (table.priceTypeCode > 0 &&
-                    table.offerPrice > 0 &&
-                    table.allowsOffer &&
-                    table.isAllowedToUser)
-                  table.priceTypeCode,
-            ];
-      for (final code in offerCodes) {
-        // Keep the offer result for as long as the product's info button exists.
-        //TODO test this
-        ref.listen(
-          finishOfferControllerProvider(
-            packingCode,
-            product.EnterpriseCode,
-            code,
-          ),
-          (_, _) {},
-        );
-      }
-    }
+    final original = widget.product;
+    final enterpriseCode = original.EnterpriseCode;
+    final plu = original.PLU;
+    final product = showPrices && enterpriseCode != null && plu != null
+        ? ref.watch(
+                selectedProductStateControllerProvider(
+                  enterpriseCode,
+                  plu,
+                ).select((state) => state.value),
+              ) ??
+              original
+        : original;
 
     return FittedBox(
       child: PrimaryTextButton(
@@ -124,7 +103,7 @@ class InfoButton extends ConsumerWidget {
           FocusManager.instance.primaryFocus?.unfocus();
           showModalPage(
             ProductInfoModal(
-              product: widget.product,
+              product: product,
               routine: widget.routine,
               showPrices: showPrices,
               showStocks: showStocks,
