@@ -42,6 +42,31 @@ class PracticedPrice extends ConsumerWidget {
     }
   }
 
+  double? get minimumPrice {
+    return priceTable?.minimumPrice ??
+        switch (saleType ?? priceTable?.internalType) {
+          BSFInternalPriceType.retail => product.PriceCost?.RetailMinimumPrice,
+          BSFInternalPriceType.wholesale =>
+            product.PriceCost?.WholeMinimumPrice,
+          BSFInternalPriceType.ecommerce =>
+            product.PriceCost?.ECommerceMinimumPrice,
+          null => null,
+        };
+  }
+
+  double? get suggestionPrice {
+    return priceTable?.suggestionPrice ??
+        switch (saleType ?? priceTable?.internalType) {
+          BSFInternalPriceType.retail =>
+            product.PriceCost?.RetailSuggestionPrice,
+          BSFInternalPriceType.wholesale =>
+            product.PriceCost?.WholeSuggestionPrice,
+          BSFInternalPriceType.ecommerce =>
+            product.PriceCost?.ECommerceSuggestionPrice,
+          null => null,
+        };
+  }
+
   double get offerPrice {
     final table = priceTable;
     if (table != null) return table.offerPrice;
@@ -60,6 +85,8 @@ class PracticedPrice extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final table = priceTable;
+    final minimum = minimumPrice;
+    final suggestion = suggestionPrice;
     final tableName = table?.name ?? context.l10n.saleTypeName(saleType!);
     final priceTypeCode = table?.priceTypeCode ?? saleType!.code;
     final hasEditableOffer =
@@ -91,50 +118,60 @@ class PracticedPrice extends ConsumerWidget {
       margin: const EdgeInsets.only(bottom: Sizes.p8),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(Sizes.p8, Sizes.p8, 0, Sizes.p8),
-        child: Row(
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: .center,
+          runAlignment: .center,
           children: [
-            Expanded(
-              flex: 60,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TitleAndSubTitle(
+                  title: tableName,
+                  subTitle: displayedSalePrice,
+                  subTitleIsPrice: true,
+                ),
+                if (table != null && offerPrice > 0 && !offerEnded)
                   TitleAndSubTitle(
-                    title: tableName,
-                    subTitle: displayedSalePrice,
+                    title: context.l10n.offerPrice,
+                    subTitle: offerPrice,
                     subTitleIsPrice: true,
                   ),
-                  if (table != null && offerPrice > 0 && !offerEnded)
-                    TitleAndSubTitle(
-                      title: context.l10n.offerPrice,
-                      subTitle: offerPrice,
-                      subTitleIsPrice: true,
+                if (table == null && offerPrice > 0 && !offerEnded)
+                  TitleAndSubTitle(
+                    title: null,
+                    subTitle: context.l10n.onOffer,
+                    subTitleStyle: context.theme.textTheme.bodyMedium?.copyWith(
+                      color: Colors.red,
+                      fontStyle: FontStyle.italic,
                     ),
-                  if (table == null && offerPrice > 0 && !offerEnded)
-                    TitleAndSubTitle(
-                      title: null,
-                      subTitle: context.l10n.onOffer,
-                      subTitleStyle: context.theme.textTheme.bodyMedium
-                          ?.copyWith(
-                            color: Colors.red,
-                            fontStyle: FontStyle.italic,
-                          ),
+                  ),
+                if (saleType == BSFInternalPriceType.wholesale &&
+                    (product.MinimumWholeQuantity ?? 0) > 0)
+                  TitleAndSubTitle(
+                    title: context.l10n.minimumWholesaleQuantity,
+                    subTitle: product.MinimumWholeQuantity.toString().toBrl(
+                      2,
+                      true,
                     ),
-                  if (saleType == BSFInternalPriceType.wholesale &&
-                      (product.MinimumWholeQuantity ?? 0) > 0)
-                    TitleAndSubTitle(
-                      title: context.l10n.minimumWholesaleQuantity,
-                      subTitle: product.MinimumWholeQuantity.toString().toBrl(
-                        2,
-                        true,
-                      ),
-                      subTitleStyle: context.theme.textTheme.bodyMedium
-                          ?.copyWith(
-                            color: context.theme.colorScheme.secondary,
-                            fontStyle: FontStyle.italic,
-                          ),
+                    subTitleStyle: context.theme.textTheme.bodyMedium?.copyWith(
+                      color: context.theme.colorScheme.secondary,
+                      fontStyle: FontStyle.italic,
                     ),
-                ],
-              ),
+                  ),
+                if ((minimum ?? 0) > 0)
+                  TitleAndSubTitle(
+                    title: context.l10n.minimumPrice,
+                    subTitle: minimum,
+                    subTitleIsPrice: true,
+                  ),
+                if ((suggestion ?? 0) > 0)
+                  TitleAndSubTitle(
+                    title: context.l10n.suggestedPrice,
+                    subTitle: suggestion,
+                    subTitleIsPrice: true,
+                  ),
+              ],
             ),
             if (provider != null && !offerEnded)
               _FinishOffer(
@@ -181,41 +218,38 @@ class _FinishOffer extends ConsumerWidget {
         if (!canAccess) {
           return const SizedBox.shrink();
         }
-        return Expanded(
-          flex: 40,
-          child: Consumer(
-            builder: (context, ref, _) {
-              ref.listen(provider, (_, next) {
-                next.showAlertDialogOnError(context);
-              });
-              return PrimaryTextButton(
-                text: context.l10n.endOfferAction,
-                color: Colors.red,
-                isLoading: ref.watch(provider.select((s) => s.isLoading)),
-                platformIcon: mediaSize.width < 300
-                    ? null
-                    : const PlatformIcon(
-                        cupertinoIcon: CupertinoIcons.clear,
-                        materialIcon: Icons.close,
-                        color: Colors.red,
-                      ),
-                onPressed: () async {
-                  final confirmed = await showAlertDialog(
-                    context: context,
-                    title: context.l10n.endNamedOffer(tableName),
-                    cancelActionText: context.l10n.cancel,
-                    defaultActionText: context.l10n.yes,
-                    content: context.l10n.confirmEndNamedOffer(tableName),
-                  );
+        return Consumer(
+          builder: (context, ref, _) {
+            ref.listen(provider, (_, next) {
+              next.showAlertDialogOnError(context);
+            });
+            return PrimaryTextButton(
+              text: context.l10n.endOfferAction,
+              color: Colors.red,
+              isLoading: ref.watch(provider.select((s) => s.isLoading)),
+              platformIcon: mediaSize.width < 300
+                  ? null
+                  : const PlatformIcon(
+                      cupertinoIcon: CupertinoIcons.clear,
+                      materialIcon: Icons.close,
+                      color: Colors.red,
+                    ),
+              onPressed: () async {
+                final confirmed = await showAlertDialog(
+                  context: context,
+                  title: context.l10n.endNamedOffer(tableName),
+                  cancelActionText: context.l10n.cancel,
+                  defaultActionText: context.l10n.yes,
+                  content: context.l10n.confirmEndNamedOffer(tableName),
+                );
 
-                  if (confirmed != true || !context.mounted) return;
-                  await ref
-                      .read(provider.notifier)
-                      .finish(product: product, now: DateTime.now());
-                },
-              );
-            },
-          ),
+                if (confirmed != true || !context.mounted) return;
+                await ref
+                    .read(provider.notifier)
+                    .finish(product: product, now: DateTime.now());
+              },
+            );
+          },
         );
       },
     );

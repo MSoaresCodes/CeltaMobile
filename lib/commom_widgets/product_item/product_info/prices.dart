@@ -29,14 +29,6 @@ class Prices extends ConsumerWidget {
               original
         : original;
     final priceTables = product.priceTypes;
-    final cost = product.PriceCost;
-    final retailSuggestion = cost?.RetailSuggestionPrice ?? 0;
-    final wholeSuggestion = cost?.WholeSuggestionPrice ?? 0;
-    final ecommerceSuggestion = cost?.ECommerceSuggestionPrice ?? 0;
-
-    final retailMinimum = cost?.RetailMinimumPrice ?? 0;
-    final wholeMinimum = cost?.WholeMinimumPrice ?? 0;
-    final ecommerceMinimum = cost?.ECommerceMinimumPrice ?? 0;
 
     return ResponsiveScrollableWidget(
       child: Column(
@@ -45,7 +37,7 @@ class Prices extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Flexible(child: BaseText.headline(context.l10n.appliedPrices)),
+              Flexible(child: BaseText.headline(context.l10n.prices)),
               gapW12,
               IconButton(
                 onPressed: () {
@@ -111,56 +103,6 @@ class Prices extends ConsumerWidget {
           else
             for (final table in priceTables)
               PracticedPrice.table(table: table, product: product),
-          if (retailSuggestion > 0 ||
-              wholeSuggestion > 0 ||
-              ecommerceSuggestion > 0) ...[
-            gapH32,
-            BaseText.headline(context.l10n.suggestedPrices),
-            gapH8,
-            if (retailSuggestion > 0)
-              TitleAndSubTitle(
-                title: context.l10n.retail,
-                subTitle: retailSuggestion,
-                subTitleIsPrice: true,
-              ),
-            if (wholeSuggestion > 0)
-              TitleAndSubTitle(
-                title: context.l10n.wholesale,
-                subTitle: wholeSuggestion,
-                subTitleIsPrice: true,
-              ),
-            if (ecommerceSuggestion > 0)
-              TitleAndSubTitle(
-                title: context.l10n.eCommerce,
-                subTitle: ecommerceSuggestion,
-                subTitleIsPrice: true,
-              ),
-          ],
-          if (wholeMinimum > 0 ||
-              retailMinimum > 0 ||
-              ecommerceMinimum > 0) ...[
-            gapH32,
-            BaseText.headline(context.l10n.minimumPrices),
-            gapH8,
-            if (retailMinimum > 0)
-              TitleAndSubTitle(
-                title: context.l10n.retail,
-                subTitle: retailMinimum,
-                subTitleIsPrice: true,
-              ),
-            if (wholeMinimum > 0)
-              TitleAndSubTitle(
-                title: context.l10n.wholesale,
-                subTitle: wholeMinimum,
-                subTitleIsPrice: true,
-              ),
-            if (ecommerceMinimum > 0)
-              TitleAndSubTitle(
-                title: context.l10n.eCommerce,
-                subTitle: ecommerceMinimum,
-                subTitleIsPrice: true,
-              ),
-          ],
         ],
       ),
     );

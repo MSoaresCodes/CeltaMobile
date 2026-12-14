@@ -43,6 +43,7 @@
   "code": "Código",
   "name": "Nombre",
   "operationType": "Tipo de operación",
+  "practiced": "Aplicado",
   "practicedPrice": "Precio aplicado",
   "priceType": "Tipo de precio",
   "canChangeCostOrSalePrice": "Puede cambiar el costo o el precio de venta.",

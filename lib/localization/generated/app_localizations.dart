@@ -372,6 +372,12 @@ abstract class AppLocalizations {
   /// **'Tipo de operação'**
   String get operationType;
 
+  /// No description provided for @practiced.
+  ///
+  /// In pt, this message translates to:
+  /// **'Praticado'**
+  String get practiced;
+
   /// No description provided for @practicedPrice.
   ///
   /// In pt, this message translates to:
@@ -6441,7 +6447,7 @@ abstract class AppLocalizations {
   /// No description provided for @endOfferAction.
   ///
   /// In pt, this message translates to:
-  /// **'Encerrar'**
+  /// **'Encerrar oferta'**
   String get endOfferAction;
 
   /// No description provided for @paymentExceedsOrder.

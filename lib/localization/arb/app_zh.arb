@@ -43,6 +43,7 @@
   "code": "编码",
   "name": "名称",
   "operationType": "操作类型",
+  "practiced": "适用",
   "practicedPrice": "适用价格",
   "priceType": "价格类型",
   "canChangeCostOrSalePrice": "可以更改成本或售价",

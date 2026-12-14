@@ -148,6 +148,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get operationType => '操作类型';
 
   @override
+  String get practiced => '适用';
+
+  @override
   String get practicedPrice => '适用价格';
 
   @override

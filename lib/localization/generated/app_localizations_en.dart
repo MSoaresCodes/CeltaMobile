@@ -150,6 +150,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get operationType => 'Operation type';
 
   @override
+  String get practiced => 'Practiced';
+
+  @override
   String get practicedPrice => 'Applied price';
 
   @override

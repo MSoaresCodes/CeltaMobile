@@ -45,6 +45,7 @@
   "code": "Code",
   "name": "Name",
   "operationType": "Operation type",
+  "practiced": "Practiced",
   "practicedPrice": "Applied price",
   "priceType": "Price type",
   "canChangeCostOrSalePrice": "Can change cost or selling price",

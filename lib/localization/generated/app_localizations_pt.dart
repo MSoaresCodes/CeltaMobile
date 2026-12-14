@@ -151,6 +151,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get operationType => 'Tipo de operação';
 
   @override
+  String get practiced => 'Praticado';
+
+  @override
   String get practicedPrice => 'Preço praticado';
 
   @override
@@ -3386,7 +3389,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get timeLabel => 'Horário';
 
   @override
-  String get endOfferAction => 'Encerrar';
+  String get endOfferAction => 'Encerrar oferta';
 
   @override
   String get paymentExceedsOrder =>
