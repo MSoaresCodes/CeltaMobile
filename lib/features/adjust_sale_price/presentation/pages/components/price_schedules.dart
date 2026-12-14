@@ -157,13 +157,23 @@ class _ScheduleItem extends StatelessWidget {
                 ),
               if (schedule.UpdateClass)
                 TitleAndSubTitle(
-                  title: context.l10n.willUpdateClassPrice,
-                  subTitle: null,
+                  title: null,
+                  subTitle: context.l10n.willUpdateClassPrice,
+                  subTitleStyle: const TextStyle(
+                    fontStyle: .italic,
+                    fontWeight: .bold,
+                    color: Colors.black,
+                  ),
                 ),
               if (schedule.UpdateEnterpriseOperationalGroup)
                 TitleAndSubTitle(
-                  title: context.l10n.willUpdateOperationalGroupPrice,
-                  subTitle: null,
+                  title: null,
+                  subTitle: context.l10n.willUpdateOperationalGroupPrice,
+                  subTitleStyle: const TextStyle(
+                    fontStyle: .italic,
+                    fontWeight: .bold,
+                    color: Colors.black,
+                  ),
                 ),
             ],
           ),
