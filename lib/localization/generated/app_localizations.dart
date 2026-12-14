@@ -102,6 +102,114 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @salesPageMismatch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar a página de vendas solicitada.'**
+  String get salesPageMismatch;
+
+  /// No description provided for @saleMovementDetails.
+  ///
+  /// In pt, this message translates to:
+  /// **'Detalhes da venda'**
+  String get saleMovementDetails;
+
+  /// No description provided for @saleFiscalType.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tipo de documento fiscal'**
+  String get saleFiscalType;
+
+  /// No description provided for @saleCancellationTime.
+  ///
+  /// In pt, this message translates to:
+  /// **'Data do cancelamento'**
+  String get saleCancellationTime;
+
+  /// No description provided for @saleCancellationUser.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usuário do cancelamento'**
+  String get saleCancellationUser;
+
+  /// No description provided for @saleCancellationReason.
+  ///
+  /// In pt, this message translates to:
+  /// **'Motivo do cancelamento'**
+  String get saleCancellationReason;
+
+  /// No description provided for @salePaymentDueDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vencimento'**
+  String get salePaymentDueDate;
+
+  /// No description provided for @coreModulesSearchSales.
+  ///
+  /// In pt, this message translates to:
+  /// **'Consulta de vendas'**
+  String get coreModulesSearchSales;
+
+  /// No description provided for @salesNotCancelledFilter.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não canceladas'**
+  String get salesNotCancelledFilter;
+
+  /// No description provided for @salesCancelledFilter.
+  ///
+  /// In pt, this message translates to:
+  /// **'Canceladas'**
+  String get salesCancelledFilter;
+
+  /// No description provided for @noSalesFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma venda encontrada'**
+  String get noSalesFound;
+
+  /// No description provided for @retryLoadingMoreSales.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar carregar mais vendas'**
+  String get retryLoadingMoreSales;
+
+  /// No description provided for @refreshSales.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizar vendas'**
+  String get refreshSales;
+
+  /// No description provided for @saleBillingTime.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hora'**
+  String get saleBillingTime;
+
+  /// No description provided for @saleCashRegister.
+  ///
+  /// In pt, this message translates to:
+  /// **'Caixa'**
+  String get saleCashRegister;
+
+  /// No description provided for @saleStatus.
+  ///
+  /// In pt, this message translates to:
+  /// **'Situação'**
+  String get saleStatus;
+
+  /// No description provided for @saleCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelada'**
+  String get saleCancelled;
+
+  /// No description provided for @saleNotCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não cancelada'**
+  String get saleNotCancelled;
+
   /// No description provided for @adjustmentPriceTable.
   ///
   /// In pt, this message translates to:

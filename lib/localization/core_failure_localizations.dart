@@ -7,6 +7,7 @@ extension CoreFailureLocalizations on AppLocalizations {
     List<String> arguments = const [],
   ]) => switch (failure) {
     CoreFailure.invalidSession => invalidSession,
+    CoreFailure.salesPageMismatch => salesPageMismatch,
     CoreFailure.postalCodeNotFound => postalCodeNotFound,
     CoreFailure.noWorkingUrl => noWorkingUrl,
     CoreFailure.unsupportedDownload => unsupportedDownload,

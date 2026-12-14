@@ -125,6 +125,7 @@ enum CoreFailure {
   labelImageFileMissing(
     "O arquivo de imagem não foi encontrado ou está vazio.",
   ),
+  salesPageMismatch('Não foi possível carregar a página de vendas solicitada.'),
   cannotOpenUrl('Não foi possível abrir {url}');
 
   const CoreFailure(this.fallback);

@@ -9,6 +9,60 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get salesPageMismatch => 'Could not load the requested sales page.';
+
+  @override
+  String get saleMovementDetails => 'Sale details';
+
+  @override
+  String get saleFiscalType => 'Fiscal document type';
+
+  @override
+  String get saleCancellationTime => 'Cancellation date';
+
+  @override
+  String get saleCancellationUser => 'Cancelled by';
+
+  @override
+  String get saleCancellationReason => 'Cancellation reason';
+
+  @override
+  String get salePaymentDueDate => 'Due date';
+
+  @override
+  String get coreModulesSearchSales => 'Sales search';
+
+  @override
+  String get salesNotCancelledFilter => 'Not cancelled';
+
+  @override
+  String get salesCancelledFilter => 'Cancelled';
+
+  @override
+  String get noSalesFound => 'No sales found';
+
+  @override
+  String get retryLoadingMoreSales => 'Retry loading more sales';
+
+  @override
+  String get refreshSales => 'Refresh sales';
+
+  @override
+  String get saleBillingTime => 'Billing time';
+
+  @override
+  String get saleCashRegister => 'Register';
+
+  @override
+  String get saleStatus => 'Status';
+
+  @override
+  String get saleCancelled => 'Cancelled';
+
+  @override
+  String get saleNotCancelled => 'Not cancelled';
+
+  @override
   String get adjustmentPriceTable => 'Price table';
 
   @override

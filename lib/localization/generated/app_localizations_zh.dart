@@ -9,6 +9,60 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get salesPageMismatch => '无法加载请求的销售页面。';
+
+  @override
+  String get saleMovementDetails => '销售详情';
+
+  @override
+  String get saleFiscalType => '税务凭证类型';
+
+  @override
+  String get saleCancellationTime => '取消日期';
+
+  @override
+  String get saleCancellationUser => '取消人';
+
+  @override
+  String get saleCancellationReason => '取消原因';
+
+  @override
+  String get salePaymentDueDate => '到期日';
+
+  @override
+  String get coreModulesSearchSales => '销售查询';
+
+  @override
+  String get salesNotCancelledFilter => '未取消';
+
+  @override
+  String get salesCancelledFilter => '已取消';
+
+  @override
+  String get noSalesFound => '未找到销售记录';
+
+  @override
+  String get retryLoadingMoreSales => '重试加载更多销售记录';
+
+  @override
+  String get refreshSales => '刷新销售记录';
+
+  @override
+  String get saleBillingTime => '开票时间';
+
+  @override
+  String get saleCashRegister => '收银机';
+
+  @override
+  String get saleStatus => '状态';
+
+  @override
+  String get saleCancelled => '已取消';
+
+  @override
+  String get saleNotCancelled => '未取消';
+
+  @override
   String get adjustmentPriceTable => '价格表';
 
   @override

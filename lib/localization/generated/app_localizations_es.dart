@@ -9,6 +9,61 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get salesPageMismatch =>
+      'No se pudo cargar la página de ventas solicitada.';
+
+  @override
+  String get saleMovementDetails => 'Detalles de la venta';
+
+  @override
+  String get saleFiscalType => 'Tipo de documento fiscal';
+
+  @override
+  String get saleCancellationTime => 'Fecha de cancelación';
+
+  @override
+  String get saleCancellationUser => 'Cancelada por';
+
+  @override
+  String get saleCancellationReason => 'Motivo de cancelación';
+
+  @override
+  String get salePaymentDueDate => 'Vencimiento';
+
+  @override
+  String get coreModulesSearchSales => 'Consulta de ventas';
+
+  @override
+  String get salesNotCancelledFilter => 'No canceladas';
+
+  @override
+  String get salesCancelledFilter => 'Canceladas';
+
+  @override
+  String get noSalesFound => 'No se encontraron ventas';
+
+  @override
+  String get retryLoadingMoreSales => 'Reintentar cargar más ventas';
+
+  @override
+  String get refreshSales => 'Actualizar ventas';
+
+  @override
+  String get saleBillingTime => 'Hora de facturación';
+
+  @override
+  String get saleCashRegister => 'Caja';
+
+  @override
+  String get saleStatus => 'Estado';
+
+  @override
+  String get saleCancelled => 'Cancelada';
+
+  @override
+  String get saleNotCancelled => 'No cancelada';
+
+  @override
   String get adjustmentPriceTable => 'Tabla de precios';
 
   @override

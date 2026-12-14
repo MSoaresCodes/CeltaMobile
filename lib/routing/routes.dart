@@ -49,6 +49,8 @@ enum Routes {
   saleRequestInsertProduct,
   saleRequestRequestsTypes,
   searchProducts,
+  searchSales,
+  searchSalesDetails,
   searchSaleRequests,
   searchBuyRequests,
   shallowBuyMovement,

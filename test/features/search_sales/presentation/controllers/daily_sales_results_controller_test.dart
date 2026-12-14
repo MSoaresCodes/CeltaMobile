@@ -1,0 +1,61 @@
+import 'package:celta_inventario/features/search_sales/data/models/models.dart';
+import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
+import 'package:celta_inventario/features/search_sales/presentation/controllers/controllers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+SaleMovementEntity makePage(int page) => SaleMovementModel.fromJson({
+  'totalRecords': 2,
+  'recordsByPage': 1,
+  'recordsOnThisPage': 1,
+  'totalPages': 2,
+  'actualPage': page,
+  'collection': [
+    {'id': page, 'documentNumber': '00$page'},
+  ],
+}).toEntity();
+
+void main() {
+  test(
+    'loadMore keeps existing rows on failure and appends on explicit retry',
+    () async {
+      final day = DateTime(2026, 12, 14);
+      final query = SaleMovementQuery.daily(enterpriseId: 42, billingDay: day);
+      final next = SaleMovementQuery.daily(
+        enterpriseId: 42,
+        billingDay: day,
+        page: 2,
+      );
+      var requests = 0;
+      final container = ProviderContainer(
+        overrides: [
+          dailySalesProvider(query).overrideWith((ref) => makePage(1)),
+          dailySalesProvider(next).overrideWith((ref) {
+            if (++requests == 1) throw StateError('Connection failed');
+            return makePage(2);
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+      final provider = dailySalesResultsControllerProvider(query);
+      final listener = container.listen(provider, (_, _) {});
+      addTearDown(listener.close);
+      await container.read(provider.future);
+      final controller = container.read(provider.notifier);
+
+      await controller.loadMore();
+      final failed = container.read(provider).requireValue;
+      expect(failed.items.single.id, 1);
+      expect(failed.loadMoreFailed, isTrue);
+      expect(failed.loadMoreError, isA<StateError>());
+      await controller.loadMore();
+      expect(requests, 1);
+
+      await controller.loadMore(retry: true);
+      final loaded = container.read(provider).requireValue;
+      expect(loaded.items.map((item) => item.id), [1, 2]);
+      expect(loaded.loadMoreFailed, isFalse);
+      expect(requests, 2);
+    },
+  );
+}
