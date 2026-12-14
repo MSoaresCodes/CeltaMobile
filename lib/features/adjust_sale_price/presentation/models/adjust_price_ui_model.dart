@@ -1,4 +1,5 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
+import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/features/adjust_sale_price/domain/entities/entities.dart';
 import 'package:equatable/equatable.dart';
 
@@ -54,12 +55,10 @@ class AdjustPriceUIModel extends Equatable {
   }
 
   // Only the internal tables have suggested and minimum amounts.
-  SaleType? get legacySaleType => switch (selectedTable?.code) {
-    1 => SaleType.retail,
-    2 => SaleType.whole,
-    3 => SaleType.ecommerce,
-    _ => null,
-  };
+  BSFInternalPriceType? get internalPriceType {
+    final code = selectedTable?.code;
+    return code == null ? null : BSFInternalPriceType.fromCode(code);
+  }
 
   AdjustPriceUIModel copyWith({
     BSFPriceTableEntity? selectedTable,

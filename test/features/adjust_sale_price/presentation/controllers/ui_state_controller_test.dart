@@ -151,7 +151,7 @@ void main() {
       );
       expect(state.editableTables, isEmpty);
       expect(state.selectedTable, isNull);
-      expect(state.legacySaleType, isNull);
+      expect(state.internalPriceType, isNull);
     });
 
     group('build', () {
@@ -331,7 +331,7 @@ void main() {
 
         final startDate = DateTime.now();
         final endDate = DateTime.now().add(const Duration(days: 7));
-        const saleType = SaleType.whole;
+        const saleType = BSFInternalPriceType.wholesale;
         const priceType = PriceType.offer;
 
         // Act

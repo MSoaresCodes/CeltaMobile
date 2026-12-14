@@ -1,3 +1,4 @@
+import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/features/adjust_sale_price/domain/entities/entities.dart';
 import 'package:celta_inventario/features/adjust_sale_price/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/adjust_sale_price/presentation/models/models.dart';
@@ -43,7 +44,7 @@ class UIStateController extends _$UIStateController {
     final selectedTable =
         previousTable ??
         editableTables.firstWhereOrNull(
-          (e) => e.code == SaleType.retail.code,
+          (e) => e.code == BSFInternalPriceType.retail.code,
         ) ??
         editableTables.firstOrNull;
     final selectedMode = previousTable?.allowsOffer == true

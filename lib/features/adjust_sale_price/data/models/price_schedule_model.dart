@@ -92,7 +92,7 @@ class PriceScheduleModel extends Equatable {
     Code: data['Code'] as int,
     FatherCode: data['FatherCode'] as int?,
     BrotherCode: data['BrotherCode'] as int?,
-    User: data['User'] as String,
+    User: data['User'] as String? ?? '',
     Date: DateTime.parse(data['Date']),
     ExecutionDate: DateTime.parse(data['ExecutionDate']),
     ExecutedDate: data['ExecutedDate'] == null
@@ -100,9 +100,9 @@ class PriceScheduleModel extends Equatable {
         : DateTime.parse(data['ExecutedDate']),
     PriceType: data['PriceType'] as int,
     PriceTypeString: data['PriceTypeString'] as String,
-    OriginalPrice: data['OriginalPrice'] as double,
-    Price: data['Price'] as double,
-    LastPrice: data['LastPrice'] as double,
+    OriginalPrice: (data['OriginalPrice'] as num).toDouble(),
+    Price: (data['Price'] as num).toDouble(),
+    LastPrice: (data['LastPrice'] as num).toDouble(),
     RoundedPrice: data['RoundedPrice'] as bool,
     AlteredByEnterpriseGroup: data['AlteredByEnterpriseGroup'] as bool,
     AlteredByClass: data['AlteredByClass'] as bool,
@@ -117,7 +117,7 @@ class PriceScheduleModel extends Equatable {
     IsBrother: data['IsBrother'] as bool,
     IsExecuted: data['IsExecuted'] as bool,
     IsFinished: data['IsFinished'] as bool,
-    OfferSchedule: data['OfferSchedule'] as String,
+    OfferSchedule: data['OfferSchedule'] as String? ?? '',
   );
 
   Map<String, dynamic> toJson() => {

@@ -3,7 +3,6 @@ import 'package:celta_inventario/constants/constants.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/presentation/controllers/resource/resource.dart';
 import 'package:celta_inventario/core/providers/resource/resource.dart';
-import 'package:celta_inventario/features/adjust_sale_price/domain/entities/entities.dart';
 import 'package:celta_inventario/features/adjust_sale_price/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/routing/routing.dart';
 import 'package:celta_inventario/utils/utils.dart';
@@ -105,7 +104,7 @@ class Prices extends ConsumerWidget {
           ),
           gapH8,
           if (priceTables == null)
-            for (final saleType in SaleType.values)
+            for (final saleType in BSFInternalPriceType.values)
               PracticedPrice.legacy(saleType: saleType, product: product)
           else if (priceTables.isEmpty)
             BaseText(context.l10n.noCurrentPrice)

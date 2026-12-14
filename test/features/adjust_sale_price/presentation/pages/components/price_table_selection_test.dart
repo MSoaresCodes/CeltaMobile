@@ -19,6 +19,14 @@ void main() {
       final enterprise = EntityFactory.makeEnterpriseEntity();
       final enterpriseCode = enterprise.Code!;
       final product = EntityFactory.makeProductEntity().copyWith(
+        PriceCost: EntityFactory.makePriceCost().copyWith(
+          RetailSuggestionPrice: 81.21,
+          RetailMinimumPrice: 81.22,
+          WholeSuggestionPrice: 82.21,
+          WholeMinimumPrice: 82.22,
+          ECommerceSuggestionPrice: 83.21,
+          ECommerceMinimumPrice: 83.22,
+        ),
         priceTypes: [
           EntityFactory.makeBSFProductPriceTypeEntity(code: 1, salePrice: 12),
           EntityFactory.makeBSFProductPriceTypeEntity(
@@ -51,6 +59,11 @@ void main() {
           adjustSalePriceCatalogProvider(enterpriseCode).overrideWith(
             (_) async => [
               EntityFactory.makeBSFPriceTableEntity(),
+              EntityFactory.makeBSFPriceTableEntity(code: 2, name: 'Atacado'),
+              EntityFactory.makeBSFPriceTableEntity(
+                code: 3,
+                name: 'E-commerce',
+              ),
               EntityFactory.makeBSFPriceTableEntity(code: 1017, name: 'Clube'),
               EntityFactory.makeBSFPriceTableEntity(
                 code: 1018,
@@ -130,6 +143,23 @@ void main() {
         await tester.pumpAndSettle();
       }
 
+      void expectAmounts(String suggestion, String minimum) {
+        expect(
+          find.textContaining(suggestion, findRichText: true),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining(minimum, findRichText: true),
+          findsOneWidget,
+        );
+      }
+
+      expectAmounts('81,21', '81,22');
+      await selectTable('Atacado');
+      expectAmounts('82,21', '82,22');
+      await selectTable('E-commerce');
+      expectAmounts('83,21', '83,22');
+      await selectTable('Retail');
       expect(find.textContaining('12,00', findRichText: true), findsOneWidget);
       await tester.enterText(field, '99');
       await mode.updateValues(selectedStartDate: DateTime(2026, 12, 20));

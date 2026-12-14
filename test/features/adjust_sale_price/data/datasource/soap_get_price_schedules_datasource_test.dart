@@ -59,6 +59,44 @@ void main() {
     mockSuccess();
   });
 
+  test(
+    'decodes a custom-table schedule with whole amounts and omitted optional fields',
+    () async {
+      final row =
+          PriceScheduleModel.fromEntity(priceScheduleEntities.first).toJson()
+            ..remove('User')
+            ..remove('OfferSchedule');
+      row.addAll({
+        'PriceType': 99,
+        'PriceTypeCode': 1017,
+        'PriceTypeName': 'Clube',
+        'PriceTypeString': 'Oferta Clube',
+        'IsOffer': true,
+        'OriginalPrice': 12,
+        'Price': 12,
+        'LastPrice': 13.5,
+      });
+      soapAdapter.mockPost(jsonEncode([row]));
+
+      final value = await sut.getPriceSchedules(
+        workingUrl: workingUrl,
+        crossIdentity: crossIdentity,
+        enterpriseCode: enterpriseCode,
+        productCode: productCode,
+        productPackingCode: productPackingCode,
+      );
+
+      final schedule = value.single.toEntity();
+      expect(schedule.PriceType, 99);
+      expect(schedule.PriceTypeString, 'Oferta Clube');
+      expect(schedule.Price, 12.0);
+      expect(schedule.OriginalPrice, 12.0);
+      expect(schedule.LastPrice, 13.5);
+      expect(schedule.User, isEmpty);
+      expect(schedule.OfferSchedule, isEmpty);
+    },
+  );
+
   test('should behave correctly on success', () async {
     final value = await sut.getPriceSchedules(
       workingUrl: workingUrl,

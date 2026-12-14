@@ -1,7 +1,7 @@
 import 'dart:convert';
 
+import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/domain/errors/errors.dart';
-
 import 'package:celta_inventario/features/adjust_sale_price/data/datasource/datasource.dart';
 import 'package:celta_inventario/features/adjust_sale_price/domain/entities/entities.dart';
 import 'package:faker/faker.dart';
@@ -20,7 +20,7 @@ void main() {
   late int enterpriseCode;
   late int productCode;
   late int productPackingCode;
-  late SaleType saleType;
+  late BSFInternalPriceType saleType;
   late List<ReplicationTypes> replications;
 
   void initSut() {
@@ -40,7 +40,9 @@ void main() {
     productCode = faker.randomGenerator.integer(100);
     productPackingCode = faker.randomGenerator.integer(100);
     saleType =
-        SaleType.values[faker.randomGenerator.integer(SaleType.values.length)];
+        BSFInternalPriceType.values[faker.randomGenerator.integer(
+          BSFInternalPriceType.values.length,
+        )];
     replications = [
       ReplicationTypes.values[faker.randomGenerator.integer(
         ReplicationTypes.values.length,

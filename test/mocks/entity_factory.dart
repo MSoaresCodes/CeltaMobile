@@ -288,14 +288,17 @@ class EntityFactory {
     selectedEnterprise: makeEnterpriseEntity(code: selectedEnterpriseCode),
   );
 
-  static PriceScheduleEntity makePriceScheduleEntity() => PriceScheduleEntity(
+  static PriceScheduleEntity makePriceScheduleEntity({
+    String? priceTypeString,
+  }) => PriceScheduleEntity(
     Code: faker.randomGenerator.integer(100),
     FatherCode: faker.randomGenerator.integer(100),
     BrotherCode: faker.randomGenerator.integer(100),
     PriceType: faker.randomGenerator.integer(100),
     Origin: faker.randomGenerator.integer(100),
     User: faker.internet.userName(),
-    PriceTypeString: faker.randomGenerator.integer(100).toString(),
+    PriceTypeString:
+        priceTypeString ?? faker.randomGenerator.integer(100).toString(),
     OriginString: faker.randomGenerator.integer(100).toString(),
     OfferSchedule: faker.randomGenerator.string(5),
     Date: faker.date.dateTime(),

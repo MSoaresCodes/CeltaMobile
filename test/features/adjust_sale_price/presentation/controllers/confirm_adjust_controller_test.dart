@@ -34,7 +34,7 @@ void main() async {
   late double price;
 
   setUp(() {
-    for (final saleType in SaleType.values) {
+    for (final saleType in BSFInternalPriceType.values) {
       registerFallbackValue(saleType);
     }
     for (final priceType in PriceType.values) {

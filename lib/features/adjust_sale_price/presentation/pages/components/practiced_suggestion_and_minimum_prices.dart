@@ -9,22 +9,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 extension _ProductPriceExt on ProductEntity {
-  double? getSuggestion(SaleType? saleType) {
+  double? getSuggestion(BSFInternalPriceType? saleType) {
     if (PriceCost == null) return null;
     return switch (saleType) {
-      SaleType.retail => PriceCost!.RetailSuggestionPrice,
-      SaleType.whole => PriceCost!.WholeSuggestionPrice,
-      SaleType.ecommerce => PriceCost!.ECommerceSuggestionPrice,
+      BSFInternalPriceType.retail => PriceCost!.RetailSuggestionPrice,
+      BSFInternalPriceType.wholesale => PriceCost!.WholeSuggestionPrice,
+      BSFInternalPriceType.ecommerce => PriceCost!.ECommerceSuggestionPrice,
       _ => null,
     };
   }
 
-  double? getMinimumPrice(SaleType? saleType) {
+  double? getMinimumPrice(BSFInternalPriceType? saleType) {
     if (PriceCost == null) return null;
     return switch (saleType) {
-      SaleType.retail => PriceCost!.RetailMinimumPrice,
-      SaleType.whole => PriceCost!.WholeMinimumPrice,
-      SaleType.ecommerce => PriceCost!.ECommerceMinimumPrice,
+      BSFInternalPriceType.retail => PriceCost!.RetailMinimumPrice,
+      BSFInternalPriceType.wholesale => PriceCost!.WholeMinimumPrice,
+      BSFInternalPriceType.ecommerce => PriceCost!.ECommerceMinimumPrice,
       _ => null,
     };
   }
@@ -41,11 +41,11 @@ class PracticedSuggestionAndMinimumPrices extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (selectedTable, legacySaleType, selectedPriceType) = ref.watch(
+    final (selectedTable, internalPriceType, selectedPriceType) = ref.watch(
       uIStateControllerProvider(enterpriseCode, product.PLU!).select(
         (s) => (
           s.value?.selectedTable,
-          s.value?.legacySaleType,
+          s.value?.internalPriceType,
           s.value?.selectedPriceType,
         ),
       ),
@@ -61,8 +61,8 @@ class PracticedSuggestionAndMinimumPrices extends ConsumerWidget {
         : isOffer
         ? row?.offerPrice
         : row?.salePrice;
-    final suggestionPrice = product.getSuggestion(legacySaleType);
-    final minimumPrice = product.getMinimumPrice(legacySaleType);
+    final suggestionPrice = product.getSuggestion(internalPriceType);
+    final minimumPrice = product.getMinimumPrice(internalPriceType);
     final emptyMessage = switch (row) {
       null when product.priceTypes == null =>
         context.l10n.adjustmentCurrentPriceUnavailable,
@@ -93,13 +93,13 @@ class PracticedSuggestionAndMinimumPrices extends ConsumerWidget {
                   : null,
             ),
           ),
-          if (legacySaleType != null)
+          if (internalPriceType != null)
             _SuggestionItem(
               title: "${context.l10n.suggestedPrice} ",
               value: suggestionPrice == 0 ? null : suggestionPrice,
               emptyMessage: context.l10n.missingSuggestedPrice(
                 selectedPriceType,
-                legacySaleType,
+                internalPriceType,
               ),
             ),
           if (minimumPrice != null && minimumPrice > 0)

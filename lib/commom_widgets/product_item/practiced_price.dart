@@ -2,7 +2,6 @@ import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/constants/constants.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/presentation/controllers/resource/resource.dart';
-import 'package:celta_inventario/features/adjust_sale_price/domain/entities/entities.dart';
 import 'package:celta_inventario/features/adjust_sale_price/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/adjust_sale_price/presentation/localization/localization.dart';
 import 'package:celta_inventario/utils/utils.dart';
@@ -13,12 +12,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class PracticedPrice extends ConsumerWidget {
   final ProductEntity product;
   final BSFProductPriceTypeEntity? priceTable;
-  final SaleType? saleType;
+  final BSFInternalPriceType? saleType;
 
   const PracticedPrice.legacy({
     super.key,
     required this.product,
-    required SaleType this.saleType,
+    required BSFInternalPriceType this.saleType,
   }) : priceTable = null;
 
   const PracticedPrice.table({
@@ -32,11 +31,11 @@ class PracticedPrice extends ConsumerWidget {
     final table = priceTable;
     if (table != null) return table.salePrice;
     switch (saleType) {
-      case SaleType.retail:
+      case BSFInternalPriceType.retail:
         return (product.RetailPracticedPrice ?? 0);
-      case SaleType.whole:
+      case BSFInternalPriceType.wholesale:
         return (product.WholePracticedPrice ?? 0);
-      case SaleType.ecommerce:
+      case BSFInternalPriceType.ecommerce:
         return (product.ECommercePracticedPrice ?? 0);
       case null:
         return 0;
@@ -47,11 +46,11 @@ class PracticedPrice extends ConsumerWidget {
     final table = priceTable;
     if (table != null) return table.offerPrice;
     switch (saleType) {
-      case SaleType.retail:
+      case BSFInternalPriceType.retail:
         return (product.RetailOfferPrice ?? 0);
-      case SaleType.whole:
+      case BSFInternalPriceType.wholesale:
         return (product.WholeOfferPrice ?? 0);
-      case SaleType.ecommerce:
+      case BSFInternalPriceType.ecommerce:
         return (product.ECommerceOfferPrice ?? 0);
       case null:
         return 0;
@@ -79,9 +78,11 @@ class PracticedPrice extends ConsumerWidget {
         provider != null && ref.watch(provider.select((s) => s.value == true));
     final displayedSalePrice = offerEnded
         ? switch (saleType) {
-            SaleType.retail => product.RetailSalePrice ?? salePrice,
-            SaleType.whole => product.WholeSalePrice ?? salePrice,
-            SaleType.ecommerce => product.ECommerceSalePrice ?? salePrice,
+            BSFInternalPriceType.retail => product.RetailSalePrice ?? salePrice,
+            BSFInternalPriceType.wholesale =>
+              product.WholeSalePrice ?? salePrice,
+            BSFInternalPriceType.ecommerce =>
+              product.ECommerceSalePrice ?? salePrice,
             null => salePrice,
           }
         : salePrice;
@@ -118,7 +119,7 @@ class PracticedPrice extends ConsumerWidget {
                             fontStyle: FontStyle.italic,
                           ),
                     ),
-                  if (saleType == SaleType.whole &&
+                  if (saleType == BSFInternalPriceType.wholesale &&
                       (product.MinimumWholeQuantity ?? 0) > 0)
                     TitleAndSubTitle(
                       title: context.l10n.minimumWholesaleQuantity,

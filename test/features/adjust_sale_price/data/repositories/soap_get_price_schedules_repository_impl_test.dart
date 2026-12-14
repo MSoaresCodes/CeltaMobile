@@ -1,3 +1,4 @@
+import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/features/adjust_sale_price/data/models/models.dart';
 import 'package:celta_inventario/features/adjust_sale_price/data/repositories/repositories.dart';
 import 'package:celta_inventario/features/adjust_sale_price/domain/entities/entities.dart';
@@ -58,7 +59,7 @@ void main() {
   });
 
   setUpAll(() {
-    for (var saleType in SaleType.values) {
+    for (var saleType in BSFInternalPriceType.values) {
       registerFallbackValue(saleType);
     }
   });
