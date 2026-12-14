@@ -32,6 +32,8 @@ void main() {
           EntityFactory.makeBSFProductPriceTypeEntity(
             code: 1017,
             salePrice: 23.45,
+            suggestionPrice: 26.50,
+            minimumPrice: 22.50,
           ),
           EntityFactory.makeBSFProductPriceTypeEntity(
             code: 1019,
@@ -168,6 +170,7 @@ void main() {
       await selectTable('Clube');
       expect(tester.widget<EditableText>(field).controller.text, isEmpty);
       expect(find.textContaining('23,45', findRichText: true), findsOneWidget);
+      expectAmounts('26,50', '22,50');
 
       await tester.enterText(field, '88');
       await mode.updateValues(selectedPriceType: PriceType.offer);

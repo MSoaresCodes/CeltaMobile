@@ -7,6 +7,8 @@ class BSFProductPriceTypeEntity extends Equatable {
   final bool allowsOffer;
   final double salePrice;
   final double offerPrice;
+  final double? suggestionPrice;
+  final double? minimumPrice;
   final double? minimumQuantity;
   final double effectiveMinimumQuantity;
   final double? classMinimumQuantity;
@@ -18,6 +20,8 @@ class BSFProductPriceTypeEntity extends Equatable {
     required this.allowsOffer,
     required this.salePrice,
     required this.offerPrice,
+    this.suggestionPrice,
+    this.minimumPrice,
     required this.minimumQuantity,
     required this.effectiveMinimumQuantity,
     required this.classMinimumQuantity,
@@ -34,6 +38,8 @@ class BSFProductPriceTypeEntity extends Equatable {
     allowsOffer,
     salePrice,
     offerPrice,
+    suggestionPrice,
+    minimumPrice,
     minimumQuantity,
     effectiveMinimumQuantity,
     classMinimumQuantity,

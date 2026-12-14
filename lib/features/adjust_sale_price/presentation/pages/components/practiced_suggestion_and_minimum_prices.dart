@@ -61,8 +61,10 @@ class PracticedSuggestionAndMinimumPrices extends ConsumerWidget {
         : isOffer
         ? row?.offerPrice
         : row?.salePrice;
-    final suggestionPrice = product.getSuggestion(internalPriceType);
-    final minimumPrice = product.getMinimumPrice(internalPriceType);
+    final suggestionPrice =
+        row?.suggestionPrice ?? product.getSuggestion(internalPriceType);
+    final minimumPrice =
+        row?.minimumPrice ?? product.getMinimumPrice(internalPriceType);
     final emptyMessage = switch (row) {
       null when product.priceTypes == null =>
         context.l10n.adjustmentCurrentPriceUnavailable,
@@ -93,7 +95,7 @@ class PracticedSuggestionAndMinimumPrices extends ConsumerWidget {
                   : null,
             ),
           ),
-          if (internalPriceType != null)
+          if (internalPriceType != null || (suggestionPrice ?? 0) > 0)
             _SuggestionItem(
               title: "${context.l10n.suggestedPrice} ",
               value: suggestionPrice == 0 ? null : suggestionPrice,

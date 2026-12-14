@@ -1545,6 +1545,8 @@ class EntityFactory {
     double effectiveMinimum = 1,
     double? classMinimum,
     double offerPrice = 0,
+    double? suggestionPrice,
+    double? minimumPrice,
     bool allowsOffer = false,
     bool allowedToUser = true,
   }) => BSFProductPriceTypeEntity(
@@ -1553,6 +1555,8 @@ class EntityFactory {
     allowsOffer: allowsOffer,
     salePrice: salePrice,
     offerPrice: offerPrice,
+    suggestionPrice: suggestionPrice,
+    minimumPrice: minimumPrice,
     minimumQuantity: null,
     effectiveMinimumQuantity: effectiveMinimum,
     classMinimumQuantity: classMinimum,

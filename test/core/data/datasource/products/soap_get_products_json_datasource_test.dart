@@ -65,6 +65,39 @@ void main() {
   });
 
   test(
+    'reads custom price amounts and accepts older price rows without them',
+    () async {
+      final custom =
+          BSFProductPriceTypeModel.fromEntity(
+              EntityFactory.makeBSFProductPriceTypeEntity(
+                code: 1017,
+                salePrice: 23.45,
+              ),
+            ).toJson()
+            ..['SuggestionPrice'] = 26
+            ..['MinimumPrice'] = 22.50;
+      final legacy = BSFProductPriceTypeModel.fromEntity(
+        EntityFactory.makeBSFProductPriceTypeEntity(code: 1, salePrice: 20),
+      ).toJson();
+      final product = ProductModel.fromEntity(productsEntities.first).toJson()
+        ..['PriceTypes'] = [custom, legacy];
+      soapAdapter.mockPost(jsonEncode([product]));
+
+      final products = await sut.get(
+        workingUrl: workingUrl,
+        parametersPayload: parametersPayload,
+        isCompetingPrices: false,
+      );
+
+      final rows = products.single.toEntity().priceTypes!;
+      expect(rows.first.suggestionPrice, 26.0);
+      expect(rows.first.minimumPrice, 22.50);
+      expect(rows.last.suggestionPrice, isNull);
+      expect(rows.last.minimumPrice, isNull);
+    },
+  );
+
+  test(
     'should call adapter with correct params and return correct value when is not competing prices',
     () async {
       final products = await sut.get(
