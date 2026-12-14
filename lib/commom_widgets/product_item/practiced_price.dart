@@ -130,6 +130,10 @@ class PracticedPrice extends ConsumerWidget {
                   title: tableName,
                   subTitle: displayedSalePrice,
                   subTitleIsPrice: true,
+                  titleStyle: const TextStyle(
+                    fontWeight: .bold,
+                    color: Colors.black,
+                  ),
                 ),
                 if (table != null && offerPrice > 0 && !offerEnded)
                   TitleAndSubTitle(
