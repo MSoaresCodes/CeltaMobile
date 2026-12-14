@@ -39,6 +39,7 @@ class ValiditySearchPage extends ConsumerWidget {
 
     return BaseScaffold(
       isScrollable: false,
+      resizeToAvoidBottomInset: true,
       floatingActionButton: canInsert
           ? FloatingActionButton(
               tooltip: context.l10n.addValidityRecords,

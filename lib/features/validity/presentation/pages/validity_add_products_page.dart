@@ -66,6 +66,7 @@ class ValidityAddProductsPage extends HookConsumerWidget {
             }
           : null,
       isScrollable: false,
+      resizeToAvoidBottomInset: true,
       appBar: BaseAppBar(
         title: l10n.addValidityRecords,
         selectedEnterpriseCode: enterpriseCode,
