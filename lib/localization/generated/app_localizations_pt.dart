@@ -166,6 +166,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get couponNumber => 'Número do cupom';
 
   @override
+  String get sales => 'Vendas';
+
+  @override
+  String get sale => 'venda';
+
+  @override
   String get district => 'Bairro';
 
   @override

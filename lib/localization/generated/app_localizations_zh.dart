@@ -163,6 +163,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get couponNumber => '小票编号';
 
   @override
+  String get sales => '销售';
+
+  @override
+  String get sale => '销售';
+
+  @override
   String get district => '区';
 
   @override

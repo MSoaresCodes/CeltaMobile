@@ -42,6 +42,7 @@ class DailySalesScrollableResults extends ConsumerWidget {
             },
             child: DailySalesTable(
               items: result.items,
+              refreshProvider: provider,
               onSaleSelected: (sale) {
                 final document = sale.documentNumber;
                 final billing = sale.dateHourOfBilling;

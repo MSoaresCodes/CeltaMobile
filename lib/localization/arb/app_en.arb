@@ -50,6 +50,8 @@
   "reference": "Reference",
   "number": "Number",
   "couponNumber": "Coupon number",
+  "sales": "Sales",
+  "sale": "sale",
   "district": "District",
   "complement": "Address complement",
   "city": "City",

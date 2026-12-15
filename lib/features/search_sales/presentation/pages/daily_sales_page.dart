@@ -39,6 +39,7 @@ class DailySalesPage extends HookConsumerWidget {
       ),
       body: Column(
         children: [
+          gapH8,
           SizedBox(
             width: Breakpoint.tablet,
             child: Padding(

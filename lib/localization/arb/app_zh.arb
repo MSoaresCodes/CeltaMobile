@@ -48,6 +48,8 @@
   "reference": "参考",
   "number": "数量",
   "couponNumber": "小票编号",
+  "sales": "销售",
+  "sale": "销售",
   "district": "区",
   "complement": "地址补码",
   "city": "城市",

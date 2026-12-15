@@ -48,6 +48,8 @@
   "reference": "Referencia",
   "number": "Número",
   "couponNumber": "Número de cupón",
+  "sales": "Ventas",
+  "sale": "venta",
   "district": "Distrito",
   "complement": "Complemento de dirección",
   "city": "Ciudad",

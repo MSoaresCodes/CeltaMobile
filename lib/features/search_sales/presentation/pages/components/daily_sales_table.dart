@@ -3,12 +3,20 @@ import 'package:celta_inventario/constants/constants.dart';
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/material.dart';
+import 'package:hooks_riverpod/misc.dart';
+import 'package:riverpod/riverpod.dart';
 
 class DailySalesTable extends StatelessWidget {
   final List<SaleMovementItemEntity> items;
   final ValueChanged<SaleMovementItemEntity>? onSaleSelected;
+  final ProviderBase<AsyncValue<dynamic>> refreshProvider;
 
-  const DailySalesTable({super.key, required this.items, this.onSaleSelected});
+  const DailySalesTable({
+    super.key,
+    required this.items,
+    this.onSaleSelected,
+    required this.refreshProvider,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -16,19 +24,26 @@ class DailySalesTable extends StatelessWidget {
       items: items,
       fixFirstColumn: true,
       onTapRow: onSaleSelected,
+      refreshProvider: refreshProvider, //TODO test refreshing on a cell phone
       columns: [
         ScrollableTableColumnSpec(
           headerTitle: context.l10n.document,
           minWidth: Sizes.p100,
           cellBuilder: (sale) => BaseText(sale.documentNumber ?? '—'),
+          footerCellBuilder: (items) => BaseText(
+            "${items.length.toString()} ${items.length == 1 ? context.l10n.sale : context.l10n.sales.toLowerCase()}",
+          ),
         ),
         ScrollableTableColumnSpec(
           headerTitle: context.l10n.saleBillingTime,
           minWidth: Sizes.p80,
           cellBuilder: (sale) {
             final billing = sale.dateHourOfBilling;
-            return BaseText(
-              billing == null ? '—' : billing.formatDate(.ddMMyyyyHHmm),
+            return Center(
+              child: BaseText(
+                billing == null ? '—' : billing.formatDate(.ddMMyyyyHHmm),
+                textAlign: .center,
+              ),
             );
           },
         ),
@@ -36,15 +51,6 @@ class DailySalesTable extends StatelessWidget {
           headerTitle: context.l10n.saleCashRegister,
           minWidth: Sizes.p80,
           cellBuilder: (sale) => BaseText(sale.cashierNumber ?? '—'),
-        ),
-        ScrollableTableColumnSpec(
-          headerTitle: context.l10n.saleStatus,
-          minWidth: Sizes.p120,
-          cellBuilder: (sale) => BaseText(switch (sale.isCancelled) {
-            true => context.l10n.saleCancelled,
-            false => context.l10n.saleNotCancelled,
-            null => '—',
-          }),
         ),
         ScrollableTableColumnSpec(
           headerTitle: context.l10n.netTotal,

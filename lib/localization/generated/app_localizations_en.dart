@@ -164,6 +164,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couponNumber => 'Coupon number';
 
   @override
+  String get sales => 'Sales';
+
+  @override
+  String get sale => 'sale';
+
+  @override
   String get district => 'District';
 
   @override

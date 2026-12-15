@@ -402,6 +402,18 @@ abstract class AppLocalizations {
   /// **'Número do cupom'**
   String get couponNumber;
 
+  /// No description provided for @sales.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vendas'**
+  String get sales;
+
+  /// No description provided for @sale.
+  ///
+  /// In pt, this message translates to:
+  /// **'venda'**
+  String get sale;
+
   /// No description provided for @district.
   ///
   /// In pt, this message translates to:
