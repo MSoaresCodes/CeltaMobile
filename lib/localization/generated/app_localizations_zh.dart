@@ -1846,6 +1846,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get payment => '付款方式';
 
   @override
+  String payments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '付款方式',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get summary2 => '总结';
 
   @override

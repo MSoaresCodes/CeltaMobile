@@ -3636,6 +3636,12 @@ abstract class AppLocalizations {
   /// **'Pagamento'**
   String get payment;
 
+  /// No description provided for @payments.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Pagamento} other{Pagamentos}}'**
+  String payments(int count);
+
   /// No description provided for @summary2.
   ///
   /// In pt, this message translates to:

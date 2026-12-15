@@ -1911,6 +1911,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get payment => 'Pagamento';
 
   @override
+  String payments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pagamentos',
+      one: 'Pagamento',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get summary2 => 'Resumo';
 
   @override

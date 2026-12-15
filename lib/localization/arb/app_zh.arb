@@ -587,6 +587,7 @@
   "customer": "客户",
   "items": "项目",
   "payment": "付款方式",
+  "payments": "{count, plural, other{付款方式}}",
   "summary2": "总结",
   "agreements": "协议",
   "customerBlocked": "客户被屏蔽",

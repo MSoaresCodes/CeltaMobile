@@ -589,6 +589,7 @@
   "customer": "Customer",
   "items": "Items",
   "payment": "Payment",
+  "payments": "{count, plural, =1{Payment} other{Payments}}",
   "summary2": "Summary",
   "agreements": "Agreements",
   "customerBlocked": "Customer blocked",

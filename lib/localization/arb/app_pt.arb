@@ -761,6 +761,14 @@
   "customer": "Cliente",
   "items": "Itens",
   "payment": "Pagamento",
+  "payments": "{count, plural, =1{Pagamento} other{Pagamentos}}",
+  "@payments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "summary2": "Resumo",
   "agreements": "Convênios",
   "customerBlocked": "Cliente Bloqueado",

@@ -587,6 +587,7 @@
   "customer": "Cliente",
   "items": "Elementos",
   "payment": "Pago",
+  "payments": "{count, plural, =1{Pago} other{Pagos}}",
   "summary2": "Resumen",
   "agreements": "Acuerdos",
   "customerBlocked": "Cliente bloqueado",
