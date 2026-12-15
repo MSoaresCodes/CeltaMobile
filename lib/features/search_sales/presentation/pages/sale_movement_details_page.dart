@@ -49,28 +49,18 @@ class SaleMovementDetailsPage extends ConsumerWidget {
                           subTitle: sale.cashierNumber,
                         ),
                         TitleAndSubTitle(
-                          title: l10n.saleFiscalType,
-                          subTitle: sale.fiscalNoteType?.name,
-                        ),
-                        TitleAndSubTitle(
                           title: l10n.customer,
                           subTitle: sale.customer?.name,
                         ),
-                        TitleAndSubTitle(
-                          title: l10n.salesperson,
-                          subTitle: sale.seller?.name,
-                        ),
+                        if (sale.seller?.name?.isNotEmpty ?? false)
+                          TitleAndSubTitle(
+                            title: l10n.salesperson,
+                            subTitle: sale.seller?.name,
+                          ),
                         TitleAndSubTitle(
                           title: l10n.netTotal,
                           subTitle: money(sale.totalLiquid),
                         ),
-                        if (sale.isCancelled case final cancelled?)
-                          TitleAndSubTitle(
-                            title: l10n.saleStatus,
-                            subTitle: cancelled
-                                ? l10n.saleCancelled
-                                : l10n.saleNotCancelled,
-                          ),
                         if (sale.isCancelled == true) ...[
                           TitleAndSubTitle(
                             title: l10n.saleCancellationTime,
@@ -82,50 +72,17 @@ class SaleMovementDetailsPage extends ConsumerWidget {
                             title: l10n.saleCancellationUser,
                             subTitle: sale.userCancellation,
                           ),
-                          TitleAndSubTitle(
-                            title: l10n.saleCancellationReason,
-                            subTitle: sale.motiveCancellation,
-                          ),
+                          if (sale.motiveCancellation?.isNotEmpty ?? false)
+                            TitleAndSubTitle(
+                              title: l10n.saleCancellationReason,
+                              subTitle: sale.motiveCancellation,
+                            ),
                         ],
-                        if (sale.products case final products?) ...[
-                          gapH12,
-                          BaseText.title(l10n.products),
-                          for (final item in products) ...[
-                            const Divider(),
-                            TitleAndSubTitle(
-                              title: l10n.name,
-                              subTitle: item.product?.name,
-                            ),
-                            TitleAndSubTitle(
-                              title: l10n.code,
-                              subTitle: item.product?.plu,
-                            ),
-                            TitleAndSubTitle(
-                              title: l10n.quantity,
-                              subTitle: item.quantity?.toString(),
-                            ),
-                            TitleAndSubTitle(
-                              title: l10n.price,
-                              subTitle: money(item.unitValue),
-                            ),
-                            TitleAndSubTitle(
-                              title: l10n.discount,
-                              subTitle: money(item.totalDiscounts),
-                            ),
-                            TitleAndSubTitle(
-                              title: l10n.total,
-                              subTitle: money(item.totalBrute),
-                            ),
-                            TitleAndSubTitle(
-                              title: l10n.netTotal,
-                              subTitle: money(item.totalLiquid),
-                            ),
-                          ],
-                        ],
-                        if (sale.paymentFinalizations case final payments?) ...[
+
+                        if (sale.paymentFinalizations?.isNotEmpty ?? false) ...[
                           gapH12,
                           BaseText.title(l10n.payment),
-                          for (final payment in payments) ...[
+                          for (final payment in sale.paymentFinalizations!) ...[
                             const Divider(),
                             TitleAndSubTitle(
                               title: l10n.paymentMethod,
@@ -145,9 +102,107 @@ class SaleMovementDetailsPage extends ConsumerWidget {
                             ),
                           ],
                         ],
+                        if (sale.products case final products?) ...[
+                          gapH12,
+                          BaseText.title(l10n.products),
+                          for (final item in products) ...[
+                            const Divider(),
+                            BaseRichText(
+                              texts: [
+                                if (item.product?.plu case final plu?)
+                                  BaseText.title(
+                                    '[$plu] ',
+                                    color: context.theme.primaryColor,
+                                  ),
+                                if (item.product?.name case final name?)
+                                  BaseText.title('$name '),
+                                if ((item
+                                            .product
+                                            ?.packingAbbreviation
+                                            ?.isNotEmpty ??
+                                        false) &&
+                                    item.product?.packingQuantity != null)
+                                  BaseText.title(
+                                    '(${item.product!.packingAbbreviation} ${item.product!.packingQuantity.toString().toBrl(3, true)})',
+                                    color: context.theme.colorScheme.secondary,
+                                  ),
+                              ],
+                            ),
+                            Row(
+                              mainAxisAlignment: .spaceBetween,
+                              children: [
+                                _ProductInfoLine(
+                                  title: l10n.quantityShort,
+                                  columnCrossAlignment: .start,
+                                  value: item.quantity.toString().toBrl(
+                                    3,
+                                    true,
+                                  ),
+                                ),
+                                _ProductInfoLine(
+                                  title: l10n.price,
+                                  columnCrossAlignment: .center,
+                                  value: money(item.unitValue) ?? '-',
+                                  isPrice: true,
+                                ),
+                                if ((item.totalDiscounts ?? 0) > 0)
+                                  _ProductInfoLine(
+                                    title: l10n.discount,
+                                    columnCrossAlignment: .center,
+                                    value: money(item.totalDiscounts) ?? '-',
+                                    isPrice: true,
+                                  ),
+                                _ProductInfoLine(
+                                  columnCrossAlignment: .end,
+                                  title: l10n.total,
+                                  value: money(item.totalLiquid) ?? '-',
+                                  isPrice: true,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ],
                       ],
                     ),
             ),
+    );
+  }
+}
+
+class _ProductInfoLine extends StatelessWidget {
+  const _ProductInfoLine({
+    required this.title,
+    required this.value,
+    required this.columnCrossAlignment,
+    this.isPrice = false,
+  });
+  final String title;
+  final String value;
+  final bool isPrice;
+  final CrossAxisAlignment columnCrossAlignment;
+
+  @override
+  Widget build(BuildContext context) {
+    return Flexible(
+      child: Column(
+        crossAxisAlignment: columnCrossAlignment,
+        children: [
+          FittedBox(
+            child: Row(
+              mainAxisAlignment: switch (columnCrossAlignment) {
+                .end => .end,
+                .start => .start,
+                _ => .center,
+              },
+              children: [
+                BaseText.title(title, color: context.theme.disabledColor),
+                if (isPrice) BaseText.caption(' R\$'),
+              ],
+            ),
+          ),
+          BaseText(value),
+        ],
+      ),
     );
   }
 }
