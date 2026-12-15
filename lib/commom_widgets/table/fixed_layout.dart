@@ -129,7 +129,7 @@ class _FixedLayout<T> extends StatelessWidget {
                           return GestureDetector(
                             behavior: HitTestBehavior.opaque,
                             onTap: () => onTapRow!(sortedItems[index]),
-                            child: cell,
+                            child: _TappableRowIndicator(child: cell),
                           );
                         }
                         return cell;
@@ -225,6 +225,7 @@ class _FixedLayout<T> extends StatelessWidget {
                             backgroundColor: rowBg,
                             extraPerColumn: extraPerColumn,
                             onTapRow: onTapRow,
+                            showTapIndicator: false,
                           );
                         },
                       ),

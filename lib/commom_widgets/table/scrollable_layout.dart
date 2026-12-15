@@ -90,6 +90,7 @@ class _ScrollableLayout<T> extends StatelessWidget {
                     backgroundColor: rowBg,
                     extraPerColumn: extraPerColumn,
                     onTapRow: onTapRow,
+                    showTapIndicator: onTapRow != null,
                   );
                 },
               ),

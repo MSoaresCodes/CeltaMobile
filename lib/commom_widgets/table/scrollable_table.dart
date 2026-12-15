@@ -14,6 +14,7 @@ part 'scrollable_row.dart';
 part 'scrollable_table_cell.dart';
 part 'scrollable_table_column_spec.dart';
 part 'scrollable_table_header.dart';
+part 'tappable_row_indicator.dart';
 
 final Set<String> _playedRouteNames = {};
 
