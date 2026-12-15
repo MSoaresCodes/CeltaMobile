@@ -9,6 +9,9 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
+  String get page => 'Página';
+
+  @override
   String get salesPageMismatch =>
       'Não foi possível carregar a página de vendas solicitada.';
 

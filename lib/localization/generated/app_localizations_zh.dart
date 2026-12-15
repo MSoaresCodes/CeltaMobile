@@ -9,6 +9,9 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get page => '页';
+
+  @override
   String get salesPageMismatch => '无法加载请求的销售页面。';
 
   @override

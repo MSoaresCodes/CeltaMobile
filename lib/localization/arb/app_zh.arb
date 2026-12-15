@@ -1,4 +1,5 @@
 {
+  "page": "页",
   "salesPageMismatch": "无法加载请求的销售页面。",
   "saleMovementDetails": "销售详情",
   "saleFiscalType": "税务凭证类型",

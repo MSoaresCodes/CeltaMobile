@@ -102,6 +102,12 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @page.
+  ///
+  /// In pt, this message translates to:
+  /// **'Página'**
+  String get page;
+
   /// No description provided for @salesPageMismatch.
   ///
   /// In pt, this message translates to:

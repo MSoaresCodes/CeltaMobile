@@ -1,4 +1,5 @@
 {
+  "page": "Page",
   "salesPageMismatch": "Could not load the requested sales page.",
   "saleMovementDetails": "Sale details",
   "saleFiscalType": "Fiscal document type",

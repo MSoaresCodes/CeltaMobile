@@ -24,6 +24,7 @@ class ScrollableTable<T> extends StatefulWidget {
   final bool fixFirstColumn;
   final double headerHeight;
   final double rowHeight;
+  final double footerHeight;
   final Color? headerBackgroundColor;
   final Color? rowBackgroundColor;
   final Color? footerBackgroundColor;
@@ -38,6 +39,7 @@ class ScrollableTable<T> extends StatefulWidget {
     this.fixFirstColumn = false,
     this.headerHeight = 48.0,
     this.rowHeight = 48.0,
+    this.footerHeight = 40.0,
     this.headerBackgroundColor,
     this.rowBackgroundColor,
     this.footerBackgroundColor,
@@ -74,8 +76,6 @@ class _ScrollableTableState<T> extends State<ScrollableTable<T>>
 
   bool get _hasFooter =>
       widget.columns.any((col) => col.footerCellBuilder != null);
-
-  static const double footerH = 40;
 
   @override
   void initState() {
@@ -328,7 +328,7 @@ class _ScrollableTableState<T> extends State<ScrollableTable<T>>
             extraPerColumn: extraPerColumn,
             headerHeight: widget.headerHeight,
             rowHeight: widget.rowHeight,
-            footerHeight: footerH,
+            footerHeight: widget.footerHeight,
             headerBackgroundColor: widget.headerBackgroundColor,
             rowBackgroundColor: widget.rowBackgroundColor,
             footerBackgroundColor: widget.footerBackgroundColor,
@@ -354,7 +354,7 @@ class _ScrollableTableState<T> extends State<ScrollableTable<T>>
             extraPerColumn: extraPerColumn,
             headerHeight: widget.headerHeight,
             rowHeight: widget.rowHeight,
-            footerHeight: footerH,
+            footerHeight: widget.footerHeight,
             headerBackgroundColor: widget.headerBackgroundColor,
             rowBackgroundColor: widget.rowBackgroundColor,
             footerBackgroundColor: widget.footerBackgroundColor,

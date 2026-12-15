@@ -9,6 +9,9 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get page => 'Page';
+
+  @override
   String get salesPageMismatch => 'Could not load the requested sales page.';
 
   @override

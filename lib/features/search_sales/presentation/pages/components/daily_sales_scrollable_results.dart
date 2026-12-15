@@ -42,6 +42,8 @@ class DailySalesScrollableResults extends ConsumerWidget {
             },
             child: DailySalesTable(
               items: result.items,
+              actualPage: result.actualPage,
+              totalPages: result.totalPages,
               refreshProvider: provider,
               onSaleSelected: (sale) {
                 final document = sale.documentNumber;
@@ -68,7 +70,7 @@ class DailySalesScrollableResults extends ConsumerWidget {
             ),
           ),
         ),
-        if (result.isLoadingMore) const LoadingWidget(),
+        if (result.isLoadingMore) const LinearProgressIndicator(),
         if (result.loadMoreError case final error?) ...[
           BaseText.error(parseErrorMessage(error, translations: context.l10n)),
           PrimaryTextButton(
