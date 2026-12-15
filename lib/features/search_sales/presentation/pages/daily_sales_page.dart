@@ -19,10 +19,23 @@ class DailySalesPage extends HookConsumerWidget {
     final day = useState(today);
     final cancelled = useState(false);
     final couponController = useTextEditingController();
+    final expansibleController = useExpansibleController();
+    final queryProvider = dailySalesQueryControllerProvider(enterpriseCode);
+    final query = ref.watch(queryProvider);
+
+    if (query != null) {
+      ref.listen(dailySalesResultsControllerProvider(query), (p, n) {
+        n.doOnSuccess(p, () {
+          if (n.value?.items.isNotEmpty ?? false) {
+            expansibleController.collapse();
+          }
+        });
+      });
+    }
 
     void searchSales() {
       ref
-          .read(dailySalesQueryControllerProvider(enterpriseCode).notifier)
+          .read(queryProvider.notifier)
           .search(
             billingDay: day.value,
             cancelled: cancelled.value,
@@ -45,6 +58,7 @@ class DailySalesPage extends HookConsumerWidget {
             child: Padding(
               padding: const .symmetric(horizontal: Sizes.p8),
               child: ExpansionTile(
+                controller: expansibleController,
                 title: BaseText.title(context.l10n.searchFilters),
                 childrenPadding: const .fromLTRB(
                   Sizes.p8,
