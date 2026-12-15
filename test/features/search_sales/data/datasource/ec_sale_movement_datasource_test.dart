@@ -18,6 +18,7 @@ void main() {
       page: 2,
       cancelled: true,
     ),
+    SaleMovementQuery.daily(enterpriseId: 43, billingDay: billingDay),
     SaleMovementQuery.details(
       enterpriseId: 42,
       billingDay: billingDay,
@@ -28,25 +29,29 @@ void main() {
   for (final query in queries) {
     final details = query.documentNumber != null;
     test(
-      'search sends the ${details ? 'expanded' : 'daily'} request for one day',
+      'search sends the ${details
+          ? 'expanded'
+          : query.cancelled
+          ? 'cancelled'
+          : 'non-cancelled'} request for one day',
       () async {
         final client = SaleMovementHttpClientMock();
         final datasource = EcSaleMovementDatasource(client);
         final body = {
-          'enterpriseIds': [42],
+          'enterpriseIds': [query.enterpriseId],
           'dateHourOfBilling': {
             'startDate': '2026-12-31T00:00:00.000',
             'endDate': '2026-12-31T23:59:59.997',
           },
           'DocumentNumbers': details ? ['00123'] : null,
-          'onlyCancelled': !details,
-          'OnlyNotCancelled': false,
+          'onlyCancelled': !details && query.cancelled,
+          'OnlyNotCancelled': !details && !query.cancelled,
           'MountFiscalNoteType': details,
           'MountCustomer': details,
           'MountSeller': details,
           'MountProducts': details,
           'MountPaymentFinalizations': details,
-          'ActualPage': details ? 1 : 2,
+          'ActualPage': query.page,
           'RecordsByPage': 100,
         };
         when(
@@ -62,12 +67,15 @@ void main() {
             'recordsByPage': 100,
             'recordsOnThisPage': 1,
             'totalPages': 2,
-            'actualPage': details ? 1 : 2,
+            'actualPage': query.page,
             'collection': [
               {
                 'id': 17,
                 'documentNumber': '00123',
                 'totalLiquid': 12,
+                if (details) 'fiscalNoteType': {'name': 'Receipt'},
+                if (details) 'customer': {'name': 'Test customer'},
+                if (details) 'seller': {'name': 'Test seller'},
                 if (details)
                   'products': [
                     {
@@ -102,6 +110,9 @@ void main() {
         expect(sale.id, 17);
         expect(sale.documentNumber, '00123');
         expect(sale.totalLiquid, 12.0);
+        expect(sale.fiscalNoteType?.name, details ? 'Receipt' : null);
+        expect(sale.customer?.name, details ? 'Test customer' : null);
+        expect(sale.seller?.name, details ? 'Test seller' : null);
         expect(sale.products?.single.product?.name, details ? 'Coffee' : null);
         expect(
           sale.paymentFinalizations?.single.finalization?.name,

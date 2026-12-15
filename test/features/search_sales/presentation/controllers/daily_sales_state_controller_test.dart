@@ -66,4 +66,24 @@ void main() {
       throwsA(same(error)),
     );
   });
+
+  test(
+    'dailySales stops before calling the repository if credentials fail',
+    () async {
+      final error = StateError('Credentials unavailable');
+      final withoutCredentials = ProviderContainer(
+        overrides: [
+          ecRequestParamsProvider().overrideWith((ref) => throw error),
+          ecSaleMovementRepositoryProvider.overrideWith((ref) => repository),
+        ],
+      );
+      addTearDown(withoutCredentials.dispose);
+
+      await expectLater(
+        withoutCredentials.read(dailySalesProvider(query).future),
+        throwsA(same(error)),
+      );
+      verifyZeroInteractions(repository);
+    },
+  );
 }

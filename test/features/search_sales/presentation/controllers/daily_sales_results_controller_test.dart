@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:celta_inventario/features/search_sales/data/models/models.dart';
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
 import 'package:celta_inventario/features/search_sales/presentation/controllers/controllers.dart';
@@ -16,6 +18,44 @@ SaleMovementEntity makePage(int page) => SaleMovementModel.fromJson({
 }).toEntity();
 
 void main() {
+  test('refresh discards an additional page that completes late', () async {
+    final day = DateTime(2026, 12, 14);
+    final query = SaleMovementQuery.daily(enterpriseId: 42, billingDay: day);
+    final next = SaleMovementQuery.daily(
+      enterpriseId: 42,
+      billingDay: day,
+      page: 2,
+    );
+    final pendingPage = Completer<SaleMovementEntity>();
+    var firstPageRequests = 0;
+    final container = ProviderContainer(
+      overrides: [
+        dailySalesProvider(query).overrideWith((ref) {
+          firstPageRequests++;
+          return makePage(1);
+        }),
+        dailySalesProvider(next).overrideWith((ref) => pendingPage.future),
+      ],
+    );
+    addTearDown(container.dispose);
+    final provider = dailySalesResultsControllerProvider(query);
+    final subscription = container.listen(provider, (_, _) {});
+    addTearDown(subscription.close);
+    await container.read(provider.future);
+
+    final load = container.read(provider.notifier).loadMore();
+    expect(container.read(provider).requireValue.isLoadingMore, isTrue);
+    container.invalidate(dailySalesProvider(query));
+    await container.read(provider.future);
+    pendingPage.complete(makePage(2));
+    await load;
+
+    final refreshed = container.read(provider).requireValue;
+    expect(firstPageRequests, 2);
+    expect(refreshed.items.single.id, 1);
+    expect(refreshed.isLoadingMore, isFalse);
+  });
+
   test(
     'loadMore keeps existing rows on failure and appends on explicit retry',
     () async {
