@@ -17,6 +17,7 @@ void main() {
       billingDay: billingDay,
       page: 2,
       cancelled: true,
+      documentNumber: '00123',
     ),
     SaleMovementQuery.daily(enterpriseId: 43, billingDay: billingDay),
     SaleMovementQuery.details(
@@ -27,7 +28,7 @@ void main() {
   ];
 
   for (final query in queries) {
-    final details = query.documentNumber != null;
+    final details = query.includesDetails;
     test(
       'search sends the ${details
           ? 'expanded'
@@ -43,7 +44,7 @@ void main() {
             'startDate': '2026-12-31T00:00:00.000',
             'endDate': '2026-12-31T23:59:59.997',
           },
-          'DocumentNumbers': details ? ['00123'] : null,
+          'DocumentNumbers': query.documentNumber == null ? null : ['00123'],
           'onlyCancelled': !details && query.cancelled,
           'OnlyNotCancelled': !details && !query.cancelled,
           'MountFiscalNoteType': details,

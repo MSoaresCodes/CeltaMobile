@@ -6,20 +6,23 @@ class SaleMovementQuery extends Equatable {
   final int page;
   final bool cancelled;
   final String? documentNumber;
+  final bool includesDetails;
 
   const SaleMovementQuery.daily({
     required this.enterpriseId,
     required this.billingDay,
     this.page = 1,
     this.cancelled = false,
-  }) : documentNumber = null;
+    this.documentNumber,
+  }) : includesDetails = false;
 
   const SaleMovementQuery.details({
     required this.enterpriseId,
     required this.billingDay,
     required String this.documentNumber,
     this.page = 1,
-  }) : cancelled = false;
+  }) : cancelled = false,
+       includesDetails = true;
 
   @override
   List<Object?> get props => [
@@ -28,5 +31,6 @@ class SaleMovementQuery extends Equatable {
     page,
     cancelled,
     documentNumber,
+    includesDetails,
   ];
 }

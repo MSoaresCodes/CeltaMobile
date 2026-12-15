@@ -57,14 +57,19 @@ void main() {
   });
 
   test(
-    'loadMore keeps existing rows on failure and appends on explicit retry',
+    'loadMore keeps the coupon filter and appends rows on explicit retry',
     () async {
       final day = DateTime(2026, 12, 14);
-      final query = SaleMovementQuery.daily(enterpriseId: 42, billingDay: day);
+      final query = SaleMovementQuery.daily(
+        enterpriseId: 42,
+        billingDay: day,
+        documentNumber: '00123',
+      );
       final next = SaleMovementQuery.daily(
         enterpriseId: 42,
         billingDay: day,
         page: 2,
+        documentNumber: '00123',
       );
       var requests = 0;
       final container = ProviderContainer(

@@ -19,7 +19,7 @@ class EcSaleMovementDatasource implements IEcSaleMovementDatasource {
     // SQL Server datetime rounds to increments of roughly three milliseconds.
     final end = DateTime(day.year, day.month, day.day, 23, 59, 59, 997);
     final document = query.documentNumber;
-    final details = document != null;
+    final details = query.includesDetails;
 
     final response = await _httpClient.request(
       url: '${params.workingUrl}/api/salemovements',

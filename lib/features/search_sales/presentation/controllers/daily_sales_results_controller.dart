@@ -36,6 +36,7 @@ class DailySalesResultsController extends _$DailySalesResultsController {
         enterpriseId: query.enterpriseId,
         billingDay: query.billingDay,
         cancelled: query.cancelled,
+        documentNumber: query.documentNumber,
         page: nextPage,
       ),
     );

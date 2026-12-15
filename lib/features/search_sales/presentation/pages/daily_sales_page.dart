@@ -1,28 +1,34 @@
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/constants/constants.dart';
-import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
+import 'package:celta_inventario/features/search_sales/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/search_sales/presentation/pages/components/components.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-class DailySalesPage extends HookWidget {
+class DailySalesPage extends HookConsumerWidget {
   final int enterpriseCode;
 
   const DailySalesPage({super.key, required this.enterpriseCode});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final today = DateUtils.dateOnly(DateTime.now());
     final day = useState(today);
     final cancelled = useState(false);
     final couponController = useTextEditingController();
-    final query = SaleMovementQuery.daily(
-      enterpriseId: enterpriseCode,
-      billingDay: day.value,
-      cancelled: cancelled.value,
-    );
+
+    void searchSales() {
+      ref
+          .read(dailySalesQueryControllerProvider(enterpriseCode).notifier)
+          .search(
+            billingDay: day.value,
+            cancelled: cancelled.value,
+            couponNumber: couponController.text,
+          );
+    }
 
     return BaseScaffold(
       isScrollable: false,
@@ -92,15 +98,14 @@ class DailySalesPage extends HookWidget {
                               labelText: context.l10n.couponNumber,
                               hintText: context.l10n.couponNumber,
                               controller: couponController,
+                              onFieldSubmitted: (_) => searchSales(),
                             ),
                           ),
                           gapW12,
                           Expanded(
                             child: PrimaryButton(
                               text: context.l10n.search,
-                              onPressed: () {
-                                //TODO change this query to a controller and change it here
-                              },
+                              onPressed: searchSales,
                             ),
                           ),
                         ],
@@ -112,7 +117,7 @@ class DailySalesPage extends HookWidget {
             ),
           ),
           gapH8,
-          Expanded(child: DailySalesResults(query: query)),
+          Expanded(child: DailySalesResults(enterpriseCode: enterpriseCode)),
         ],
       ),
     );
