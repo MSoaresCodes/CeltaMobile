@@ -36,7 +36,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get salesNotCancelledFilter => '未取消';
 
   @override
-  String get salesCancelledFilter => '已取消';
+  String get salesCancelledFilter => '仅显示已取消';
 
   @override
   String get noSalesFound => '未找到销售记录';
@@ -158,6 +158,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get number => '数量';
+
+  @override
+  String get couponNumber => '小票编号';
 
   @override
   String get district => '区';

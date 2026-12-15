@@ -37,7 +37,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get salesNotCancelledFilter => 'No canceladas';
 
   @override
-  String get salesCancelledFilter => 'Canceladas';
+  String get salesCancelledFilter => 'Solo canceladas';
 
   @override
   String get noSalesFound => 'No se encontraron ventas';
@@ -160,6 +160,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get number => 'Número';
+
+  @override
+  String get couponNumber => 'Número de cupón';
 
   @override
   String get district => 'Distrito';

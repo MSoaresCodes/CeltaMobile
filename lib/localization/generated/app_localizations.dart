@@ -159,7 +159,7 @@ abstract class AppLocalizations {
   /// No description provided for @salesCancelledFilter.
   ///
   /// In pt, this message translates to:
-  /// **'Canceladas'**
+  /// **'Apenas canceladas'**
   String get salesCancelledFilter;
 
   /// No description provided for @noSalesFound.
@@ -395,6 +395,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Número'**
   String get number;
+
+  /// No description provided for @couponNumber.
+  ///
+  /// In pt, this message translates to:
+  /// **'Número do cupom'**
+  String get couponNumber;
 
   /// No description provided for @district.
   ///

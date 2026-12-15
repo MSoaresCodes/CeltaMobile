@@ -17,6 +17,7 @@ class DailySalesPage extends HookWidget {
     final today = DateUtils.dateOnly(DateTime.now());
     final day = useState(today);
     final cancelled = useState(false);
+    final couponController = useTextEditingController();
     final query = SaleMovementQuery.daily(
       enterpriseId: enterpriseCode,
       billingDay: day.value,
@@ -25,52 +26,90 @@ class DailySalesPage extends HookWidget {
 
     return BaseScaffold(
       isScrollable: false,
-      padding: const EdgeInsets.all(Sizes.p8),
+      usePadding: false,
       appBar: BaseAppBar(
         title: context.l10n.coreModulesSearchSales,
         selectedEnterpriseCode: enterpriseCode,
       ),
       body: Column(
         children: [
-          Wrap(
-            spacing: Sizes.p8,
-            runSpacing: Sizes.p4,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              OutlinedButton.icon(
-                //TODO create a new BaseOutlinedButton and use it here
-                icon: const PlatformIcon(
-                  materialIcon: Icons.calendar_today,
-                  cupertinoIcon: CupertinoIcons.calendar,
+          SizedBox(
+            width: Breakpoint.tablet,
+            child: Padding(
+              padding: const .symmetric(horizontal: Sizes.p8),
+              child: ExpansionTile(
+                title: BaseText.title(context.l10n.searchFilters),
+                childrenPadding: const .fromLTRB(
+                  Sizes.p8,
+                  0,
+                  Sizes.p8,
+                  Sizes.p8,
                 ),
-                label: BaseText(
-                  MaterialLocalizations.of(
-                    context,
-                  ).formatCompactDate(day.value),
-                ),
-                onPressed: () async {
-                  final selected = await GetNewDate.get(
-                    context: context,
-                    currentSelectedDate: day.value,
-                    minimumDate: DateTime(1900),
-                    maximumDate: today,
-                    insertHoursAndMinutes: false,
-                  );
-                  if (!context.mounted || selected == null) return;
-                  final selectedDay = DateUtils.dateOnly(selected);
-                  if (selectedDay == day.value) return;
-                  day.value = selectedDay;
-                },
+                children: [
+                  Wrap(
+                    alignment: .center,
+                    runAlignment: .center,
+                    crossAxisAlignment: .center,
+                    spacing: Sizes.p8,
+                    runSpacing: Sizes.p8,
+                    children: [
+                      OutlinedButton.icon(
+                        //TODO create a new BaseOutlinedButton and use it here
+                        icon: const PlatformIcon(
+                          materialIcon: Icons.calendar_today,
+                          cupertinoIcon: CupertinoIcons.calendar,
+                        ),
+                        label: BaseText(day.value.formatDate()),
+                        onPressed: () async {
+                          final selected = await GetNewDate.get(
+                            context: context,
+                            currentSelectedDate: day.value,
+                            minimumDate: today.subtract(
+                              const Duration(days: 365 * 5),
+                            ),
+                            maximumDate: today,
+                            insertHoursAndMinutes: false,
+                          );
+                          if (!context.mounted || selected == null) return;
+                          final selectedDay = DateUtils.dateOnly(selected);
+                          if (selectedDay == day.value) return;
+                          day.value = selectedDay;
+                        },
+                      ),
+                      SizedBox(
+                        width: 205,
+                        child: BaseCheckBox(
+                          name: context.l10n.salesCancelledFilter,
+                          enabled: cancelled.value,
+                          onChanged: (value) => cancelled.value = value == true,
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          SizedBox(
+                            width: 200,
+                            child: BaseTextFormField(
+                              labelText: context.l10n.couponNumber,
+                              hintText: context.l10n.couponNumber,
+                              controller: couponController,
+                            ),
+                          ),
+                          gapW12,
+                          Expanded(
+                            child: PrimaryButton(
+                              text: context.l10n.search,
+                              onPressed: () {
+                                //TODO change this query to a controller and change it here
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
               ),
-              BaseSegmentedButtons<bool>(
-                items: const [false, true],
-                selectedValue: cancelled.value,
-                itemLabelBuilder: (value) => value
-                    ? context.l10n.salesCancelledFilter
-                    : context.l10n.salesNotCancelledFilter,
-                onChanged: (value) => cancelled.value = value,
-              ),
-            ],
+            ),
           ),
           gapH8,
           Expanded(child: DailySalesResults(query: query)),
