@@ -1,9 +1,12 @@
+import 'dart:convert';
+
 import 'package:equatable/equatable.dart';
 
 class EcRequestParams extends Equatable {
   final String workingUrl;
   final String user;
   final String accessKey;
+  final String? crossIdentity;
   final int actualPage;
   final int recordsByPage;
 
@@ -11,6 +14,7 @@ class EcRequestParams extends Equatable {
     required this.workingUrl,
     required this.user,
     required this.accessKey,
+    this.crossIdentity,
     int? actualPage,
     int? recordsByPage,
   }) : actualPage = actualPage ?? 1,
@@ -21,6 +25,7 @@ class EcRequestParams extends Equatable {
     workingUrl,
     user,
     accessKey,
+    crossIdentity,
     actualPage,
     recordsByPage,
   ];
@@ -29,8 +34,16 @@ class EcRequestParams extends Equatable {
     return {'ActualPage': actualPage, 'RecordsByPage': recordsByPage};
   }
 
-  /// Helper for Header generation
   Map<String, String> toHeaders() {
-    return {'user': user, 'accessKey': accessKey};
+    return {
+      'user': user,
+      'accessKey': accessKey,
+      // ERP's encrypted XML can contain non-ASCII delimiters and line breaks.
+      if (crossIdentity?.isNotEmpty ?? false)
+        'crossIdentity': base64Encode(utf8.encode(crossIdentity!)),
+    };
   }
+
+  @override
+  bool get stringify => false;
 }

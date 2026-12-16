@@ -15,6 +15,7 @@ FutureOr<EcRequestParams> ecRequestParams(
     workingUrl: validatedUser!.enterprise!.workingUrl!,
     user: validatedUser.user.name!,
     accessKey: validatedUser.user.AccessKey!,
+    crossIdentity: validatedUser.user.CrossIdentity_Usuario,
     actualPage: actualPage,
     recordsByPage: recordsByPage,
   );
