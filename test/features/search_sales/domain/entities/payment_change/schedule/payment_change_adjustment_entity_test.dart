@@ -1,7 +1,7 @@
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'payment_change_entity_factory.dart';
+import '../payment_change_entity_factory.dart';
 
 void main() {
   test('equal values in different units are distinct', () {

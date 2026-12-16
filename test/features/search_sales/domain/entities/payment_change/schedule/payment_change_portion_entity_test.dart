@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'payment_change_entity_factory.dart';
+import '../payment_change_entity_factory.dart';
 
 void main() {
   test('portions retain their business day and snapshot allocations', () {

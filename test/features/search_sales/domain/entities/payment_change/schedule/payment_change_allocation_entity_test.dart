@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'payment_change_entity_factory.dart';
+import '../payment_change_entity_factory.dart';
 
 void main() {
   test('persisted and new allocations have distinct identities', () {

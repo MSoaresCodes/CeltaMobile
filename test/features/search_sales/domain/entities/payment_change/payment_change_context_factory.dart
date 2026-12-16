@@ -1,0 +1,67 @@
+import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
+
+import 'payment_change_entity_factory.dart';
+
+abstract final class PaymentChangeContextFactory {
+  static PaymentChangeCustomerEntity makeCustomer({int id = 10}) =>
+      PaymentChangeCustomerEntity(id: id, name: 'Customer');
+
+  static PaymentChangeInstallmentLimitEntity makeInstallmentLimit({
+    int maximum = 3,
+  }) => PaymentChangeInstallmentLimitEntity(aboveCents: 2000, maximum: maximum);
+
+  static PaymentChangeCovenantEntity makeCovenant({
+    List<PaymentChangeInstallmentLimitEntity>? limits,
+  }) => PaymentChangeCovenantEntity(
+    id: 9,
+    name: 'Covenant',
+    installmentLimits: limits ?? [makeInstallmentLimit()],
+  );
+
+  static PaymentChangeMethodEntity makeMethod({String action = 'Cash'}) =>
+      PaymentChangeMethodEntity(
+        id: 1,
+        description: 'Payment method',
+        action: action,
+      );
+
+  static PaymentChangeConditionEntity makeCondition({
+    bool internalReadSale = true,
+  }) => PaymentChangeConditionEntity(
+    id: 5,
+    description: 'Condition',
+    composition: '30',
+    internalReadSale: internalReadSale,
+  );
+
+  static PaymentChangeContextEntity makeBlocked({
+    PaymentChangeBlockReason reason = PaymentChangeBlockReason.saleCancelled,
+  }) => PaymentChangeContextEntity.blocked(
+    enterpriseId: 3,
+    movementId: 701,
+    reason: reason,
+  );
+
+  static PaymentChangeContextEntity makeEligible({
+    List<PaymentChangeMethodEntity>? defaultMethods,
+  }) => PaymentChangeContextEntity.eligible(
+    enterpriseId: 3,
+    movementId: 701,
+    revision: 'r7',
+    customer: makeCustomer(),
+    canChangeCustomer: true,
+    covenantId: 9,
+    covenants: [makeCovenant()],
+    fiscalDocumentTypeDescription: 'Sales',
+    netAmountInCents: 4190,
+    discount: PaymentChangeEntityFactory.makeAdjustment(),
+    surcharge: null,
+    groups: [PaymentChangeEntityFactory.makeGroup()],
+    defaultPaymentMethods: defaultMethods ?? [makeMethod()],
+    installmentPaymentMethods: [
+      makeMethod(),
+      makeMethod(action: 'Check'),
+    ],
+    conditions: [makeCondition()],
+  );
+}
