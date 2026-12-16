@@ -1,0 +1,1 @@
+enum PaymentChangeRepresentation { fiscal, nonFiscal }

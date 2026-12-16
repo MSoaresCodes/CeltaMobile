@@ -1,8 +1,6 @@
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
 import 'package:equatable/equatable.dart';
 
-enum PaymentChangeRepresentation { fiscal, nonFiscal }
-
 class PaymentChangeGroupEntity extends Equatable {
   final PaymentChangeRepresentation representation;
   final DateTime baseDate;

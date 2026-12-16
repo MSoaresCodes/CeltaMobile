@@ -1,19 +1,6 @@
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
 import 'package:equatable/equatable.dart';
 
-enum PaymentChangeBlockReason {
-  saleCancelled,
-  transferRequiresTitleChange,
-  missingFinancialRecords,
-  unsupportedCustomer,
-  inactiveCustomer,
-  invalidCustomer,
-  invalidCovenant,
-  missingReadSaleCondition,
-  unsupportedSchedule,
-  unknown,
-}
-
 class PaymentChangeContextEntity extends Equatable {
   final int enterpriseId;
   final int movementId;
