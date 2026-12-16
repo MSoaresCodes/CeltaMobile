@@ -1,0 +1,72 @@
+import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
+
+abstract final class PaymentChangeOperationFactory {
+  static PaymentChangeSelectionEntity makeOriginalSelection() =>
+      const PaymentChangeSelectionEntity.original(
+        enterpriseId: 3,
+        movementId: 701,
+      );
+
+  static PaymentChangeSelectionEntity makeCustomerSelection({
+    int? covenantId,
+  }) => PaymentChangeSelectionEntity.customer(
+    enterpriseId: 3,
+    movementId: 701,
+    customerId: 10,
+    covenantId: covenantId,
+  );
+
+  static PaymentChangeGenerationInputEntity makeGeneration({
+    String revision = 'r7',
+    PaymentChangeRepresentation representation =
+        PaymentChangeRepresentation.fiscal,
+    PaymentChangeAdjustmentEntity? discount,
+  }) => PaymentChangeGenerationInputEntity(
+    selection: makeCustomerSelection(),
+    revision: revision,
+    representation: representation,
+    baseDate: DateTime(2026, 11, 18, 15),
+    conditionId: 5,
+    discount: discount,
+  );
+
+  static PaymentChangeFailureEntity makeFailure({
+    PaymentChangeFailureCode code = PaymentChangeFailureCode.invalidTotals,
+    PaymentChangeBlockReason? reason,
+  }) => PaymentChangeFailureEntity(code: code, reason: reason);
+
+  static PaymentChangeCommittedEntity makeCommitted({
+    bool includeSale = false,
+  }) => PaymentChangeCommittedEntity(sale: includeSale ? _sale : null);
+
+  static PaymentChangeRejectedEntity makeRejected() =>
+      PaymentChangeRejectedEntity(makeFailure());
+
+  static PaymentChangeConflictEntity makeConflict() =>
+      PaymentChangeConflictEntity(
+        makeFailure(code: PaymentChangeFailureCode.staleRevision),
+      );
+
+  static PaymentChangeDeliveryUnknownEntity makeUnknownDelivery() =>
+      const PaymentChangeDeliveryUnknownEntity();
+
+  static const _sale = SaleMovementItemEntity(
+    id: 701,
+    enterpriseId: 3,
+    fiscalNoteTypeId: null,
+    sellerId: null,
+    documentNumber: null,
+    cashierNumber: null,
+    motiveCancellation: null,
+    userCancellation: null,
+    dateHourOfBilling: null,
+    dateHourOfCancellation: null,
+    totalLiquid: null,
+    isCancelled: false,
+    fiscalNoteType: null,
+    customer: null,
+    seller: null,
+    products: null,
+    paymentFinalizations: null,
+  );
+}
