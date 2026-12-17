@@ -6,7 +6,7 @@ class PaymentChangeAllocationEntity extends Equatable {
   final int amountCents;
 
   const PaymentChangeAllocationEntity({
-    required this.id,
+    this.id = 0,
     required this.methodId,
     required this.amountCents,
   });

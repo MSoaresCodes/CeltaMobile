@@ -10,7 +10,7 @@ class PaymentChangePortionEntity extends Equatable {
   final List<PaymentChangeAllocationEntity> allocations;
 
   PaymentChangePortionEntity({
-    required this.id,
+    this.id = 0,
     required DateTime dueDate,
     required this.amountCents,
     required this.changeCents,

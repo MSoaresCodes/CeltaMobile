@@ -1,40 +1,56 @@
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
 
 abstract final class PaymentChangeEntityFactory {
+  static PaymentChangePortionEntity makeNewPortion() =>
+      PaymentChangePortionEntity(
+        dueDate: DateTime(2026, 11, 18),
+        amountCents: 4190,
+        changeCents: 0,
+        financialCreditCents: 0,
+        allocations: const [
+          PaymentChangeAllocationEntity(methodId: 8, amountCents: 4190),
+        ],
+      );
+
   static PaymentChangeAdjustmentEntity makeAdjustment({
     PaymentChangeAdjustmentType type = PaymentChangeAdjustmentType.cents,
   }) => PaymentChangeAdjustmentEntity(type: type, value: 250);
 
   static PaymentChangeAllocationEntity makeAllocation({
     int id = 41,
+    int methodId = 8,
     int amountCents = 2190,
   }) => PaymentChangeAllocationEntity(
     id: id,
-    methodId: 8,
+    methodId: methodId,
     amountCents: amountCents,
   );
 
   static PaymentChangePortionEntity makePortion({
+    int id = 31,
+    DateTime? dueDate,
+    int amountCents = 4190,
     List<PaymentChangeAllocationEntity>? allocations,
     int changeCents = 0,
     int financialCreditCents = 0,
   }) => PaymentChangePortionEntity(
-    id: 31,
-    dueDate: DateTime(2026, 11, 18, 15),
-    amountCents: 4190,
+    id: id,
+    dueDate: dueDate ?? DateTime(2026, 11, 18, 15),
+    amountCents: amountCents,
     changeCents: changeCents,
     financialCreditCents: financialCreditCents,
     allocations: allocations ?? [makeAllocation()],
   );
 
   static PaymentChangeGroupEntity makeGroup({
+    DateTime? baseDate,
     PaymentChangeRepresentation representation =
         PaymentChangeRepresentation.fiscal,
     int? defaultMethodId,
     List<PaymentChangePortionEntity>? portions,
   }) => PaymentChangeGroupEntity(
     representation: representation,
-    baseDate: DateTime(2026, 11, 18),
+    baseDate: baseDate ?? DateTime(2026, 11, 18),
     dueCents: 4190,
     conditionId: 5,
     composition: '30',
