@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:celta_inventario/core/providers/ec_request_params/ec_request_params.dart';
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
+import 'package:celta_inventario/features/search_sales/domain/errors/errors.dart';
 import 'package:celta_inventario/features/search_sales/presentation/controllers/controllers.dart';
+import 'package:celta_inventario/features/search_sales/presentation/models/models.dart';
 import 'package:celta_inventario/features/search_sales/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -13,14 +15,14 @@ part 'payment_change_save_controller.g.dart';
 )
 class PaymentChangeSaveController extends _$PaymentChangeSaveController {
   @override
-  FutureOr<PaymentChangeSaveOutcomeEntity?> build() => null;
+  FutureOr<PaymentChangeSaveSuccess?> build() => null;
 
   /// Call only after the user confirms the current draft.
   Future<void> save({
     required PaymentChangeGroupEntity editedGroup,
     String? customerPassword,
   }) async {
-    if (state.isLoading || state.value is PaymentChangeCommittedEntity) {
+    if (state.isLoading || state.value != null) {
       return;
     }
     final context = ref.read(paymentChangeContextControllerProvider);
@@ -37,12 +39,9 @@ class PaymentChangeSaveController extends _$PaymentChangeSaveController {
       (e) => e.representation == editedGroup.representation,
     );
     if (index < 0) {
-      state = const AsyncData(
-        PaymentChangeRejectedEntity(
-          PaymentChangeFailureEntity(
-            code: PaymentChangeFailureCode.invalidPaymentGroups,
-          ),
-        ),
+      state = AsyncError(
+        PaymentChangeFailureCode.invalidPaymentGroups,
+        StackTrace.current,
       );
       return;
     }
@@ -71,24 +70,22 @@ class PaymentChangeSaveController extends _$PaymentChangeSaveController {
           input,
           customerPassword: customerPassword,
         );
-        return PaymentChangeCommittedEntity(sale: sale);
-      } on PaymentChangeSaveException catch (failure) {
-        return failure;
+        return PaymentChangeSaveSuccess(sale);
       } on TimeoutException {
-        return const PaymentChangeDeliveryUnknownEntity();
+        throw PaymentChangeFailureCode.deliveryUnknown;
       }
     });
     if (!ref.mounted) return;
-    switch (result.value) {
-      case PaymentChangeConflictEntity() ||
-          PaymentChangeDeliveryUnknownEntity():
+    switch (result.error) {
+      case PaymentChangeFailureCode.staleRevision ||
+          PaymentChangeFailureCode.paymentChangeBlocked ||
+          PaymentChangeBlockReason() ||
+          PaymentChangeFailureCode(requiresSaveRecheck: true):
         ref.invalidate(paymentChangeContextControllerProvider);
-      case PaymentChangeRejectedEntity(:final failure)
-          when failure.code == PaymentChangeFailureCode.accessDenied ||
-              failure.code == PaymentChangeFailureCode.movementNotFound:
+      case final PaymentChangeFailureCode code when code.stopsEditing:
         ref
             .read(paymentChangeContextControllerProvider.notifier)
-            .stopEditing(failure);
+            .stopEditing(code);
       default:
         break;
     }

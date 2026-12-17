@@ -1,10 +1,11 @@
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
+import 'package:celta_inventario/features/search_sales/domain/errors/errors.dart';
 import 'package:equatable/equatable.dart';
 
 class PaymentChangeContextState extends Equatable {
   final PaymentChangeContextEntity original;
   final PaymentChangeContextEntity context;
-  final PaymentChangeFailureEntity? validationFailure;
+  final PaymentChangeFailureCode? validationFailure;
 
   const PaymentChangeContextState.initial(
     this.original, {

@@ -79,10 +79,9 @@ void main() {
         ],
       );
       final save = PaymentChangeOperationFactory.makeSave();
-      final committed = PaymentChangeOperationFactory.makeCommitted();
-      when(
-        () => datasource.changePayments(params, save),
-      ).thenAnswer((_) async => committed);
+      when(() => datasource.changePayments(params, save)).thenAnswer(
+        (_) async => (statusCode: 204, model: null, code: null, reason: null),
+      );
 
       final repository = container.read(ecPaymentChangeRepositoryProvider);
       expect(await repository.changePayments(params, save), isNull);
@@ -114,7 +113,12 @@ void main() {
         when(
           () => datasource.getPaymentChangeContext(params, selection),
         ).thenAnswer(
-          (_) async => PaymentChangeContextModel.fromEntity(context),
+          (_) async => (
+            statusCode: 200,
+            model: PaymentChangeContextModel.fromEntity(context),
+            code: null,
+            reason: null,
+          ),
         );
         final scope = ProviderContainer.test(
           parent: root,

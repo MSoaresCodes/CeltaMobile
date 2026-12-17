@@ -6,6 +6,7 @@ import 'package:celta_inventario/core/domain/contracts/contracts.dart';
 import 'package:celta_inventario/core/providers/ec_request_params/ec_request_params.dart';
 import 'package:celta_inventario/core/providers/http/http.dart';
 import 'package:celta_inventario/features/sale_request/providers.dart';
+import 'package:celta_inventario/features/search_sales/domain/errors/errors.dart';
 import 'package:celta_inventario/features/search_sales/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/search_sales/presentation/models/models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -77,7 +78,7 @@ void main() {
     await container.read(session.future);
     container
         .read(session.notifier)
-        .stopEditing(PaymentChangeOperationFactory.makeFailure());
+        .stopEditing(PaymentChangeFailureCode.accessDenied);
     await controller.loadCustomers();
     verifyZeroInteractions(client);
   });

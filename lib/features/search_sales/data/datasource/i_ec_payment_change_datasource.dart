@@ -3,18 +3,27 @@ import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/features/search_sales/data/models/models.dart';
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
 
+typedef PaymentChangeResponse<T> = ({
+  int statusCode,
+  T? model,
+  String? code,
+  String? reason,
+});
+
 abstract interface class IEcPaymentChangeDatasource {
-  Future<PaymentChangeContextModel> getPaymentChangeContext(
+  Future<PaymentChangeResponse<PaymentChangeContextModel>>
+  getPaymentChangeContext(
     EcRequestParams params,
     PaymentChangeSelectionEntity selection,
   );
 
-  Future<PaymentChangeGroupModel> generatePaymentInstallments(
+  Future<PaymentChangeResponse<PaymentChangeGroupModel>>
+  generatePaymentInstallments(
     EcRequestParams params,
     PaymentChangeGenerationInputEntity input,
   );
 
-  Future<PaymentChangeSaveOutcomeEntity> changePayments(
+  Future<PaymentChangeResponse<SaleMovementItemModel>> changePayments(
     EcRequestParams params,
     PaymentChangeSaveInputEntity input, {
     String? customerPassword,

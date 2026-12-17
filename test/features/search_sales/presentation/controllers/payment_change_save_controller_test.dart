@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:celta_inventario/core/providers/ec_request_params/ec_request_params.dart';
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
+import 'package:celta_inventario/features/search_sales/domain/errors/errors.dart';
 import 'package:celta_inventario/features/search_sales/domain/repositories/repositories.dart';
 import 'package:celta_inventario/features/search_sales/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/search_sales/presentation/models/models.dart';
@@ -81,10 +82,8 @@ void main() {
     await open(PaymentChangeContextFactory.makeEligible(groups: [other]));
     await submit();
     expect(
-      container.read(saveProvider).requireValue,
-      PaymentChangeOperationFactory.makeRejected(
-        code: PaymentChangeFailureCode.invalidPaymentGroups,
-      ),
+      container.read(saveProvider).error,
+      PaymentChangeFailureCode.invalidPaymentGroups,
     );
     verify(() => lookup(original)).called(1);
     verifyNoMoreInteractions(repository);
@@ -96,17 +95,17 @@ void main() {
       () async {
         await open(context);
         final pending = Completer<SaleMovementItemEntity?>();
-        final committed = PaymentChangeOperationFactory.makeCommitted(
-          includeSale: includeSale,
-        );
+        final sale = includeSale
+            ? PaymentChangeOperationFactory.makeUpdatedSale()
+            : null;
         when(write).thenAnswer((_) => pending.future);
         final first = submit();
         expect(container.read(saveProvider).isLoading, isTrue);
         await submit();
-        pending.complete(committed.sale);
+        pending.complete(sale);
         await first;
         await submit();
-        expect(container.read(saveProvider).requireValue, committed);
+        expect(container.read(saveProvider).requireValue!.sale, sale);
         expect(current().draft.groups.last, same(other));
         verify(write).called(1);
       },
@@ -117,23 +116,19 @@ void main() {
     'save waits for explicit password submission and never reuses it',
     () async {
       await open(context);
-      final requiredPassword = PaymentChangeOperationFactory.makeRejected(
-        code: PaymentChangeFailureCode.passwordRequired,
-      );
+      const requiredPassword = PaymentChangeFailureCode.passwordRequired;
       when(write).thenThrow(requiredPassword);
       await submit();
-      expect(container.read(saveProvider).requireValue, requiredPassword);
+      expect(container.read(saveProvider).error, requiredPassword);
       expect(current().draft, input.draft);
       verify(write).called(1);
-      final invalid = PaymentChangeOperationFactory.makeRejected(
-        code: PaymentChangeFailureCode.invalidPassword,
-      );
+      const invalid = PaymentChangeFailureCode.invalidPassword;
       when(
         () =>
             repository.changePayments(params, input, customerPassword: 'test'),
       ).thenThrow(invalid);
       await submit(password: 'test');
-      expect(container.read(saveProvider).requireValue, invalid);
+      expect(container.read(saveProvider).error, invalid);
       verify(
         () =>
             repository.changePayments(params, input, customerPassword: 'test'),
@@ -151,10 +146,9 @@ void main() {
   ]) {
     test('save handles $code without retrying', () async {
       await open(context);
-      final rejection = PaymentChangeOperationFactory.makeRejected(code: code);
-      when(write).thenThrow(rejection);
+      when(write).thenThrow(code);
       await submit();
-      expect(container.read(saveProvider).requireValue, rejection);
+      expect(container.read(saveProvider).error, code);
       if (code == PaymentChangeFailureCode.accessDenied ||
           code == PaymentChangeFailureCode.movementNotFound) {
         expect(container.read(draftProvider), isNull);
@@ -166,20 +160,27 @@ void main() {
     });
   }
 
-  for (final scenario in ['conflict', 'timeout', 'server error']) {
+  for (final (scenario, outcome) in [
+    ('conflict', PaymentChangeFailureCode.staleRevision),
+    ('blocked', PaymentChangeBlockReason.saleCancelled),
+    ('timeout', PaymentChangeFailureCode.deliveryUnknown),
+    ('server error', PaymentChangeFailureCode.paymentChangeUnavailable),
+    (
+      'verification unavailable',
+      PaymentChangeFailureCode.passwordVerificationUnavailable,
+    ),
+  ]) {
     test('save reloads and waits for reconfirmation after $scenario', () async {
       await open(context);
       final reload = Completer<PaymentChangeContextEntity>();
       when(() => lookup(original)).thenAnswer((_) => reload.future);
-      final outcome = scenario == 'conflict'
-          ? PaymentChangeOperationFactory.makeConflict()
-          : PaymentChangeOperationFactory.makeUnknownDelivery();
+
       when(write).thenAnswer((_) async {
         if (scenario == 'timeout') throw TimeoutException('timeout');
         throw outcome;
       });
       await submit();
-      expect(container.read(saveProvider).requireValue, outcome);
+      expect(container.read(saveProvider).error, outcome);
       await submit();
       reload.complete(
         PaymentChangeContextFactory.makeEligible(

@@ -1,4 +1,4 @@
-enum PaymentChangeBlockReason {
+enum PaymentChangeBlockReason implements Exception {
   saleCancelled('SaleCancelled'),
   transferRequiresTitleChange('TransferRequiresTitleChange'),
   missingFinancialRecords('MissingFinancialRecords'),

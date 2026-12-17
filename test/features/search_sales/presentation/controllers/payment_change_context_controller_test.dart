@@ -65,9 +65,7 @@ void main() {
   test('stopEditing clears the current selection and draft', () async {
     await open(initial);
     container.listen(draftProvider, (_, _) {});
-    final failure = PaymentChangeOperationFactory.makeFailure(
-      code: PaymentChangeFailureCode.movementNotFound,
-    );
+    const failure = PaymentChangeFailureCode.movementNotFound;
     controller().stopEditing(failure);
     expect(container.read(provider).error, failure);
     expect(container.read(draftProvider), isNull);
@@ -85,12 +83,7 @@ void main() {
   });
 
   test('build exposes denied access without retrying', () async {
-    final denied = PaymentChangeResponseException(
-      statusCode: 403,
-      failure: PaymentChangeOperationFactory.makeFailure(
-        code: PaymentChangeFailureCode.accessDenied,
-      ),
-    );
+    const denied = PaymentChangeFailureCode.accessDenied;
     when(() => lookup(original)).thenThrow(denied);
     await expectLater(container.read(provider.future), throwsA(same(denied)));
     verify(() => lookup(original)).called(1);
@@ -198,7 +191,7 @@ void main() {
       expect(current().original, same(fresh));
       expect(current().selection.customerId, fresh.customer!.id);
       expect(
-        current().validationFailure?.code,
+        current().validationFailure,
         PaymentChangeFailureCode.staleRevision,
       );
       verify(() => lookup(original)).called(2);

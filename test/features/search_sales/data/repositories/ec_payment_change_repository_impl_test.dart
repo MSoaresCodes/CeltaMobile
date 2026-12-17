@@ -1,4 +1,5 @@
 import 'package:celta_inventario/core/domain/contracts/contracts.dart';
+import 'package:celta_inventario/core/domain/errors/errors.dart';
 import 'package:celta_inventario/features/search_sales/data/datasource/datasource.dart';
 import 'package:celta_inventario/features/search_sales/data/models/models.dart';
 import 'package:celta_inventario/features/search_sales/data/repositories/repositories.dart';
@@ -16,6 +17,14 @@ import '../sale_movement_test_factory.dart';
 class PaymentChangeDatasourceMock extends Mock
     implements IEcPaymentChangeDatasource {}
 
+PaymentChangeResponse<T> success<T>(T model) =>
+    (statusCode: 200, model: model, code: null, reason: null);
+PaymentChangeResponse<Never> failure(
+  int status, [
+  String? code,
+  String? reason,
+]) => (statusCode: status, model: null, code: code, reason: reason);
+
 void main() {
   final params = SaleMovementTestFactory.makeRequestParams();
   final selection = PaymentChangeOperationFactory.makeOriginalSelection();
@@ -30,18 +39,10 @@ void main() {
     repository = EcPaymentChangeRepositoryImpl(datasource);
   });
 
-  final invalidResponse = throwsA(
-    isA<PaymentChangeResponseException>()
-        .having((e) => e.statusCode, 'status', 200)
-        .having(
-          (e) => e.failure.code,
-          'code',
-          PaymentChangeFailureCode.invalidResponse,
-        ),
-  );
+  final invalidResponse = throwsA(PaymentChangeFailureCode.invalidResponse);
 
   group('getPaymentChangeContext', () {
-    Future<PaymentChangeContextModel> request() =>
+    Future<PaymentChangeResponse<PaymentChangeContextModel>> request() =>
         datasource.getPaymentChangeContext(params, selection);
 
     for (final context in [
@@ -52,7 +53,7 @@ void main() {
         'maps a matching context with eligible=${context.eligible}',
         () async {
           when(request).thenAnswer(
-            (_) async => PaymentChangeContextModel.fromEntity(context),
+            (_) async => success(PaymentChangeContextModel.fromEntity(context)),
           );
           expect(
             await repository.getPaymentChangeContext(params, selection),
@@ -69,7 +70,7 @@ void main() {
     ]) {
       test('rejects a different $field even when blocked', () async {
         when(request).thenAnswer(
-          (_) async => PaymentChangeContextModel.fromEntity(context),
+          (_) async => success(PaymentChangeContextModel.fromEntity(context)),
         );
         await expectLater(
           repository.getPaymentChangeContext(params, selection),
@@ -78,15 +79,31 @@ void main() {
       });
     }
 
-    test('preserves the Commerce block reason and status', () async {
-      final error = PaymentChangeResponseException(
-        statusCode: 422,
-        failure: PaymentChangeOperationFactory.makeFailure(
-          code: PaymentChangeFailureCode.paymentChangeBlocked,
-          reason: PaymentChangeBlockReason.saleCancelled,
-        ),
+    for (final (status, wireCode, code) in [
+      (400, 'InvalidRequest', PaymentChangeFailureCode.invalidRequest),
+      (403, 'AccessDenied', PaymentChangeFailureCode.accessDenied),
+      (404, null, PaymentChangeFailureCode.movementNotFound),
+      (
+        500,
+        'PaymentContextUnavailable',
+        PaymentChangeFailureCode.paymentContextUnavailable,
+      ),
+      (200, null, PaymentChangeFailureCode.invalidResponse),
+    ]) {
+      test('maps HTTP $status to $code', () async {
+        when(request).thenAnswer((_) async => failure(status, wireCode));
+        await expectLater(
+          repository.getPaymentChangeContext(params, selection),
+          throwsA(code),
+        );
+      });
+    }
+
+    test('preserves the Commerce block reason', () async {
+      const error = PaymentChangeBlockReason.saleCancelled;
+      when(request).thenAnswer(
+        (_) async => failure(409, 'PaymentChangeBlocked', 'SaleCancelled'),
       );
-      when(request).thenThrow(error);
       await expectLater(
         repository.getPaymentChangeContext(params, selection),
         throwsA(same(error)),
@@ -95,16 +112,16 @@ void main() {
   });
 
   group('generatePaymentInstallments', () {
-    Future<PaymentChangeGroupModel> request() =>
+    Future<PaymentChangeResponse<PaymentChangeGroupModel>> request() =>
         datasource.generatePaymentInstallments(params, input);
 
     test('maps the requested non-fiscal group', () async {
       final expected = PaymentChangeEntityFactory.makeGroup(
         representation: input.representation,
       );
-      when(
-        request,
-      ).thenAnswer((_) async => PaymentChangeGroupModel.fromEntity(expected));
+      when(request).thenAnswer(
+        (_) async => success(PaymentChangeGroupModel.fromEntity(expected)),
+      );
       expect(
         await repository.generatePaymentInstallments(params, input),
         expected,
@@ -114,8 +131,10 @@ void main() {
 
     test('rejects a fiscal group for a non-fiscal request', () async {
       when(request).thenAnswer(
-        (_) async => PaymentChangeGroupModel.fromEntity(
-          PaymentChangeEntityFactory.makeGroup(),
+        (_) async => success(
+          PaymentChangeGroupModel.fromEntity(
+            PaymentChangeEntityFactory.makeGroup(),
+          ),
         ),
       );
       await expectLater(
@@ -125,13 +144,8 @@ void main() {
     });
 
     test('preserves a stale revision failure without retrying', () async {
-      final error = PaymentChangeResponseException(
-        statusCode: 409,
-        failure: PaymentChangeOperationFactory.makeFailure(
-          code: PaymentChangeFailureCode.staleRevision,
-        ),
-      );
-      when(request).thenThrow(error);
+      const error = PaymentChangeFailureCode.staleRevision;
+      when(request).thenAnswer((_) async => failure(409, 'StaleRevision'));
       await expectLater(
         repository.generatePaymentInstallments(params, input),
         throwsA(same(error)),
@@ -147,17 +161,17 @@ void main() {
       'forwards the password and cancellation token for a single save',
       () async {
         final token = CancelToken('payment-save');
-        final committed = PaymentChangeOperationFactory.makeCommitted(
-          includeSale: true,
-        );
-        Future<PaymentChangeSaveOutcomeEntity> request() =>
+        final sale = PaymentChangeOperationFactory.makeUpdatedSale();
+        Future<PaymentChangeResponse<SaleMovementItemModel>> request() =>
             datasource.changePayments(
               params,
               save,
               customerPassword: 'test-password',
               cancelToken: token,
             );
-        when(request).thenAnswer((_) async => committed);
+        when(request).thenAnswer(
+          (_) async => success(SaleMovementItemModel.fromEntity(sale)),
+        );
 
         final result = await repository.changePayments(
           params,
@@ -166,38 +180,82 @@ void main() {
           cancelToken: token,
         );
 
-        expect(result, same(committed.sale));
+        expect(result, sale);
         verify(request).called(1);
         verifyNoMoreInteractions(datasource);
       },
     );
 
     test('returns null for a committed save without details', () async {
-      when(
-        () => datasource.changePayments(params, save),
-      ).thenAnswer((_) async => PaymentChangeOperationFactory.makeCommitted());
+      when(() => datasource.changePayments(params, save)).thenAnswer(
+        (_) async => (statusCode: 204, model: null, code: null, reason: null),
+      );
       expect(await repository.changePayments(params, save), isNull);
       verify(() => datasource.changePayments(params, save)).called(1);
     });
 
-    for (final (description, outcome) in [
-      ('rejection', PaymentChangeOperationFactory.makeRejected()),
-      ('revision conflict', PaymentChangeOperationFactory.makeConflict()),
-      ('unknown delivery', PaymentChangeOperationFactory.makeUnknownDelivery()),
+    for (final (status, wireCode, expected) in [
+      (403, null, PaymentChangeFailureCode.accessDenied),
+      (404, null, PaymentChangeFailureCode.movementNotFound),
+      (409, null, PaymentChangeFailureCode.staleRevision),
+      (422, null, PaymentChangeFailureCode.unsupportedPrecision),
+      (400, 'InvalidTotals', PaymentChangeFailureCode.invalidTotals),
+      (200, null, PaymentChangeFailureCode.deliveryUnknown),
+
+      (
+        500,
+        'PaymentChangeUnavailable',
+        PaymentChangeFailureCode.paymentChangeUnavailable,
+      ),
+      (500, 'UnknownServerError', PaymentChangeFailureCode.deliveryUnknown),
+      (400, 'UnknownValidationError', PaymentChangeFailureCode.unknown),
+      (409, 'StaleRevision', PaymentChangeFailureCode.staleRevision),
+      (400, 'PasswordRequired', PaymentChangeFailureCode.passwordRequired),
+      (
+        503,
+        'PasswordVerificationUnavailable',
+        PaymentChangeFailureCode.passwordVerificationUnavailable,
+      ),
     ]) {
-      test('throws $description without retrying', () async {
+      test('maps $status $wireCode without retrying', () async {
         when(
           () => datasource.changePayments(params, save),
-        ).thenAnswer((_) async => outcome);
-
+        ).thenAnswer((_) async => failure(status, wireCode));
         await expectLater(
           repository.changePayments(params, save),
-          throwsA(same(outcome)),
+          throwsA(expected),
         );
-
         verify(() => datasource.changePayments(params, save)).called(1);
-        verifyNoMoreInteractions(datasource);
       });
     }
+
+    test('rejects details for a different sale or enterprise', () async {
+      for (final json in [
+        {'id': 702, 'enterpriseId': 3},
+        {'id': 701, 'enterpriseId': 4},
+      ]) {
+        when(() => datasource.changePayments(params, save)).thenAnswer(
+          (_) async => success(SaleMovementItemModel.fromJson(json)),
+        );
+        await expectLater(
+          repository.changePayments(params, save),
+          throwsA(PaymentChangeFailureCode.deliveryUnknown),
+        );
+      }
+    });
+
+    test(
+      'transport failure leaves delivery unknown without retrying',
+      () async {
+        when(
+          () => datasource.changePayments(params, save),
+        ).thenThrow(HttpError.serverError());
+        await expectLater(
+          repository.changePayments(params, save),
+          throwsA(PaymentChangeFailureCode.deliveryUnknown),
+        );
+        verify(() => datasource.changePayments(params, save)).called(1);
+      },
+    );
   });
 }

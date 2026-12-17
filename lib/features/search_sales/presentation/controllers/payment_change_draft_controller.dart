@@ -1,4 +1,5 @@
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
+import 'package:celta_inventario/features/search_sales/domain/errors/errors.dart';
 import 'package:celta_inventario/features/search_sales/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/search_sales/presentation/models/models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,7 +13,10 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
   PaymentChangeDraftState? build() {
     final original = ref.watch(
       paymentChangeContextControllerProvider.select(
-        (s) => s.error is PaymentChangeFailureEntity ? null : s.value?.original,
+        (s) => switch (s.error) {
+          PaymentChangeFailureCode(stopsEditing: true) => null,
+          _ => s.value?.original,
+        },
       ),
     );
     if (original == null || !original.eligible) return null;

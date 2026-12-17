@@ -38,11 +38,6 @@ abstract final class PaymentChangeOperationFactory {
     surcharge: surcharge,
   );
 
-  static PaymentChangeFailureEntity makeFailure({
-    PaymentChangeFailureCode code = PaymentChangeFailureCode.invalidTotals,
-    PaymentChangeBlockReason? reason,
-  }) => PaymentChangeFailureEntity(code: code, reason: reason);
-
   static PaymentChangeSaveInputEntity makeSave({
     int? covenantId = 9,
     String revision = 'r7',
@@ -62,21 +57,7 @@ abstract final class PaymentChangeOperationFactory {
     ),
   );
 
-  static PaymentChangeCommittedEntity makeCommitted({
-    bool includeSale = false,
-  }) => PaymentChangeCommittedEntity(sale: includeSale ? _sale : null);
-
-  static PaymentChangeRejectedEntity makeRejected({
-    PaymentChangeFailureCode code = PaymentChangeFailureCode.invalidTotals,
-  }) => PaymentChangeRejectedEntity(makeFailure(code: code));
-
-  static PaymentChangeConflictEntity makeConflict() =>
-      PaymentChangeConflictEntity(
-        makeFailure(code: PaymentChangeFailureCode.staleRevision),
-      );
-
-  static PaymentChangeDeliveryUnknownEntity makeUnknownDelivery() =>
-      const PaymentChangeDeliveryUnknownEntity();
+  static SaleMovementItemEntity makeUpdatedSale() => _sale;
 
   static const _sale = SaleMovementItemEntity(
     id: 701,

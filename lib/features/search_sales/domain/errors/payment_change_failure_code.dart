@@ -1,4 +1,4 @@
-enum PaymentChangeFailureCode {
+enum PaymentChangeFailureCode implements Exception {
   invalidRequest('InvalidRequest'),
   staleRevision('StaleRevision'),
   paymentChangeBlocked('PaymentChangeBlocked'),
@@ -23,12 +23,20 @@ enum PaymentChangeFailureCode {
   invalidTotals('InvalidTotals'),
   paymentChangeUnavailable('PaymentChangeUnavailable'),
   unsupportedPrecision('UnsupportedPrecision'),
+  deliveryUnknown('DeliveryUnknown'),
   invalidResponse('InvalidResponse'),
   unknown('Unknown');
 
   const PaymentChangeFailureCode(this.wireValue);
 
   final String wireValue;
+
+  bool get stopsEditing => this == accessDenied || this == movementNotFound;
+
+  bool get requiresSaveRecheck =>
+      this == deliveryUnknown ||
+      this == paymentChangeUnavailable ||
+      this == passwordVerificationUnavailable;
 
   static PaymentChangeFailureCode fromWireValue(Object? value) {
     for (final code in values) {

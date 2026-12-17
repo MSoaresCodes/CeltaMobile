@@ -204,18 +204,12 @@ void main() {
     test(
       'generateInstallments preserves the draft on a typed rejection',
       () async {
-        final failure = PaymentChangeOperationFactory.makeFailure();
-        when(generate).thenThrow(
-          PaymentChangeResponseException(statusCode: 422, failure: failure),
-        );
+        const failure = PaymentChangeFailureCode.unsupportedPrecision;
+        when(generate).thenThrow(failure);
         final draft = current().draft;
         await controller().generateInstallments(confirmReplacement: true);
         expect(current().draft, same(draft));
-        expect(
-          (container.read(editor).error as PaymentChangeResponseException)
-              .failure,
-          failure,
-        );
+        expect(container.read(editor).error, failure);
         expect(container.read(editor).isLoading, isFalse);
       },
     );
@@ -225,14 +219,7 @@ void main() {
       () async {
         final fresh = PaymentChangeContextFactory.makeEligible(revision: 'r8');
         when(() => lookup(original)).thenAnswer((_) async => fresh);
-        when(generate).thenThrow(
-          PaymentChangeResponseException(
-            statusCode: 409,
-            failure: PaymentChangeOperationFactory.makeFailure(
-              code: PaymentChangeFailureCode.staleRevision,
-            ),
-          ),
-        );
+        when(generate).thenThrow(PaymentChangeFailureCode.staleRevision);
         await controller().generateInstallments(confirmReplacement: true);
         await container.read(provider.future);
         expect(container.read(provider).requireValue.original, same(fresh));

@@ -60,7 +60,10 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
         !identical(request.read(draft), current)) {
       return;
     }
-    if (result.error case PaymentChangeResponseException(statusCode: 409)) {
+    if (result.error
+        case PaymentChangeFailureCode.staleRevision ||
+            PaymentChangeFailureCode.paymentChangeBlocked ||
+            PaymentChangeBlockReason()) {
       request.invalidate(paymentChangeContextControllerProvider);
       return;
     }

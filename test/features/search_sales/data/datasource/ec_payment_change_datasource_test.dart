@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:celta_inventario/core/domain/contracts/contracts.dart';
 import 'package:celta_inventario/core/domain/errors/errors.dart';
 import 'package:celta_inventario/features/search_sales/data/datasource/datasource.dart';
+import 'package:celta_inventario/features/search_sales/data/models/models.dart';
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
-import 'package:celta_inventario/features/search_sales/domain/errors/errors.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -79,9 +79,15 @@ void main() {
     test('getPaymentChangeContext $description', () async {
       respond(200, jsonEncode(eligibleContextJson), request: body);
 
-      final model = await datasource.getPaymentChangeContext(params, selection);
+      final response = await datasource.getPaymentChangeContext(
+        params,
+        selection,
+      );
 
-      expect(model.toEntity(), PaymentChangeContextFactory.makeEligible());
+      expect(
+        response.model!.toEntity(),
+        PaymentChangeContextFactory.makeEligible(),
+      );
       verify(
         () => client.requestWithStatus(
           url: url,
@@ -98,76 +104,38 @@ void main() {
     () async {
       respond(200, jsonEncode(blockedContextJson));
 
-      final model = await datasource.getPaymentChangeContext(
+      final response = await datasource.getPaymentChangeContext(
         params,
         originalSelection,
       );
 
-      expect(model.toEntity(), PaymentChangeContextFactory.makeBlocked());
-    },
-  );
-
-  final lookupErrors = [
-    (400, 'InvalidRequest', PaymentChangeFailureCode.invalidRequest),
-    (403, 'AccessDenied', PaymentChangeFailureCode.accessDenied),
-    (404, 'MovementNotFound', PaymentChangeFailureCode.movementNotFound),
-    (
-      500,
-      'PaymentContextUnavailable',
-      PaymentChangeFailureCode.paymentContextUnavailable,
-    ),
-  ];
-  for (final (status, wireCode, code) in lookupErrors) {
-    test(
-      'getPaymentChangeContext retains HTTP $status and its typed code',
-      () async {
-        respond(status, jsonEncode({'code': wireCode}));
-
-        await expectLater(
-          datasource.getPaymentChangeContext(params, originalSelection),
-          throwsA(
-            isA<PaymentChangeResponseException>()
-                .having((error) => error.statusCode, 'status', status)
-                .having((error) => error.failure.code, 'failure code', code),
-          ),
-        );
-      },
-    );
-  }
-
-  test(
-    'getPaymentChangeContext preserves HTTP status for an unreadable error',
-    () async {
-      respond(404, 'Not Found');
-
-      await expectLater(
-        datasource.getPaymentChangeContext(params, originalSelection),
-        throwsA(
-          isA<PaymentChangeResponseException>()
-              .having((error) => error.statusCode, 'status', 404)
-              .having(
-                (error) => error.failure.code,
-                'failure code',
-                PaymentChangeFailureCode.unknown,
-              ),
-        ),
+      expect(
+        response.model!.toEntity(),
+        PaymentChangeContextFactory.makeBlocked(),
       );
     },
   );
 
-  test('getPaymentChangeContext rejects malformed success responses', () async {
+  test('getPaymentChangeContext preserves the raw failure code', () async {
+    respond(403, '{"code":"AccessDenied"}');
+    final response = await datasource.getPaymentChangeContext(
+      params,
+      originalSelection,
+    );
+    expect(response.statusCode, 403);
+    expect(response.code, 'AccessDenied');
+    expect(response.model, isNull);
+  });
+
+  test('getPaymentChangeContext returns no model for malformed data', () async {
     for (final body in ['{', '[]', '{"eligible":true}']) {
       respond(200, body);
-      await expectLater(
-        datasource.getPaymentChangeContext(params, originalSelection),
-        throwsA(
-          isA<PaymentChangeResponseException>().having(
-            (error) => error.failure.code,
-            'failure code',
-            PaymentChangeFailureCode.invalidResponse,
-          ),
-        ),
+      final response = await datasource.getPaymentChangeContext(
+        params,
+        originalSelection,
       );
+      expect(response.statusCode, 200);
+      expect(response.model, isNull);
     }
   });
 
@@ -215,12 +183,12 @@ void main() {
         endpoint: generateUrl,
         request: generationBody,
       );
-      final model = await datasource.generatePaymentInstallments(
+      final response = await datasource.generatePaymentInstallments(
         params,
         generation,
       );
       expect(
-        model.toEntity(),
+        response.model!.toEntity(),
         PaymentChangeEntityFactory.makeGroup(
           representation: PaymentChangeRepresentation.nonFiscal,
         ),
@@ -236,43 +204,21 @@ void main() {
     },
   );
 
-  for (final (status, wireCode, code, reason) in [
-    (409, 'StaleRevision', PaymentChangeFailureCode.staleRevision, null),
-    (
+  test('generatePaymentInstallments preserves the block reason', () async {
+    respond(
       409,
-      'PaymentChangeBlocked',
-      PaymentChangeFailureCode.paymentChangeBlocked,
-      'SaleCancelled',
-    ),
-    (
-      422,
-      'UnsupportedPrecision',
-      PaymentChangeFailureCode.unsupportedPrecision,
-      null,
-    ),
-  ]) {
-    test('generatePaymentInstallments retains $wireCode', () async {
-      respond(
-        status,
-        jsonEncode({'code': wireCode, 'reason': ?reason}),
-        endpoint: generateUrl,
-        request: generationBody,
-      );
-      await expectLater(
-        datasource.generatePaymentInstallments(params, generation),
-        throwsA(
-          isA<PaymentChangeResponseException>()
-              .having((error) => error.statusCode, 'status', status)
-              .having((error) => error.failure.code, 'code', code)
-              .having(
-                (error) => error.failure.reason,
-                'reason',
-                reason == null ? null : PaymentChangeBlockReason.saleCancelled,
-              ),
-        ),
-      );
-    });
-  }
+      '{"code":"PaymentChangeBlocked","reason":"SaleCancelled"}',
+      endpoint: generateUrl,
+      request: generationBody,
+    );
+    final response = await datasource.generatePaymentInstallments(
+      params,
+      generation,
+    );
+    expect(response.statusCode, 409);
+    expect(response.code, 'PaymentChangeBlocked');
+    expect(response.reason, 'SaleCancelled');
+  });
 
   const saveUrl = 'https://example.test/api/SaleMovements/ChangePayments';
   final save = PaymentChangeOperationFactory.makeSave();
@@ -306,10 +252,10 @@ void main() {
         customerPassword: 'test-password',
       );
       expect(
-        outcome,
-        isA<PaymentChangeCommittedEntity>()
-            .having((value) => value.sale?.id, 'sale ID', 701)
-            .having((value) => value.sale?.enterpriseId, 'enterprise ID', 3),
+        outcome.model,
+        isA<SaleMovementItemModel>()
+            .having((value) => value.id, 'sale ID', 701)
+            .having((value) => value.enterpriseId, 'enterprise ID', 3),
       );
       verify(
         () => client.requestWithStatus(
@@ -327,94 +273,24 @@ void main() {
     'changePayments treats HTTP 204 as committed and omits an absent password',
     () async {
       respond(204, '', endpoint: saveUrl, request: saveBody);
-      expect(
-        await datasource.changePayments(params, save),
-        const PaymentChangeCommittedEntity(),
-      );
-    },
-  );
-
-  for (final (status, code) in [
-    (403, PaymentChangeFailureCode.accessDenied),
-    (404, PaymentChangeFailureCode.movementNotFound),
-    (422, PaymentChangeFailureCode.unsupportedPrecision),
-  ]) {
-    test(
-      'changePayments recognizes HTTP $status without a readable body',
-      () async {
-        respond(status, '', endpoint: saveUrl, request: saveBody);
-        expect(
-          await datasource.changePayments(params, save),
-          PaymentChangeOperationFactory.makeRejected(code: code),
-        );
-      },
-    );
-  }
-  test(
-    'changePayments distinguishes conflict, rejection and uncertain server errors',
-    () async {
-      for (final (status, wireCode, matcher) in [
-        (
-          409,
-          'StaleRevision',
-          isA<PaymentChangeConflictEntity>().having(
-            (value) => value.failure.code,
-            'code',
-            PaymentChangeFailureCode.staleRevision,
-          ),
-        ),
-        (
-          400,
-          'PasswordRequired',
-          isA<PaymentChangeRejectedEntity>().having(
-            (value) => value.failure.code,
-            'code',
-            PaymentChangeFailureCode.passwordRequired,
-          ),
-        ),
-        (
-          503,
-          'PasswordVerificationUnavailable',
-          isA<PaymentChangeDeliveryUnknownEntity>().having(
-            (value) => value.failure?.code,
-            'code',
-            PaymentChangeFailureCode.passwordVerificationUnavailable,
-          ),
-        ),
-      ]) {
-        respond(
-          status,
-          jsonEncode({'code': wireCode}),
-          endpoint: saveUrl,
-          request: saveBody,
-        );
-        expect(await datasource.changePayments(params, save), matcher);
-      }
+      expect((await datasource.changePayments(params, save)).statusCode, 204);
     },
   );
 
   test(
-    'changePayments returns unknown delivery for empty or mismatched HTTP 200 responses',
+    'changePayments preserves unreadable responses without guessing a failure',
     () async {
-      for (final body in [
-        '',
-        '{"id":702,"enterpriseId":3}',
-        '{"id":701,"enterpriseId":4}',
-      ]) {
-        respond(200, body, endpoint: saveUrl, request: saveBody);
-        expect(
-          await datasource.changePayments(params, save),
-          isA<PaymentChangeDeliveryUnknownEntity>().having(
-            (value) => value.failure?.code,
-            'code',
-            PaymentChangeFailureCode.invalidResponse,
-          ),
-        );
+      for (final status in [200, 403, 404, 409, 422, 500]) {
+        respond(status, 'Not JSON', endpoint: saveUrl, request: saveBody);
+        final response = await datasource.changePayments(params, save);
+        expect(response.statusCode, status);
+        expect(response.model, isNull);
+        expect(response.code, isNull);
       }
     },
   );
 
-  test('changePayments returns unknown delivery after cancellation', () async {
+  test('changePayments reports cancellation as a transport error', () async {
     final token = CancelToken('payment-save')..cancel();
     when(
       () => client.requestWithStatus(
@@ -425,35 +301,32 @@ void main() {
         cancelToken: token,
       ),
     ).thenAnswer((_) async => null);
-    expect(
-      await datasource.changePayments(params, save, cancelToken: token),
-      const PaymentChangeDeliveryUnknownEntity(),
+    await expectLater(
+      datasource.changePayments(params, save, cancelToken: token),
+      throwsA(isA<HttpError>()),
     );
   });
 
-  test(
-    'changePayments returns unknown delivery after a transport error without retry',
-    () async {
-      when(
-        () => client.requestWithStatus(
-          url: saveUrl,
-          method: 'post',
-          headers: headers,
-          body: saveBody,
-        ),
-      ).thenThrow(HttpError.serverError);
-      expect(
-        await datasource.changePayments(params, save),
-        const PaymentChangeDeliveryUnknownEntity(),
-      );
-      verify(
-        () => client.requestWithStatus(
-          url: saveUrl,
-          method: 'post',
-          headers: headers,
-          body: saveBody,
-        ),
-      ).called(1);
-    },
-  );
+  test('changePayments propagates a transport error without retry', () async {
+    when(
+      () => client.requestWithStatus(
+        url: saveUrl,
+        method: 'post',
+        headers: headers,
+        body: saveBody,
+      ),
+    ).thenThrow(HttpError.serverError);
+    await expectLater(
+      datasource.changePayments(params, save),
+      throwsA(HttpError.serverError),
+    );
+    verify(
+      () => client.requestWithStatus(
+        url: saveUrl,
+        method: 'post',
+        headers: headers,
+        body: saveBody,
+      ),
+    ).called(1);
+  });
 }

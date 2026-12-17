@@ -14,7 +14,7 @@ abstract interface class IEcPaymentChangeRepository {
   );
 
   /// Returns the updated sale, or null when Commerce committed without details.
-  /// Throws [PaymentChangeSaveException] for rejection, conflict or uncertain delivery.
+  /// Throws a payment failure code or a specific block reason on failure.
   Future<SaleMovementItemEntity?> changePayments(
     EcRequestParams params,
     PaymentChangeSaveInputEntity input, {

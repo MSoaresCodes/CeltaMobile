@@ -1,5 +1,6 @@
 import 'package:celta_inventario/core/providers/ec_request_params/ec_request_params.dart';
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
+import 'package:celta_inventario/features/search_sales/domain/errors/errors.dart';
 import 'package:celta_inventario/features/search_sales/presentation/models/models.dart';
 import 'package:celta_inventario/features/search_sales/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -74,9 +75,7 @@ class PaymentChangeContextController extends _$PaymentChangeContextController {
         );
         return PaymentChangeContextState.initial(
           original,
-          validationFailure: const PaymentChangeFailureEntity(
-            code: PaymentChangeFailureCode.staleRevision,
-          ),
+          validationFailure: PaymentChangeFailureCode.staleRevision,
         );
       }
       return PaymentChangeContextState.refreshed(current.original, context);
@@ -84,7 +83,7 @@ class PaymentChangeContextController extends _$PaymentChangeContextController {
     if (isCurrent()) state = result;
   }
 
-  void stopEditing(PaymentChangeFailureEntity failure) {
+  void stopEditing(PaymentChangeFailureCode failure) {
     state = AsyncError(failure, StackTrace.current);
   }
 
