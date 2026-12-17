@@ -26,4 +26,39 @@ abstract final class SaleMovementTestFactory {
         accessKey: 'test-key',
         crossIdentity: crossIdentity,
       );
+
+  static SaleMovementItemEntity makeDetailsItem({
+    int? id = 18,
+    int? enterpriseId = 3,
+  }) => SaleMovementItemEntity(
+    id: id,
+    enterpriseId: enterpriseId,
+    documentNumber: '123',
+    fiscalNoteTypeId: null,
+    sellerId: null,
+    cashierNumber: null,
+    motiveCancellation: null,
+    userCancellation: null,
+    dateHourOfBilling: null,
+    dateHourOfCancellation: null,
+    totalLiquid: null,
+    isCancelled: false,
+    fiscalNoteType: null,
+    customer: null,
+    seller: null,
+    products: null,
+    paymentFinalizations: null,
+  );
+
+  static SaleMovementEntity makeDetailsPage(
+    List<SaleMovementItemEntity> items, {
+    int? totalRecords,
+  }) => SaleMovementEntity(
+    totalRecords: totalRecords ?? items.length,
+    recordsByPage: 100,
+    recordsOnThisPage: items.length,
+    totalPages: ((totalRecords ?? items.length) / 100).ceil(),
+    actualPage: 1,
+    collection: items,
+  );
 }

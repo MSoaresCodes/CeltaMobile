@@ -11,9 +11,22 @@ Future<SaleMovementItemEntity?> saleMovementDetails(
   Ref ref,
   SaleMovementQuery query,
 ) async {
+  assert(query.includesDetails);
   ref.cache(60);
   final repository = ref.watch(ecSaleMovementRepositoryProvider);
   final params = await ref.watch(ecRequestParamsProvider().future);
   final result = await repository.search(params, query);
-  return result.collection.firstOrNull;
+
+  // A legacy coupon can identify multiple sales across registers.
+  final movementId = query.movementId;
+  if (movementId == null && result.totalRecords != 1) return null;
+
+  return result.collection
+      .where(
+        (sale) =>
+            sale.enterpriseId == query.enterpriseId &&
+            (sale.id ?? 0) > 0 &&
+            (movementId == null || sale.id == movementId),
+      )
+      .singleOrNull;
 }
