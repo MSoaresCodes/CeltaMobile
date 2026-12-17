@@ -1,8 +1,6 @@
 import 'dart:async';
 
-import 'package:celta_inventario/core/domain/contracts/contracts.dart';
 import 'package:celta_inventario/core/providers/ec_request_params/ec_request_params.dart';
-import 'package:celta_inventario/core/providers/http/http.dart';
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
 import 'package:celta_inventario/features/search_sales/domain/errors/errors.dart';
 import 'package:celta_inventario/features/search_sales/domain/repositories/repositories.dart';
@@ -19,18 +17,14 @@ import '../../domain/entities/payment_change/payment_change_operation_factory.da
 
 class _Repository extends Mock implements IEcPaymentChangeRepository {}
 
-class _Client extends Mock implements HttpClient {}
-
 void main() {
   final params = SaleMovementTestFactory.makeRequestParams();
   final original = PaymentChangeOperationFactory.makeOriginalSelection();
   final selected = PaymentChangeOperationFactory.makeCustomerSelection(
     customerId: 11,
   );
-  final provider = paymentChangeControllerProvider(
-    enterpriseId: original.enterpriseId,
-    movementId: original.movementId,
-  );
+  final provider = paymentChangeContextControllerProvider;
+  final draftProvider = paymentChangeDraftControllerProvider;
   final initial = PaymentChangeContextFactory.makeEligible();
   final changed = PaymentChangeContextFactory.makeEligible(
     customerId: 11,
@@ -38,22 +32,24 @@ void main() {
     defaultMethods: [],
   );
   late _Repository repository;
-  late _Client client;
   late ProviderContainer container;
-  late ProviderSubscription<AsyncValue<PaymentChangeState>> subscription;
-  PaymentChangeController controller() => container.read(provider.notifier);
-  PaymentChangeState current() => container.read(provider).requireValue;
+  late ProviderSubscription<AsyncValue<PaymentChangeContextState>> subscription;
+  PaymentChangeContextController controller() =>
+      container.read(provider.notifier);
+  PaymentChangeContextState current() => container.read(provider).requireValue;
   Future<PaymentChangeContextEntity> lookup(
     PaymentChangeSelectionEntity selection,
   ) => repository.getPaymentChangeContext(params, selection);
 
   setUp(() {
     repository = _Repository();
-    client = _Client();
     container = ProviderContainer.test(
       retry: (_, _) => null,
       overrides: [
-        httpClientProvider.overrideWithValue(client),
+        paymentChangeArgsProvider.overrideWithValue((
+          enterpriseId: original.enterpriseId,
+          movementId: original.movementId,
+        )),
         ecRequestParamsProvider().overrideWith((ref) async => params),
         ecPaymentChangeRepositoryProvider.overrideWithValue(repository),
       ],
@@ -100,63 +96,30 @@ void main() {
     verifyNoMoreInteractions(repository);
   });
 
-  test(
-    'searchCustomers and selectCustomer respect restricted customer changes',
-    () async {
-      await open(
-        PaymentChangeContextFactory.makeEligible(canChangeCustomer: false),
-      );
-      await controller().searchCustomers(searchValue: '123');
-      await controller().selectCustomer(11);
-      verifyZeroInteractions(client);
-      verify(() => lookup(original)).called(1);
-      verifyNoMoreInteractions(repository);
-    },
-  );
-
-  test(
-    'searchCustomers delegates to the search controller for the current selection',
-    () async {
-      await open(initial);
-      Future<dynamic> request() => client.request(
-        url: 'https://example.test/api/Customers/SearchForMobileApp',
-        method: 'post',
-        headers: params.toHeaders(),
-        body: {
-          'params': params.toMap(),
-          'enterpriseCode': original.enterpriseId,
-          'searchValue': '0012',
-          'searchByPersonalizedCode': true,
-        },
-      );
-      when(request).thenAnswer((_) async => '[]');
-      await controller().searchCustomers(
-        searchValue: '0012',
-        searchByPersonalizedCode: true,
-      );
-      final search = paymentChangeCustomersControllerProvider(
-        current().selection,
-      );
-      expect(container.exists(search), isTrue);
-      expect(container.read(search).requireValue, isEmpty);
-      verify(request).called(1);
-    },
-  );
+  test('selectCustomer respects restricted customer changes', () async {
+    await open(
+      PaymentChangeContextFactory.makeEligible(canChangeCustomer: false),
+    );
+    await controller().selectCustomer(11);
+    verify(() => lookup(original)).called(1);
+    verifyNoMoreInteractions(repository);
+  });
 
   test(
     'selectCustomer clears the previous covenant and refreshes options without replacing the draft',
     () async {
       await open(initial);
-      final draft = current().draft;
+      container.listen(draftProvider, (_, _) {});
+      final draft = container.read(draftProvider)!.draft;
       when(() => lookup(selected)).thenAnswer((_) async => changed);
       final pending = controller().selectCustomer(11);
-      expect(current().isRefreshingContext, isTrue);
+      expect(container.read(provider).isLoading, isTrue);
       await pending;
-      expect(current().isRefreshingContext, isFalse);
+      expect(container.read(provider).isLoading, isFalse);
       expect(current().selection, selected);
       expect(current().context, same(changed));
       expect(current().original, same(initial));
-      expect(current().draft, same(draft));
+      expect(container.read(draftProvider)!.draft, same(draft));
       verify(() => lookup(selected)).called(1);
     },
   );
@@ -247,5 +210,17 @@ void main() {
     response.complete(changed);
     await pending;
     expect(container.exists(provider), isFalse);
+  });
+
+  test('resetSelection restores the original customer and covenant', () async {
+    await open(initial);
+    when(() => lookup(selected)).thenAnswer((_) async => changed);
+    await controller().selectCustomer(11);
+    controller().resetSelection();
+    expect(current().context, same(initial));
+    expect(
+      current().selection,
+      PaymentChangeOperationFactory.makeCustomerSelection(covenantId: 9),
+    );
   });
 }

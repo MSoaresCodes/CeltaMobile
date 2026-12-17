@@ -1,0 +1,35 @@
+import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
+import 'package:equatable/equatable.dart';
+
+class PaymentChangeContextState extends Equatable {
+  final PaymentChangeContextEntity original;
+  final PaymentChangeContextEntity context;
+  final PaymentChangeFailureEntity? validationFailure;
+
+  const PaymentChangeContextState.initial(
+    this.original, {
+    this.validationFailure,
+  }) : context = original;
+
+  const PaymentChangeContextState.refreshed(this.original, this.context)
+    : validationFailure = null;
+
+  PaymentChangeSelectionEntity get selection {
+    final customer = context.customer;
+    if (customer == null) {
+      return PaymentChangeSelectionEntity.original(
+        enterpriseId: context.enterpriseId,
+        movementId: context.movementId,
+      );
+    }
+    return PaymentChangeSelectionEntity.customer(
+      enterpriseId: context.enterpriseId,
+      movementId: context.movementId,
+      customerId: customer.id,
+      covenantId: context.covenantId,
+    );
+  }
+
+  @override
+  List<Object?> get props => [original, context, validationFailure];
+}

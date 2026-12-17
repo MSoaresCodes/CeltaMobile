@@ -7,12 +7,14 @@ import 'package:celta_inventario/core/providers/ec_request_params/ec_request_par
 import 'package:celta_inventario/core/providers/http/http.dart';
 import 'package:celta_inventario/features/sale_request/providers.dart';
 import 'package:celta_inventario/features/search_sales/presentation/controllers/controllers.dart';
+import 'package:celta_inventario/features/search_sales/presentation/models/models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../mocks/mocks.dart';
 import '../../data/sale_movement_test_factory.dart';
+import '../../domain/entities/payment_change/payment_change_context_factory.dart';
 import '../../domain/entities/payment_change/payment_change_operation_factory.dart';
 
 class _HttpClientMock extends Mock implements HttpClient {}
@@ -23,23 +25,38 @@ void main() {
   );
 
   final selection = PaymentChangeOperationFactory.makeOriginalSelection();
-  final provider = paymentChangeCustomersControllerProvider(selection);
+  final provider = paymentChangeCustomersControllerProvider;
   late ProviderContainer container;
   late _HttpClientMock client;
   late PaymentChangeCustomersController controller;
 
-  setUp(() {
-    client = _HttpClientMock();
-    container = ProviderContainer.test(
+  final session = paymentChangeContextControllerProvider;
+
+  ProviderContainer scope(int enterprise, {bool canChangeCustomer = true}) {
+    final scoped = ProviderContainer.test(
       overrides: [
+        session.overrideWithBuild(
+          (_, _) async => PaymentChangeContextState.initial(
+            PaymentChangeContextFactory.makeEligible(
+              enterpriseId: enterprise,
+              canChangeCustomer: canChangeCustomer,
+            ),
+          ),
+        ),
         httpClientProvider.overrideWithValue(client),
         ecRequestParamsProvider().overrideWith((ref) async => params),
       ],
     );
-    container.listen(provider, (_, _) {});
+    scoped.listen(session, (_, _) {});
+    scoped.listen(provider, (_, _) {});
+    return scoped;
+  }
+
+  setUp(() {
+    client = _HttpClientMock();
+    container = scope(selection.enterpriseId);
     controller = container.read(provider.notifier);
   });
-
   Future<dynamic> request(
     int enterprise,
     String query, {
@@ -70,11 +87,7 @@ void main() {
     test(
       'loadCustomers searches by $description for the sale enterprise',
       () async {
-        final sale = PaymentChangeOperationFactory.makeOriginalSelection(
-          enterpriseId: enterprise,
-        );
-        final saleProvider = paymentChangeCustomersControllerProvider(sale);
-        container.listen(saleProvider, (_, _) {});
+        final scoped = scope(enterprise);
         final customers = [
           EntityFactory.makeBSFCustomerEntity(),
           EntityFactory.makeBSFCustomerEntity(),
@@ -88,27 +101,29 @@ void main() {
           ]),
         );
 
-        final pending = container
-            .read(saleProvider.notifier)
+        await scoped.read(session.future);
+        final pending = scoped
+            .read(provider.notifier)
             .loadCustomers(
               searchValue: query,
               searchByPersonalizedCode: personalized,
             );
-        expect(container.read(saleProvider).isLoading, isTrue);
+        expect(scoped.read(provider).isLoading, isTrue);
         await pending;
-        final result = container.read(saleProvider).requireValue;
+        final result = scoped.read(provider).requireValue;
         expect(container.read(provider).requireValue, isEmpty);
         expect(
           result.map((customer) => customer.code),
           customers.map((customer) => customer.code),
         );
         verify(search).called(1);
-        expect(container.exists(saleRequestArgsProvider), isFalse);
+        expect(scoped.exists(saleRequestArgsProvider), isFalse);
       },
     );
   }
 
   test('loadCustomers exposes a search failure', () async {
+    await container.read(session.future);
     final error = Exception('search failed');
     when(() => request(selection.enterpriseId, 'Silva')).thenThrow(error);
     await controller.loadCustomers(searchValue: 'Silva');
@@ -116,6 +131,7 @@ void main() {
   });
 
   test('loadCustomers ignores a response after disposal', () async {
+    await container.read(session.future);
     final started = Completer<void>();
     final response = Completer<String>();
     when(() => request(selection.enterpriseId, 'Silva')).thenAnswer((_) {
@@ -130,4 +146,20 @@ void main() {
     await pending;
     expect(container.read(provider).requireValue, isEmpty);
   });
+
+  test(
+    'loadCustomers skips search when the session restricts changes',
+    () async {
+      final restricted = scope(
+        selection.enterpriseId,
+        canChangeCustomer: false,
+      );
+      await restricted.read(session.future);
+      await restricted
+          .read(provider.notifier)
+          .loadCustomers(searchValue: 'Silva');
+      expect(restricted.exists(ecRequestParamsProvider()), isFalse);
+      verifyZeroInteractions(client);
+    },
+  );
 }

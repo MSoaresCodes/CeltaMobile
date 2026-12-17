@@ -1,9 +1,12 @@
 import 'dart:convert';
 
 import 'package:celta_inventario/core/domain/contracts/contracts.dart';
+import 'package:celta_inventario/core/providers/ec_request_params/ec_request_params.dart';
 import 'package:celta_inventario/core/providers/http/http.dart';
 import 'package:celta_inventario/features/sale_request/providers.dart';
 import 'package:celta_inventario/features/search_sales/data/datasource/datasource.dart';
+import 'package:celta_inventario/features/search_sales/data/models/models.dart';
+import 'package:celta_inventario/features/search_sales/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/search_sales/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -85,6 +88,70 @@ void main() {
       expect(await repository.changePayments(params, save), committed);
       verify(() => datasource.changePayments(params, save)).called(1);
       expect(container.exists(httpClientProvider), isFalse);
+    },
+  );
+
+  test(
+    'paymentChangeArgsProvider isolates controllers in sibling sale scopes',
+    () async {
+      final datasource = _PaymentChangeDatasourceMock();
+      final root = ProviderContainer.test(
+        overrides: [
+          ecPaymentChangeDatasourceProvider.overrideWithValue(datasource),
+          ecRequestParamsProvider().overrideWith((ref) async => params),
+        ],
+      );
+
+      Future<ProviderContainer> open(PaymentChangeArgs args) async {
+        final selection = PaymentChangeOperationFactory.makeOriginalSelection(
+          enterpriseId: args.enterpriseId,
+          movementId: args.movementId,
+        );
+        final context = PaymentChangeContextFactory.makeEligible(
+          enterpriseId: args.enterpriseId,
+          movementId: args.movementId,
+        );
+        when(
+          () => datasource.getPaymentChangeContext(params, selection),
+        ).thenAnswer(
+          (_) async => PaymentChangeContextModel.fromEntity(context),
+        );
+        final scope = ProviderContainer.test(
+          parent: root,
+          overrides: [paymentChangeArgsProvider.overrideWithValue(args)],
+        );
+        scope.listen(paymentChangeEditorControllerProvider, (_, _) {});
+        scope.listen(paymentChangeCustomersControllerProvider, (_, _) {});
+        final session = await scope.read(
+          paymentChangeContextControllerProvider.future,
+        );
+        expect(session.original, context);
+        verify(
+          () => datasource.getPaymentChangeContext(params, selection),
+        ).called(1);
+        return scope;
+      }
+
+      final first = await open((enterpriseId: 3, movementId: 701));
+      final second = await open((enterpriseId: 4, movementId: 702));
+      final draft = paymentChangeDraftControllerProvider;
+      first.read(draft.notifier).openGroup(0);
+      first.read(draft.notifier).editSchedule(defaultMethodId: 8);
+      expect(first.read(draft)!.activeGroup!.defaultMethodId, 8);
+      expect(second.read(draft)!.activeGroup, isNull);
+      expect(
+        first.read(paymentChangeCustomersControllerProvider.notifier),
+        isNot(
+          same(second.read(paymentChangeCustomersControllerProvider.notifier)),
+        ),
+      );
+      expect(
+        first.read(paymentChangeEditorControllerProvider.notifier),
+        isNot(
+          same(second.read(paymentChangeEditorControllerProvider.notifier)),
+        ),
+      );
+      expect(root.exists(paymentChangeContextControllerProvider), isFalse);
     },
   );
 }

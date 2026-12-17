@@ -1,19 +1,17 @@
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/providers/customer/customer.dart';
 import 'package:celta_inventario/core/providers/ec_request_params/ec_request_params.dart';
-import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
+import 'package:celta_inventario/features/search_sales/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'payment_change_customers_controller.g.dart';
 
-@riverpod
+@Riverpod(dependencies: [PaymentChangeContextController])
 class PaymentChangeCustomersController
     extends _$PaymentChangeCustomersController {
   @override
-  FutureOr<List<BSFCustomerEntity>> build(
-    PaymentChangeSelectionEntity selection,
-  ) {
+  FutureOr<List<BSFCustomerEntity>> build() {
     ref.cache(60);
     return const [];
   }
@@ -23,6 +21,13 @@ class PaymentChangeCustomersController
     String? searchValue,
     bool searchByPersonalizedCode = false,
   }) async {
+    final session = ref.read(paymentChangeContextControllerProvider);
+    final context = session.value?.context;
+    if (session.isLoading ||
+        context == null ||
+        context.canChangeCustomer != true) {
+      return;
+    }
     state = const AsyncLoading();
     final result = await AsyncValue.guard(() async {
       final params = await ref.read(ecRequestParamsProvider().future);
@@ -31,7 +36,7 @@ class PaymentChangeCustomersController
           .searchForMobileApp(
             EcGetCustomersParams(
               params: params,
-              enterpriseCode: selection.enterpriseId,
+              enterpriseCode: context.enterpriseId,
               searchValue: searchValue ?? '-1',
               searchByPersonalizedCode:
                   searchValue != null && searchByPersonalizedCode,

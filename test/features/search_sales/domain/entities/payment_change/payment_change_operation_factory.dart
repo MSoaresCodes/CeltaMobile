@@ -5,9 +5,10 @@ import 'payment_change_entity_factory.dart';
 abstract final class PaymentChangeOperationFactory {
   static PaymentChangeSelectionEntity makeOriginalSelection({
     int enterpriseId = 3,
+    int movementId = 701,
   }) => PaymentChangeSelectionEntity.original(
     enterpriseId: enterpriseId,
-    movementId: 701,
+    movementId: movementId,
   );
 
   static PaymentChangeSelectionEntity makeCustomerSelection({
@@ -24,14 +25,17 @@ abstract final class PaymentChangeOperationFactory {
     String revision = 'r7',
     PaymentChangeRepresentation representation =
         PaymentChangeRepresentation.fiscal,
+    int? covenantId,
+    PaymentChangeAdjustmentEntity? surcharge,
     PaymentChangeAdjustmentEntity? discount,
   }) => PaymentChangeGenerationInputEntity(
-    selection: makeCustomerSelection(),
+    selection: makeCustomerSelection(covenantId: covenantId),
     revision: revision,
     representation: representation,
     baseDate: DateTime(2026, 11, 18, 15),
     conditionId: 5,
     discount: discount,
+    surcharge: surcharge,
   );
 
   static PaymentChangeFailureEntity makeFailure({

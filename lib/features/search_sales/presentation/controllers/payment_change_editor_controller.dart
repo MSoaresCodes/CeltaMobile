@@ -1,0 +1,72 @@
+import 'package:celta_inventario/core/providers/ec_request_params/ec_request_params.dart';
+import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
+import 'package:celta_inventario/features/search_sales/domain/errors/errors.dart';
+import 'package:celta_inventario/features/search_sales/presentation/controllers/controllers.dart';
+import 'package:celta_inventario/features/search_sales/providers.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'payment_change_editor_controller.g.dart';
+
+@Riverpod(
+  dependencies: [PaymentChangeContextController, PaymentChangeDraftController],
+)
+class PaymentChangeEditorController extends _$PaymentChangeEditorController {
+  @override
+  FutureOr<void> build() {
+    ref.watch(paymentChangeContextControllerProvider);
+    ref.watch(paymentChangeDraftControllerProvider);
+  }
+
+  Future<void> generateInstallments({bool confirmReplacement = false}) async {
+    final session = ref.read(paymentChangeContextControllerProvider);
+    final changeContextState = session.asData?.value;
+    if (state.isLoading ||
+        session.isLoading ||
+        changeContextState == null ||
+        !changeContextState.context.eligible) {
+      return;
+    }
+    final draft = paymentChangeDraftControllerProvider;
+    final current = ref.read(draft);
+    final group = current?.activeGroup;
+    if (current == null || group == null) return;
+    if (group.portions.isNotEmpty && !confirmReplacement) return;
+    final condition = changeContextState.context.conditions
+        .where((item) => item.id == group.conditionId)
+        .singleOrNull;
+    if (condition == null || condition.internalReadSale) return;
+
+    final input = PaymentChangeGenerationInputEntity(
+      selection: changeContextState.selection,
+      revision: changeContextState.original.revision!,
+      representation: group.representation,
+      baseDate: group.baseDate,
+      conditionId: group.conditionId,
+      discount: current.draft.discount,
+      surcharge: current.draft.surcharge,
+    );
+    final request = ref;
+    state = const AsyncLoading();
+    final result = await AsyncValue.guard(() async {
+      final repository = request.read(ecPaymentChangeRepositoryProvider);
+      final params = await request.read(ecRequestParamsProvider().future);
+      return repository.generatePaymentInstallments(params, input);
+    });
+    if (!request.mounted ||
+        !identical(
+          request.read(paymentChangeContextControllerProvider),
+          session,
+        ) ||
+        !identical(request.read(draft), current)) {
+      return;
+    }
+    if (result.error case PaymentChangeResponseException(statusCode: 409)) {
+      request.invalidate(paymentChangeContextControllerProvider);
+      return;
+    }
+    state = result.whenData<void>((_) {});
+    if (result.hasValue) {
+      request.read(draft.notifier).applyGenerated(result.requireValue);
+    }
+  }
+}

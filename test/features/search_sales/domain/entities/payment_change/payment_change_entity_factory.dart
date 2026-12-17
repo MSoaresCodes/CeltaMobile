@@ -13,8 +13,9 @@ abstract final class PaymentChangeEntityFactory {
       );
 
   static PaymentChangeAdjustmentEntity makeAdjustment({
+    int value = 250,
     PaymentChangeAdjustmentType type = PaymentChangeAdjustmentType.cents,
-  }) => PaymentChangeAdjustmentEntity(type: type, value: 250);
+  }) => PaymentChangeAdjustmentEntity(type: type, value: value);
 
   static PaymentChangeAllocationEntity makeAllocation({
     int id = 41,
@@ -43,6 +44,7 @@ abstract final class PaymentChangeEntityFactory {
   );
 
   static PaymentChangeGroupEntity makeGroup({
+    int dueCents = 4190,
     DateTime? baseDate,
     PaymentChangeRepresentation representation =
         PaymentChangeRepresentation.fiscal,
@@ -51,7 +53,7 @@ abstract final class PaymentChangeEntityFactory {
   }) => PaymentChangeGroupEntity(
     representation: representation,
     baseDate: baseDate ?? DateTime(2026, 11, 18),
-    dueCents: 4190,
+    dueCents: dueCents,
     conditionId: 5,
     composition: '30',
     defaultMethodId: defaultMethodId,

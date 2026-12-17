@@ -21,3 +21,9 @@ IEcPaymentChangeDatasource ecPaymentChangeDatasource(Ref ref) =>
 @riverpod
 IEcPaymentChangeRepository ecPaymentChangeRepository(Ref ref) =>
     EcPaymentChangeRepositoryImpl(ref.watch(ecPaymentChangeDatasourceProvider));
+
+typedef PaymentChangeArgs = ({int enterpriseId, int movementId});
+
+@Riverpod(dependencies: [])
+PaymentChangeArgs paymentChangeArgs(Ref ref) =>
+    throw StateError('Payment changes require a PaymentChangeScope.');
