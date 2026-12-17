@@ -18,7 +18,10 @@ import '../../domain/entities/payment_change/payment_change_operation_factory.da
 
 class _Repository extends Mock implements IEcPaymentChangeRepository {}
 
+class _Sales extends Mock implements IEcSaleMovementRepository {}
+
 void main() {
+  late _Sales sales;
   final params = SaleMovementTestFactory.makeRequestParams();
   final original = PaymentChangeOperationFactory.makeOriginalSelection();
   final provider = paymentChangeContextControllerProvider;
@@ -33,6 +36,7 @@ void main() {
 
   setUp(() {
     repository = _Repository();
+    sales = _Sales();
     container = ProviderContainer.test(
       retry: (_, _) => null,
       overrides: [
@@ -42,6 +46,7 @@ void main() {
         )),
         ecRequestParamsProvider().overrideWith((ref) async => params),
         ecPaymentChangeRepositoryProvider.overrideWithValue(repository),
+        ecSaleMovementRepositoryProvider.overrideWithValue(sales),
       ],
     );
   });
@@ -234,4 +239,105 @@ void main() {
       verify(() => repository.changePayments(params, updated)).called(1);
     });
   }
+  for (final status in [200, 204]) {
+    test(
+      'save $status updates cached details and refreshes only for 204',
+      () async {
+        await open(context);
+        final query = SaleMovementTestFactory.makeDetailsQuery(
+          movementId: input.movementId,
+        );
+        final details = saleMovementDetailsProvider(query);
+        final old = SaleMovementTestFactory.makeDetailsItem(
+          id: input.movementId,
+        );
+        final sale = PaymentChangeOperationFactory.makeUpdatedSale();
+        when(() => sales.search(params, query)).thenAnswer(
+          (_) async => SaleMovementTestFactory.makeDetailsPage([old]),
+        );
+        await container.read(details.future);
+        when(() => sales.search(params, query)).thenAnswer(
+          (_) async => SaleMovementTestFactory.makeDetailsPage([sale]),
+        );
+        when(write).thenAnswer((_) async => status == 200 ? sale : null);
+        await container
+            .read(saveProvider.notifier)
+            .save(editedGroup: edited, detailsQuery: query);
+        await container.pump();
+        expect(await container.read(details.future), same(sale));
+        expect(container.read(saveProvider).requireValue, isNotNull);
+        verify(() => sales.search(params, query)).called(status == 200 ? 1 : 2);
+        verify(write).called(1);
+      },
+    );
+  }
+
+  test('save remains committed when a permitted 204 refresh fails', () async {
+    await open(context);
+    final query = SaleMovementTestFactory.makeDetailsQuery(
+      movementId: input.movementId,
+    );
+    final details = saleMovementDetailsProvider(query);
+    container.listen(details, (_, _) {});
+    when(() => sales.search(params, query)).thenAnswer(
+      (_) async => SaleMovementTestFactory.makeDetailsPage([
+        PaymentChangeOperationFactory.makeUpdatedSale(),
+      ]),
+    );
+    await container.read(details.future);
+    final pending = Completer<SaleMovementEntity>();
+    when(() => sales.search(params, query)).thenAnswer((_) => pending.future);
+    when(write).thenAnswer((_) async => null);
+    await container
+        .read(saveProvider.notifier)
+        .save(editedGroup: edited, detailsQuery: query);
+    expect(container.read(saveProvider).requireValue!.sale, isNull);
+    expect(container.read(details).isLoading, isTrue);
+    await container.pump();
+    pending.completeError(StateError('offline'));
+    await container.pump();
+    expect(container.read(details).error, isA<StateError>());
+    expect(container.read(saveProvider).requireValue!.sale, isNull);
+    await submit();
+    verify(write).called(1);
+    verify(() => sales.search(params, query)).called(2);
+  });
+
+  test('save skips 204 refresh without a details query', () async {
+    await open(context);
+    when(write).thenAnswer((_) async => null);
+    await submit();
+    await container.pump();
+    expect(container.read(saveProvider).requireValue!.sale, isNull);
+    verifyZeroInteractions(sales);
+  });
+  test(
+    'save updates the submitted daily query without another search',
+    () async {
+      await open(context);
+      final query = SaleMovementTestFactory.makeDailyQuery();
+      final submitted = dailySalesQueryControllerProvider(query.enterpriseId);
+      container.listen(submitted, (_, _) {});
+      container
+          .read(submitted.notifier)
+          .search(
+            billingDay: query.billingDay,
+            cancelled: query.cancelled,
+            couponNumber: query.documentNumber!,
+          );
+      final old = SaleMovementTestFactory.makeDetailsItem(id: input.movementId);
+      when(
+        () => sales.search(params, query),
+      ).thenAnswer((_) async => SaleMovementTestFactory.makeDetailsPage([old]));
+      final results = dailySalesResultsControllerProvider(query);
+      container.listen(results, (_, _) {});
+      await container.read(results.future);
+      final sale = PaymentChangeOperationFactory.makeUpdatedSale();
+      when(write).thenAnswer((_) async => sale);
+      await submit();
+      expect(container.read(submitted), query);
+      expect(container.read(results).requireValue.items.single, same(sale));
+      verify(() => sales.search(params, query)).called(1);
+    },
+  );
 }

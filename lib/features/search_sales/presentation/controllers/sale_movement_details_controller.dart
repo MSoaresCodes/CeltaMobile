@@ -7,26 +7,36 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'sale_movement_details_controller.g.dart';
 
 @riverpod
-Future<SaleMovementItemEntity?> saleMovementDetails(
-  Ref ref,
-  SaleMovementQuery query,
-) async {
-  assert(query.includesDetails);
-  ref.cache(60);
-  final repository = ref.watch(ecSaleMovementRepositoryProvider);
-  final params = await ref.watch(ecRequestParamsProvider().future);
-  final result = await repository.search(params, query);
+class SaleMovementDetails extends _$SaleMovementDetails {
+  @override
+  Future<SaleMovementItemEntity?> build(SaleMovementQuery query) async {
+    assert(query.includesDetails);
+    ref.cache(60);
+    final repository = ref.watch(ecSaleMovementRepositoryProvider);
+    final params = await ref.watch(ecRequestParamsProvider().future);
+    final result = await repository.search(params, query);
 
-  // A legacy coupon can identify multiple sales across registers.
-  final movementId = query.movementId;
-  if (movementId == null && result.totalRecords != 1) return null;
+    // A legacy coupon can identify multiple sales across registers.
+    final movementId = query.movementId;
+    if (movementId == null && result.totalRecords != 1) return null;
 
-  return result.collection
-      .where(
-        (sale) =>
-            sale.enterpriseId == query.enterpriseId &&
-            (sale.id ?? 0) > 0 &&
-            (movementId == null || sale.id == movementId),
-      )
-      .singleOrNull;
+    return result.collection
+        .where(
+          (sale) =>
+              sale.enterpriseId == query.enterpriseId &&
+              (sale.id ?? 0) > 0 &&
+              (movementId == null || sale.id == movementId),
+        )
+        .singleOrNull;
+  }
+
+  void updateSale(SaleMovementItemEntity sale) {
+    final current = state.asData?.value;
+    if (current == null ||
+        current.enterpriseId != sale.enterpriseId ||
+        current.id != sale.id) {
+      return;
+    }
+    state = AsyncData(sale);
+  }
 }

@@ -19,6 +19,29 @@ class DailySalesResultsController extends _$DailySalesResultsController {
     );
   }
 
+  void updateSale(SaleMovementItemEntity sale) {
+    final current = state.asData?.value;
+    if (current == null ||
+        sale.enterpriseId != query.enterpriseId ||
+        (sale.id ?? 0) <= 0) {
+      return;
+    }
+    final index = current.items.indexWhere(
+      (e) => e.enterpriseId == sale.enterpriseId && e.id == sale.id,
+    );
+    if (index < 0) return;
+    final items = current.items.toList()..[index] = sale;
+    state = AsyncData(
+      DailySalesResultsState(
+        items: List.unmodifiable(items),
+        actualPage: current.actualPage,
+        totalPages: current.totalPages,
+        isLoadingMore: current.isLoadingMore,
+        loadMoreError: current.loadMoreError,
+      ),
+    );
+  }
+
   Future<void> loadMore({bool retry = false}) async {
     final current = state.asData?.value;
     if (current == null ||
@@ -28,6 +51,7 @@ class DailySalesResultsController extends _$DailySalesResultsController {
       return;
     }
 
+    final request = ref;
     final loading = current.withLoadStatus(isLoadingMore: true);
     state = AsyncData(loading);
     final nextPage = current.actualPage + 1;
@@ -47,18 +71,19 @@ class DailySalesResultsController extends _$DailySalesResultsController {
       if (page.actualPage != nextPage) {
         throw AppException.localized(CoreFailure.salesPageMismatch);
       }
-      return DailySalesResultsState(
-        items: List.unmodifiable([...current.items, ...page.collection]),
-        actualPage: page.actualPage,
-        totalPages: page.totalPages,
-      );
+      return page;
     });
     keepAlive.close();
-    if (!ref.mounted || !identical(state.asData?.value, loading)) return;
+    if (!request.mounted) return;
+    final latest = state.requireValue;
     state = AsyncData(switch (result) {
-      AsyncData(:final value) => value,
-      AsyncError(:final error) => current.withLoadStatus(loadMoreError: error),
-      _ => current,
+      AsyncData(:final value) => DailySalesResultsState(
+        items: List.unmodifiable([...latest.items, ...value.collection]),
+        actualPage: value.actualPage,
+        totalPages: value.totalPages,
+      ),
+      AsyncError(:final error) => latest.withLoadStatus(loadMoreError: error),
+      _ => latest,
     });
   }
 }

@@ -6,6 +6,8 @@ import 'package:celta_inventario/features/search_sales/presentation/controllers/
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../data/sale_movement_test_factory.dart';
+
 SaleMovementEntity makePage(int page) => SaleMovementModel.fromJson({
   'totalRecords': 2,
   'recordsByPage': 1,
@@ -13,7 +15,7 @@ SaleMovementEntity makePage(int page) => SaleMovementModel.fromJson({
   'totalPages': 2,
   'actualPage': page,
   'collection': [
-    {'id': page, 'documentNumber': '00$page'},
+    {'id': page, 'enterpriseId': 42, 'documentNumber': '00$page'},
   ],
 }).toEntity();
 
@@ -103,4 +105,64 @@ void main() {
       expect(requests, 2);
     },
   );
+  for (final fail in [false, true]) {
+    test(
+      'updateSale preserves filtered pagination with failure=$fail',
+      () async {
+        final day = DateTime(2026, 12, 14);
+        SaleMovementQuery filtered(int page) => SaleMovementQuery.daily(
+          enterpriseId: 42,
+          billingDay: day,
+          page: page,
+          cancelled: true,
+          documentNumber: '001',
+        );
+        final pending = Completer<SaleMovementEntity>();
+        final container = ProviderContainer.test(
+          overrides: [
+            dailySalesProvider(filtered(1)).overrideWith((ref) => makePage(1)),
+            dailySalesProvider(
+              filtered(2),
+            ).overrideWith((ref) => pending.future),
+          ],
+        );
+        final provider = dailySalesResultsControllerProvider(filtered(1));
+        container.listen(provider, (_, _) {});
+        await container.read(provider.future);
+        final load = container.read(provider.notifier).loadMore();
+        final controller = container.read(provider.notifier);
+        final changed = SaleMovementTestFactory.makeDetailsItem(
+          id: 1,
+          enterpriseId: 42,
+        );
+        controller.updateSale(changed);
+        controller.updateSale(SaleMovementTestFactory.makeDetailsItem(id: 1));
+        expect(container.read(provider).requireValue.isLoadingMore, isTrue);
+        expect(
+          container.read(provider).requireValue.items.single,
+          same(changed),
+        );
+        if (fail) {
+          pending.completeError(StateError('offline'));
+        } else {
+          pending.complete(makePage(2));
+        }
+        await load;
+        final loaded = container.read(provider).requireValue;
+        expect(loaded.loadMoreFailed, fail);
+        expect(loaded.actualPage, fail ? 1 : 2);
+        expect(loaded.items.first, same(changed));
+        final replacement = SaleMovementTestFactory.makeDetailsItem(
+          id: 1,
+          enterpriseId: 42,
+          totalLiquid: 90,
+        );
+        controller.updateSale(replacement);
+        final latest = container.read(provider).requireValue;
+        expect(latest.items.first, same(replacement));
+        expect(latest.items.length, fail ? 1 : 2);
+        expect(latest.loadMoreError, same(loaded.loadMoreError));
+      },
+    );
+  }
 }

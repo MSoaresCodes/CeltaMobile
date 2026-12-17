@@ -100,4 +100,25 @@ void main() {
       expect(await lookup(legacy, [sale], totalRecords: 101), isNull);
     },
   );
+  for (final request in [query, legacy]) {
+    test(
+      'updateSale checks cached identity for movement ${request.movementId}',
+      () async {
+        await lookup(request, [sale]);
+        final provider = saleMovementDetailsProvider(request);
+        final controller = container.read(provider.notifier);
+        controller.updateSale(other);
+        controller.updateSale(
+          SaleMovementTestFactory.makeDetailsItem(enterpriseId: 4),
+        );
+        expect(container.read(provider).value, same(sale));
+        final changed = SaleMovementTestFactory.makeDetailsItem(
+          totalLiquid: 55,
+        );
+        controller.updateSale(changed);
+        expect(await container.read(provider.future), same(changed));
+        verify(() => repository.search(params, request)).called(1);
+      },
+    );
+  }
 }

@@ -21,6 +21,7 @@ class PaymentChangeSaveController extends _$PaymentChangeSaveController {
   Future<void> save({
     required PaymentChangeGroupEntity editedGroup,
     String? customerPassword,
+    SaleMovementQuery? detailsQuery,
   }) async {
     if (state.isLoading || state.value != null) {
       return;
@@ -88,6 +89,26 @@ class PaymentChangeSaveController extends _$PaymentChangeSaveController {
             .stopEditing(code);
       default:
         break;
+    }
+    final sale = result.value?.sale;
+    if (sale != null) {
+      if (detailsQuery != null && detailsQuery.includesDetails) {
+        final details = saleMovementDetailsProvider(detailsQuery);
+        if (ref.exists(details)) ref.read(details.notifier).updateSale(sale);
+      }
+      final query = ref.read(
+        dailySalesQueryControllerProvider(input.enterpriseId),
+      );
+      if (query != null) {
+        final results = dailySalesResultsControllerProvider(query);
+        if (ref.exists(results)) ref.read(results.notifier).updateSale(sale);
+      }
+    } else if (result.hasValue &&
+        detailsQuery != null &&
+        detailsQuery.includesDetails &&
+        detailsQuery.enterpriseId == input.enterpriseId &&
+        detailsQuery.movementId == input.movementId) {
+      ref.invalidate(saleMovementDetailsProvider(detailsQuery));
     }
     state = result;
   }

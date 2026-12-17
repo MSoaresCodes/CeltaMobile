@@ -29,6 +29,7 @@ abstract final class SaleMovementTestFactory {
 
   static SaleMovementItemEntity makeDetailsItem({
     int? id = 18,
+    double? totalLiquid,
     int? enterpriseId = 3,
   }) => SaleMovementItemEntity(
     id: id,
@@ -41,7 +42,7 @@ abstract final class SaleMovementTestFactory {
     userCancellation: null,
     dateHourOfBilling: null,
     dateHourOfCancellation: null,
-    totalLiquid: null,
+    totalLiquid: totalLiquid,
     isCancelled: false,
     fiscalNoteType: null,
     customer: null,
