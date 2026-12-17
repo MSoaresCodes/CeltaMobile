@@ -3,11 +3,12 @@ import 'package:celta_inventario/features/search_sales/domain/entities/entities.
 import 'payment_change_entity_factory.dart';
 
 abstract final class PaymentChangeOperationFactory {
-  static PaymentChangeSelectionEntity makeOriginalSelection() =>
-      const PaymentChangeSelectionEntity.original(
-        enterpriseId: 3,
-        movementId: 701,
-      );
+  static PaymentChangeSelectionEntity makeOriginalSelection({
+    int enterpriseId = 3,
+  }) => PaymentChangeSelectionEntity.original(
+    enterpriseId: enterpriseId,
+    movementId: 701,
+  );
 
   static PaymentChangeSelectionEntity makeCustomerSelection({
     int? covenantId,
