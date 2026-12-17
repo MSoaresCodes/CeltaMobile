@@ -2,7 +2,7 @@ part of 'payment_change_save_outcome_entity.dart';
 
 /// The client could not establish whether Commerce committed the change.
 final class PaymentChangeDeliveryUnknownEntity
-    extends PaymentChangeSaveOutcomeEntity {
+    extends PaymentChangeSaveException {
   final PaymentChangeFailureEntity? failure;
 
   const PaymentChangeDeliveryUnknownEntity({this.failure});

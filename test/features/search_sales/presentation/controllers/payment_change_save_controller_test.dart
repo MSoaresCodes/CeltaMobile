@@ -59,23 +59,18 @@ void main() {
   final context = PaymentChangeContextFactory.makeEligible(
     groups: [PaymentChangeEntityFactory.makeGroup(defaultMethodId: 7), other],
   );
-  Future<void> submit({bool confirmed = true, String? password}) => container
+  Future<void> submit({String? password}) => container
       .read(saveProvider.notifier)
-      .save(
-        editedGroup: edited,
-        confirmed: confirmed,
-        customerPassword: password,
-      );
-  Future<PaymentChangeSaveOutcomeEntity> write() =>
+      .save(editedGroup: edited, customerPassword: password);
+  Future<SaleMovementItemEntity?> write() =>
       repository.changePayments(params, input);
 
   setUp(() {
     container.listen(saveProvider, (_, _) {});
   });
 
-  test('build starts idle and save skips unconfirmed changes', () async {
+  test('build starts idle without submitting changes', () async {
     await open(context);
-    await submit(confirmed: false);
     expect(container.read(saveProvider).requireValue, isNull);
     expect(current().draft.groups.first.defaultMethodId, 7);
     verify(() => lookup(original)).called(1);
@@ -100,7 +95,7 @@ void main() {
       'save submits the complete draft once and locks after commit with sale=$includeSale',
       () async {
         await open(context);
-        final pending = Completer<PaymentChangeSaveOutcomeEntity>();
+        final pending = Completer<SaleMovementItemEntity?>();
         final committed = PaymentChangeOperationFactory.makeCommitted(
           includeSale: includeSale,
         );
@@ -108,7 +103,7 @@ void main() {
         final first = submit();
         expect(container.read(saveProvider).isLoading, isTrue);
         await submit();
-        pending.complete(committed);
+        pending.complete(committed.sale);
         await first;
         await submit();
         expect(container.read(saveProvider).requireValue, committed);
@@ -125,7 +120,7 @@ void main() {
       final requiredPassword = PaymentChangeOperationFactory.makeRejected(
         code: PaymentChangeFailureCode.passwordRequired,
       );
-      when(write).thenAnswer((_) async => requiredPassword);
+      when(write).thenThrow(requiredPassword);
       await submit();
       expect(container.read(saveProvider).requireValue, requiredPassword);
       expect(current().draft, input.draft);
@@ -136,7 +131,7 @@ void main() {
       when(
         () =>
             repository.changePayments(params, input, customerPassword: 'test'),
-      ).thenAnswer((_) async => invalid);
+      ).thenThrow(invalid);
       await submit(password: 'test');
       expect(container.read(saveProvider).requireValue, invalid);
       verify(
@@ -157,7 +152,7 @@ void main() {
     test('save handles $code without retrying', () async {
       await open(context);
       final rejection = PaymentChangeOperationFactory.makeRejected(code: code);
-      when(write).thenAnswer((_) async => rejection);
+      when(write).thenThrow(rejection);
       await submit();
       expect(container.read(saveProvider).requireValue, rejection);
       if (code == PaymentChangeFailureCode.accessDenied ||
@@ -181,7 +176,7 @@ void main() {
           : PaymentChangeOperationFactory.makeUnknownDelivery();
       when(write).thenAnswer((_) async {
         if (scenario == 'timeout') throw TimeoutException('timeout');
-        return outcome;
+        throw outcome;
       });
       await submit();
       expect(container.read(saveProvider).requireValue, outcome);
@@ -193,13 +188,12 @@ void main() {
         ),
       );
       await container.read(provider.future);
-      await submit(confirmed: false);
       verify(write).called(1);
       verify(() => lookup(original)).called(2);
       final updated = PaymentChangeOperationFactory.makeSave(revision: 'r8');
       when(
         () => repository.changePayments(params, updated),
-      ).thenAnswer((_) async => PaymentChangeOperationFactory.makeCommitted());
+      ).thenAnswer((_) async => null);
       await submit();
       verify(() => repository.changePayments(params, updated)).called(1);
     });

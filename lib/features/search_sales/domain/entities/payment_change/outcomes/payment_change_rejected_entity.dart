@@ -1,6 +1,6 @@
 part of 'payment_change_save_outcome_entity.dart';
 
-final class PaymentChangeRejectedEntity extends PaymentChangeSaveOutcomeEntity {
+final class PaymentChangeRejectedEntity extends PaymentChangeSaveException {
   final PaymentChangeFailureEntity failure;
 
   const PaymentChangeRejectedEntity(this.failure);

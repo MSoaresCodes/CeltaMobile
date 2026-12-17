@@ -15,14 +15,12 @@ class PaymentChangeSaveController extends _$PaymentChangeSaveController {
   @override
   FutureOr<PaymentChangeSaveOutcomeEntity?> build() => null;
 
+  /// Call only after the user confirms the current draft.
   Future<void> save({
     required PaymentChangeGroupEntity editedGroup,
-    required bool confirmed,
     String? customerPassword,
   }) async {
-    if (!confirmed ||
-        state.isLoading ||
-        state.value is PaymentChangeCommittedEntity) {
+    if (state.isLoading || state.value is PaymentChangeCommittedEntity) {
       return;
     }
     final context = ref.read(paymentChangeContextControllerProvider);
@@ -68,11 +66,14 @@ class PaymentChangeSaveController extends _$PaymentChangeSaveController {
       final repository = ref.read(ecPaymentChangeRepositoryProvider);
       final params = await ref.read(ecRequestParamsProvider().future);
       try {
-        return await repository.changePayments(
+        final sale = await repository.changePayments(
           params,
           input,
           customerPassword: customerPassword,
         );
+        return PaymentChangeCommittedEntity(sale: sale);
+      } on PaymentChangeSaveException catch (failure) {
+        return failure;
       } on TimeoutException {
         return const PaymentChangeDeliveryUnknownEntity();
       }

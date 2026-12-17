@@ -85,7 +85,7 @@ void main() {
       ).thenAnswer((_) async => committed);
 
       final repository = container.read(ecPaymentChangeRepositoryProvider);
-      expect(await repository.changePayments(params, save), committed);
+      expect(await repository.changePayments(params, save), isNull);
       verify(() => datasource.changePayments(params, save)).called(1);
       expect(container.exists(httpClientProvider), isFalse);
     },

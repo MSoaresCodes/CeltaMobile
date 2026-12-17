@@ -166,27 +166,34 @@ void main() {
           cancelToken: token,
         );
 
-        expect(result, committed);
+        expect(result, same(committed.sale));
         verify(request).called(1);
         verifyNoMoreInteractions(datasource);
       },
     );
 
+    test('returns null for a committed save without details', () async {
+      when(
+        () => datasource.changePayments(params, save),
+      ).thenAnswer((_) async => PaymentChangeOperationFactory.makeCommitted());
+      expect(await repository.changePayments(params, save), isNull);
+      verify(() => datasource.changePayments(params, save)).called(1);
+    });
+
     for (final (description, outcome) in [
-      (
-        'commit without sale details',
-        PaymentChangeOperationFactory.makeCommitted(),
-      ),
       ('rejection', PaymentChangeOperationFactory.makeRejected()),
       ('revision conflict', PaymentChangeOperationFactory.makeConflict()),
       ('unknown delivery', PaymentChangeOperationFactory.makeUnknownDelivery()),
     ]) {
-      test('returns $description without retrying', () async {
+      test('throws $description without retrying', () async {
         when(
           () => datasource.changePayments(params, save),
         ).thenAnswer((_) async => outcome);
 
-        expect(await repository.changePayments(params, save), outcome);
+        await expectLater(
+          repository.changePayments(params, save),
+          throwsA(same(outcome)),
+        );
 
         verify(() => datasource.changePayments(params, save)).called(1);
         verifyNoMoreInteractions(datasource);

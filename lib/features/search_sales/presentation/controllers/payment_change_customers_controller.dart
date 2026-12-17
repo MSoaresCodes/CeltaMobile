@@ -23,7 +23,8 @@ class PaymentChangeCustomersController
   }) async {
     final session = ref.read(paymentChangeContextControllerProvider);
     final context = session.value?.context;
-    if (session.isLoading ||
+    if (session.hasError ||
+        session.isLoading ||
         context == null ||
         context.canChangeCustomer != true) {
       return;

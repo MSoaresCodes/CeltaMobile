@@ -46,15 +46,21 @@ class EcPaymentChangeRepositoryImpl implements IEcPaymentChangeRepository {
   }
 
   @override
-  Future<PaymentChangeSaveOutcomeEntity> changePayments(
+  Future<SaleMovementItemEntity?> changePayments(
     EcRequestParams params,
     PaymentChangeSaveInputEntity input, {
     String? customerPassword,
     CancelToken? cancelToken,
-  }) => _datasource.changePayments(
-    params,
-    input,
-    customerPassword: customerPassword,
-    cancelToken: cancelToken,
-  );
+  }) async {
+    final outcome = await _datasource.changePayments(
+      params,
+      input,
+      customerPassword: customerPassword,
+      cancelToken: cancelToken,
+    );
+    return switch (outcome) {
+      PaymentChangeCommittedEntity(:final sale) => sale,
+      PaymentChangeSaveException() => throw outcome,
+    };
+  }
 }
