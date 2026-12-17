@@ -5,17 +5,25 @@ abstract final class PaymentChangeEntityFactory {
     PaymentChangeAdjustmentType type = PaymentChangeAdjustmentType.cents,
   }) => PaymentChangeAdjustmentEntity(type: type, value: 250);
 
-  static PaymentChangeAllocationEntity makeAllocation({int id = 41}) =>
-      PaymentChangeAllocationEntity(id: id, methodId: 8, amountCents: 2190);
+  static PaymentChangeAllocationEntity makeAllocation({
+    int id = 41,
+    int amountCents = 2190,
+  }) => PaymentChangeAllocationEntity(
+    id: id,
+    methodId: 8,
+    amountCents: amountCents,
+  );
 
   static PaymentChangePortionEntity makePortion({
     List<PaymentChangeAllocationEntity>? allocations,
+    int changeCents = 0,
+    int financialCreditCents = 0,
   }) => PaymentChangePortionEntity(
     id: 31,
     dueDate: DateTime(2026, 11, 18, 15),
     amountCents: 4190,
-    changeCents: 0,
-    financialCreditCents: 0,
+    changeCents: changeCents,
+    financialCreditCents: financialCreditCents,
     allocations: allocations ?? [makeAllocation()],
   );
 
