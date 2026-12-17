@@ -46,9 +46,15 @@ class DailySalesScrollableResults extends ConsumerWidget {
               totalPages: result.totalPages,
               refreshProvider: provider,
               onSaleSelected: (sale) {
+                final movementId = sale.id;
                 final document = sale.documentNumber;
                 final billing = sale.dateHourOfBilling;
-                if (document == null || document.isEmpty || billing == null) {
+                if (sale.enterpriseId != query.enterpriseId ||
+                    movementId == null ||
+                    movementId <= 0 ||
+                    document == null ||
+                    document.isEmpty ||
+                    billing == null) {
                   showExceptionAlertDialog(
                     context: context,
                     title: context.l10n.coreModulesSearchSales,
@@ -60,6 +66,7 @@ class DailySalesScrollableResults extends ConsumerWidget {
                   Routes.searchSalesDetails.name,
                   pathParameters: {
                     'enterpriseCode': query.enterpriseId.toString(),
+                    'movementId': movementId.toString(),
                   },
                   queryParameters: {
                     'day': DateUtils.dateOnly(billing).toIso8601String(),
