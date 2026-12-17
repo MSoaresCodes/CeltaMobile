@@ -24,13 +24,13 @@ class PaymentChangeContextController extends _$PaymentChangeContextController {
   }
 
   Future<void> selectCustomer(int customerId) async {
-    final current = state.value;
+    final current = state.hasError ? null : state.value;
     if (current == null || current.context.canChangeCustomer != true) return;
     await _refresh(current, customerId);
   }
 
   Future<void> selectCovenant(int? covenantId) async {
-    final current = state.value;
+    final current = state.hasError ? null : state.value;
     final customerId = current?.selection.customerId;
     if (current == null || customerId == null || !current.context.eligible) {
       return;
@@ -84,8 +84,12 @@ class PaymentChangeContextController extends _$PaymentChangeContextController {
     if (isCurrent()) state = result;
   }
 
+  void stopEditing(PaymentChangeFailureEntity failure) {
+    state = AsyncError(failure, StackTrace.current);
+  }
+
   void resetSelection() {
-    final current = state.value;
+    final current = state.hasError ? null : state.value;
     if (current == null) return;
     state = AsyncData(PaymentChangeContextState.initial(current.original));
   }

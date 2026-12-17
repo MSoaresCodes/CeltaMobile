@@ -66,8 +66,9 @@ abstract final class PaymentChangeOperationFactory {
     bool includeSale = false,
   }) => PaymentChangeCommittedEntity(sale: includeSale ? _sale : null);
 
-  static PaymentChangeRejectedEntity makeRejected() =>
-      PaymentChangeRejectedEntity(makeFailure());
+  static PaymentChangeRejectedEntity makeRejected({
+    PaymentChangeFailureCode code = PaymentChangeFailureCode.invalidTotals,
+  }) => PaymentChangeRejectedEntity(makeFailure(code: code));
 
   static PaymentChangeConflictEntity makeConflict() =>
       PaymentChangeConflictEntity(

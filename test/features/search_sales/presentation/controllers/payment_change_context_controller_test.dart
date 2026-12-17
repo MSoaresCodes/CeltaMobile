@@ -62,6 +62,16 @@ void main() {
     await container.read(provider.future);
   }
 
+  test('stopEditing clears the current selection and draft', () async {
+    await open(initial);
+    container.listen(draftProvider, (_, _) {});
+    final failure = PaymentChangeOperationFactory.makeFailure(
+      code: PaymentChangeFailureCode.movementNotFound,
+    );
+    controller().stopEditing(failure);
+    expect(container.read(provider).error, failure);
+    expect(container.read(draftProvider), isNull);
+  });
   test('build loads a fresh original after the session closes', () async {
     await open(initial);
     expect(current().original, same(initial));

@@ -334,6 +334,22 @@ void main() {
     },
   );
 
+  for (final (status, code) in [
+    (403, PaymentChangeFailureCode.accessDenied),
+    (404, PaymentChangeFailureCode.movementNotFound),
+    (422, PaymentChangeFailureCode.unsupportedPrecision),
+  ]) {
+    test(
+      'changePayments recognizes HTTP $status without a readable body',
+      () async {
+        respond(status, '', endpoint: saveUrl, request: saveBody);
+        expect(
+          await datasource.changePayments(params, save),
+          PaymentChangeOperationFactory.makeRejected(code: code),
+        );
+      },
+    );
+  }
   test(
     'changePayments distinguishes conflict, rejection and uncertain server errors',
     () async {

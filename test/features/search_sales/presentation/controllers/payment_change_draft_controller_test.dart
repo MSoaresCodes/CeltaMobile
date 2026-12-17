@@ -68,6 +68,16 @@ void main() {
       edits().openGroup(0);
     });
 
+    test(
+      'replaceGroup preserves the other group and ignores mismatched representations',
+      () {
+        edits().replaceGroup(0, other);
+        expect(current().activeGroup, same(fiscal));
+        final edited = PaymentChangeEntityFactory.makeGroup(defaultMethodId: 7);
+        edits().replaceGroup(0, edited);
+        expect(current().draft.groups, [edited, other]);
+      },
+    );
     test('cancel discards edits and restores the original selection', () async {
       edits().editSchedule(defaultMethodId: 7);
       final selection = PaymentChangeOperationFactory.makeCustomerSelection(

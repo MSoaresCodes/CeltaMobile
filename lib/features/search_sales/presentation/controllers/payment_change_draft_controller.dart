@@ -11,7 +11,9 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
   @override
   PaymentChangeDraftState? build() {
     final original = ref.watch(
-      paymentChangeContextControllerProvider.select((s) => s.value?.original),
+      paymentChangeContextControllerProvider.select(
+        (s) => s.error is PaymentChangeFailureEntity ? null : s.value?.original,
+      ),
     );
     if (original == null || !original.eligible) return null;
     return PaymentChangeDraftState(
@@ -25,7 +27,7 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
 
   PaymentChangeDraftState? get _editable {
     final session = ref.read(paymentChangeContextControllerProvider);
-    if (session.isLoading || session.value?.context.eligible != true) {
+    if (session.isLoading || session.asData?.value.context.eligible != true) {
       return null;
     }
     return state;
@@ -97,7 +99,8 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
   }) {
     final group = _editable?.activeGroup;
     if (group == null) return;
-    _replaceActiveGroup(
+    _replaceGroup(
+      state!.activeGroupIndex!,
       PaymentChangeGroupEntity(
         representation: group.representation,
         baseDate: baseDate ?? group.baseDate,
@@ -112,13 +115,23 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
     );
   }
 
-  void _replaceActiveGroup(
+  void replaceGroup(int index, PaymentChangeGroupEntity group) {
+    final current = _editable;
+    if (current == null ||
+        current.draft.groups[index].representation != group.representation) {
+      return;
+    }
+    _replaceGroup(index, group);
+  }
+
+  void _replaceGroup(
+    int index,
     PaymentChangeGroupEntity group, {
     bool dueAmountRecalculated = false,
   }) {
     final current = state!;
     final draft = current.draft;
-    final groups = draft.groups.toList()..[current.activeGroupIndex!] = group;
+    final groups = draft.groups.toList()..[index] = group;
     state = PaymentChangeDraftState(
       activeGroupIndex: current.activeGroupIndex,
       draft: PaymentChangeDraftEntity(
@@ -142,7 +155,8 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
         group.representation != generated.representation) {
       return;
     }
-    _replaceActiveGroup(
+    _replaceGroup(
+      state!.activeGroupIndex!,
       PaymentChangeGroupEntity(
         representation: generated.representation,
         baseDate: generated.baseDate,

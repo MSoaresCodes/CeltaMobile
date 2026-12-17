@@ -79,6 +79,24 @@ class EcPaymentChangeDatasource implements IEcPaymentChangeDatasource {
         } on PaymentChangeResponseException catch (error) {
           return PaymentChangeDeliveryUnknownEntity(failure: error.failure);
         }
+      case 403:
+        return const PaymentChangeRejectedEntity(
+          PaymentChangeFailureEntity(
+            code: PaymentChangeFailureCode.accessDenied,
+          ),
+        );
+      case 404:
+        return const PaymentChangeRejectedEntity(
+          PaymentChangeFailureEntity(
+            code: PaymentChangeFailureCode.movementNotFound,
+          ),
+        );
+      case 422:
+        return const PaymentChangeRejectedEntity(
+          PaymentChangeFailureEntity(
+            code: PaymentChangeFailureCode.unsupportedPrecision,
+          ),
+        );
       case 409:
         return PaymentChangeConflictEntity(_decodeFailure(response.body));
       default:

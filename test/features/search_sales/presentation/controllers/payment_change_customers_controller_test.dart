@@ -73,6 +73,14 @@ void main() {
     },
   );
 
+  test('loadCustomers skips a stopped editing session', () async {
+    await container.read(session.future);
+    container
+        .read(session.notifier)
+        .stopEditing(PaymentChangeOperationFactory.makeFailure());
+    await controller.loadCustomers();
+    verifyZeroInteractions(client);
+  });
   test('build starts empty without loading customers', () {
     expect(container.read(provider).requireValue, isEmpty);
     expect(container.exists(ecRequestParamsProvider()), isFalse);
