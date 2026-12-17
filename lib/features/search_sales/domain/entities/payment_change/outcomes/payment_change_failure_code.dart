@@ -23,6 +23,7 @@ enum PaymentChangeFailureCode {
   invalidTotals('InvalidTotals'),
   paymentChangeUnavailable('PaymentChangeUnavailable'),
   unsupportedPrecision('UnsupportedPrecision'),
+  invalidResponse('InvalidResponse'),
   unknown('Unknown');
 
   const PaymentChangeFailureCode(this.wireValue);
