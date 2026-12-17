@@ -1,27 +1,38 @@
 enum PaymentChangeFailureCode {
-  invalidRequest,
-  staleRevision,
-  paymentChangeBlocked,
-  accessDenied,
-  movementNotFound,
-  paymentContextUnavailable,
-  invalidPaymentGroups,
-  invalidPayment,
-  invalidCovenant,
-  covenantSaleBlocked,
-  installmentLimit,
-  passwordRequired,
-  invalidPassword,
-  passwordVerificationUnavailable,
-  covenantCreditUnavailable,
-  insufficientCredit,
-  invalidMethod,
-  invalidCondition,
-  invalidInstallment,
-  invalidAllocation,
-  invalidAdjustment,
-  invalidTotals,
-  paymentChangeUnavailable,
-  unsupportedPrecision,
-  unknown,
+  invalidRequest('InvalidRequest'),
+  staleRevision('StaleRevision'),
+  paymentChangeBlocked('PaymentChangeBlocked'),
+  accessDenied('AccessDenied'),
+  movementNotFound('MovementNotFound'),
+  paymentContextUnavailable('PaymentContextUnavailable'),
+  invalidPaymentGroups('InvalidPaymentGroups'),
+  invalidPayment('InvalidPayment'),
+  invalidCovenant('InvalidCovenant'),
+  covenantSaleBlocked('CovenantSaleBlocked'),
+  installmentLimit('InstallmentLimit'),
+  passwordRequired('PasswordRequired'),
+  invalidPassword('InvalidPassword'),
+  passwordVerificationUnavailable('PasswordVerificationUnavailable'),
+  covenantCreditUnavailable('CovenantCreditUnavailable'),
+  insufficientCredit('InsufficientCredit'),
+  invalidMethod('InvalidMethod'),
+  invalidCondition('InvalidCondition'),
+  invalidInstallment('InvalidInstallment'),
+  invalidAllocation('InvalidAllocation'),
+  invalidAdjustment('InvalidAdjustment'),
+  invalidTotals('InvalidTotals'),
+  paymentChangeUnavailable('PaymentChangeUnavailable'),
+  unsupportedPrecision('UnsupportedPrecision'),
+  unknown('Unknown');
+
+  const PaymentChangeFailureCode(this.wireValue);
+
+  final String wireValue;
+
+  static PaymentChangeFailureCode fromWireValue(Object? value) {
+    for (final code in values) {
+      if (code.wireValue == value) return code;
+    }
+    return unknown;
+  }
 }

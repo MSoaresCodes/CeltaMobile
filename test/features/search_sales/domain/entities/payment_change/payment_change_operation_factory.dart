@@ -1,5 +1,7 @@
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
 
+import 'payment_change_entity_factory.dart';
+
 abstract final class PaymentChangeOperationFactory {
   static PaymentChangeSelectionEntity makeOriginalSelection() =>
       const PaymentChangeSelectionEntity.original(
@@ -34,6 +36,25 @@ abstract final class PaymentChangeOperationFactory {
     PaymentChangeFailureCode code = PaymentChangeFailureCode.invalidTotals,
     PaymentChangeBlockReason? reason,
   }) => PaymentChangeFailureEntity(code: code, reason: reason);
+
+  static PaymentChangeSaveInputEntity makeSave({
+    int? covenantId = 9,
+    String revision = 'r7',
+  }) => PaymentChangeSaveInputEntity(
+    enterpriseId: 3,
+    movementId: 701,
+    customerId: 10,
+    covenantId: covenantId,
+    revision: revision,
+    draft: PaymentChangeEntityFactory.makeDraft(
+      groups: [
+        PaymentChangeEntityFactory.makeGroup(),
+        PaymentChangeEntityFactory.makeGroup(
+          representation: PaymentChangeRepresentation.nonFiscal,
+        ),
+      ],
+    ),
+  );
 
   static PaymentChangeCommittedEntity makeCommitted({
     bool includeSale = false,
