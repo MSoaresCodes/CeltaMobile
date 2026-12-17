@@ -16,6 +16,19 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível carregar a página de vendas solicitada.';
 
   @override
+  String get changePayments => 'Alterar pagamentos';
+
+  @override
+  String get customerAndCovenant => 'Cliente e convênio';
+
+  @override
+  String get paymentCovenant => 'Convênio';
+
+  @override
+  String get salePaymentsReadOnly =>
+      'Não é possível alterar os pagamentos desta venda.';
+
+  @override
   String get saleMovementDetails => 'Detalhes da venda';
 
   @override

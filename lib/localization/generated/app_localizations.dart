@@ -114,6 +114,30 @@ abstract class AppLocalizations {
   /// **'Não foi possível carregar a página de vendas solicitada.'**
   String get salesPageMismatch;
 
+  /// No description provided for @changePayments.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alterar pagamentos'**
+  String get changePayments;
+
+  /// No description provided for @customerAndCovenant.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cliente e convênio'**
+  String get customerAndCovenant;
+
+  /// No description provided for @paymentCovenant.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convênio'**
+  String get paymentCovenant;
+
+  /// No description provided for @salePaymentsReadOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não é possível alterar os pagamentos desta venda.'**
+  String get salePaymentsReadOnly;
+
   /// No description provided for @saleMovementDetails.
   ///
   /// In pt, this message translates to:

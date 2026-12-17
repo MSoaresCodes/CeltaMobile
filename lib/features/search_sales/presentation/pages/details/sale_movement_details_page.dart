@@ -39,15 +39,23 @@ class SaleMovementDetailsPage extends ConsumerWidget {
                 return CustomScrollView(
                   slivers: [
                     SliverToBoxAdapter(child: SaleMovementHeader(sale: sale)),
-                    if (paymentCount > 0) ...[
-                      gapSliverH12,
-                      SliverToBoxAdapter(
-                        child: BaseText.titleMedium(
-                          l10n.payments(paymentCount),
-                        ),
+                    SliverToBoxAdapter(
+                      child: SaleMovementPaymentHeader(
+                        count: paymentCount,
+                        args:
+                            query != null &&
+                                sale.isCancelled != true &&
+                                query.movementId != null &&
+                                query.movementId == sale.id &&
+                                query.enterpriseId == sale.enterpriseId
+                            ? (
+                                enterpriseId: query.enterpriseId,
+                                movementId: query.movementId!,
+                              )
+                            : null,
                       ),
-                      SaleMovementPayments(sale: sale),
-                    ],
+                    ),
+                    if (paymentCount > 0) SaleMovementPayments(sale: sale),
                     if (sale.products?.isNotEmpty ?? false) ...[
                       gapSliverH12,
                       SliverToBoxAdapter(

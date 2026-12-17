@@ -1,6 +1,10 @@
 {
   "page": "Página",
   "salesPageMismatch": "No se pudo cargar la página de ventas solicitada.",
+  "changePayments": "Cambiar pagos",
+  "customerAndCovenant": "Cliente y convenio",
+  "paymentCovenant": "Convenio",
+  "salePaymentsReadOnly": "No se pueden cambiar los pagos de esta venta.",
   "saleMovementDetails": "Detalles de la venta",
   "saleFiscalType": "Tipo de documento fiscal",
   "saleCancellationTime": "Fecha de cancelación",

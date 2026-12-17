@@ -1,6 +1,10 @@
 {
   "page": "页",
   "salesPageMismatch": "无法加载请求的销售页面。",
+  "changePayments": "更改付款方式",
+  "customerAndCovenant": "客户与协议",
+  "paymentCovenant": "协议",
+  "salePaymentsReadOnly": "无法更改此笔销售的付款方式。",
   "saleMovementDetails": "销售详情",
   "saleFiscalType": "税务凭证类型",
   "saleCancellationTime": "取消日期",

@@ -1,6 +1,10 @@
 {
   "page": "Page",
   "salesPageMismatch": "Could not load the requested sales page.",
+  "changePayments": "Change payments",
+  "customerAndCovenant": "Customer and covenant",
+  "paymentCovenant": "Covenant",
+  "salePaymentsReadOnly": "Payments cannot be changed for this sale.",
   "saleMovementDetails": "Sale details",
   "saleFiscalType": "Fiscal document type",
   "saleCancellationTime": "Cancellation date",

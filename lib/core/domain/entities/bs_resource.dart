@@ -3,6 +3,7 @@
 enum BsResource {
   adjustStock(523, "Ajuste de estoque"),
   adjustSalePrice(609, "Ajuste de preços"),
+  changePayments(866, "Alterar pagamentos"),
   changeSaleRequestPrices(666, "Alterar preços no pedido de vendas"),
   buyQuotation(1183, "Cotação de compras"),
   buyRequest(1150, "Pedido de compras"),

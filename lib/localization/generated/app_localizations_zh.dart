@@ -15,6 +15,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get salesPageMismatch => '无法加载请求的销售页面。';
 
   @override
+  String get changePayments => '更改付款方式';
+
+  @override
+  String get customerAndCovenant => '客户与协议';
+
+  @override
+  String get paymentCovenant => '协议';
+
+  @override
+  String get salePaymentsReadOnly => '无法更改此笔销售的付款方式。';
+
+  @override
   String get saleMovementDetails => '销售详情';
 
   @override

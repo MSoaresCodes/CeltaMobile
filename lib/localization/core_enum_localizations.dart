@@ -32,6 +32,7 @@ extension CoreEnumLocalizations on AppLocalizations {
   String resourceName(BsResource value) => switch (value) {
     .adjustStock => coreBsResourceAdjustStock,
     .adjustSalePrice => coreBsResourceAdjustSalePrice,
+    .changePayments => changePayments,
     .changeSaleRequestPrices => coreBsResourceChangeSaleRequestPrices,
     .buyQuotation => coreBsResourceBuyQuotation,
     .buyRequest => coreBsResourceBuyRequest,

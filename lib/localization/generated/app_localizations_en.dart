@@ -15,6 +15,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get salesPageMismatch => 'Could not load the requested sales page.';
 
   @override
+  String get changePayments => 'Change payments';
+
+  @override
+  String get customerAndCovenant => 'Customer and covenant';
+
+  @override
+  String get paymentCovenant => 'Covenant';
+
+  @override
+  String get salePaymentsReadOnly =>
+      'Payments cannot be changed for this sale.';
+
+  @override
   String get saleMovementDetails => 'Sale details';
 
   @override
