@@ -13,3 +13,11 @@ IEcSaleMovementDatasource ecSaleMovementDatasource(Ref ref) =>
 @riverpod
 IEcSaleMovementRepository ecSaleMovementRepository(Ref ref) =>
     EcSaleMovementRepositoryImpl(ref.watch(ecSaleMovementDatasourceProvider));
+
+@riverpod
+IEcPaymentChangeDatasource ecPaymentChangeDatasource(Ref ref) =>
+    EcPaymentChangeDatasource(ref.watch(httpClientProvider));
+
+@riverpod
+IEcPaymentChangeRepository ecPaymentChangeRepository(Ref ref) =>
+    EcPaymentChangeRepositoryImpl(ref.watch(ecPaymentChangeDatasourceProvider));
