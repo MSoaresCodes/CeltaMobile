@@ -20,6 +20,55 @@ class HttpAdapter implements HttpClient {
     bool? decodeBody = true,
     CancelToken? cancelToken,
   }) async {
+    final response = await _send(
+      url: url,
+      method: method,
+      body: body,
+      headers: headers,
+      addDefaultHeaders: addDefaultHeaders,
+      cancelToken: cancelToken,
+    );
+    if (response == null || cancelToken?.isCancelled == true) return null;
+    return _handleResponse(response, decodeBody);
+  }
+
+  @override
+  Future<HttpStatusResponse?> requestWithStatus({
+    required String url,
+    required String method,
+    dynamic body,
+    Map? headers,
+    bool? addDefaultHeaders = true,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _send(
+      url: url,
+      method: method,
+      body: body,
+      headers: headers,
+      addDefaultHeaders: addDefaultHeaders,
+      cancelToken: cancelToken,
+    );
+    if (response == null || cancelToken?.isCancelled == true) return null;
+    return HttpStatusResponse(
+      statusCode: response.statusCode,
+      body: response.body,
+    );
+  }
+
+  Future<Response?> _send({
+    required String url,
+    required String method,
+    required dynamic body,
+    required Map? headers,
+    required bool? addDefaultHeaders,
+    required CancelToken? cancelToken,
+  }) async {
+    if (cancelToken?.isCancelled == true) return null;
+    if (!const {'post', 'get', 'delete', 'put'}.contains(method)) {
+      throw ArgumentError.value(method, 'method', 'Unsupported HTTP method');
+    }
+
     final defaultHeaders = headers?.cast<String, String>() ?? {};
     if (addDefaultHeaders == true) {
       defaultHeaders.addAll({
@@ -29,12 +78,7 @@ class HttpAdapter implements HttpClient {
     }
 
     final jsonBody = body != null ? jsonEncode(body) : null;
-    var response = Response('', 500);
-    Future<Response>? futureResponse;
-
     try {
-      if (cancelToken?.isCancelled == true) return null;
-
       String appliedUrl = url;
 
       const useLocalApi = bool.fromEnvironment('USE_LOCAL_API');
@@ -46,6 +90,7 @@ class HttpAdapter implements HttpClient {
         );
       }
 
+      final Future<Response> futureResponse;
       if (method == 'post') {
         futureResponse = client.post(
           Uri.parse(appliedUrl),
@@ -62,7 +107,7 @@ class HttpAdapter implements HttpClient {
           Uri.parse(appliedUrl),
           headers: defaultHeaders,
         );
-      } else if (method == 'put') {
+      } else {
         futureResponse = client.put(
           Uri.parse(appliedUrl),
           headers: defaultHeaders,
@@ -70,27 +115,16 @@ class HttpAdapter implements HttpClient {
         );
       }
 
-      if (futureResponse != null) {
-        response = await futureResponse.timeout(const Duration(minutes: 5));
-      }
-
-      if (cancelToken?.isCancelled == true) return null;
+      final response = await futureResponse.timeout(const Duration(minutes: 5));
+      return cancelToken?.isCancelled == true ? null : response;
     } catch (error) {
       if (cancelToken?.isCancelled == true) return null;
-      debugPrint(error.toString());
+      debugPrint(error.runtimeType.toString());
       throw HttpError.serverError;
     }
-
-    return _handleResponse(response, decodeBody, cancelToken);
   }
 
-  dynamic _handleResponse(
-    Response response,
-    bool? decodeBody,
-    CancelToken? token,
-  ) {
-    if (token?.isCancelled == true) return null;
-
+  dynamic _handleResponse(Response response, bool? decodeBody) {
     switch (response.statusCode) {
       case 200:
         if (decodeBody != true) return response.body;

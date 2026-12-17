@@ -1,7 +1,11 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:celta_inventario/core/domain/contracts/contracts.dart';
 import 'package:celta_inventario/core/domain/errors/errors.dart';
 import 'package:celta_inventario/core/infraestructure/infrastructure.dart';
 import 'package:faker/faker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart';
 import 'package:mocktail/mocktail.dart';
@@ -24,10 +28,23 @@ void main() {
   });
 
   group('shared', () {
-    test('Should throw ServerError if invalid method is provided', () async {
-      final future = sut.request(url: url, method: 'invalid_method');
-
-      expect(future, throwsA(HttpError.serverError));
+    test('rejects an invalid method before calling the network', () async {
+      final invalidMethod = isA<ArgumentError>()
+          .having((error) => error.name, 'argument name', 'method')
+          .having(
+            (error) => error.invalidValue,
+            'invalid value',
+            'invalid_method',
+          );
+      await expectLater(
+        sut.request(url: url, method: 'invalid_method'),
+        throwsA(invalidMethod),
+      );
+      await expectLater(
+        sut.requestWithStatus(url: url, method: 'invalid_method'),
+        throwsA(invalidMethod),
+      );
+      verifyZeroInteractions(client);
     });
 
     test('Should apply local API host according to environment', () async {
@@ -484,6 +501,126 @@ void main() {
 
       expect(future, throwsA(HttpError.serverError));
     });
+  });
+
+  group('requestWithStatus', () {
+    const headers = {
+      'content-type': 'application/json',
+      'accept': 'application/json',
+    };
+
+    test('distinguishes an empty 200, an empty 204 and cancellation', () async {
+      for (final status in [200, 204]) {
+        client.mockPost(status, body: '');
+        final response = await sut.requestWithStatus(url: url, method: 'post');
+
+        expect(response?.statusCode, status);
+        expect(response?.body, isEmpty);
+      }
+
+      clearInteractions(client);
+      final token = CancelToken('cancelled')..cancel();
+      expect(
+        await sut.requestWithStatus(
+          url: url,
+          method: 'post',
+          cancelToken: token,
+        ),
+        isNull,
+      );
+      verifyNever(() => client.post(Uri.parse(url), headers: headers));
+    });
+
+    test('discards a response when cancelled while waiting', () async {
+      final token = CancelToken('pending');
+      when(() => client.post(Uri.parse(url), headers: headers)).thenAnswer((
+        _,
+      ) async {
+        token.cancel();
+        return Response('', 204);
+      });
+
+      expect(
+        await sut.requestWithStatus(
+          url: url,
+          method: 'post',
+          cancelToken: token,
+        ),
+        isNull,
+      );
+    });
+
+    const errorCodes = {
+      400: 'InvalidTotals',
+      403: 'AccessDenied',
+      404: 'MovementNotFound',
+      409: 'PaymentChangeBlocked',
+      422: 'UnsupportedPrecision',
+      500: 'PaymentChangeUnavailable',
+      503: 'PasswordVerificationUnavailable',
+    };
+    for (final entry in errorCodes.entries) {
+      test('retains the status and error body for ${entry.key}', () async {
+        final body = jsonEncode({
+          'code': entry.value,
+          if (entry.key == 409) 'reason': 'SaleCancelled',
+        });
+        client.mockPost(entry.key, body: body);
+
+        final response = await sut.requestWithStatus(url: url, method: 'post');
+
+        expect(response?.statusCode, entry.key);
+        expect(response?.body, body);
+      });
+    }
+
+    test('retains a malformed response body without decoding it', () async {
+      client.mockPost(200, body: '{');
+
+      final response = await sut.requestWithStatus(url: url, method: 'post');
+
+      expect(response?.statusCode, 200);
+      expect(response?.body, '{');
+    });
+
+    test(
+      'a transport timeout throws and excludes credentials from logs',
+      () async {
+        final messages = <String?>[];
+        final originalDebugPrint = debugPrint;
+        debugPrint = (message, {wrapWidth}) => messages.add(message);
+        addTearDown(() => debugPrint = originalDebugPrint);
+        const password = 'test-customer-password';
+        const accessKey = 'test-access-key';
+        const requestBody = '{"customerPassword":"$password"}';
+        when(
+          () => client.post(
+            Uri.parse(url),
+            headers: const {...headers, 'accessKey': accessKey},
+            body: requestBody,
+          ),
+        ).thenThrow(TimeoutException('$requestBody $accessKey'));
+
+        await expectLater(
+          sut.requestWithStatus(
+            url: url,
+            method: 'post',
+            headers: {'accessKey': accessKey},
+            body: const {'customerPassword': password},
+          ),
+          throwsA(HttpError.serverError),
+        );
+        expect(messages.single, isNot(contains(password)));
+        expect(messages.single, isNot(contains(accessKey)));
+        verify(
+          () => client.post(
+            Uri.parse(url),
+            headers: const {...headers, 'accessKey': accessKey},
+            body: requestBody,
+          ),
+        ).called(1);
+      },
+    );
   });
 
   group('CancelToken', () {
