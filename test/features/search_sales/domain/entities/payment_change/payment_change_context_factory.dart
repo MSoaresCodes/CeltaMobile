@@ -45,6 +45,7 @@ abstract final class PaymentChangeContextFactory {
   );
 
   static PaymentChangeContextEntity makeEligible({
+    List<PaymentChangeGroupEntity>? groups,
     List<PaymentChangeMethodEntity>? defaultMethods,
   }) => PaymentChangeContextEntity.eligible(
     enterpriseId: 3,
@@ -58,7 +59,7 @@ abstract final class PaymentChangeContextFactory {
     netAmountInCents: 4190,
     discount: PaymentChangeEntityFactory.makeAdjustment(),
     surcharge: null,
-    groups: [PaymentChangeEntityFactory.makeGroup()],
+    groups: groups ?? [PaymentChangeEntityFactory.makeGroup()],
     defaultPaymentMethods: defaultMethods ?? [makeMethod()],
     installmentPaymentMethods: [
       makeMethod(),
