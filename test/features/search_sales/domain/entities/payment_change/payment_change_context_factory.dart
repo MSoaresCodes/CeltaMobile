@@ -35,10 +35,12 @@ abstract final class PaymentChangeContextFactory {
   );
 
   static PaymentChangeContextEntity makeBlocked({
+    int enterpriseId = 3,
+    int movementId = 701,
     PaymentChangeBlockReason reason = PaymentChangeBlockReason.saleCancelled,
   }) => PaymentChangeContextEntity.blocked(
-    enterpriseId: 3,
-    movementId: 701,
+    enterpriseId: enterpriseId,
+    movementId: movementId,
     reason: reason,
   );
 

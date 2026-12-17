@@ -4,9 +4,9 @@ import 'package:celta_inventario/core/domain/contracts/contracts.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/domain/errors/errors.dart';
 import 'package:celta_inventario/features/search_sales/data/datasource/datasource.dart';
-import 'package:celta_inventario/features/search_sales/data/errors/errors.dart';
 import 'package:celta_inventario/features/search_sales/data/models/models.dart';
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
+import 'package:celta_inventario/features/search_sales/domain/errors/errors.dart';
 
 class EcPaymentChangeDatasource implements IEcPaymentChangeDatasource {
   final HttpClient _httpClient;
