@@ -151,6 +151,8 @@ void main() {
       expect(container.read(saveProvider).error, code);
       if (code == PaymentChangeFailureCode.accessDenied ||
           code == PaymentChangeFailureCode.movementNotFound) {
+        expect(container.read(provider).error, code);
+        expect(container.read(provider).asData, isNull);
         expect(container.read(draftProvider), isNull);
         await submit();
       } else {
@@ -160,6 +162,36 @@ void main() {
     });
   }
 
+  test('save stays locked when the post-timeout sale recheck fails', () async {
+    await open(context);
+    when(write).thenThrow(TimeoutException('timeout'));
+    const failure = PaymentChangeFailureCode.paymentContextUnavailable;
+    when(() => lookup(original)).thenThrow(failure);
+    await submit();
+    await expectLater(container.read(provider.future), throwsA(failure));
+    await submit();
+    expect(
+      container.read(saveProvider).error,
+      PaymentChangeFailureCode.deliveryUnknown,
+    );
+    verify(write).called(1);
+    verify(() => lookup(original)).called(2);
+    verifyNoMoreInteractions(repository);
+  });
+
+  test('save accepts explicit password submission after a challenge', () async {
+    await open(context);
+    when(write).thenThrow(PaymentChangeFailureCode.passwordRequired);
+    await submit();
+    expect(current().draft, input.draft);
+    Future<SaleMovementItemEntity?> confirmed() =>
+        repository.changePayments(params, input, customerPassword: 'test');
+    when(confirmed).thenAnswer((_) async => null);
+    await submit(password: 'test');
+    expect(container.read(saveProvider).requireValue, isNotNull);
+    verify(write).called(1);
+    verify(confirmed).called(1);
+  });
   for (final (scenario, outcome) in [
     ('conflict', PaymentChangeFailureCode.staleRevision),
     ('blocked', PaymentChangeBlockReason.saleCancelled),
@@ -181,6 +213,9 @@ void main() {
       });
       await submit();
       expect(container.read(saveProvider).error, outcome);
+      await submit();
+      container.read(provider.notifier).resetSelection();
+      expect(container.read(provider).isLoading, isTrue);
       await submit();
       reload.complete(
         PaymentChangeContextFactory.makeEligible(

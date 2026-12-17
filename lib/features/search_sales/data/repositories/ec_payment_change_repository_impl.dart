@@ -82,14 +82,26 @@ class EcPaymentChangeRepositoryImpl implements IEcPaymentChangeRepository {
           : PaymentChangeFailureCode.invalidResponse;
     }
     final code = PaymentChangeFailureCode.fromWireValue(response.code);
+    if (saving) {
+      // A conflicting body must not turn a denial or uncertain write into a retry.
+      switch (status) {
+        case 403:
+          throw PaymentChangeFailureCode.accessDenied;
+        case 404:
+          throw PaymentChangeFailureCode.movementNotFound;
+        case 409 when code != PaymentChangeFailureCode.paymentChangeBlocked:
+          throw PaymentChangeFailureCode.staleRevision;
+        case 422:
+          throw PaymentChangeFailureCode.unsupportedPrecision;
+        case < 400 || >= 500:
+          throw code.requiresSaveRecheck
+              ? code
+              : PaymentChangeFailureCode.deliveryUnknown;
+      }
+    }
     if (code == PaymentChangeFailureCode.paymentChangeBlocked &&
         response.reason != null) {
       throw PaymentChangeBlockReason.fromWireValue(response.reason!);
-    }
-    if (saving &&
-        (status < 400 || status >= 500) &&
-        !code.requiresSaveRecheck) {
-      throw PaymentChangeFailureCode.deliveryUnknown;
     }
     if (code != PaymentChangeFailureCode.unknown) throw code;
     throw switch (status) {

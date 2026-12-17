@@ -81,7 +81,7 @@ class PaymentChangeSaveController extends _$PaymentChangeSaveController {
           PaymentChangeFailureCode.paymentChangeBlocked ||
           PaymentChangeBlockReason() ||
           PaymentChangeFailureCode(requiresSaveRecheck: true):
-        ref.invalidate(paymentChangeContextControllerProvider);
+        ref.invalidate(paymentChangeContextControllerProvider, asReload: true);
       case final PaymentChangeFailureCode code when code.stopsEditing:
         ref
             .read(paymentChangeContextControllerProvider.notifier)

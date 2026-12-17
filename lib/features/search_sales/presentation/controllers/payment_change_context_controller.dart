@@ -9,6 +9,17 @@ part 'payment_change_context_controller.g.dart';
 
 @Riverpod(dependencies: [paymentChangeArgs])
 class PaymentChangeContextController extends _$PaymentChangeContextController {
+  AsyncValue<PaymentChangeContextState>? _pendingSelection;
+
+  PaymentChangeContextState? get _current {
+    // Only selection requests can be superseded during a load. A sale recheck must finish.
+    if (state.hasError ||
+        (state.isLoading && !identical(state, _pendingSelection))) {
+      return null;
+    }
+    return state.value;
+  }
+
   @override
   Future<PaymentChangeContextState> build() async {
     final args = ref.watch(paymentChangeArgsProvider);
@@ -25,13 +36,13 @@ class PaymentChangeContextController extends _$PaymentChangeContextController {
   }
 
   Future<void> selectCustomer(int customerId) async {
-    final current = state.hasError ? null : state.value;
+    final current = _current;
     if (current == null || current.context.canChangeCustomer != true) return;
     await _refresh(current, customerId);
   }
 
   Future<void> selectCovenant(int? covenantId) async {
-    final current = state.hasError ? null : state.value;
+    final current = _current;
     final customerId = current?.selection.customerId;
     if (current == null || customerId == null || !current.context.eligible) {
       return;
@@ -52,7 +63,7 @@ class PaymentChangeContextController extends _$PaymentChangeContextController {
       covenantId: covenantId,
     );
     state = const AsyncLoading();
-    final pending = state;
+    final pending = _pendingSelection = state;
     bool isCurrent() => ref.mounted && identical(state, pending);
     final result = await AsyncValue.guard(() async {
       final repository = ref.read(ecPaymentChangeRepositoryProvider);
@@ -81,6 +92,7 @@ class PaymentChangeContextController extends _$PaymentChangeContextController {
       return PaymentChangeContextState.refreshed(current.original, context);
     });
     if (isCurrent()) state = result;
+    if (identical(_pendingSelection, pending)) _pendingSelection = null;
   }
 
   void stopEditing(PaymentChangeFailureCode failure) {
@@ -88,7 +100,7 @@ class PaymentChangeContextController extends _$PaymentChangeContextController {
   }
 
   void resetSelection() {
-    final current = state.hasError ? null : state.value;
+    final current = _current;
     if (current == null) return;
     state = AsyncData(PaymentChangeContextState.initial(current.original));
   }

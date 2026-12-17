@@ -195,6 +195,10 @@ void main() {
     });
 
     for (final (status, wireCode, expected) in [
+      (403, 'PasswordRequired', PaymentChangeFailureCode.accessDenied),
+      (404, 'InvalidRequest', PaymentChangeFailureCode.movementNotFound),
+      (409, 'InvalidTotals', PaymentChangeFailureCode.staleRevision),
+      (422, 'InvalidPayment', PaymentChangeFailureCode.unsupportedPrecision),
       (403, null, PaymentChangeFailureCode.accessDenied),
       (404, null, PaymentChangeFailureCode.movementNotFound),
       (409, null, PaymentChangeFailureCode.staleRevision),
@@ -229,6 +233,22 @@ void main() {
       });
     }
 
+    for (final status in [409, 503]) {
+      test('handles blocked sale reason with status $status', () async {
+        when(() => datasource.changePayments(params, save)).thenAnswer(
+          (_) async => failure(status, 'PaymentChangeBlocked', 'SaleCancelled'),
+        );
+        await expectLater(
+          repository.changePayments(params, save),
+          throwsA(
+            status == 409
+                ? PaymentChangeBlockReason.saleCancelled
+                : PaymentChangeFailureCode.deliveryUnknown,
+          ),
+        );
+        verify(() => datasource.changePayments(params, save)).called(1);
+      });
+    }
     test('rejects details for a different sale or enterprise', () async {
       for (final json in [
         {'id': 702, 'enterpriseId': 3},
