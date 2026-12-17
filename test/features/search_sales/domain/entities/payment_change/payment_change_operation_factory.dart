@@ -11,11 +11,12 @@ abstract final class PaymentChangeOperationFactory {
   );
 
   static PaymentChangeSelectionEntity makeCustomerSelection({
+    int customerId = 10,
     int? covenantId,
   }) => PaymentChangeSelectionEntity.customer(
     enterpriseId: 3,
     movementId: 701,
-    customerId: 10,
+    customerId: customerId,
     covenantId: covenantId,
   );
 

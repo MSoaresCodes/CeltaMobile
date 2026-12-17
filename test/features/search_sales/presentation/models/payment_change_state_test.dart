@@ -15,6 +15,14 @@ void main() {
     groups: [fiscal, nonFiscal],
   );
   final initial = PaymentChangeState.initial(original);
+  test('refresh status changes independently of the draft and submission', () {
+    final pending = initial.copyWith(isRefreshingContext: true);
+    expect(pending, isNot(initial));
+    expect(pending.isSubmitting, isFalse);
+    expect(pending.draft, same(initial.draft));
+    expect(pending.copyWith(isRefreshingContext: false), initial);
+  });
+
   final edited = PaymentChangeEntityFactory.makeDraft(
     groups: [
       PaymentChangeEntityFactory.makeGroup(defaultMethodId: 7),

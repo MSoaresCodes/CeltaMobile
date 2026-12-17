@@ -45,15 +45,19 @@ abstract final class PaymentChangeContextFactory {
   );
 
   static PaymentChangeContextEntity makeEligible({
+    String revision = 'r7',
+    int customerId = 10,
+    int? covenantId = 9,
+    bool canChangeCustomer = true,
     List<PaymentChangeGroupEntity>? groups,
     List<PaymentChangeMethodEntity>? defaultMethods,
   }) => PaymentChangeContextEntity.eligible(
     enterpriseId: 3,
     movementId: 701,
-    revision: 'r7',
-    customer: makeCustomer(),
-    canChangeCustomer: true,
-    covenantId: 9,
+    revision: revision,
+    customer: makeCustomer(id: customerId),
+    canChangeCustomer: canChangeCustomer,
+    covenantId: covenantId,
     covenants: [makeCovenant()],
     fiscalDocumentTypeDescription: 'Sales',
     netAmountInCents: 4190,

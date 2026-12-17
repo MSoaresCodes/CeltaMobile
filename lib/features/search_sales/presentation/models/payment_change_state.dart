@@ -10,6 +10,7 @@ class PaymentChangeState extends Equatable {
   /// Null while choosing the customer and covenant.
   final int? activeGroupIndex;
   final PaymentChangeFailureEntity? validationFailure;
+  final bool isRefreshingContext;
   final bool isSubmitting;
   final PaymentChangeSaveOutcomeEntity? outcome;
 
@@ -20,6 +21,7 @@ class PaymentChangeState extends Equatable {
     required this.draft,
     this.activeGroupIndex,
     this.validationFailure,
+    this.isRefreshingContext = false,
     this.isSubmitting = false,
     this.outcome,
   });
@@ -72,6 +74,7 @@ class PaymentChangeState extends Equatable {
     bool annulActiveGroupIndex = false,
     PaymentChangeFailureEntity? validationFailure,
     bool annulValidationFailure = false,
+    bool? isRefreshingContext,
     bool? isSubmitting,
     PaymentChangeSaveOutcomeEntity? outcome,
     bool annulOutcome = false,
@@ -86,6 +89,7 @@ class PaymentChangeState extends Equatable {
     validationFailure: annulValidationFailure
         ? null
         : validationFailure ?? this.validationFailure,
+    isRefreshingContext: isRefreshingContext ?? this.isRefreshingContext,
     isSubmitting: isSubmitting ?? this.isSubmitting,
     outcome: annulOutcome ? null : outcome ?? this.outcome,
   );
@@ -98,6 +102,7 @@ class PaymentChangeState extends Equatable {
     draft,
     activeGroupIndex,
     validationFailure,
+    isRefreshingContext,
     isSubmitting,
     outcome,
   ];

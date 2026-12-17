@@ -1,0 +1,251 @@
+import 'dart:async';
+
+import 'package:celta_inventario/core/domain/contracts/contracts.dart';
+import 'package:celta_inventario/core/providers/ec_request_params/ec_request_params.dart';
+import 'package:celta_inventario/core/providers/http/http.dart';
+import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
+import 'package:celta_inventario/features/search_sales/domain/errors/errors.dart';
+import 'package:celta_inventario/features/search_sales/domain/repositories/repositories.dart';
+import 'package:celta_inventario/features/search_sales/presentation/controllers/controllers.dart';
+import 'package:celta_inventario/features/search_sales/presentation/models/models.dart';
+import 'package:celta_inventario/features/search_sales/providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../data/sale_movement_test_factory.dart';
+import '../../domain/entities/payment_change/payment_change_context_factory.dart';
+import '../../domain/entities/payment_change/payment_change_operation_factory.dart';
+
+class _Repository extends Mock implements IEcPaymentChangeRepository {}
+
+class _Client extends Mock implements HttpClient {}
+
+void main() {
+  final params = SaleMovementTestFactory.makeRequestParams();
+  final original = PaymentChangeOperationFactory.makeOriginalSelection();
+  final selected = PaymentChangeOperationFactory.makeCustomerSelection(
+    customerId: 11,
+  );
+  final provider = paymentChangeControllerProvider(
+    enterpriseId: original.enterpriseId,
+    movementId: original.movementId,
+  );
+  final initial = PaymentChangeContextFactory.makeEligible();
+  final changed = PaymentChangeContextFactory.makeEligible(
+    customerId: 11,
+    covenantId: null,
+    defaultMethods: [],
+  );
+  late _Repository repository;
+  late _Client client;
+  late ProviderContainer container;
+  late ProviderSubscription<AsyncValue<PaymentChangeState>> subscription;
+  PaymentChangeController controller() => container.read(provider.notifier);
+  PaymentChangeState current() => container.read(provider).requireValue;
+  Future<PaymentChangeContextEntity> lookup(
+    PaymentChangeSelectionEntity selection,
+  ) => repository.getPaymentChangeContext(params, selection);
+
+  setUp(() {
+    repository = _Repository();
+    client = _Client();
+    container = ProviderContainer.test(
+      retry: (_, _) => null,
+      overrides: [
+        httpClientProvider.overrideWithValue(client),
+        ecRequestParamsProvider().overrideWith((ref) async => params),
+        ecPaymentChangeRepositoryProvider.overrideWithValue(repository),
+      ],
+    );
+  });
+
+  Future<void> open(PaymentChangeContextEntity context) async {
+    when(() => lookup(original)).thenAnswer((_) async => context);
+    subscription = container.listen(provider, (_, _) {});
+    await container.read(provider.future);
+  }
+
+  test('build loads a fresh original after the session closes', () async {
+    await open(initial);
+    expect(current().original, same(initial));
+    subscription.close();
+    await container.pump();
+    expect(container.exists(provider), isFalse);
+    final next = PaymentChangeContextFactory.makeEligible(revision: 'r8');
+    await open(next);
+    expect(current().original, same(next));
+    verify(() => lookup(original)).called(2);
+  });
+
+  test('build exposes denied access without retrying', () async {
+    final denied = PaymentChangeResponseException(
+      statusCode: 403,
+      failure: PaymentChangeOperationFactory.makeFailure(
+        code: PaymentChangeFailureCode.accessDenied,
+      ),
+    );
+    when(() => lookup(original)).thenThrow(denied);
+    await expectLater(container.read(provider.future), throwsA(same(denied)));
+    verify(() => lookup(original)).called(1);
+  });
+
+  test('build preserves a blocked reason and prevents edits', () async {
+    final blocked = PaymentChangeContextFactory.makeBlocked();
+    await open(blocked);
+    await controller().selectCustomer(11);
+    await controller().selectCovenant(null);
+    expect(current().context, same(blocked));
+    verify(() => lookup(original)).called(1);
+    verifyNoMoreInteractions(repository);
+  });
+
+  test(
+    'searchCustomers and selectCustomer respect restricted customer changes',
+    () async {
+      await open(
+        PaymentChangeContextFactory.makeEligible(canChangeCustomer: false),
+      );
+      await controller().searchCustomers(searchValue: '123');
+      await controller().selectCustomer(11);
+      verifyZeroInteractions(client);
+      verify(() => lookup(original)).called(1);
+      verifyNoMoreInteractions(repository);
+    },
+  );
+
+  test(
+    'searchCustomers delegates to the search controller for the current selection',
+    () async {
+      await open(initial);
+      Future<dynamic> request() => client.request(
+        url: 'https://example.test/api/Customers/SearchForMobileApp',
+        method: 'post',
+        headers: params.toHeaders(),
+        body: {
+          'params': params.toMap(),
+          'enterpriseCode': original.enterpriseId,
+          'searchValue': '0012',
+          'searchByPersonalizedCode': true,
+        },
+      );
+      when(request).thenAnswer((_) async => '[]');
+      await controller().searchCustomers(
+        searchValue: '0012',
+        searchByPersonalizedCode: true,
+      );
+      final search = paymentChangeCustomersControllerProvider(
+        current().selection,
+      );
+      expect(container.exists(search), isTrue);
+      expect(container.read(search).requireValue, isEmpty);
+      verify(request).called(1);
+    },
+  );
+
+  test(
+    'selectCustomer clears the previous covenant and refreshes options without replacing the draft',
+    () async {
+      await open(initial);
+      final draft = current().draft;
+      when(() => lookup(selected)).thenAnswer((_) async => changed);
+      final pending = controller().selectCustomer(11);
+      expect(current().isRefreshingContext, isTrue);
+      await pending;
+      expect(current().isRefreshingContext, isFalse);
+      expect(current().selection, selected);
+      expect(current().context, same(changed));
+      expect(current().original, same(initial));
+      expect(current().draft, same(draft));
+      verify(() => lookup(selected)).called(1);
+    },
+  );
+
+  test(
+    'selectCovenant clears and restores the link for the same customer',
+    () async {
+      await open(initial);
+      final cleared = PaymentChangeOperationFactory.makeCustomerSelection();
+      final linked = current().selection;
+      when(() => lookup(cleared)).thenAnswer(
+        (_) async => PaymentChangeContextFactory.makeEligible(covenantId: null),
+      );
+      when(() => lookup(linked)).thenAnswer((_) async => initial);
+      await controller().selectCovenant(null);
+      expect(current().selection, cleared);
+      await controller().selectCovenant(9);
+      expect(current().selection, linked);
+      verify(() => lookup(cleared)).called(1);
+      verify(() => lookup(linked)).called(1);
+    },
+  );
+
+  test(
+    'selectCustomer ignores a late failure after a newer selection',
+    () async {
+      await open(initial);
+      final started = Completer<void>();
+      final response = Completer<PaymentChangeContextEntity>();
+      when(() => lookup(selected)).thenAnswer((_) {
+        started.complete();
+        return response.future;
+      });
+      final first = controller().selectCustomer(11);
+      await started.future;
+      final newer = PaymentChangeOperationFactory.makeCustomerSelection(
+        customerId: 12,
+      );
+      when(() => lookup(newer)).thenAnswer(
+        (_) async => PaymentChangeContextFactory.makeEligible(
+          customerId: 12,
+          covenantId: null,
+        ),
+      );
+      await controller().selectCustomer(12);
+      response.completeError(Exception('late failure'));
+      await first;
+      expect(current().selection, newer);
+    },
+  );
+
+  test(
+    'selectCustomer reloads the original when the sale revision changes',
+    () async {
+      await open(initial);
+      final fresh = PaymentChangeContextFactory.makeEligible(revision: 'r8');
+      when(() => lookup(selected)).thenAnswer(
+        (_) async => PaymentChangeContextFactory.makeEligible(
+          revision: 'r8',
+          customerId: 11,
+          covenantId: null,
+        ),
+      );
+      when(() => lookup(original)).thenAnswer((_) async => fresh);
+      await controller().selectCustomer(11);
+      expect(current().original, same(fresh));
+      expect(current().selection.customerId, fresh.customer!.id);
+      expect(
+        current().validationFailure?.code,
+        PaymentChangeFailureCode.staleRevision,
+      );
+      verify(() => lookup(original)).called(2);
+    },
+  );
+
+  test('selectCustomer ignores a refresh completed after disposal', () async {
+    await open(initial);
+    final started = Completer<void>();
+    final response = Completer<PaymentChangeContextEntity>();
+    when(() => lookup(selected)).thenAnswer((_) {
+      started.complete();
+      return response.future;
+    });
+    final pending = controller().selectCustomer(11);
+    await started.future;
+    subscription.close();
+    await container.pump();
+    response.complete(changed);
+    await pending;
+    expect(container.exists(provider), isFalse);
+  });
+}
