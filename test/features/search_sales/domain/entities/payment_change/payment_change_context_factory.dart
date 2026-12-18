@@ -18,12 +18,14 @@ abstract final class PaymentChangeContextFactory {
     installmentLimits: limits ?? [makeInstallmentLimit()],
   );
 
-  static PaymentChangeMethodEntity makeMethod({String action = 'Cash'}) =>
-      PaymentChangeMethodEntity(
-        id: 1,
-        description: 'Payment method',
-        action: action,
-      );
+  static PaymentChangeMethodEntity makeMethod({
+    int id = 1,
+    String action = 'Cash',
+  }) => PaymentChangeMethodEntity(
+    id: id,
+    description: 'Payment method',
+    action: action,
+  );
 
   static PaymentChangeConditionEntity makeCondition({
     bool internalReadSale = true,
@@ -50,10 +52,12 @@ abstract final class PaymentChangeContextFactory {
     String revision = 'r7',
     int customerId = 10,
     int? covenantId = 9,
+    int? discountValue = 250,
     bool canChangeCustomer = true,
     List<PaymentChangeConditionEntity>? conditions,
     List<PaymentChangeGroupEntity>? groups,
     List<PaymentChangeMethodEntity>? defaultMethods,
+    List<PaymentChangeMethodEntity>? installmentMethods,
   }) => PaymentChangeContextEntity.eligible(
     enterpriseId: enterpriseId,
     movementId: movementId,
@@ -64,14 +68,14 @@ abstract final class PaymentChangeContextFactory {
     covenants: [makeCovenant()],
     fiscalDocumentTypeDescription: 'Sales',
     netAmountInCents: 4190,
-    discount: PaymentChangeEntityFactory.makeAdjustment(),
+    discount: discountValue == null
+        ? null
+        : PaymentChangeEntityFactory.makeAdjustment(value: discountValue),
     surcharge: null,
     groups: groups ?? [PaymentChangeEntityFactory.makeGroup()],
     defaultPaymentMethods: defaultMethods ?? [makeMethod()],
-    installmentPaymentMethods: [
-      makeMethod(),
-      makeMethod(action: 'Check'),
-    ],
+    installmentPaymentMethods:
+        installmentMethods ?? [makeMethod(), makeMethod(action: 'Check')],
     conditions: conditions ?? [makeCondition()],
   );
 }

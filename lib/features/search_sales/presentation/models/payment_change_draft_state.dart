@@ -19,6 +19,10 @@ class PaymentChangeDraftState extends Equatable {
     return index == null ? null : draft.groups[index];
   }
 
+  bool get totalsMatch =>
+      groupsNeedingRecalculation.isEmpty &&
+      draft.groups.every((group) => group.amountMatches);
+
   int? get activeDueCents {
     final group = activeGroup;
     if (group == null ||
@@ -26,6 +30,12 @@ class PaymentChangeDraftState extends Equatable {
       return null;
     }
     return group.dueCents;
+  }
+
+  int? availableForPortion(PaymentChangePortionEntity? editing) {
+    final due = activeDueCents;
+    if (due == null) return null;
+    return due - activeGroup!.enteredCents + (editing?.amountCents ?? 0);
   }
 
   PaymentChangeDraftState withGroup(int? index) => PaymentChangeDraftState(
@@ -40,4 +50,11 @@ class PaymentChangeDraftState extends Equatable {
     activeGroupIndex,
     groupsNeedingRecalculation,
   ];
+}
+
+extension PaymentGroupTotals on PaymentChangeGroupEntity {
+  bool get amountMatches => portions.isNotEmpty && enteredCents == dueCents;
+
+  int get enteredCents =>
+      portions.fold<int>(0, (sum, item) => sum + item.amountCents);
 }

@@ -18,6 +18,171 @@ class AppLocalizationsZh extends AppLocalizations {
   String get changePayments => '更改付款方式';
 
   @override
+  String get changePaymentCustomer => '更换客户';
+
+  @override
+  String get paymentInternalCustomers => '内部客户';
+
+  @override
+  String get paymentNoCovenant => '无协议';
+
+  @override
+  String get paymentSaleChanged => '销售记录已更改。请核对最新信息。';
+
+  @override
+  String get paymentCustomerSearchFailed => '无法加载客户。请重试。';
+
+  @override
+  String get paymentWithoutRepresentation => '无代表性';
+
+  @override
+  String get paymentWithRepresentation => '有代表性';
+
+  @override
+  String get paymentRemaining => '剩余金额';
+
+  @override
+  String get paymentExcess => '超出金额';
+
+  @override
+  String get paymentFinancial => '财务信息';
+
+  @override
+  String get paymentBaseDate => '基准日期';
+
+  @override
+  String get paymentDefaultMethod => '默认付款方式';
+
+  @override
+  String get paymentLastConfirmedDue => '上次确认的应付净额';
+
+  @override
+  String get paymentNetDue => '应付净额';
+
+  @override
+  String get paymentEntered => '已输入总额';
+
+  @override
+  String get paymentCredit => '财务抵扣';
+
+  @override
+  String get paymentCashChange => '找零';
+
+  @override
+  String get paymentGenerate => '生成分期';
+
+  @override
+  String get paymentReplace => '替换当前分期及分摊？手动修改将丢失。';
+
+  @override
+  String get paymentGenerationFailed => '无法生成分期。请检查信息后重试。';
+
+  @override
+  String get paymentRecalculate => '待重新计算';
+
+  @override
+  String get paymentPercent => '百分比';
+
+  @override
+  String get paymentPortion => '分期';
+
+  @override
+  String get paymentAddPortion => '添加分期';
+
+  @override
+  String get paymentSplit => '拆分付款';
+
+  @override
+  String get paymentAddMethod => '添加付款方式';
+
+  @override
+  String get paymentSplitTotal => '分摊金额总和必须等于分期金额。';
+
+  @override
+  String get paymentInvalidAmount => '请输入有效金额，最多两位小数。';
+
+  @override
+  String get paymentApply => '应用';
+
+  @override
+  String get paymentUseDefault => '使用默认付款方式';
+
+  @override
+  String get paymentNextGroup => '下一组';
+
+  @override
+  String get paymentReview => '核对更改';
+
+  @override
+  String get paymentOriginal => '原销售记录';
+
+  @override
+  String get paymentProposed => '拟议更改';
+
+  @override
+  String get paymentCovenantTotal => '协议付款金额';
+
+  @override
+  String get paymentConfirmSave => '确认并保存';
+
+  @override
+  String get paymentSaved => '付款更改已保存。';
+
+  @override
+  String get paymentLeaveReview => '返回之前的步骤？';
+
+  @override
+  String get paymentPasswordDiscard => '已输入的密码将被清除，付款更改将保留。';
+
+  @override
+  String get paymentPassword => '客户密码';
+
+  @override
+  String get paymentPasswordHint => '请输入客户密码并再次确认。';
+
+  @override
+  String get paymentWrongPassword => '密码错误，请重新输入。';
+
+  @override
+  String get paymentCheckSale => '无法确认是否已保存。请核对当前销售记录后再试。';
+
+  @override
+  String get paymentCheckTotals => '请核对分期金额及各组总额。';
+
+  @override
+  String get paymentCheckMethod => '请核对付款方式和分摊金额。';
+
+  @override
+  String get paymentCheckCondition => '请核对付款条件和分期日期。';
+
+  @override
+  String get paymentCheckLink => '请核对客户并选择有效协议。';
+
+  @override
+  String get paymentCheckCredit => '额度不足，请减少协议付款金额。';
+
+  @override
+  String get paymentCheckLimit => '分期数超过协议限制。';
+
+  @override
+  String get paymentCheckAdjustments => '请核对折扣及附加费。';
+
+  @override
+  String get paymentPrecision => '不支持此金额精度，请核对后继续。';
+
+  @override
+  String get paymentFailure => '操作未完成。请核对信息后重试。';
+
+  @override
+  String get paymentTransferBlocked => '请在 ERP 中更改调拨申请的应收单据。';
+
+  @override
+  String get paymentClearDefault => '移除默认付款方式';
+
+  @override
+  String get paymentUnallocated => '默认方式支付余额';
+
+  @override
   String get customerAndCovenant => '客户与协议';
 
   @override
@@ -28,9 +193,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get saleMovementDetails => '销售详情';
-
-  @override
-  String get saleFiscalType => '税务凭证类型';
 
   @override
   String get saleCancellationTime => '取消日期';

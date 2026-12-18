@@ -93,7 +93,9 @@ GoRouter goRouter(Ref ref) {
       downloadAppRoute(),
       enterpriseManagerRoute(enterpriseManagerBridge),
       homeRoute([
-        searchSalesRoute([searchSalesDetailsRoute()]),
+        searchSalesRoute([
+          searchSalesDetailsRoute([searchSalesPaymentChangeRoute()]),
+        ]),
         adjustCostRoute(),
         adjustSalePriceProducts([adjustSalePrice()]),
         adjustStocksRoute(),

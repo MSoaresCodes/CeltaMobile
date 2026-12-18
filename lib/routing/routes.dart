@@ -51,6 +51,7 @@ enum Routes {
   searchProducts,
   searchSales,
   searchSalesDetails,
+  searchSalesPaymentChange,
   searchSaleRequests,
   searchBuyRequests,
   shallowBuyMovement,

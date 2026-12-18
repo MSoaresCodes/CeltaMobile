@@ -340,4 +340,28 @@ void main() {
       verify(() => sales.search(params, query)).called(1);
     },
   );
+  test(
+    'save rejects stale and mismatched group totals before sending',
+    () async {
+      await open(context);
+      final changes = container.read(draftProvider.notifier);
+      changes.updateDiscountOrSurcharge(removeDiscount: true);
+      await submit();
+      expect(
+        container.read(saveProvider).error,
+        PaymentChangeFailureCode.invalidTotals,
+      );
+      changes.applyDueAmounts({
+        edited.representation: edited.dueCents,
+        other.representation: other.dueCents + 1,
+      });
+      await submit();
+      expect(
+        container.read(saveProvider).error,
+        PaymentChangeFailureCode.invalidTotals,
+      );
+      verify(() => lookup(original)).called(1);
+      verifyNoMoreInteractions(repository);
+    },
+  );
 }

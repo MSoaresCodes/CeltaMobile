@@ -128,6 +128,23 @@ void main() {
   );
 
   test(
+    'selectCustomer sends the covenant chosen in the search results',
+    () async {
+      await open(initial);
+      final selection = current().selection;
+      when(() => lookup(selection)).thenAnswer((_) async => initial);
+
+      await controller().selectCustomer(
+        selection.customerId!,
+        covenantId: selection.covenantId,
+      );
+
+      expect(current().selection.covenantId, initial.covenantId);
+      verify(() => lookup(selection)).called(1);
+    },
+  );
+
+  test(
     'selectCovenant clears and restores the link for the same customer',
     () async {
       await open(initial);

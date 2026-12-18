@@ -1,4 +1,4 @@
-import 'package:celta_inventario/utils/extensions/string_modifier.dart';
+import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -67,5 +67,38 @@ void main() {
     test('should leave string without line breaks unchanged', () {
       expect("Hello World".formatBreakLines(), "Hello World");
     });
+  });
+
+  test(
+    'parse accepts cents and basis points without floating point rounding',
+    () {
+      expect('0'.toHundredths(), 0);
+      expect('2,5'.toHundredths(), 250);
+      expect(' 41.90 '.toHundredths(), 4190);
+      expect('0,01'.toHundredths(), 1);
+    },
+  );
+
+  test('parse rejects malformed amounts and unsupported precision', () {
+    for (final input in [
+      '',
+      '-1',
+      '1.234',
+      '1,001',
+      '1,2.3',
+      '1e2',
+      'NaN',
+      '999999999999999999999999',
+    ]) {
+      expect(input.toHundredths(), isNull, reason: input);
+    }
+  });
+
+  test('format retains two decimals and round trips integer amounts', () {
+    expect(1.formatHundredths(), '0.01');
+    expect(100.formatHundredths(), '1.00');
+    for (final value in [0, 10, 101, 4190, 99999999]) {
+      expect(value.formatHundredths().toHundredths(), value);
+    }
   });
 }

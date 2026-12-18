@@ -36,4 +36,17 @@ void main() {
       );
     },
   );
+  test('amount-only requests preserve the flag and the exact percentage', () {
+    final input = PaymentChangeOperationFactory.makeGeneration(
+      amountOnly: true,
+      discount: PaymentChangeEntityFactory.makeAdjustment(
+        value: 1000,
+        type: PaymentChangeAdjustmentType.percentage,
+      ),
+    );
+    final json = PaymentChangeGenerationInputModel.fromEntity(input).toJson();
+    expect(json['amountOnly'], isTrue);
+    expect(json['discount'], {'type': 'basisPoints', 'value': 1000});
+    expect(PaymentChangeGenerationInputModel.fromJson(json).toEntity(), input);
+  });
 }

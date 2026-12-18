@@ -42,16 +42,13 @@ class SaleMovementDetailsPage extends ConsumerWidget {
                     SliverToBoxAdapter(
                       child: SaleMovementPaymentHeader(
                         count: paymentCount,
-                        args:
+                        query:
                             query != null &&
                                 sale.isCancelled != true &&
                                 query.movementId != null &&
                                 query.movementId == sale.id &&
                                 query.enterpriseId == sale.enterpriseId
-                            ? (
-                                enterpriseId: query.enterpriseId,
-                                movementId: query.movementId!,
-                              )
+                            ? query
                             : null,
                       ),
                     ),

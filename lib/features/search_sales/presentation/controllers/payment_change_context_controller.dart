@@ -35,10 +35,10 @@ class PaymentChangeContextController extends _$PaymentChangeContextController {
     return PaymentChangeContextState.initial(context);
   }
 
-  Future<void> selectCustomer(int customerId) async {
+  Future<void> selectCustomer(int customerId, {int? covenantId}) async {
     final current = _current;
     if (current == null || current.context.canChangeCustomer != true) return;
-    await _refresh(current, customerId);
+    await _refresh(current, customerId, covenantId: covenantId);
   }
 
   Future<void> selectCovenant(int? covenantId) async {

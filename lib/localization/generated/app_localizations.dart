@@ -120,6 +120,336 @@ abstract class AppLocalizations {
   /// **'Alterar pagamentos'**
   String get changePayments;
 
+  /// No description provided for @changePaymentCustomer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alterar cliente'**
+  String get changePaymentCustomer;
+
+  /// No description provided for @paymentInternalCustomers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Clientes internos'**
+  String get paymentInternalCustomers;
+
+  /// No description provided for @paymentNoCovenant.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem convênio'**
+  String get paymentNoCovenant;
+
+  /// No description provided for @paymentSaleChanged.
+  ///
+  /// In pt, this message translates to:
+  /// **'A venda foi alterada. Confira os dados atualizados.'**
+  String get paymentSaleChanged;
+
+  /// No description provided for @paymentCustomerSearchFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível buscar os clientes. Tente novamente.'**
+  String get paymentCustomerSearchFailed;
+
+  /// No description provided for @paymentWithoutRepresentation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem representatividade'**
+  String get paymentWithoutRepresentation;
+
+  /// No description provided for @paymentWithRepresentation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com representatividade'**
+  String get paymentWithRepresentation;
+
+  /// No description provided for @paymentRemaining.
+  ///
+  /// In pt, this message translates to:
+  /// **'Faltando informar'**
+  String get paymentRemaining;
+
+  /// No description provided for @paymentExcess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor excedente'**
+  String get paymentExcess;
+
+  /// No description provided for @paymentFinancial.
+  ///
+  /// In pt, this message translates to:
+  /// **'Informações financeiras'**
+  String get paymentFinancial;
+
+  /// No description provided for @paymentBaseDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Data base'**
+  String get paymentBaseDate;
+
+  /// No description provided for @paymentDefaultMethod.
+  ///
+  /// In pt, this message translates to:
+  /// **'Forma de pagamento padrão'**
+  String get paymentDefaultMethod;
+
+  /// No description provided for @paymentLastConfirmedDue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Último líquido confirmado'**
+  String get paymentLastConfirmedDue;
+
+  /// No description provided for @paymentNetDue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Líquido a pagar'**
+  String get paymentNetDue;
+
+  /// No description provided for @paymentEntered.
+  ///
+  /// In pt, this message translates to:
+  /// **'Total informado'**
+  String get paymentEntered;
+
+  /// No description provided for @paymentCredit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Crédito financeiro'**
+  String get paymentCredit;
+
+  /// No description provided for @paymentCashChange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Troco'**
+  String get paymentCashChange;
+
+  /// No description provided for @paymentGenerate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerar parcelas'**
+  String get paymentGenerate;
+
+  /// No description provided for @paymentReplace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Substituir as parcelas e os rateios atuais? As alterações manuais serão perdidas.'**
+  String get paymentReplace;
+
+  /// No description provided for @paymentGenerationFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível gerar as parcelas. Confira os dados e tente novamente.'**
+  String get paymentGenerationFailed;
+
+  /// No description provided for @paymentRecalculate.
+  ///
+  /// In pt, this message translates to:
+  /// **'A recalcular'**
+  String get paymentRecalculate;
+
+  /// No description provided for @paymentPercent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Percentual'**
+  String get paymentPercent;
+
+  /// No description provided for @paymentPortion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Parcela'**
+  String get paymentPortion;
+
+  /// No description provided for @paymentAddPortion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar parcela'**
+  String get paymentAddPortion;
+
+  /// No description provided for @paymentSplit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dividir pagamento'**
+  String get paymentSplit;
+
+  /// No description provided for @paymentAddMethod.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar forma de pagamento'**
+  String get paymentAddMethod;
+
+  /// No description provided for @paymentSplitTotal.
+  ///
+  /// In pt, this message translates to:
+  /// **'A soma dos pagamentos deve ser igual ao valor da parcela.'**
+  String get paymentSplitTotal;
+
+  /// No description provided for @paymentInvalidAmount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Informe um valor válido com até duas casas decimais.'**
+  String get paymentInvalidAmount;
+
+  /// No description provided for @paymentApply.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aplicar'**
+  String get paymentApply;
+
+  /// No description provided for @paymentUseDefault.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar a forma de pagamento padrão'**
+  String get paymentUseDefault;
+
+  /// No description provided for @paymentNextGroup.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximo grupo'**
+  String get paymentNextGroup;
+
+  /// No description provided for @paymentReview.
+  ///
+  /// In pt, this message translates to:
+  /// **'Revisar alterações'**
+  String get paymentReview;
+
+  /// No description provided for @paymentOriginal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Venda original'**
+  String get paymentOriginal;
+
+  /// No description provided for @paymentProposed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alterações propostas'**
+  String get paymentProposed;
+
+  /// No description provided for @paymentCovenantTotal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor no convênio'**
+  String get paymentCovenantTotal;
+
+  /// No description provided for @paymentConfirmSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar e salvar'**
+  String get paymentConfirmSave;
+
+  /// No description provided for @paymentSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pagamentos alterados com sucesso.'**
+  String get paymentSaved;
+
+  /// No description provided for @paymentLeaveReview.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar à etapa anterior?'**
+  String get paymentLeaveReview;
+
+  /// No description provided for @paymentPasswordDiscard.
+  ///
+  /// In pt, this message translates to:
+  /// **'A senha digitada será apagada. As alterações nos pagamentos serão mantidas.'**
+  String get paymentPasswordDiscard;
+
+  /// No description provided for @paymentPassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'Senha do cliente'**
+  String get paymentPassword;
+
+  /// No description provided for @paymentPasswordHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Informe a senha do cliente e confirme novamente.'**
+  String get paymentPasswordHint;
+
+  /// No description provided for @paymentWrongPassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'Senha incorreta. Informe a senha novamente.'**
+  String get paymentWrongPassword;
+
+  /// No description provided for @paymentCheckSale.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível confirmar a gravação. Confira a venda atual antes de tentar novamente.'**
+  String get paymentCheckSale;
+
+  /// No description provided for @paymentCheckTotals.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira os valores das parcelas e os totais de cada grupo.'**
+  String get paymentCheckTotals;
+
+  /// No description provided for @paymentCheckMethod.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira as formas de pagamento e os rateios.'**
+  String get paymentCheckMethod;
+
+  /// No description provided for @paymentCheckCondition.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira a condição de pagamento e as datas das parcelas.'**
+  String get paymentCheckCondition;
+
+  /// No description provided for @paymentCheckLink.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o cliente e selecione um convênio válido.'**
+  String get paymentCheckLink;
+
+  /// No description provided for @paymentCheckCredit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Crédito insuficiente. Reduza o valor no convênio.'**
+  String get paymentCheckCredit;
+
+  /// No description provided for @paymentCheckLimit.
+  ///
+  /// In pt, this message translates to:
+  /// **'O número de parcelas excede o limite do convênio.'**
+  String get paymentCheckLimit;
+
+  /// No description provided for @paymentCheckAdjustments.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o desconto e o acréscimo.'**
+  String get paymentCheckAdjustments;
+
+  /// No description provided for @paymentPrecision.
+  ///
+  /// In pt, this message translates to:
+  /// **'A precisão dos valores não é compatível. Confira os valores antes de continuar.'**
+  String get paymentPrecision;
+
+  /// No description provided for @paymentFailure.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível concluir a operação. Confira os dados e tente novamente.'**
+  String get paymentFailure;
+
+  /// No description provided for @paymentTransferBlocked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Altere os títulos do pedido de transferência no ERP.'**
+  String get paymentTransferBlocked;
+
+  /// No description provided for @paymentClearDefault.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover forma padrão'**
+  String get paymentClearDefault;
+
+  /// No description provided for @paymentUnallocated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saldo na forma padrão'**
+  String get paymentUnallocated;
+
   /// No description provided for @customerAndCovenant.
   ///
   /// In pt, this message translates to:
@@ -143,12 +473,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Detalhes da venda'**
   String get saleMovementDetails;
-
-  /// No description provided for @saleFiscalType.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tipo de documento fiscal'**
-  String get saleFiscalType;
 
   /// No description provided for @saleCancellationTime.
   ///

@@ -57,6 +57,82 @@ void main() {
     await container.read(provider.future);
   }
 
+  for (final discountValue in [null, 0, 250]) {
+    test(
+      'Review applies a deferred 10% discount to a manual sale with initial discount $discountValue without replacing its schedule',
+      () async {
+        final sale = PaymentChangeContextFactory.makeEligible(
+          discountValue: discountValue,
+        );
+        await open(sale);
+        edits().openGroup(0);
+        final discount = PaymentChangeEntityFactory.makeAdjustment(
+          value: 1000,
+          type: PaymentChangeAdjustmentType.percentage,
+        );
+        final request = PaymentChangeOperationFactory.makeGeneration(
+          covenantId: 9,
+          amountOnly: true,
+          discount: discount,
+        );
+        when(
+          () => repository.generatePaymentInstallments(params, request),
+        ).thenAnswer(
+          (_) async => PaymentChangeEntityFactory.makeGroup(
+            dueCents: 3771,
+            portions: [],
+          ),
+        );
+        controller().updateDiscountOrSurcharge(discount, discount: true);
+        expect(current().activeDueCents, isNull);
+        expect(container.read(editor).isLoading, isFalse);
+        verifyNever(
+          () => repository.generatePaymentInstallments(params, request),
+        );
+        final applying = controller().prepareReview();
+        expect(container.read(editor).isLoading, isTrue);
+        expect(await applying, isFalse);
+        expect(container.read(editor).isLoading, isFalse);
+        expect(current().draft.discount, discount);
+        expect(current().activeDueCents, 3771);
+        expect(current().activeGroup!.portions, sale.groups.single.portions);
+        expect(current().totalsMatch, isFalse);
+        edits().editSchedule(
+          portions: [PaymentChangeEntityFactory.makePortion(amountCents: 1000)],
+        );
+        expect(current().totalsMatch, isFalse);
+        edits().editSchedule(
+          portions: [PaymentChangeEntityFactory.makePortion(amountCents: 3771)],
+        );
+        expect(current().totalsMatch, isTrue);
+        controller().updateDiscountOrSurcharge(discount, discount: true);
+        expect(await controller().prepareReview(), isTrue);
+        verify(
+          () => repository.generatePaymentInstallments(params, request),
+        ).called(1);
+        if ((discountValue ?? 0) == 0) {
+          controller().updateDiscountOrSurcharge(
+            PaymentChangeEntityFactory.makeAdjustment(value: 0),
+            discount: true,
+          );
+          expect(current().activeDueCents, sale.groups.single.dueCents);
+          expect(current().activeGroup!.portions.single.amountCents, 3771);
+          expect(current().totalsMatch, isFalse);
+          verifyNever(
+            () => repository.generatePaymentInstallments(
+              params,
+              PaymentChangeOperationFactory.makeGeneration(
+                covenantId: 9,
+                amountOnly: true,
+                discount: sale.discount,
+              ),
+            ),
+          );
+        }
+      },
+    );
+  }
+
   group('schedule editor', () {
     final fiscal = PaymentChangeEntityFactory.makeGroup(defaultMethodId: 8);
     final other = PaymentChangeEntityFactory.makeGroup(
@@ -225,6 +301,60 @@ void main() {
         expect(container.read(provider).requireValue.original, same(fresh));
         expect(current().activeGroup, isNull);
         verify(generate).called(1);
+      },
+    );
+    test(
+      'Review keeps both groups pending on failure and retries the surcharge together',
+      () async {
+        final surcharge = PaymentChangeEntityFactory.makeAdjustment(value: 500);
+        Future<PaymentChangeGroupEntity> calculate(
+          PaymentChangeGroupEntity group,
+        ) => repository.generatePaymentInstallments(
+          params,
+          PaymentChangeOperationFactory.makeGeneration(
+            covenantId: 9,
+            amountOnly: true,
+            representation: group.representation,
+            discount: context.discount,
+            surcharge: surcharge,
+          ),
+        );
+        when(() => calculate(fiscal)).thenAnswer((_) async => generated);
+        when(
+          () => calculate(other),
+        ).thenThrow(PaymentChangeFailureCode.invalidAdjustment);
+        controller().updateDiscountOrSurcharge(surcharge, discount: false);
+        expect(await controller().prepareReview(), isFalse);
+        expect(current().activeDueCents, isNull);
+        expect(current().totalsMatch, isFalse);
+        expect(
+          container.read(editor).error,
+          PaymentChangeFailureCode.invalidAdjustment,
+        );
+        final edited = PaymentChangeEntityFactory.makePortion(
+          amountCents: 1000,
+        );
+        expect(current().activeGroup!.dueCents, fiscal.dueCents);
+        expect(current().totalsMatch, isFalse);
+        when(() => calculate(other)).thenAnswer(
+          (_) async => PaymentChangeEntityFactory.makeGroup(
+            representation: other.representation,
+            dueCents: 4400,
+            portions: [],
+          ),
+        );
+        edits().editSchedule(portions: [edited]);
+        edits().openGroup(1);
+        expect(container.read(editor).isLoading, isFalse);
+        expect(await controller().prepareReview(), isFalse);
+        expect(current().activeGroupIndex, 0);
+        expect(current().totalsMatch, isFalse);
+        expect(current().draft.groups.map((g) => g.dueCents), [4440, 4400]);
+        expect(current().activeDueCents, 4440);
+        expect(current().activeGroup!.portions, [edited]);
+        expect(current().activeGroup!.defaultMethodId, fiscal.defaultMethodId);
+        expect(current().draft.groups.last.portions, other.portions);
+        expect(current().groupsNeedingRecalculation, isEmpty);
       },
     );
   });

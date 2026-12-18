@@ -52,6 +52,14 @@ class PaymentChangeSaveController extends _$PaymentChangeSaveController {
           .read(paymentChangeDraftControllerProvider.notifier)
           .replaceGroup(index, editedGroup);
     }
+    final edited = ref.read(paymentChangeDraftControllerProvider)!;
+    if (!edited.totalsMatch) {
+      state = AsyncError(
+        PaymentChangeFailureCode.invalidTotals,
+        StackTrace.current,
+      );
+      return;
+    }
     final selection = changeContext.selection;
     final input = PaymentChangeSaveInputEntity(
       enterpriseId: selection.enterpriseId,
@@ -59,7 +67,7 @@ class PaymentChangeSaveController extends _$PaymentChangeSaveController {
       customerId: selection.customerId!,
       covenantId: selection.covenantId,
       revision: changeContext.original.revision!,
-      draft: ref.read(paymentChangeDraftControllerProvider)!.draft,
+      draft: edited.draft,
     );
     state = const AsyncLoading();
     final result = await AsyncValue.guard(() async {

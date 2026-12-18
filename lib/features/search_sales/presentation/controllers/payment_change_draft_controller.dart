@@ -37,23 +37,16 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
     return state;
   }
 
-  void openGroup(int index) {
+  void openGroup(int? index) {
     final current = _editable;
     if (current == null) return;
-    RangeError.checkValidIndex(index, current.draft.groups);
+    if (index != null) RangeError.checkValidIndex(index, current.draft.groups);
     state = current.withGroup(index);
   }
 
   void cancel() {
     ref.read(paymentChangeContextControllerProvider.notifier).resetSelection();
     ref.invalidateSelf();
-  }
-
-  void back() {
-    final current = _editable;
-    final index = current?.activeGroupIndex;
-    if (current == null || index == null) return;
-    state = current.withGroup(index == 0 ? null : index - 1);
   }
 
   void updateDiscountOrSurcharge({
@@ -75,10 +68,10 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
       value: 0,
     );
     discount = removeDiscount
-        ? (original.discount == null ? null : zero)
+        ? ((original.discount?.value ?? 0) == 0 ? original.discount : zero)
         : discount ?? draft.discount;
     surcharge = removeSurcharge
-        ? (original.surcharge == null ? null : zero)
+        ? ((original.surcharge?.value ?? 0) == 0 ? original.surcharge : zero)
         : surcharge ?? draft.surcharge;
     if (draft.discount == discount && draft.surcharge == surcharge) return;
     state = PaymentChangeDraftState(
@@ -92,6 +85,12 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
           .map((group) => group.representation)
           .toSet(),
     );
+    if (discount == original.discount && surcharge == original.surcharge) {
+      applyDueAmounts({
+        for (final group in original.groups)
+          group.representation: group.dueCents,
+      });
+    }
   }
 
   void editSchedule({
@@ -148,6 +147,39 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
               group.representation,
             })
           : current.groupsNeedingRecalculation,
+    );
+  }
+
+  void applyDueAmounts(Map<PaymentChangeRepresentation, int> amounts) {
+    final current = _editable;
+    if (current == null ||
+        !current.groupsNeedingRecalculation.every(amounts.containsKey)) {
+      return;
+    }
+    final draft = current.draft;
+    state = PaymentChangeDraftState(
+      activeGroupIndex: current.activeGroupIndex,
+      draft: PaymentChangeDraftEntity(
+        discount: draft.discount,
+        surcharge: draft.surcharge,
+        groups: [
+          for (final group in draft.groups)
+            if (current.groupsNeedingRecalculation.contains(
+              group.representation,
+            ))
+              PaymentChangeGroupEntity(
+                representation: group.representation,
+                baseDate: group.baseDate,
+                dueCents: amounts[group.representation]!,
+                conditionId: group.conditionId,
+                composition: group.composition,
+                defaultMethodId: group.defaultMethodId,
+                portions: group.portions,
+              )
+            else
+              group,
+        ],
+      ),
     );
   }
 

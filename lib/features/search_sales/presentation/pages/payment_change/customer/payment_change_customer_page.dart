@@ -1,0 +1,122 @@
+import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
+import 'package:celta_inventario/constants/constants.dart';
+import 'package:celta_inventario/core/domain/entities/entities.dart';
+import 'package:celta_inventario/features/search_sales/domain/errors/errors.dart';
+import 'package:celta_inventario/features/search_sales/presentation/controllers/controllers.dart';
+import 'package:celta_inventario/features/search_sales/presentation/pages/payment_change/components/components.dart';
+import 'package:celta_inventario/utils/utils.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+
+part 'components/payment_change_customer_search.dart';
+part 'components/payment_change_internal_customer.dart';
+
+class PaymentChangeCustomerPage extends HookConsumerWidget {
+  const PaymentChangeCustomerPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = paymentChangeContextControllerProvider;
+    final changeContext = ref.watch(provider);
+    final current = changeContext.asData?.value.context;
+    final l10n = context.l10n;
+
+    const pagePadding = EdgeInsets.all(Sizes.p12);
+
+    return Padding(
+      padding: pagePadding,
+      child: ListView(
+        padding: const EdgeInsets.all(Sizes.p16),
+        children: [
+          BaseText.titleMedium(
+            current?.covenants.isNotEmpty == true
+                ? l10n.customerAndCovenant
+                : l10n.customer,
+          ),
+          gapH16,
+          if (changeContext.isLoading)
+            const Center(child: LoadingWidget())
+          else if (current == null || !current.eligible) ...[
+            BaseText(
+              changeContext.hasError
+                  ? paymentFeedback(context, changeContext.error)
+                  : paymentFeedback(context, current?.reason),
+            ),
+            if (changeContext.hasError &&
+                changeContext.error != PaymentChangeFailureCode.accessDenied &&
+                changeContext.error !=
+                    PaymentChangeFailureCode.movementNotFound)
+              PrimaryTextButton(
+                text: l10n.tryAgain,
+                onPressed: () => ref.invalidate(provider),
+              ),
+          ] else ...[
+            if (changeContext.requireValue.validationFailure != null)
+              BaseText.error(l10n.paymentSaleChanged),
+            TitleAndSubTitle(
+              title: l10n.customer,
+              subTitle: current.customer?.name,
+            ),
+            if (current.canChangeCustomer == true)
+              PrimaryTextButton(
+                text: l10n.changePaymentCustomer,
+                onPressed: () {
+                  showModalPage(
+                    _PaymentChangeCustomerSearch(
+                      onCancel: Navigator.of(context).pop,
+                      enterpriseId: current.enterpriseId,
+                      onSelected: (id, covenantId) {
+                        ref
+                            .read(provider.notifier)
+                            .selectCustomer(id, covenantId: covenantId);
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                    context,
+                  );
+                },
+              ),
+            if (current.covenants.isNotEmpty) ...[
+              gapH16,
+              BaseText.titleMedium(l10n.paymentCovenant),
+              BaseRadio<int?>(
+                name: l10n.paymentNoCovenant,
+                value: null,
+                groupValue: current.covenantId,
+                onChanged: (_) {
+                  if (current.covenantId != null) {
+                    ref.read(provider.notifier).selectCovenant(null);
+                  }
+                },
+              ),
+              for (final covenant in current.covenants)
+                BaseRadio<int?>(
+                  name: covenant.name,
+                  value: covenant.id,
+                  groupValue: current.covenantId,
+                  onChanged: (_) {
+                    if (current.covenantId != covenant.id) {
+                      ref.read(provider.notifier).selectCovenant(covenant.id);
+                    }
+                  },
+                ),
+            ],
+            if (current.groups.isNotEmpty) ...[
+              gapH16,
+              PrimaryButton(
+                text: l10n.next,
+                onPressed: () => ref
+                    .read(paymentChangeDraftControllerProvider.notifier)
+                    .openGroup(0),
+              ),
+            ],
+          ],
+          gapH16,
+          PrimaryTextButton(text: l10n.cancel, onPressed: context.pop),
+        ],
+      ),
+    );
+  }
+}

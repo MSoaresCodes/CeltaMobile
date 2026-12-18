@@ -69,6 +69,31 @@ void main() {
     });
 
     test(
+      'availableForPortion excludes the edited installment and ignores pending totals',
+      () {
+        final first = PaymentChangeEntityFactory.makePortion(amountCents: 4880);
+        edits().replaceGroup(
+          0,
+          PaymentChangeEntityFactory.makeGroup(
+            dueCents: 5380,
+            portions: [first],
+          ),
+        );
+        expect(current().availableForPortion(null), 500);
+        expect(current().availableForPortion(first), 5380);
+        final second = PaymentChangeEntityFactory.makePortion(
+          amountCents: 500,
+          allocations: [],
+        );
+        edits().editSchedule(portions: [first, second]);
+        expect(current().availableForPortion(null), 0);
+        expect(current().availableForPortion(second), 500);
+        edits().updateDiscountOrSurcharge(removeDiscount: true);
+        expect(current().availableForPortion(null), isNull);
+      },
+    );
+
+    test(
       'replaceGroup preserves the other group and ignores mismatched representations',
       () {
         edits().replaceGroup(0, other);
@@ -76,6 +101,47 @@ void main() {
         final edited = PaymentChangeEntityFactory.makeGroup(defaultMethodId: 7);
         edits().replaceGroup(0, edited);
         expect(current().draft.groups, [edited, other]);
+      },
+    );
+    test(
+      'openGroup jumps from the second group to customer without losing edits',
+      () {
+        edits().editSchedule(defaultMethodId: 6);
+        edits().openGroup(1);
+        edits().editSchedule(defaultMethodId: 7);
+        edits().updateDiscountOrSurcharge(
+          discount: PaymentChangeEntityFactory.makeAdjustment(value: 123),
+        );
+        final before = current();
+        edits().openGroup(null);
+        expect(current().activeGroupIndex, isNull);
+        expect(current().draft, same(before.draft));
+        expect(
+          current().groupsNeedingRecalculation,
+          before.groupsNeedingRecalculation,
+        );
+        edits().openGroup(0);
+        expect(current().activeGroup!.defaultMethodId, 6);
+        edits().openGroup(1);
+        expect(current().activeGroup!.defaultMethodId, 7);
+      },
+    );
+    test(
+      'applyDueAmounts ignores incomplete totals and keeps manual edits',
+      () {
+        edits().updateDiscountOrSurcharge(removeDiscount: true);
+        edits().editSchedule(defaultMethodId: 4);
+        final before = current();
+        edits().applyDueAmounts({fiscal.representation: 4400});
+        expect(current(), same(before));
+        edits().applyDueAmounts({
+          fiscal.representation: 4400,
+          other.representation: 4500,
+        });
+        expect(current().activeGroup!.defaultMethodId, 4);
+        expect(current().activeDueCents, 4400);
+        expect(current().draft.groups.last.dueCents, 4500);
+        expect(current().totalsMatch, isFalse);
       },
     );
     test('cancel discards edits and restores the original selection', () async {
@@ -119,13 +185,13 @@ void main() {
     });
 
     test(
-      'back preserves edits when returning to the previous group and customer',
+      'openGroup preserves edits when returning to the previous group and customer',
       () {
         edits().openGroup(1);
         edits().editSchedule(defaultMethodId: 7);
-        edits().back();
+        edits().openGroup(0);
         expect(current().activeGroup, same(fiscal));
-        edits().back();
+        edits().openGroup(null);
         expect(current().activeGroup, isNull);
         expect(current().draft.groups.last.defaultMethodId, 7);
       },

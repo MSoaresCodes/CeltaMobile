@@ -19,6 +19,189 @@ class AppLocalizationsEs extends AppLocalizations {
   String get changePayments => 'Cambiar pagos';
 
   @override
+  String get changePaymentCustomer => 'Cambiar cliente';
+
+  @override
+  String get paymentInternalCustomers => 'Clientes internos';
+
+  @override
+  String get paymentNoCovenant => 'Sin convenio';
+
+  @override
+  String get paymentSaleChanged =>
+      'La venta cambió. Revisa los datos actualizados.';
+
+  @override
+  String get paymentCustomerSearchFailed =>
+      'No se pudieron cargar los clientes. Inténtalo de nuevo.';
+
+  @override
+  String get paymentWithoutRepresentation => 'Sin representatividad';
+
+  @override
+  String get paymentWithRepresentation => 'Con representatividad';
+
+  @override
+  String get paymentRemaining => 'Importe pendiente';
+
+  @override
+  String get paymentExcess => 'Importe excedente';
+
+  @override
+  String get paymentFinancial => 'Información financiera';
+
+  @override
+  String get paymentBaseDate => 'Fecha base';
+
+  @override
+  String get paymentDefaultMethod => 'Forma de pago predeterminada';
+
+  @override
+  String get paymentLastConfirmedDue => 'Último neto confirmado';
+
+  @override
+  String get paymentNetDue => 'Neto a pagar';
+
+  @override
+  String get paymentEntered => 'Total ingresado';
+
+  @override
+  String get paymentCredit => 'Crédito financiero';
+
+  @override
+  String get paymentCashChange => 'Cambio';
+
+  @override
+  String get paymentGenerate => 'Generar cuotas';
+
+  @override
+  String get paymentReplace =>
+      '¿Reemplazar las cuotas y los repartos actuales? Se perderán los cambios manuales.';
+
+  @override
+  String get paymentGenerationFailed =>
+      'No se pudieron generar las cuotas. Revisa los datos e inténtalo de nuevo.';
+
+  @override
+  String get paymentRecalculate => 'Pendiente de recálculo';
+
+  @override
+  String get paymentPercent => 'Porcentaje';
+
+  @override
+  String get paymentPortion => 'Cuota';
+
+  @override
+  String get paymentAddPortion => 'Agregar cuota';
+
+  @override
+  String get paymentSplit => 'Dividir pago';
+
+  @override
+  String get paymentAddMethod => 'Agregar forma de pago';
+
+  @override
+  String get paymentSplitTotal =>
+      'La suma de los pagos debe coincidir con el importe de la cuota.';
+
+  @override
+  String get paymentInvalidAmount =>
+      'Ingresa un importe válido con hasta dos decimales.';
+
+  @override
+  String get paymentApply => 'Aplicar';
+
+  @override
+  String get paymentUseDefault => 'Usar la forma de pago predeterminada';
+
+  @override
+  String get paymentNextGroup => 'Siguiente grupo';
+
+  @override
+  String get paymentReview => 'Revisar cambios';
+
+  @override
+  String get paymentOriginal => 'Venta original';
+
+  @override
+  String get paymentProposed => 'Cambios propuestos';
+
+  @override
+  String get paymentCovenantTotal => 'Importe del convenio';
+
+  @override
+  String get paymentConfirmSave => 'Confirmar y guardar';
+
+  @override
+  String get paymentSaved => 'Cambios de pago guardados.';
+
+  @override
+  String get paymentLeaveReview => '¿Volver atrás?';
+
+  @override
+  String get paymentPasswordDiscard =>
+      'Se borrará la contraseña ingresada. Se conservarán los cambios en los pagos.';
+
+  @override
+  String get paymentPassword => 'Contraseña del cliente';
+
+  @override
+  String get paymentPasswordHint =>
+      'Ingresa la contraseña del cliente y confirma de nuevo.';
+
+  @override
+  String get paymentWrongPassword =>
+      'Contraseña incorrecta. Vuelve a ingresarla.';
+
+  @override
+  String get paymentCheckSale =>
+      'No se pudo confirmar el guardado. Revisa la venta actual antes de volver a intentarlo.';
+
+  @override
+  String get paymentCheckTotals =>
+      'Revisa los importes de las cuotas y el total de cada grupo.';
+
+  @override
+  String get paymentCheckMethod => 'Revisa los métodos de pago y los repartos.';
+
+  @override
+  String get paymentCheckCondition =>
+      'Revisa las condiciones de pago y los vencimientos.';
+
+  @override
+  String get paymentCheckLink =>
+      'Revisa el cliente y selecciona un convenio válido.';
+
+  @override
+  String get paymentCheckCredit =>
+      'Crédito insuficiente. Reduce el importe del convenio.';
+
+  @override
+  String get paymentCheckLimit =>
+      'El número de cuotas supera el límite del convenio.';
+
+  @override
+  String get paymentCheckAdjustments => 'Revisa el descuento y el recargo.';
+
+  @override
+  String get paymentPrecision =>
+      'Precisión no compatible. Revisa los importes antes de continuar.';
+
+  @override
+  String get paymentFailure =>
+      'No se pudo completar la operación. Revisa los datos e inténtalo de nuevo.';
+
+  @override
+  String get paymentTransferBlocked =>
+      'Modifica los títulos de la solicitud de transferencia en el ERP.';
+
+  @override
+  String get paymentClearDefault => 'Quitar método predeterminado';
+
+  @override
+  String get paymentUnallocated => 'Saldo en el método predeterminado';
+
+  @override
   String get customerAndCovenant => 'Cliente y convenio';
 
   @override
@@ -30,9 +213,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get saleMovementDetails => 'Detalles de la venta';
-
-  @override
-  String get saleFiscalType => 'Tipo de documento fiscal';
 
   @override
   String get saleCancellationTime => 'Fecha de cancelación';

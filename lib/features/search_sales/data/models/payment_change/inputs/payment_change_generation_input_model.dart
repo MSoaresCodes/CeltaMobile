@@ -9,6 +9,7 @@ class PaymentChangeGenerationInputModel
     required super.representation,
     required super.baseDate,
     required super.conditionId,
+    super.amountOnly,
     PaymentChangeAdjustmentModel? super.discount,
     PaymentChangeAdjustmentModel? super.surcharge,
   });
@@ -22,6 +23,7 @@ class PaymentChangeGenerationInputModel
         ),
         baseDate: decodePaymentChangeDate(json['baseDate']),
         conditionId: json['conditionId'] as int,
+        amountOnly: json['amountOnly'] as bool? ?? false,
         discount: json['discount'] == null
             ? null
             : PaymentChangeAdjustmentModel.fromJson(json['discount'] as Map),
@@ -38,6 +40,7 @@ class PaymentChangeGenerationInputModel
     representation: entity.representation,
     baseDate: entity.baseDate,
     conditionId: entity.conditionId,
+    amountOnly: entity.amountOnly,
     discount: entity.discount == null
         ? null
         : PaymentChangeAdjustmentModel.fromEntity(entity.discount!),
@@ -53,6 +56,7 @@ class PaymentChangeGenerationInputModel
         representation: representation,
         baseDate: baseDate,
         conditionId: conditionId,
+        amountOnly: amountOnly,
         discount: (discount as PaymentChangeAdjustmentModel?)?.toEntity(),
         surcharge: (surcharge as PaymentChangeAdjustmentModel?)?.toEntity(),
       );
@@ -63,6 +67,7 @@ class PaymentChangeGenerationInputModel
     'representation': representation.wireValue,
     'baseDate': encodePaymentChangeDate(baseDate),
     'conditionId': conditionId,
+    if (amountOnly) 'amountOnly': true,
     'discount': (discount as PaymentChangeAdjustmentModel?)?.toJson(),
     'surcharge': (surcharge as PaymentChangeAdjustmentModel?)?.toJson(),
   };

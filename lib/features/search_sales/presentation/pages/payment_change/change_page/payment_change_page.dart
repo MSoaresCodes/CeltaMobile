@@ -1,0 +1,81 @@
+import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
+import 'package:celta_inventario/constants/constants.dart';
+import 'package:celta_inventario/core/presentation/controllers/resource/resource.dart';
+import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
+import 'package:celta_inventario/features/search_sales/domain/errors/errors.dart';
+import 'package:celta_inventario/features/search_sales/presentation/controllers/controllers.dart';
+import 'package:celta_inventario/features/search_sales/presentation/pages/payment_change/components/components.dart';
+import 'package:celta_inventario/features/search_sales/presentation/pages/payment_change/customer/customer.dart';
+import 'package:celta_inventario/features/search_sales/presentation/pages/payment_change/financial/payment_financial_page.dart';
+import 'package:celta_inventario/features/search_sales/presentation/pages/payment_change/review/payment_review_page.dart';
+import 'package:celta_inventario/features/search_sales/providers.dart';
+import 'package:celta_inventario/utils/utils.dart';
+import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+
+part 'components/payment_change_flow.dart';
+part 'components/payment_change_steps.dart';
+
+class PaymentChangePage extends ConsumerWidget {
+  final SaleMovementQuery? query;
+  const PaymentChangePage({super.key, required this.query});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return BaseScaffold(
+      isScrollable: false,
+      usePadding: false,
+      resizeToAvoidBottomInset: true,
+      appBar: BaseAppBar(
+        title: context.l10n.changePayments,
+        selectedEnterpriseCode: query?.enterpriseId,
+      ),
+      body: Consumer(
+        builder: (_, ref, _) {
+          final query = this.query;
+          if (query == null) {
+            return Center(child: BaseText.error(context.l10n.noSalesFound));
+          }
+          final access = ref.watch(
+            canAccessResourceStateControllerProvider(.generic, .changePayments),
+          );
+          if (access.isLoading) return const Center(child: LoadingWidget());
+          if (access.asData?.value != true) {
+            return Center(
+              child: BaseText.error(context.l10n.userLacksPermission),
+            );
+          }
+
+          final details = saleMovementDetailsProvider(query);
+          return AsyncValueWidget(
+            value: ref.watch(details),
+            tryAgain: () => ref.invalidate(details),
+            data: (sale) {
+              if (sale == null ||
+                  sale.isCancelled == true ||
+                  sale.id == null ||
+                  sale.id != query.movementId ||
+                  sale.enterpriseId != query.enterpriseId) {
+                return Center(
+                  child: BaseText(context.l10n.salePaymentsReadOnly),
+                );
+              }
+              final args = (
+                enterpriseId: query.enterpriseId,
+                movementId: sale.id!,
+              );
+              return ProviderScope(
+                key: ValueKey(args),
+                overrides: [paymentChangeArgsProvider.overrideWithValue(args)],
+                child: _PaymentChangeFlow(query: query),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}

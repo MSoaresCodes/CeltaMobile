@@ -18,6 +18,188 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changePayments => 'Change payments';
 
   @override
+  String get changePaymentCustomer => 'Change customer';
+
+  @override
+  String get paymentInternalCustomers => 'Internal customers';
+
+  @override
+  String get paymentNoCovenant => 'No covenant';
+
+  @override
+  String get paymentSaleChanged =>
+      'The sale changed. Review the updated details.';
+
+  @override
+  String get paymentCustomerSearchFailed =>
+      'Could not load customers. Try again.';
+
+  @override
+  String get paymentWithoutRepresentation => 'Without representation';
+
+  @override
+  String get paymentWithRepresentation => 'With representation';
+
+  @override
+  String get paymentRemaining => 'Remaining amount';
+
+  @override
+  String get paymentExcess => 'Excess amount';
+
+  @override
+  String get paymentFinancial => 'Financial information';
+
+  @override
+  String get paymentBaseDate => 'Base date';
+
+  @override
+  String get paymentDefaultMethod => 'Default payment method';
+
+  @override
+  String get paymentLastConfirmedDue => 'Last confirmed net due';
+
+  @override
+  String get paymentNetDue => 'Net due';
+
+  @override
+  String get paymentEntered => 'Entered total';
+
+  @override
+  String get paymentCredit => 'Financial credit';
+
+  @override
+  String get paymentCashChange => 'Change due';
+
+  @override
+  String get paymentGenerate => 'Generate installments';
+
+  @override
+  String get paymentReplace =>
+      'Replace the current installments and splits? Manual edits will be lost.';
+
+  @override
+  String get paymentGenerationFailed =>
+      'Could not generate installments. Check the details and try again.';
+
+  @override
+  String get paymentRecalculate => 'Pending recalculation';
+
+  @override
+  String get paymentPercent => 'Percentage';
+
+  @override
+  String get paymentPortion => 'Installment';
+
+  @override
+  String get paymentAddPortion => 'Add installment';
+
+  @override
+  String get paymentSplit => 'Split payment';
+
+  @override
+  String get paymentAddMethod => 'Add payment method';
+
+  @override
+  String get paymentSplitTotal =>
+      'The split amounts must add up to the installment amount.';
+
+  @override
+  String get paymentInvalidAmount =>
+      'Enter a valid amount with up to two decimal places.';
+
+  @override
+  String get paymentApply => 'Apply';
+
+  @override
+  String get paymentUseDefault => 'Use the default payment method';
+
+  @override
+  String get paymentNextGroup => 'Next group';
+
+  @override
+  String get paymentReview => 'Review changes';
+
+  @override
+  String get paymentOriginal => 'Original sale';
+
+  @override
+  String get paymentProposed => 'Proposed changes';
+
+  @override
+  String get paymentCovenantTotal => 'Covenant amount';
+
+  @override
+  String get paymentConfirmSave => 'Confirm and save';
+
+  @override
+  String get paymentSaved => 'Payment changes saved.';
+
+  @override
+  String get paymentLeaveReview => 'Go back?';
+
+  @override
+  String get paymentPasswordDiscard =>
+      'The password you entered will be cleared. Your payment edits will be kept.';
+
+  @override
+  String get paymentPassword => 'Customer password';
+
+  @override
+  String get paymentPasswordHint =>
+      'Enter the customer password and confirm again.';
+
+  @override
+  String get paymentWrongPassword => 'Incorrect password. Enter it again.';
+
+  @override
+  String get paymentCheckSale =>
+      'The save could not be confirmed. Check the current sale before trying again.';
+
+  @override
+  String get paymentCheckTotals =>
+      'Check the installment amounts and each group total.';
+
+  @override
+  String get paymentCheckMethod => 'Check the payment methods and splits.';
+
+  @override
+  String get paymentCheckCondition =>
+      'Check the payment terms and installment dates.';
+
+  @override
+  String get paymentCheckLink =>
+      'Check the customer and select an eligible covenant.';
+
+  @override
+  String get paymentCheckCredit =>
+      'Insufficient credit. Reduce the covenant amount.';
+
+  @override
+  String get paymentCheckLimit =>
+      'The installment count exceeds the covenant limit.';
+
+  @override
+  String get paymentCheckAdjustments => 'Check the discount and surcharge.';
+
+  @override
+  String get paymentPrecision =>
+      'Unsupported precision. Check the amounts before continuing.';
+
+  @override
+  String get paymentFailure =>
+      'Could not complete the operation. Check the details and try again.';
+
+  @override
+  String get paymentTransferBlocked =>
+      'Change the transfer request titles in ERP.';
+
+  @override
+  String get paymentClearDefault => 'Clear default method';
+
+  @override
+  String get paymentUnallocated => 'Remainder on default method';
+
+  @override
   String get customerAndCovenant => 'Customer and covenant';
 
   @override
@@ -29,9 +211,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saleMovementDetails => 'Sale details';
-
-  @override
-  String get saleFiscalType => 'Fiscal document type';
 
   @override
   String get saleCancellationTime => 'Cancellation date';

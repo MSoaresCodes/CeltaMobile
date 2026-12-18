@@ -55,6 +55,17 @@ extension StringModifier on String {
     return replaceAll(RegExp(r'\s+'), '');
   }
 
+  /// Parses an unsigned decimal with up to two places into exact hundredths.
+  int? toHundredths() {
+    final text = trim();
+    if (!_unsignedDecimal.hasMatch(text)) return null;
+    final parts = text.replaceAll(',', '.').split('.');
+    final fraction = parts.length == 1 ? '00' : parts.last.padRight(2, '0');
+    return int.tryParse(parts.first + fraction);
+  }
+
+  static final _unsignedDecimal = RegExp(r'^[0-9]+(?:[.,][0-9]{1,2})?$');
+
   double? toDouble() {
     String string = replaceAll(RegExp(r','), '.');
     final quantidadeDePontos = '.'.allMatches(string).length;

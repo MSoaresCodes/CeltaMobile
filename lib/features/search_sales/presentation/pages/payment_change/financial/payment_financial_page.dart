@@ -1,0 +1,116 @@
+import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
+import 'package:celta_inventario/constants/constants.dart';
+import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
+import 'package:celta_inventario/features/search_sales/presentation/controllers/controllers.dart';
+import 'package:celta_inventario/features/search_sales/presentation/models/models.dart';
+import 'package:celta_inventario/features/search_sales/presentation/pages/payment_change/components/components.dart';
+import 'package:celta_inventario/utils/utils.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+part 'components/payment_adjustment_editor.dart';
+part 'components/payment_allocation_editor.dart';
+part 'components/payment_installments.dart';
+part 'components/payment_portion_editor.dart';
+part 'components/payment_schedule_fields.dart';
+
+class PaymentFinancialPage extends ConsumerWidget {
+  final VoidCallback onReview;
+  const PaymentFinancialPage({super.key, required this.onReview});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final state = ref.watch(paymentChangeDraftControllerProvider);
+    final group = state?.activeGroup;
+    if (state == null || group == null) return const SizedBox.shrink();
+    final index = state.activeGroupIndex!;
+    final controller = ref.read(paymentChangeDraftControllerProvider.notifier);
+    final generation = ref.watch(paymentChangeEditorControllerProvider);
+    final label = group.representation == PaymentChangeRepresentation.fiscal
+        ? l.paymentWithoutRepresentation
+        : l.paymentWithRepresentation;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Sizes.p16),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(child: BaseText.titleMedium(l.paymentFinancial)),
+              if (state.draft.groups.length > 1)
+                BaseText('${index + 1}/${state.draft.groups.length}'),
+            ],
+          ),
+          Expanded(
+            child: CustomScrollView(
+              key: ValueKey(group.representation),
+              slivers: [
+                if (state.draft.groups.length > 1)
+                  SliverToBoxAdapter(child: BaseText.titleMedium(label)),
+                gapSliverH12,
+                const SliverToBoxAdapter(child: _PaymentScheduleFields()),
+                if (generation.hasError)
+                  SliverToBoxAdapter(
+                    child: PaymentErrorText(
+                      paymentFeedback(context, generation.error),
+                    ),
+                  ),
+                SliverToBoxAdapter(child: BaseText.titleMedium(l.installments)),
+                const _PaymentInstallments(),
+                if (index > 0)
+                  SliverToBoxAdapter(
+                    child: PrimaryTextButton(
+                      text:
+                          state.draft.groups[index - 1].representation ==
+                              PaymentChangeRepresentation.fiscal
+                          ? l.paymentWithoutRepresentation
+                          : l.paymentWithRepresentation,
+                      onPressed: () => controller.openGroup(index - 1),
+                    ),
+                  ),
+                if (index + 1 < state.draft.groups.length)
+                  SliverToBoxAdapter(
+                    child: PrimaryButton(
+                      text: l.paymentNextGroup,
+                      onPressed:
+                          state.activeDueCents == null || group.amountMatches
+                          ? () => controller.openGroup(index + 1)
+                          : null,
+                    ),
+                  )
+                else
+                  SliverToBoxAdapter(
+                    child: PrimaryButton(
+                      text: l.paymentReview,
+                      onPressed:
+                          state.groupsNeedingRecalculation.isNotEmpty ||
+                              state.totalsMatch
+                          ? () async {
+                              final ready = await ref
+                                  .read(
+                                    paymentChangeEditorControllerProvider
+                                        .notifier,
+                                  )
+                                  .prepareReview();
+                              if (context.mounted && ready) onReview();
+                            }
+                          : null,
+                    ),
+                  ),
+                SliverToBoxAdapter(
+                  child: PrimaryTextButton(
+                    text: l.cancel,
+                    onPressed: () => context.pop(),
+                  ),
+                ),
+                gapSliverH12,
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

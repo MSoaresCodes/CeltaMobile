@@ -26,6 +26,7 @@ abstract final class PaymentChangeOperationFactory {
     PaymentChangeRepresentation representation =
         PaymentChangeRepresentation.fiscal,
     int? covenantId,
+    bool amountOnly = false,
     PaymentChangeAdjustmentEntity? surcharge,
     PaymentChangeAdjustmentEntity? discount,
   }) => PaymentChangeGenerationInputEntity(
@@ -34,6 +35,7 @@ abstract final class PaymentChangeOperationFactory {
     representation: representation,
     baseDate: DateTime(2026, 11, 18, 15),
     conditionId: 5,
+    amountOnly: amountOnly,
     discount: discount,
     surcharge: surcharge,
   );
