@@ -34,7 +34,6 @@ class PaymentChangeCustomerPage extends HookConsumerWidget {
                 ? l10n.customerAndCovenant
                 : l10n.customer,
           ),
-          gapH16,
           if (changeContext.isLoading)
             const Center(child: LoadingWidget())
           else if (current == null || !current.eligible) ...[
@@ -52,10 +51,15 @@ class PaymentChangeCustomerPage extends HookConsumerWidget {
                 onPressed: () => ref.invalidate(provider),
               ),
           ] else ...[
-            if (changeContext.requireValue.validationFailure != null)
-              BaseText.error(l10n.paymentSaleChanged),
-            if (changeContext.requireValue.selectionFailure case final failure?)
-              BaseText.error(paymentFeedback(context, failure)),
+            if (changeContext.requireValue.validationFailure != null) ...[
+              PaymentErrorText(l10n.paymentSaleChanged),
+              gapH8,
+            ],
+            if (changeContext.requireValue.selectionFailure
+                case final failure?) ...[
+              PaymentErrorText(paymentFeedback(context, failure)),
+              gapH8,
+            ],
             TitleAndSubTitle(
               title: l10n.customer,
               subTitle: current.customer?.name,
@@ -120,7 +124,11 @@ class PaymentChangeCustomerPage extends HookConsumerWidget {
             ],
           ],
           gapH16,
-          PrimaryTextButton(text: l10n.cancel, onPressed: context.pop),
+          PrimaryTextButton(
+            text: l10n.cancel,
+            onPressed: context.pop,
+            color: Colors.red,
+          ),
         ],
       ),
     );

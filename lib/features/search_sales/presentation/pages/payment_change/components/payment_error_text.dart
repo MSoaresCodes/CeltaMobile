@@ -35,11 +35,10 @@ class PaymentErrorText extends HookWidget {
           : MainAxisAlignment.start,
       children: [
         Flexible(
-          child: BaseText(
+          child: BaseText.error(
             amount == null
                 ? message
                 : '$message (R\$ ${(amount / 100).toString().toBrl()})',
-            color: Colors.red,
             fontWeight: FontWeight.w600,
           ),
         ),

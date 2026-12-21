@@ -58,6 +58,7 @@ class _PaymentChangeCustomerSearch extends HookConsumerWidget {
                 textInputAction: TextInputAction.search,
                 onFieldSubmitted: (_) => search(),
               ),
+              gapH8,
               BaseSwitch(
                 title: l10n.personalizedCode,
                 value: searchByPersonalizedCode.value,
@@ -65,14 +66,18 @@ class _PaymentChangeCustomerSearch extends HookConsumerWidget {
                     ? null
                     : (value) => searchByPersonalizedCode.value = value,
               ),
+              gapH8,
               PrimaryButton(
                 text: l10n.search,
                 onPressed: result.isLoading ? null : () => search(),
               ),
+              gapH8,
               PrimaryTextButton(
                 text: l10n.cancel,
                 onPressed: Navigator.of(context).pop,
+                color: Colors.red,
               ),
+              gapH8,
             ],
           ),
           if (internalCustomer != null)
