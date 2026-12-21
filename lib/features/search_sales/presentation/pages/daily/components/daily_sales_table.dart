@@ -36,6 +36,7 @@ class DailySalesTable extends StatelessWidget {
         ScrollableTableColumnSpec(
           headerTitle: context.l10n.document,
           minWidth: Sizes.p100,
+          sortValueMapper: (sale) => sale.documentNumber?.toInt() ?? 0,
           cellBuilder: (sale) => BaseText(sale.documentNumber ?? '—'),
           footerCellBuilder: (items) {
             final salesCount = BaseText(
@@ -57,6 +58,9 @@ class DailySalesTable extends StatelessWidget {
         ScrollableTableColumnSpec(
           headerTitle: context.l10n.saleBillingTime,
           minWidth: Sizes.p80,
+          sortValueMapper: (sale) =>
+              sale.dateHourOfBilling?.microsecondsSinceEpoch ??
+              double.negativeInfinity,
           cellBuilder: (sale) {
             final billing = sale.dateHourOfBilling;
             return Center(
@@ -70,12 +74,15 @@ class DailySalesTable extends StatelessWidget {
         ScrollableTableColumnSpec(
           headerTitle: context.l10n.saleCashRegister,
           minWidth: Sizes.p80,
+          sortValueMapper: (sale) => sale.cashierNumber?.toInt() ?? 0,
           cellBuilder: (sale) => BaseText(sale.cashierNumber ?? '—'),
         ),
         ScrollableTableColumnSpec(
           headerTitle: context.l10n.netTotal,
           minWidth: Sizes.p120,
           isMoney: true,
+          sortValueMapper: (sale) =>
+              sale.totalLiquid ?? double.negativeInfinity,
           cellBuilder: (sale) =>
               BaseText(sale.totalLiquid?.toString().toBrl() ?? '—'),
           footerCellBuilder: (items) => BaseRichText(
