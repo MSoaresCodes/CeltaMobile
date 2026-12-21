@@ -6,14 +6,19 @@ class PaymentChangeContextState extends Equatable {
   final PaymentChangeContextEntity original;
   final PaymentChangeContextEntity context;
   final PaymentChangeFailureCode? validationFailure;
+  final PaymentChangeBlockReason? selectionFailure;
 
   const PaymentChangeContextState.initial(
     this.original, {
     this.validationFailure,
-  }) : context = original;
+  }) : context = original,
+       selectionFailure = null;
 
-  const PaymentChangeContextState.refreshed(this.original, this.context)
-    : validationFailure = null;
+  const PaymentChangeContextState.refreshed(
+    this.original,
+    this.context, {
+    this.selectionFailure,
+  }) : validationFailure = null;
 
   PaymentChangeSelectionEntity get selection {
     final customer = context.customer;
@@ -32,5 +37,10 @@ class PaymentChangeContextState extends Equatable {
   }
 
   @override
-  List<Object?> get props => [original, context, validationFailure];
+  List<Object?> get props => [
+    original,
+    context,
+    validationFailure,
+    selectionFailure,
+  ];
 }

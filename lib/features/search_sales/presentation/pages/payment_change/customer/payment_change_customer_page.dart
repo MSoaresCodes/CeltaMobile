@@ -54,6 +54,8 @@ class PaymentChangeCustomerPage extends HookConsumerWidget {
           ] else ...[
             if (changeContext.requireValue.validationFailure != null)
               BaseText.error(l10n.paymentSaleChanged),
+            if (changeContext.requireValue.selectionFailure case final failure?)
+              BaseText.error(paymentFeedback(context, failure)),
             TitleAndSubTitle(
               title: l10n.customer,
               subTitle: current.customer?.name,

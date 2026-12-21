@@ -74,6 +74,14 @@ class PaymentChangeContextController extends _$PaymentChangeContextController {
         selection,
       );
       if (!isCurrent()) return current;
+      if (!context.eligible &&
+          context.reason == PaymentChangeBlockReason.invalidCovenant) {
+        return PaymentChangeContextState.refreshed(
+          current.original,
+          current.context,
+          selectionFailure: PaymentChangeBlockReason.invalidCovenant,
+        );
+      }
       if (!context.eligible) return PaymentChangeContextState.initial(context);
       if (context.revision != current.original.revision) {
         // A customer refresh describes the proposed customer, not the new original.

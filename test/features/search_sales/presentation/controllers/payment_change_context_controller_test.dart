@@ -145,6 +145,37 @@ void main() {
   );
 
   test(
+    'selectCustomer keeps the last valid selection after a rejected covenant',
+    () async {
+      await open(initial);
+      final rejected = PaymentChangeOperationFactory.makeCustomerSelection(
+        customerId: 11,
+        covenantId: 20,
+      );
+      when(() => lookup(rejected)).thenAnswer(
+        (_) async => PaymentChangeContextFactory.makeBlocked(
+          reason: PaymentChangeBlockReason.invalidCovenant,
+        ),
+      );
+      when(() => lookup(selected)).thenAnswer((_) async => changed);
+
+      await controller().selectCustomer(11, covenantId: 20);
+
+      expect(current().context, same(initial));
+      expect(current().context.canChangeCustomer, isTrue);
+      expect(
+        current().selectionFailure,
+        PaymentChangeBlockReason.invalidCovenant,
+      );
+
+      await controller().selectCustomer(11);
+
+      expect(current().context, same(changed));
+      expect(current().selectionFailure, isNull);
+    },
+  );
+
+  test(
     'selectCovenant clears and restores the link for the same customer',
     () async {
       await open(initial);
