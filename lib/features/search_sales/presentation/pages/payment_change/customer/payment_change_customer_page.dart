@@ -63,14 +63,20 @@ class PaymentChangeCustomerPage extends HookConsumerWidget {
                 text: l10n.changePaymentCustomer,
                 onPressed: () {
                   showModalPage(
-                    _PaymentChangeCustomerSearch(
-                      enterpriseId: current.enterpriseId,
-                      onSelected: (id, covenantId) {
-                        ref
-                            .read(provider.notifier)
-                            .selectCustomer(id, covenantId: covenantId);
-                        Navigator.of(context).pop();
-                      },
+                    UncontrolledProviderScope(
+                      container: ProviderScope.containerOf(
+                        context,
+                        listen: false,
+                      ),
+                      child: _PaymentChangeCustomerSearch(
+                        enterpriseId: current.enterpriseId,
+                        onSelected: (id, covenantId) {
+                          ref
+                              .read(provider.notifier)
+                              .selectCustomer(id, covenantId: covenantId);
+                          Navigator.of(context).pop();
+                        },
+                      ),
                     ),
                     context,
                   );

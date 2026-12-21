@@ -28,17 +28,17 @@ class _PaymentChangeCustomerSearch extends HookConsumerWidget {
         .where((customer) => customer.code != internalCustomer?.code)
         .toList();
 
-    void search() {
+    Future<void> search() async {
       final text = field.text.trim();
       if (result.isLoading || text.isEmpty) return;
       FocusScope.of(context).unfocus();
-      submitted.value = true;
-      ref
+      final completed = await ref
           .read(provider.notifier)
           .loadCustomers(
             searchValue: text,
             searchByPersonalizedCode: searchByPersonalizedCode.value,
           );
+      if (context.mounted && completed) submitted.value = true;
     }
 
     return Padding(

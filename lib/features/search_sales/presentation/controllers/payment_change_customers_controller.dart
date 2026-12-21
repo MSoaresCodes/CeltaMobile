@@ -34,7 +34,8 @@ class PaymentChangeCustomersController
   }
 
   /// Omit [searchValue] to request Commerce's internal customers.
-  Future<void> loadCustomers({
+  /// Returns whether a search result or error was published.
+  Future<bool> loadCustomers({
     String? searchValue,
     bool searchByPersonalizedCode = false,
   }) async {
@@ -44,7 +45,7 @@ class PaymentChangeCustomersController
         session.isLoading ||
         context == null ||
         context.canChangeCustomer != true) {
-      return;
+      return false;
     }
     state = const AsyncLoading();
     final result = await AsyncValue.guard(() async {
@@ -61,6 +62,8 @@ class PaymentChangeCustomersController
             ),
           );
     });
-    if (ref.mounted) state = result;
+    if (!ref.mounted) return false;
+    state = result;
+    return true;
   }
 }
