@@ -1,13 +1,11 @@
 part of '../payment_change_customer_page.dart';
 
 class _PaymentChangeCustomerSearch extends HookConsumerWidget {
-  final VoidCallback onCancel;
   final int enterpriseId;
   final void Function(int customerId, int? covenantId) onSelected;
 
   const _PaymentChangeCustomerSearch({
     required this.enterpriseId,
-    required this.onCancel,
     required this.onSelected,
   });
 
@@ -71,7 +69,10 @@ class _PaymentChangeCustomerSearch extends HookConsumerWidget {
                 text: l10n.search,
                 onPressed: result.isLoading ? null : () => search(),
               ),
-              PrimaryTextButton(text: l10n.cancel, onPressed: onCancel),
+              PrimaryTextButton(
+                text: l10n.cancel,
+                onPressed: Navigator.of(context).pop,
+              ),
             ],
           ),
           if (internalCustomer != null)

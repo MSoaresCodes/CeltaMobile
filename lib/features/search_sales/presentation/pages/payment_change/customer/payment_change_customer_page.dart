@@ -5,8 +5,8 @@ import 'package:celta_inventario/features/search_sales/domain/errors/errors.dart
 import 'package:celta_inventario/features/search_sales/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/search_sales/presentation/pages/payment_change/components/components.dart';
 import 'package:celta_inventario/utils/utils.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -28,7 +28,6 @@ class PaymentChangeCustomerPage extends HookConsumerWidget {
     return Padding(
       padding: pagePadding,
       child: ListView(
-        padding: const EdgeInsets.all(Sizes.p16),
         children: [
           BaseText.titleMedium(
             current?.covenants.isNotEmpty == true
@@ -65,7 +64,6 @@ class PaymentChangeCustomerPage extends HookConsumerWidget {
                 onPressed: () {
                   showModalPage(
                     _PaymentChangeCustomerSearch(
-                      onCancel: Navigator.of(context).pop,
                       enterpriseId: current.enterpriseId,
                       onSelected: (id, covenantId) {
                         ref
