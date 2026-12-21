@@ -200,14 +200,35 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
     _replaceGroup(index, group);
   }
 
-  void applyImmediatePayment(PaymentChangeGroupEntity group) {
+  void applyImmediatePayment() {
     final current = _editable;
-    if (current == null ||
-        group.portions.length != 1 ||
-        current.activeGroup?.representation != group.representation) {
-      return;
-    }
-    _replaceGroup(current.activeGroupIndex!, group);
+    final group = current?.activeGroup;
+    if (current == null || group == null || group.portions.length < 2) return;
+    final condition = ref
+        .read(paymentChangeContextControllerProvider)
+        .requireValue
+        .immediateCondition;
+    if (condition == null) return;
+    _replaceGroup(
+      current.activeGroupIndex!,
+      PaymentChangeGroupEntity(
+        representation: group.representation,
+        baseDate: group.baseDate,
+        dueCents: group.dueCents,
+        conditionId: condition.id,
+        composition: condition.composition,
+        defaultMethodId: null,
+        portions: [
+          PaymentChangePortionEntity(
+            dueDate: group.baseDate,
+            amountCents: group.dueCents,
+            changeCents: 0,
+            financialCreditCents: 0,
+            allocations: const [],
+          ),
+        ],
+      ),
+    );
   }
 
   void _replaceGroup(int index, PaymentChangeGroupEntity group) {

@@ -51,88 +51,105 @@ class _PaymentInstallments extends ConsumerWidget {
               );
         }
 
-        Future<void> edit({int? index, int? splitIndex}) async {
-          final source = splitIndex == null ? null : lines[splitIndex];
-          final result = await showModalPage<PaymentChangeAllocationEntity>(
-            _PaymentAllocationEditor(
-              methods: methods,
-              initial: index == null ? null : lines[index],
-              remaining: source?.amountCents ?? remaining,
-              source: source,
-            ),
-            context,
-          );
-          if (result == null) return;
-          final next = lines.toList();
-          if (splitIndex != null && source != null) {
-            next[splitIndex] = PaymentChangeAllocationEntity(
-              id: source.id,
-              methodId: source.methodId,
-              amountCents: source.amountCents - result.amountCents,
-            );
-            next.insert(splitIndex + 1, result);
-          } else if (index == null) {
-            next.add(result);
-          } else {
-            next[index] = result;
-          }
-          apply(next);
-        }
+        return HookBuilder(
+          key: ObjectKey(row),
+          builder: (context) {
+            final editing = useState<int?>(null);
+            final splitting = useState<int?>(null);
+            final index = editing.value;
+            final splitIndex = splitting.value;
+            final source = splitIndex == null ? null : lines[splitIndex];
+            void reset() {
+              editing.value = null;
+              splitting.value = null;
+            }
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (group.portions.length > 1)
-              PaymentMoney(
-                '${l.paymentPortion} ${position + 1}',
-                row.amountCents,
-              ),
-            TitleAndSubTitle(
-              title: l.salePaymentDueDate,
-              subTitle: row.dueDate.formatDate(),
-            ),
-            if (row.changeCents > 0)
-              PaymentMoney(l.paymentCashChange, row.changeCents),
-            if (remaining > 0)
-              PrimaryTextButton(
-                text: l.newPaymentMethod,
-                onPressed: () => edit(),
-              ),
-            for (final (index, line) in lines.indexed)
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(Sizes.p12),
-                  child: Column(
-                    children: [
-                      PaymentMoney(
-                        names[line.methodId] ?? line.methodId.toString(),
-                        line.amountCents,
-                      ),
-                      Wrap(
+            void submit(PaymentChangeAllocationEntity result) {
+              final next = lines.toList();
+              if (splitIndex != null && source != null) {
+                next[splitIndex] = PaymentChangeAllocationEntity(
+                  id: source.id,
+                  methodId: source.methodId,
+                  amountCents: source.amountCents - result.amountCents,
+                );
+                next.insert(splitIndex + 1, result);
+              } else if (index == null) {
+                next.add(result);
+              } else {
+                next[index] = result;
+              }
+              reset();
+              apply(next);
+            }
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (group.portions.length > 1)
+                  PaymentMoney(
+                    '${l.paymentPortion} ${position + 1}',
+                    row.amountCents,
+                  ),
+                TitleAndSubTitle(
+                  title: l.salePaymentDueDate,
+                  subTitle: row.dueDate.formatDate(),
+                ),
+                if (row.changeCents > 0)
+                  PaymentMoney(l.paymentCashChange, row.changeCents),
+                if (remaining > 0 || index != null || splitIndex != null)
+                  _PaymentAllocationEditor(
+                    key: ValueKey((index, splitIndex)),
+                    methods: methods,
+                    initial: index == null ? null : lines[index],
+                    remaining: source?.amountCents ?? remaining,
+                    source: source,
+                    onSubmit: submit,
+                    onCancel: reset,
+                  ),
+                if (lines.isEmpty) Center(child: BaseText(l.noPaymentsAdded)),
+                for (final (index, line) in lines.indexed)
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(Sizes.p12),
+                      child: Column(
                         children: [
-                          PrimaryTextButton(
-                            text: l.edit,
-                            onPressed: () => edit(index: index),
+                          PaymentMoney(
+                            names[line.methodId] ?? line.methodId.toString(),
+                            line.amountCents,
                           ),
-                          if (remaining == 0 &&
-                              line.amountCents > 1 &&
-                              methods.any((m) => m.id != line.methodId))
-                            PrimaryTextButton(
-                              text: l.paymentAddMethod,
-                              onPressed: () => edit(splitIndex: index),
-                            ),
-                          PrimaryTextButton(
-                            text: l.remove,
-                            onPressed: () =>
-                                apply(lines.toList()..removeAt(index)),
+                          Wrap(
+                            children: [
+                              PrimaryTextButton(
+                                text: l.edit,
+                                onPressed: () {
+                                  reset();
+                                  editing.value = index;
+                                },
+                              ),
+                              if (remaining == 0 &&
+                                  line.amountCents > 1 &&
+                                  methods.any((m) => m.id != line.methodId))
+                                PrimaryTextButton(
+                                  text: l.paymentAddMethod,
+                                  onPressed: () {
+                                    reset();
+                                    splitting.value = index;
+                                  },
+                                ),
+                              PrimaryTextButton(
+                                text: l.remove,
+                                onPressed: () =>
+                                    apply(lines.toList()..removeAt(index)),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-          ],
+              ],
+            );
+          },
         );
       },
     );

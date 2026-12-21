@@ -20,6 +20,10 @@ class PaymentChangeContextState extends Equatable {
     this.selectionFailure,
   }) : validationFailure = null;
 
+  PaymentChangeConditionEntity? get immediateCondition => context.conditions
+      .where((c) => c.isAtSight && !c.internalReadSale)
+      .singleOrNull;
+
   bool get hasNewCovenant =>
       context.covenantId != null &&
       (context.covenantId != original.covenantId ||

@@ -9,14 +9,22 @@ class PaymentChangeConditionModel extends PaymentChangeConditionEntity {
     required super.isAtSight,
   });
 
-  factory PaymentChangeConditionModel.fromJson(Map json) =>
-      PaymentChangeConditionModel._(
-        id: json['id'] as int,
-        description: json['description'] as String,
-        composition: json['composition'] as String,
-        internalReadSale: json['internalReadSale'] as bool,
-        isAtSight: json['isAtSight'] as bool? ?? false,
-      );
+  factory PaymentChangeConditionModel.fromJson(
+    Map json,
+  ) => PaymentChangeConditionModel._(
+    id: json['id'] as int,
+    description: json['description'] as String,
+    composition: json['composition'] as String,
+    internalReadSale: json['internalReadSale'] as bool,
+    // Older Commerce responses omit the flag. Only recognize the standard zero-day preset.
+    isAtSight:
+        json['isAtSight'] as bool? ??
+        (json['composition'] == '0' &&
+            const {
+              'À VISTA',
+              'A VISTA',
+            }.contains((json['description'] as String).trim().toUpperCase())),
+  );
 
   factory PaymentChangeConditionModel.fromEntity(
     PaymentChangeConditionEntity entity,

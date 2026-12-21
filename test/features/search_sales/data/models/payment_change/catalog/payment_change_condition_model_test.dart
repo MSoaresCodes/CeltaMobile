@@ -5,6 +5,16 @@ import '../../../../domain/entities/payment_change/payment_change_context_factor
 import '../context_json_fixtures.dart';
 
 void main() {
+  test('legacy zero-day preset uses the explicit ERP flag when available', () {
+    final json = Map.of(conditionJson)
+      ..['description'] = 'À vista'
+      ..['composition'] = '0'
+      ..['internalReadSale'] = false;
+    expect(PaymentChangeConditionModel.fromJson(json).isAtSight, isTrue);
+    json['isAtSight'] = false;
+    expect(PaymentChangeConditionModel.fromJson(json).isAtSight, isFalse);
+  });
+
   test('condition round-trips between its entity and Commerce JSON', () {
     final entity = PaymentChangeContextFactory.makeCondition();
     expect(

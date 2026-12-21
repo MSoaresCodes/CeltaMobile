@@ -51,7 +51,7 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
     return false;
   }
 
-  Future<void> recalculate({bool atSight = false}) async {
+  Future<void> recalculate() async {
     final session = ref.read(paymentChangeContextControllerProvider);
     final changeContextState = session.asData?.value;
     if (state.isLoading ||
@@ -64,23 +64,10 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
     final current = ref.read(draft);
     final group = current?.activeGroup;
     if (current == null || group == null) return;
-    final condition = changeContextState.context.conditions
-        .where((c) => c.isAtSight && !c.internalReadSale)
-        .singleOrNull;
-    if (atSight && condition == null) {
-      state = AsyncError(
-        PaymentChangeFailureCode.invalidCondition,
-        StackTrace.current,
-      );
-      return;
-    }
-    if (!atSight && current.groupsNeedingRecalculation.isEmpty) return;
-    final groups = atSight
-        ? [group]
-        : current.draft.groups.where(
-            (g) =>
-                current.groupsNeedingRecalculation.contains(g.representation),
-          );
+    if (current.groupsNeedingRecalculation.isEmpty) return;
+    final groups = current.draft.groups.where(
+      (g) => current.groupsNeedingRecalculation.contains(g.representation),
+    );
     final request = ref;
     state = const AsyncLoading();
     final result = await AsyncValue.guard(() async {
@@ -95,8 +82,8 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
               revision: changeContextState.original.revision!,
               representation: item.representation,
               baseDate: item.baseDate,
-              conditionId: atSight ? condition!.id : item.conditionId,
-              amountOnly: !atSight,
+              conditionId: item.conditionId,
+              amountOnly: true,
               discount: current.draft.discount,
               surcharge: current.draft.surcharge,
             ),
@@ -121,23 +108,6 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
     state = result.whenData<void>((_) {});
     if (result.hasValue) {
       final edits = request.read(draft.notifier);
-      if (atSight) {
-        final generated = result.requireValue.single;
-        if (generated.conditionId != condition!.id ||
-            generated.representation != group.representation ||
-            generated.baseDate != group.baseDate ||
-            generated.portions.length != 1 ||
-            !generated.amountMatches ||
-            generated.dueCents != group.dueCents) {
-          state = AsyncError(
-            PaymentChangeFailureCode.invalidInstallment,
-            StackTrace.current,
-          );
-          return;
-        }
-        edits.applyImmediatePayment(generated);
-        return;
-      }
       edits.applyDueAmounts({
         for (final item in result.requireValue)
           item.representation: item.dueCents,

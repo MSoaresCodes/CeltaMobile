@@ -8,6 +8,11 @@ class _PaymentScheduleFields extends ConsumerWidget {
     final l = context.l10n;
     final state = ref.watch(paymentChangeDraftControllerProvider)!;
     final group = state.activeGroup!;
+    final immediate = ref.watch(
+      paymentChangeContextControllerProvider.select(
+        (s) => s.value?.immediateCondition,
+      ),
+    );
     final paid = group.paidCents;
     final balance = group.dueCents - paid;
     return Column(
@@ -15,7 +20,7 @@ class _PaymentScheduleFields extends ConsumerWidget {
       children: [
         PaymentDue(state),
         PaymentMoney(l.paymentEntered, paid),
-        if (group.portions.length > 1)
+        if (group.portions.length > 1 && immediate != null)
           PrimaryTextButton(
             text: l.paymentConvertAtSight,
             onPressed: () async {
@@ -37,18 +42,12 @@ class _PaymentScheduleFields extends ConsumerWidget {
                   return;
                 }
               }
-              await ref
-                  .read(paymentChangeEditorControllerProvider.notifier)
-                  .recalculate(atSight: true);
+              ref
+                  .read(paymentChangeDraftControllerProvider.notifier)
+                  .applyImmediatePayment();
             },
           ),
-        if (group.portions.length == 1 &&
-            ref
-                .watch(paymentChangeContextControllerProvider)
-                .requireValue
-                .context
-                .conditions
-                .any((c) => c.id == group.conditionId && c.isAtSight))
+        if (group.portions.length == 1 && immediate?.id == group.conditionId)
           TitleAndSubTitle(title: l.paymentTerms, subTitle: l.immediatePayment),
         if (state.activeDueCents != null && balance != 0)
           PaymentErrorText(

@@ -70,7 +70,9 @@ void main() {
               PaymentChangeEntityFactory.makePortion(
                 id: 32,
                 amountCents: 3700,
-                allocations: [],
+                allocations: [
+                  PaymentChangeEntityFactory.makeAllocation(amountCents: 3700),
+                ],
               ),
             ],
           ),
@@ -84,27 +86,16 @@ void main() {
       );
       await open(sale);
       edits().openGroup(0);
-      final request = PaymentChangeOperationFactory.makeGeneration(
-        covenantId: 9,
-        discount: sale.discount,
-      );
-      when(
-        () => repository.generatePaymentInstallments(params, request),
-      ).thenAnswer(
-        (_) async => PaymentChangeEntityFactory.makeGroup(
-          dueCents: 9500,
-          portions: [
-            PaymentChangeEntityFactory.makePortion(
-              id: 0,
-              amountCents: 9500,
-              allocations: [],
-            ),
-          ],
-        ),
-      );
-      await controller().recalculate(atSight: true);
+      expect(current().activeGroup!.paidCents, 3700);
+      edits().applyImmediatePayment();
+      verify(() => lookup(original)).called(1);
+      verifyNoMoreInteractions(repository);
       final group = current().activeGroup!;
       expect(group.conditionId, 5);
+      expect(group.defaultMethodId, isNull);
+      expect(group.paidCents, 0);
+      expect(group.portions.single.allocations, isEmpty);
+      expect(group.portions.single.dueDate, group.baseDate);
       expect(group.portions.single.amountCents, 9500);
       expect(current().totalsMatch, isFalse);
       expect(sale.groups.single.portions.length, 2);
