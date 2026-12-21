@@ -34,9 +34,9 @@ class _PaymentChangeInternalCustomer extends StatelessWidget {
           ),
           if (covenants.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.all(Sizes.p8),
               child: Wrap(
-                spacing: 8,
+                spacing: Sizes.p8,
                 children: [
                   for (final covenant in covenants)
                     ActionChip(
