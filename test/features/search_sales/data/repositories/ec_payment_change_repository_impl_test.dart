@@ -186,6 +186,23 @@ void main() {
       },
     );
 
+    test('preserves ERP payment rejection text', () async {
+      const reason = 'Finalizadora inválida para a parcela 2.';
+      when(
+        () => datasource.changePayments(params, save),
+      ).thenAnswer((_) async => failure(400, 'InvalidPayment', reason));
+      await expectLater(
+        repository.changePayments(params, save),
+        throwsA(
+          isA<PaymentValidationFailure>().having(
+            (e) => e.reason,
+            'reason',
+            reason,
+          ),
+        ),
+      );
+    });
+
     test('returns null for a committed save without details', () async {
       when(() => datasource.changePayments(params, save)).thenAnswer(
         (_) async => (statusCode: 204, model: null, code: null, reason: null),

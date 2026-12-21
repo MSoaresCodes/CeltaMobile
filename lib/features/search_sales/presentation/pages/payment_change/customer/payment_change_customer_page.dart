@@ -22,6 +22,17 @@ class PaymentChangeCustomerPage extends HookConsumerWidget {
     final changeContext = ref.watch(provider);
     final current = changeContext.asData?.value.context;
     final l10n = context.l10n;
+    final session = changeContext.asData?.value;
+    final newCovenant = session?.hasNewCovenant == true;
+    final methods = {
+      if (newCovenant)
+        for (final m in session!.covenantMethods) m.id: m.description,
+    };
+    final method = useState<int?>(null);
+    useEffect(() {
+      method.value = methods.keys.singleOrNull;
+      return null;
+    }, [current?.customer?.id, current?.covenantId]);
 
     const pagePadding = EdgeInsets.all(Sizes.p12);
 
@@ -37,7 +48,7 @@ class PaymentChangeCustomerPage extends HookConsumerWidget {
           if (changeContext.isLoading)
             const Center(child: LoadingWidget())
           else if (current == null || !current.eligible) ...[
-            BaseText(
+            PaymentErrorText(
               changeContext.hasError
                   ? paymentFeedback(context, changeContext.error)
                   : paymentFeedback(context, current?.reason),
@@ -113,13 +124,24 @@ class PaymentChangeCustomerPage extends HookConsumerWidget {
                   },
                 ),
             ],
+            if (newCovenant && methods.isEmpty)
+              PaymentErrorText(l10n.paymentNoCovenantMethod)
+            else if (methods.length > 1)
+              PaymentSelector(
+                label: l10n.paymentMethod,
+                selected: method.value,
+                choices: methods,
+                onChanged: (id) => method.value = id,
+              ),
             if (current.groups.isNotEmpty) ...[
               gapH16,
               PrimaryButton(
                 text: l10n.next,
-                onPressed: () => ref
-                    .read(paymentChangeDraftControllerProvider.notifier)
-                    .openGroup(0),
+                onPressed: newCovenant && method.value == null
+                    ? null
+                    : () => ref
+                          .read(paymentChangeDraftControllerProvider.notifier)
+                          .startPayments(covenantMethodId: method.value),
               ),
             ],
           ],

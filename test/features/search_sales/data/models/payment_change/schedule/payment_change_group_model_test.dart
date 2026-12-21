@@ -6,6 +6,33 @@ import '../../../../domain/entities/payment_change/payment_change_entity_factory
 import 'schedule_json_fixtures.dart';
 
 void main() {
+  test('two fully assigned 47.50 payments omit the unused default on save', () {
+    final group = PaymentChangeEntityFactory.makeGroup(
+      dueCents: 9500,
+      defaultMethodId: 8,
+      portions: [
+        for (final id in [31, 32])
+          PaymentChangeEntityFactory.makePortion(
+            id: id,
+            amountCents: 4750,
+            allocations: [
+              PaymentChangeEntityFactory.makeAllocation(
+                id: id,
+                methodId: id,
+                amountCents: 4750,
+              ),
+            ],
+          ),
+      ],
+    );
+    final json = PaymentChangeGroupModel.fromEntity(group).toJson();
+    expect(json.containsKey('defaultMethodId'), isFalse);
+    expect(
+      PaymentChangeGroupModel.fromJson(json).toEntity().portions,
+      group.portions,
+    );
+  });
+
   test('group round-trips between its entity and Commerce JSON', () {
     final entity = PaymentChangeEntityFactory.makeGroup(
       representation: PaymentChangeRepresentation.nonFiscal,

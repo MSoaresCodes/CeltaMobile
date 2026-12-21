@@ -6,116 +6,133 @@ class _PaymentInstallments extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final draft = ref.watch(paymentChangeDraftControllerProvider)!;
-    final group = draft.activeGroup!;
-    final session = ref
+    final state = ref.watch(paymentChangeDraftControllerProvider)!;
+    final group = state.activeGroup!;
+
+    final methods = ref
         .watch(paymentChangeContextControllerProvider)
         .requireValue
-        .context;
-    final methods = {
-      for (final m in [
-        ...session.defaultPaymentMethods,
-        ...session.installmentPaymentMethods,
-      ])
-        m.id: m.description,
-    };
-
-    final defaultMethod = methods[group.defaultMethodId];
-    void apply(List<PaymentChangePortionEntity> rows) {
-      if (!context.mounted ||
-          !identical(ref.read(paymentChangeDraftControllerProvider), draft)) {
-        return;
-      }
-      ref
-          .read(paymentChangeDraftControllerProvider.notifier)
-          .editSchedule(portions: rows);
-    }
-
-    Future<void> edit([int? index]) async {
-      final result = await showModalPage<PaymentChangePortionEntity>(
-        _PaymentPortionEditor(
-          draft: draft,
-          initial: index == null ? null : group.portions[index],
-          baseDate: group.baseDate,
-          methods: session.installmentPaymentMethods,
-          defaultMethod: defaultMethod,
-        ),
-        context,
-      );
-      if (result == null) return;
-      final rows = group.portions.toList();
-      if (index == null) {
-        rows.add(result);
-      } else {
-        rows[index] = result;
-      }
-      apply(rows);
-    }
-
+        .context
+        .installmentPaymentMethods;
+    final names = {for (final m in methods) m.id: m.description};
     return SliverList.builder(
-      itemCount: group.portions.length + 1,
-      itemBuilder: (context, index) {
-        if (index == group.portions.length) {
-          return PrimaryTextButton(
-            text: l.paymentAddPortion,
-            onPressed: () => edit(),
-          );
+      itemCount: group.portions.length,
+      itemBuilder: (context, position) {
+        final row = group.portions[position];
+        final lines = row.effectiveAllocations(group.defaultMethodId);
+        final remaining =
+            row.paymentTotalCents -
+            lines.fold<int>(0, (sum, line) => sum + line.amountCents);
+
+        void apply(List<PaymentChangeAllocationEntity> allocations) {
+          if (!context.mounted ||
+              !identical(
+                ref.read(paymentChangeDraftControllerProvider),
+                state,
+              )) {
+            return;
+          }
+          ref
+              .read(paymentChangeDraftControllerProvider.notifier)
+              .editSchedule(
+                annulDefaultMethodId: true,
+                portions: [
+                  for (final (i, item) in group.portions.indexed)
+                    if (i == position)
+                      row.withAllocations(allocations)
+                    else if (group.defaultMethodId != null &&
+                        item.remainingCents > 0)
+                      item.withAllocations(
+                        item.effectiveAllocations(group.defaultMethodId),
+                      )
+                    else
+                      item,
+                ],
+              );
         }
-        final row = group.portions[index];
-        return Card(
-          child: Padding(
-            padding: const EdgeInsets.all(Sizes.p12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                PaymentMoney(
-                  '${l.paymentPortion} ${index + 1}',
-                  row.amountCents,
-                ),
-                TitleAndSubTitle(
-                  title: l.salePaymentDueDate,
-                  subTitle: MaterialLocalizations.of(
-                    context,
-                  ).formatShortDate(row.dueDate),
-                ),
-                if (row.remainingCents > 0 && defaultMethod != null)
-                  PaymentMoney(defaultMethod, row.remainingCents),
-                for (final split in row.allocations)
-                  PaymentMoney(
-                    methods[split.methodId] ?? split.methodId.toString(),
-                    split.amountCents,
-                  ),
-                if (row.financialCreditCents != 0)
-                  PaymentMoney(l.paymentCredit, row.financialCreditCents),
-                if (row.changeCents != 0)
-                  PaymentMoney(l.paymentCashChange, row.changeCents),
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  children: [
-                    PrimaryTextButton(
-                      text: l.edit,
-                      onPressed: () => edit(index),
-                    ),
-                    PrimaryTextButton(
-                      text: l.remove,
-                      onPressed: () async {
-                        final remove = await showAlertDialog(
-                          context: context,
-                          title: l.removeItem,
-                          cancelActionText: l.cancel,
-                          defaultActionText: l.remove,
-                          isDestructiveAction: true,
-                        );
-                        if (remove == true) {
-                          apply(group.portions.toList()..removeAt(index));
-                        }
-                      },
-                    ),
-                  ],
-                ),
-              ],
+
+        Future<void> edit({int? index, int? splitIndex}) async {
+          final source = splitIndex == null ? null : lines[splitIndex];
+          final result = await showModalPage<PaymentChangeAllocationEntity>(
+            _PaymentAllocationEditor(
+              methods: methods,
+              initial: index == null ? null : lines[index],
+              remaining: source?.amountCents ?? remaining,
+              source: source,
             ),
-          ),
+            context,
+          );
+          if (result == null) return;
+          final next = lines.toList();
+          if (splitIndex != null && source != null) {
+            next[splitIndex] = PaymentChangeAllocationEntity(
+              id: source.id,
+              methodId: source.methodId,
+              amountCents: source.amountCents - result.amountCents,
+            );
+            next.insert(splitIndex + 1, result);
+          } else if (index == null) {
+            next.add(result);
+          } else {
+            next[index] = result;
+          }
+          apply(next);
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (group.portions.length > 1)
+              PaymentMoney(
+                '${l.paymentPortion} ${position + 1}',
+                row.amountCents,
+              ),
+            TitleAndSubTitle(
+              title: l.salePaymentDueDate,
+              subTitle: row.dueDate.formatDate(),
+            ),
+            if (row.changeCents > 0)
+              PaymentMoney(l.paymentCashChange, row.changeCents),
+            if (remaining > 0)
+              PrimaryTextButton(
+                text: l.newPaymentMethod,
+                onPressed: () => edit(),
+              ),
+            for (final (index, line) in lines.indexed)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(Sizes.p12),
+                  child: Column(
+                    children: [
+                      PaymentMoney(
+                        names[line.methodId] ?? line.methodId.toString(),
+                        line.amountCents,
+                      ),
+                      Wrap(
+                        children: [
+                          PrimaryTextButton(
+                            text: l.edit,
+                            onPressed: () => edit(index: index),
+                          ),
+                          if (remaining == 0 &&
+                              line.amountCents > 1 &&
+                              methods.any((m) => m.id != line.methodId))
+                            PrimaryTextButton(
+                              text: l.paymentAddMethod,
+                              onPressed: () => edit(splitIndex: index),
+                            ),
+                          PrimaryTextButton(
+                            text: l.remove,
+                            onPressed: () =>
+                                apply(lines.toList()..removeAt(index)),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
         );
       },
     );

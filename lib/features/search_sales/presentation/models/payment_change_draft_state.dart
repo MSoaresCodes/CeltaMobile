@@ -1,4 +1,5 @@
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
+import 'package:celta_inventario/features/search_sales/presentation/extensions/extensions.dart';
 import 'package:equatable/equatable.dart';
 
 class PaymentChangeDraftState extends Equatable {
@@ -21,7 +22,7 @@ class PaymentChangeDraftState extends Equatable {
 
   bool get totalsMatch =>
       groupsNeedingRecalculation.isEmpty &&
-      draft.groups.every((group) => group.amountMatches);
+      draft.groups.every((group) => group.fullyPaid);
 
   int? get activeDueCents {
     final group = activeGroup;
@@ -30,12 +31,6 @@ class PaymentChangeDraftState extends Equatable {
       return null;
     }
     return group.dueCents;
-  }
-
-  int? availableForPortion(PaymentChangePortionEntity? editing) {
-    final due = activeDueCents;
-    if (due == null) return null;
-    return due - activeGroup!.enteredCents + (editing?.amountCents ?? 0);
   }
 
   PaymentChangeDraftState withGroup(int? index) => PaymentChangeDraftState(
@@ -50,11 +45,4 @@ class PaymentChangeDraftState extends Equatable {
     activeGroupIndex,
     groupsNeedingRecalculation,
   ];
-}
-
-extension PaymentGroupTotals on PaymentChangeGroupEntity {
-  bool get amountMatches => portions.isNotEmpty && enteredCents == dueCents;
-
-  int get enteredCents =>
-      portions.fold<int>(0, (sum, item) => sum + item.amountCents);
 }

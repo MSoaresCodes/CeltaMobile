@@ -96,7 +96,7 @@ class _PaymentChangeCustomerSearch extends HookConsumerWidget {
                 if (result.isLoading)
                   const Center(child: LoadingWidget())
                 else if (submitted.value && result.hasError)
-                  BaseText.error(l10n.paymentCustomerSearchFailed)
+                  PaymentErrorText(l10n.paymentCustomerSearchFailed)
                 else if (submitted.value && customers.isEmpty)
                   BaseText(l10n.noCustomersFound),
               ],

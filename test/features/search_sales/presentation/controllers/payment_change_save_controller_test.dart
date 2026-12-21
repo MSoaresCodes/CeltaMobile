@@ -59,7 +59,7 @@ void main() {
   }
 
   final saveProvider = paymentChangeSaveControllerProvider;
-  final input = PaymentChangeOperationFactory.makeSave();
+  final input = PaymentChangeOperationFactory.makeSave(fullyAllocated: true);
   final edited = input.draft.groups.first;
   final other = input.draft.groups.last;
   final context = PaymentChangeContextFactory.makeEligible(
@@ -82,6 +82,34 @@ void main() {
     verify(() => lookup(original)).called(1);
     verifyNoMoreInteractions(repository);
   });
+
+  test(
+    'save skips an unchanged sale and a re-added identical payment',
+    () async {
+      await open(
+        PaymentChangeContextFactory.makeEligible(groups: input.draft.groups),
+      );
+      await submit();
+      final changes = container.read(draftProvider.notifier)..openGroup(0);
+      final row = edited.portions.single;
+      changes.editSchedule(portions: [row.withAllocations([])]);
+      changes.editSchedule(
+        portions: [
+          row.withAllocations([
+            PaymentChangeEntityFactory.makeAllocation(
+              id: 0,
+              amountCents: row.amountCents,
+            ),
+          ]),
+        ],
+      );
+      await container
+          .read(saveProvider.notifier)
+          .save(editedGroup: current().activeGroup!);
+      verify(() => lookup(original)).called(1);
+      verifyNoMoreInteractions(repository);
+    },
+  );
 
   test('save rejects a missing representation without submitting', () async {
     await open(PaymentChangeContextFactory.makeEligible(groups: [other]));
@@ -225,13 +253,16 @@ void main() {
       reload.complete(
         PaymentChangeContextFactory.makeEligible(
           revision: 'r8',
-          groups: input.draft.groups,
+          groups: context.groups,
         ),
       );
       await container.read(provider.future);
       verify(write).called(1);
       verify(() => lookup(original)).called(2);
-      final updated = PaymentChangeOperationFactory.makeSave(revision: 'r8');
+      final updated = PaymentChangeOperationFactory.makeSave(
+        revision: 'r8',
+        fullyAllocated: true,
+      );
       when(
         () => repository.changePayments(params, updated),
       ).thenAnswer((_) async => null);

@@ -24,6 +24,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentInternalCustomers => 'Internal customers';
 
   @override
+  String get paymentNoCovenantMethod =>
+      'No covenant payment method is available for this customer.';
+
+  @override
+  String get paymentMissingCovenantAmount =>
+      'Assign an amount to the covenant or select No covenant.';
+
+  @override
   String get paymentNoCovenant => 'No covenant';
 
   @override
@@ -50,12 +58,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentFinancial => 'Financial information';
 
   @override
-  String get paymentBaseDate => 'Base date';
-
-  @override
-  String get paymentDefaultMethod => 'Default payment method';
-
-  @override
   String get paymentLastConfirmedDue => 'Last confirmed net due';
 
   @override
@@ -71,13 +73,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentCashChange => 'Change due';
 
   @override
-  String get paymentGenerate => 'Generate installments';
-
-  @override
-  String get paymentReplace =>
-      'Replace the current installments and splits? Manual edits will be lost.';
-
-  @override
   String get paymentGenerationFailed =>
       'Could not generate installments. Check the details and try again.';
 
@@ -91,17 +86,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentPortion => 'Installment';
 
   @override
-  String get paymentAddPortion => 'Add installment';
-
-  @override
-  String get paymentSplit => 'Split payment';
+  String get paymentEditInErp =>
+      'Use the ERP to change installment dates, amounts or payment splits.';
 
   @override
   String get paymentAddMethod => 'Add payment method';
-
-  @override
-  String get paymentSplitTotal =>
-      'The split amounts must add up to the installment amount.';
 
   @override
   String get paymentInvalidAmount =>
@@ -156,6 +145,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'The save could not be confirmed. Check the current sale before trying again.';
 
   @override
+  String get paymentConvertAtSight => 'Pay now (1 installment)';
+
+  @override
+  String get paymentReplaceAtSight =>
+      'Replace the current installments and payment methods with one installment due immediately?';
+
+  @override
+  String get paymentChanged => 'Payment changed';
+
+  @override
+  String get paymentInvalidGroups =>
+      'Check the fiscal and non-fiscal payment groups.';
+
+  @override
+  String get paymentRejected =>
+      'The ERP rejected the payment. Check the payment methods and sale rules.';
+
+  @override
+  String get paymentRequiresErp =>
+      'This sale includes a check or credit that requires ERP validation.';
+
+  @override
   String get paymentCheckTotals =>
       'Check the installment amounts and each group total.';
 
@@ -192,12 +203,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get paymentTransferBlocked =>
       'Change the transfer request titles in ERP.';
-
-  @override
-  String get paymentClearDefault => 'Clear default method';
-
-  @override
-  String get paymentUnallocated => 'Remainder on default method';
 
   @override
   String get customerAndCovenant => 'Customer and covenant';

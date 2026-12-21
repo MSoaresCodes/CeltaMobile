@@ -24,6 +24,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paymentInternalCustomers => '内部客户';
 
   @override
+  String get paymentNoCovenantMethod => '该客户没有可用的协议付款方式。';
+
+  @override
+  String get paymentMissingCovenantAmount => '请分配协议付款金额或选择无协议。';
+
+  @override
   String get paymentNoCovenant => '无协议';
 
   @override
@@ -48,12 +54,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paymentFinancial => '财务信息';
 
   @override
-  String get paymentBaseDate => '基准日期';
-
-  @override
-  String get paymentDefaultMethod => '默认付款方式';
-
-  @override
   String get paymentLastConfirmedDue => '上次确认的应付净额';
 
   @override
@@ -69,12 +69,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paymentCashChange => '找零';
 
   @override
-  String get paymentGenerate => '生成分期';
-
-  @override
-  String get paymentReplace => '替换当前分期及分摊？手动修改将丢失。';
-
-  @override
   String get paymentGenerationFailed => '无法生成分期。请检查信息后重试。';
 
   @override
@@ -87,16 +81,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paymentPortion => '分期';
 
   @override
-  String get paymentAddPortion => '添加分期';
-
-  @override
-  String get paymentSplit => '拆分付款';
+  String get paymentEditInErp => '请在 ERP 中修改分期日期、金额或付款方式分摊。';
 
   @override
   String get paymentAddMethod => '添加付款方式';
-
-  @override
-  String get paymentSplitTotal => '分摊金额总和必须等于分期金额。';
 
   @override
   String get paymentInvalidAmount => '请输入有效金额，最多两位小数。';
@@ -147,6 +135,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paymentCheckSale => '无法确认是否已保存。请核对当前销售记录后再试。';
 
   @override
+  String get paymentConvertAtSight => '即付（1 期）';
+
+  @override
+  String get paymentReplaceAtSight => '是否将现有分期和付款方式替换为一笔即期付款？';
+
+  @override
+  String get paymentChanged => '付款已更改';
+
+  @override
+  String get paymentInvalidGroups => '请检查销售的税务和非税务付款组。';
+
+  @override
+  String get paymentRejected => 'ERP 拒绝了付款。请检查付款方式和销售规则。';
+
+  @override
+  String get paymentRequiresErp => '此销售包含需要在 ERP 中验证的支票或信用额。';
+
+  @override
   String get paymentCheckTotals => '请核对分期金额及各组总额。';
 
   @override
@@ -175,12 +181,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get paymentTransferBlocked => '请在 ERP 中更改调拨申请的应收单据。';
-
-  @override
-  String get paymentClearDefault => '移除默认付款方式';
-
-  @override
-  String get paymentUnallocated => '默认方式支付余额';
 
   @override
   String get customerAndCovenant => '客户与协议';

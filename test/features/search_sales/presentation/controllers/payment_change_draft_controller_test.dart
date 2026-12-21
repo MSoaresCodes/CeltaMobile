@@ -52,8 +52,200 @@ void main() {
     await container.read(provider.future);
   }
 
+  test(
+    'startPayments assigns both installments to the covenant and restores cards on deselection',
+    () async {
+      final rows = [
+        for (final id in [31, 32])
+          PaymentChangeEntityFactory.makePortion(
+            id: id,
+            amountCents: 4750,
+            allocations: [
+              PaymentChangeEntityFactory.makeAllocation(
+                id: id,
+                amountCents: 4750,
+              ),
+            ],
+          ),
+      ];
+      final group = PaymentChangeEntityFactory.makeGroup(
+        dueCents: 9500,
+        portions: rows,
+      );
+      final sale = PaymentChangeContextFactory.makeEligible(
+        groups: [group],
+        covenantId: null,
+      );
+      await open(sale);
+      final selected = PaymentChangeContextFactory.makeEligible(
+        groups: [group],
+        installmentMethods: [
+          PaymentChangeContextFactory.makeMethod(id: 7, action: 'Covenant'),
+        ],
+      );
+      when(
+        () => lookup(
+          PaymentChangeOperationFactory.makeCustomerSelection(covenantId: 9),
+        ),
+      ).thenAnswer((_) async => selected);
+      await container.read(provider.notifier).selectCovenant(9);
+      edits().startPayments();
+      expect(PaymentReview(selected, current().draft).covenantCents, 9500);
+      expect(
+        current().activeGroup!.portions.map(
+          (r) => r.allocations.single.methodId,
+        ),
+        [7, 7],
+      );
+      expect(sale.groups.single.portions.first.allocations.single.methodId, 8);
+      edits().openGroup(null);
+      when(
+        () => lookup(PaymentChangeOperationFactory.makeCustomerSelection()),
+      ).thenAnswer((_) async => sale);
+      await container.read(provider.notifier).selectCovenant(null);
+      edits().startPayments();
+      expect(current().activeGroup, group);
+    },
+  );
+
+  test(
+    'startPayments requires a choice between multiple covenant methods',
+    () async {
+      await open(PaymentChangeContextFactory.makeEligible(covenantId: null));
+      final selected = PaymentChangeContextFactory.makeEligible(
+        installmentMethods: [
+          for (final id in [6, 7])
+            PaymentChangeContextFactory.makeMethod(id: id, action: 'Covenant'),
+        ],
+      );
+      when(
+        () => lookup(
+          PaymentChangeOperationFactory.makeCustomerSelection(covenantId: 9),
+        ),
+      ).thenAnswer((_) async => selected);
+      await container.read(provider.notifier).selectCovenant(9);
+      edits().startPayments();
+      expect(current().activeGroup, isNull);
+      edits().startPayments(covenantMethodId: 7);
+      expect(
+        current().activeGroup!.portions.single.allocations.single.methodId,
+        7,
+      );
+    },
+  );
+  Future<void> openSchedule(PaymentChangeGroupEntity group) async {
+    await open(PaymentChangeContextFactory.makeEligible(groups: [group]));
+    edits().openGroup(0);
+  }
+
+  final fiscal = PaymentChangeEntityFactory.makeGroup(defaultMethodId: 8);
+  test('existing installments allow only payment allocation edits', () async {
+    final first = PaymentChangeEntityFactory.makePortion(allocations: []);
+    final second = PaymentChangeEntityFactory.makePortion(
+      id: 32,
+      allocations: [],
+    );
+    await openSchedule(
+      PaymentChangeEntityFactory.makeGroup(
+        dueCents: 8380,
+        portions: [first, second],
+      ),
+    );
+    final generated = current().activeGroup!;
+    expect(generated.portions, [first, second]);
+    edits().editSchedule(
+      portions: [
+        PaymentChangeEntityFactory.makePortion(amountCents: 4000),
+        second,
+      ],
+    );
+    expect(current().activeGroup, same(generated));
+    edits().editSchedule(
+      portions: [
+        PaymentChangeEntityFactory.makePortion(dueDate: DateTime(2027)),
+        second,
+      ],
+    );
+    expect(current().activeGroup, same(generated));
+    edits().replaceGroup(0, fiscal);
+    expect(current().activeGroup, same(generated));
+    final partial = PaymentChangeEntityFactory.makePortion();
+    edits().editSchedule(portions: [partial, second]);
+    expect(current().activeGroup!.portions, [partial, second]);
+    expect(current().totalsMatch, isFalse);
+    final split = PaymentChangeEntityFactory.makePortion(
+      allocations: [
+        PaymentChangeEntityFactory.makeAllocation(),
+        PaymentChangeEntityFactory.makeAllocation(
+          id: 0,
+          methodId: 9,
+          amountCents: 2000,
+        ),
+      ],
+    );
+    edits().editSchedule(portions: [split, second]);
+    expect(current().activeGroup!.portions, [split, second]);
+    final changed = first.withPaymentMethod(9);
+    expect(changed.allocations.single.amountCents, first.amountCents);
+    expect(changed.allocations.single.methodId, 9);
+    edits().editSchedule(portions: [changed, second]);
+    expect(current().activeGroup!.portions, [changed, second]);
+    final before = current();
+    edits().updateDiscountOrSurcharge(removeDiscount: true);
+    expect(current(), same(before));
+  });
+
+  test(
+    'existing splits survive method changes on other installments',
+    () async {
+      final split = PaymentChangeEntityFactory.makePortion(
+        allocations: [
+          PaymentChangeEntityFactory.makeAllocation(),
+          PaymentChangeEntityFactory.makeAllocation(
+            id: 42,
+            methodId: 9,
+            amountCents: 2000,
+          ),
+        ],
+      );
+      final second = PaymentChangeEntityFactory.makePortion(
+        id: 32,
+        allocations: [],
+      );
+      await openSchedule(
+        PaymentChangeEntityFactory.makeGroup(
+          dueCents: 8380,
+          portions: [split, second],
+        ),
+      );
+      final changed = second.withPaymentMethod(7);
+      edits().editSchedule(portions: [split, changed]);
+      expect(current().activeGroup!.portions, [split, changed]);
+    },
+  );
+
+  test(
+    'removing a method leaves a balance until the installment is covered',
+    () async {
+      await openSchedule(
+        PaymentChangeEntityFactory.makeGroup(
+          portions: [
+            fiscal.portions.single,
+            PaymentChangeEntityFactory.makePortion(id: 32, allocations: []),
+          ],
+          dueCents: 8380,
+        ),
+      );
+      final rows = current().activeGroup!.portions;
+      final second = rows.last.withPaymentMethod(7);
+      edits().editSchedule(portions: [rows.first.withAllocations([]), second]);
+      expect(current().totalsMatch, isFalse);
+      edits().editSchedule(portions: [rows.first.withPaymentMethod(8), second]);
+      expect(current().totalsMatch, isTrue);
+    },
+  );
+
   group('schedule editor', () {
-    final fiscal = PaymentChangeEntityFactory.makeGroup(defaultMethodId: 8);
     final other = PaymentChangeEntityFactory.makeGroup(
       representation: PaymentChangeRepresentation.nonFiscal,
     );
@@ -68,30 +260,15 @@ void main() {
       edits().openGroup(0);
     });
 
-    test(
-      'availableForPortion excludes the edited installment and ignores pending totals',
-      () {
-        final first = PaymentChangeEntityFactory.makePortion(amountCents: 4880);
-        edits().replaceGroup(
-          0,
-          PaymentChangeEntityFactory.makeGroup(
-            dueCents: 5380,
-            portions: [first],
-          ),
-        );
-        expect(current().availableForPortion(null), 500);
-        expect(current().availableForPortion(first), 5380);
-        final second = PaymentChangeEntityFactory.makePortion(
-          amountCents: 500,
-          allocations: [],
-        );
-        edits().editSchedule(portions: [first, second]);
-        expect(current().availableForPortion(null), 0);
-        expect(current().availableForPortion(second), 500);
-        edits().updateDiscountOrSurcharge(removeDiscount: true);
-        expect(current().availableForPortion(null), isNull);
-      },
-    );
+    test('manual edits cannot add or remove installments', () {
+      final first = fiscal.portions.single;
+      edits().editSchedule(portions: []);
+      expect(current().activeGroup, same(fiscal));
+      edits().editSchedule(
+        portions: [first, PaymentChangeEntityFactory.makeNewPortion()],
+      );
+      expect(current().activeGroup, same(fiscal));
+    });
 
     test(
       'replaceGroup preserves the other group and ignores mismatched representations',
@@ -162,14 +339,6 @@ void main() {
       expect(current().activeGroup, isNull);
       expect(current().draft.groups, context.groups);
     });
-    test('applyGenerated preserves the default method and the other group', () {
-      final generated = PaymentChangeEntityFactory.makeGroup(dueCents: 4440);
-      edits().applyGenerated(generated);
-      expect(current().activeDueCents, 4440);
-      expect(current().activeGroup!.defaultMethodId, 8);
-      expect(current().draft.groups.last, same(other));
-    });
-
     test('build resets the draft after a revision change', () async {
       edits().editSchedule(defaultMethodId: 7);
       final fresh = PaymentChangeContextFactory.makeEligible(revision: 'r8');
@@ -198,7 +367,7 @@ void main() {
     );
 
     test(
-      'editSchedule updates dates, methods, portions and allocations locally',
+      'editSchedule preserves dates and updates methods, portions and allocations locally',
       () {
         final edited = PaymentChangeEntityFactory.makePortion(
           allocations: [
@@ -206,16 +375,11 @@ void main() {
             PaymentChangeEntityFactory.makeAllocation(id: 0, amountCents: 2000),
           ],
         );
-        final added = PaymentChangeEntityFactory.makeNewPortion();
-        edits().editSchedule(
-          baseDate: DateTime(2026, 11, 20),
-          defaultMethodId: 7,
-          portions: [edited, added],
-        );
+        edits().editSchedule(defaultMethodId: 7, portions: [edited]);
         final group = current().activeGroup!;
-        expect(group.baseDate, DateTime.utc(2026, 11, 20));
+        expect(group.baseDate, fiscal.baseDate);
         expect(group.defaultMethodId, 7);
-        expect(group.portions, [edited, added]);
+        expect(group.portions, [edited]);
         expect(group.portions.first.allocations.map((a) => a.id), [41, 0]);
         edits().editSchedule(portions: [edited], annulDefaultMethodId: true);
         expect(current().activeGroup!.portions, [edited]);

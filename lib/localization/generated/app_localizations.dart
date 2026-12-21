@@ -132,6 +132,18 @@ abstract class AppLocalizations {
   /// **'Clientes internos'**
   String get paymentInternalCustomers;
 
+  /// No description provided for @paymentNoCovenantMethod.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não há forma de pagamento de convênio disponível para este cliente.'**
+  String get paymentNoCovenantMethod;
+
+  /// No description provided for @paymentMissingCovenantAmount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atribua um valor ao convênio ou selecione Sem convênio.'**
+  String get paymentMissingCovenantAmount;
+
   /// No description provided for @paymentNoCovenant.
   ///
   /// In pt, this message translates to:
@@ -180,18 +192,6 @@ abstract class AppLocalizations {
   /// **'Informações financeiras'**
   String get paymentFinancial;
 
-  /// No description provided for @paymentBaseDate.
-  ///
-  /// In pt, this message translates to:
-  /// **'Data base'**
-  String get paymentBaseDate;
-
-  /// No description provided for @paymentDefaultMethod.
-  ///
-  /// In pt, this message translates to:
-  /// **'Forma de pagamento padrão'**
-  String get paymentDefaultMethod;
-
   /// No description provided for @paymentLastConfirmedDue.
   ///
   /// In pt, this message translates to:
@@ -222,18 +222,6 @@ abstract class AppLocalizations {
   /// **'Troco'**
   String get paymentCashChange;
 
-  /// No description provided for @paymentGenerate.
-  ///
-  /// In pt, this message translates to:
-  /// **'Gerar parcelas'**
-  String get paymentGenerate;
-
-  /// No description provided for @paymentReplace.
-  ///
-  /// In pt, this message translates to:
-  /// **'Substituir as parcelas e os rateios atuais? As alterações manuais serão perdidas.'**
-  String get paymentReplace;
-
   /// No description provided for @paymentGenerationFailed.
   ///
   /// In pt, this message translates to:
@@ -258,29 +246,17 @@ abstract class AppLocalizations {
   /// **'Parcela'**
   String get paymentPortion;
 
-  /// No description provided for @paymentAddPortion.
+  /// No description provided for @paymentEditInErp.
   ///
   /// In pt, this message translates to:
-  /// **'Adicionar parcela'**
-  String get paymentAddPortion;
-
-  /// No description provided for @paymentSplit.
-  ///
-  /// In pt, this message translates to:
-  /// **'Dividir pagamento'**
-  String get paymentSplit;
+  /// **'Para alterar datas, valores ou rateios entre formas de pagamento, utilize o ERP.'**
+  String get paymentEditInErp;
 
   /// No description provided for @paymentAddMethod.
   ///
   /// In pt, this message translates to:
   /// **'Adicionar forma de pagamento'**
   String get paymentAddMethod;
-
-  /// No description provided for @paymentSplitTotal.
-  ///
-  /// In pt, this message translates to:
-  /// **'A soma dos pagamentos deve ser igual ao valor da parcela.'**
-  String get paymentSplitTotal;
 
   /// No description provided for @paymentInvalidAmount.
   ///
@@ -378,6 +354,42 @@ abstract class AppLocalizations {
   /// **'Não foi possível confirmar a gravação. Confira a venda atual antes de tentar novamente.'**
   String get paymentCheckSale;
 
+  /// No description provided for @paymentConvertAtSight.
+  ///
+  /// In pt, this message translates to:
+  /// **'À vista (1 parcela)'**
+  String get paymentConvertAtSight;
+
+  /// No description provided for @paymentReplaceAtSight.
+  ///
+  /// In pt, this message translates to:
+  /// **'As parcelas e as formas de pagamento atuais serão substituídas por uma única parcela à vista. Deseja continuar?'**
+  String get paymentReplaceAtSight;
+
+  /// No description provided for @paymentChanged.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pagamento alterado'**
+  String get paymentChanged;
+
+  /// No description provided for @paymentInvalidGroups.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira os grupos fiscais e não fiscais da venda.'**
+  String get paymentInvalidGroups;
+
+  /// No description provided for @paymentRejected.
+  ///
+  /// In pt, this message translates to:
+  /// **'O ERP recusou o pagamento. Confira as finalizadoras e as regras da venda.'**
+  String get paymentRejected;
+
+  /// No description provided for @paymentRequiresErp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta venda contém cheque ou crédito que exige validação no ERP.'**
+  String get paymentRequiresErp;
+
   /// No description provided for @paymentCheckTotals.
   ///
   /// In pt, this message translates to:
@@ -437,18 +449,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Altere os títulos do pedido de transferência no ERP.'**
   String get paymentTransferBlocked;
-
-  /// No description provided for @paymentClearDefault.
-  ///
-  /// In pt, this message translates to:
-  /// **'Remover forma padrão'**
-  String get paymentClearDefault;
-
-  /// No description provided for @paymentUnallocated.
-  ///
-  /// In pt, this message translates to:
-  /// **'Saldo na forma padrão'**
-  String get paymentUnallocated;
 
   /// No description provided for @customerAndCovenant.
   ///

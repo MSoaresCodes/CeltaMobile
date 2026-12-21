@@ -6,6 +6,14 @@ import '../../../../domain/entities/payment_change/payment_change_context_factor
 import '../context_json_fixtures.dart';
 
 void main() {
+  test('ERP-only payments keep the sale blocked', () {
+    final json = Map.of(blockedContextJson)
+      ..['reason'] = 'RequiresErpValidation';
+    final context = PaymentChangeContextModel.fromJson(json);
+    expect(context.eligible, isFalse);
+    expect(context.reason, PaymentChangeBlockReason.requiresErpValidation);
+  });
+
   test('eligible context round-trips using the implemented Commerce keys', () {
     final entity = PaymentChangeContextFactory.makeEligible();
     final model = PaymentChangeContextModel.fromJson(eligibleContextJson);

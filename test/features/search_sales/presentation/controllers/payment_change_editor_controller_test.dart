@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:celta_inventario/core/providers/ec_request_params/ec_request_params.dart';
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
 import 'package:celta_inventario/features/search_sales/domain/errors/errors.dart';
@@ -22,7 +20,6 @@ void main() {
   final params = SaleMovementTestFactory.makeRequestParams();
   final original = PaymentChangeOperationFactory.makeOriginalSelection();
   final provider = paymentChangeContextControllerProvider;
-  final initial = PaymentChangeContextFactory.makeEligible();
   late _Repository repository;
   late ProviderContainer container;
   final editor = paymentChangeEditorControllerProvider;
@@ -56,6 +53,67 @@ void main() {
     container.listen(editor, (_, _) {});
     await container.read(provider.future);
   }
+
+  test(
+    'at sight converts 58 and 37 to a single 95 installment without changing the original',
+    () async {
+      final sale = PaymentChangeContextFactory.makeEligible(
+        groups: [
+          PaymentChangeEntityFactory.makeGroup(
+            conditionId: 4,
+            dueCents: 9500,
+            portions: [
+              PaymentChangeEntityFactory.makePortion(
+                amountCents: 5800,
+                allocations: [],
+              ),
+              PaymentChangeEntityFactory.makePortion(
+                id: 32,
+                amountCents: 3700,
+                allocations: [],
+              ),
+            ],
+          ),
+        ],
+        conditions: [
+          PaymentChangeContextFactory.makeCondition(
+            internalReadSale: false,
+            isAtSight: true,
+          ),
+        ],
+      );
+      await open(sale);
+      edits().openGroup(0);
+      final request = PaymentChangeOperationFactory.makeGeneration(
+        covenantId: 9,
+        discount: sale.discount,
+      );
+      when(
+        () => repository.generatePaymentInstallments(params, request),
+      ).thenAnswer(
+        (_) async => PaymentChangeEntityFactory.makeGroup(
+          dueCents: 9500,
+          portions: [
+            PaymentChangeEntityFactory.makePortion(
+              id: 0,
+              amountCents: 9500,
+              allocations: [],
+            ),
+          ],
+        ),
+      );
+      await controller().recalculate(atSight: true);
+      final group = current().activeGroup!;
+      expect(group.conditionId, 5);
+      expect(group.portions.single.amountCents, 9500);
+      expect(current().totalsMatch, isFalse);
+      expect(sale.groups.single.portions.length, 2);
+      edits().editSchedule(
+        portions: [group.portions.single.withPaymentMethod(1)],
+      );
+      expect(current().totalsMatch, isTrue);
+    },
+  );
 
   for (final discountValue in [null, 0, 250]) {
     test(
@@ -95,16 +153,26 @@ void main() {
         expect(container.read(editor).isLoading, isFalse);
         expect(current().draft.discount, discount);
         expect(current().activeDueCents, 3771);
-        expect(current().activeGroup!.portions, sale.groups.single.portions);
-        expect(current().totalsMatch, isFalse);
+        expect(
+          current().activeGroup!.portions.single.dueDate,
+          sale.groups.single.portions.single.dueDate,
+        );
+        expect(current().activeGroup!.fullyPaid, isFalse);
         edits().editSchedule(
           portions: [PaymentChangeEntityFactory.makePortion(amountCents: 1000)],
         );
-        expect(current().totalsMatch, isFalse);
+        expect(current().activeGroup!.fullyPaid, isFalse);
         edits().editSchedule(
-          portions: [PaymentChangeEntityFactory.makePortion(amountCents: 3771)],
+          portions: [
+            PaymentChangeEntityFactory.makePortion(
+              amountCents: 3771,
+              allocations: [
+                PaymentChangeEntityFactory.makeAllocation(amountCents: 3771),
+              ],
+            ),
+          ],
         );
-        expect(current().totalsMatch, isTrue);
+        expect(current().activeGroup!.fullyPaid, isTrue);
         controller().updateDiscountOrSurcharge(discount, discount: true);
         expect(await controller().prepareReview(), isTrue);
         verify(
@@ -116,8 +184,8 @@ void main() {
             discount: true,
           );
           expect(current().activeDueCents, sale.groups.single.dueCents);
-          expect(current().activeGroup!.portions.single.amountCents, 3771);
-          expect(current().totalsMatch, isFalse);
+          expect(current().activeGroup!.portions.single.amountCents, 4190);
+          expect(current().activeGroup!.fullyPaid, isFalse);
           verifyNever(
             () => repository.generatePaymentInstallments(
               params,
@@ -144,10 +212,6 @@ void main() {
         PaymentChangeContextFactory.makeCondition(internalReadSale: false),
       ],
     );
-    final input = PaymentChangeOperationFactory.makeGeneration(
-      covenantId: 9,
-      discount: context.discount,
-    );
     final generated = PaymentChangeEntityFactory.makeGroup(
       dueCents: 4440,
       portions: [
@@ -158,151 +222,11 @@ void main() {
         ),
       ],
     );
-    Future<PaymentChangeGroupEntity> generate() =>
-        repository.generatePaymentInstallments(params, input);
-
     setUp(() async {
       await open(context);
       edits().openGroup(0);
     });
 
-    test(
-      'generateInstallments ignores a result after the session changes customer',
-      () async {
-        final started = Completer<void>();
-        final response = Completer<PaymentChangeGroupEntity>();
-        when(generate).thenAnswer((_) {
-          started.complete();
-          return response.future;
-        });
-        final selection = PaymentChangeOperationFactory.makeCustomerSelection(
-          customerId: 11,
-        );
-        final updated = PaymentChangeContextFactory.makeEligible(
-          customerId: 11,
-          covenantId: null,
-        );
-        when(() => lookup(selection)).thenAnswer((_) async => updated);
-
-        final pending = controller().generateInstallments(
-          confirmReplacement: true,
-        );
-        await started.future;
-        await container.read(provider.notifier).selectCustomer(11);
-        response.complete(generated);
-        await pending;
-
-        expect(container.read(provider).requireValue.selection, selection);
-        expect(container.read(provider).requireValue.context, same(updated));
-        expect(current().activeGroup, same(fiscal));
-        expect(container.read(editor).isLoading, isFalse);
-      },
-    );
-    test(
-      'generateInstallments requires confirmation before discarding manual edits',
-      () async {
-        edits().editSchedule(
-          portions: [PaymentChangeEntityFactory.makeNewPortion()],
-        );
-        final draft = current().draft;
-        await controller().generateInstallments();
-        expect(current().draft, same(draft));
-        verifyNever(generate);
-      },
-    );
-
-    test(
-      'generateInstallments skips the internal read-sale condition',
-      () async {
-        when(() => lookup(original)).thenAnswer((_) async => initial);
-        await container.refresh(provider.future);
-        edits().openGroup(0);
-        await controller().generateInstallments(confirmReplacement: true);
-        expect(current().activeGroup, same(initial.groups.first));
-        verifyNever(generate);
-      },
-    );
-
-    test(
-      'generateInstallments sends adjustments and refreshes only the confirmed group',
-      () async {
-        final surcharge = PaymentChangeEntityFactory.makeAdjustment();
-        edits().updateDiscountOrSurcharge(
-          removeDiscount: true,
-          surcharge: surcharge,
-        );
-        final adjusted = PaymentChangeOperationFactory.makeGeneration(
-          covenantId: 9,
-          discount: PaymentChangeEntityFactory.makeAdjustment(value: 0),
-          surcharge: surcharge,
-        );
-        when(
-          () => repository.generatePaymentInstallments(params, adjusted),
-        ).thenAnswer((_) async => generated);
-        await controller().generateInstallments(confirmReplacement: true);
-        expect(current().activeGroup!.defaultMethodId, 8);
-        expect(current().activeGroup!.portions, generated.portions);
-        expect(current().activeDueCents, 4440);
-        expect(current().draft.groups.last, same(other));
-        expect(current().groupsNeedingRecalculation, {other.representation});
-        expect(container.read(editor).isLoading, isFalse);
-        verify(
-          () => repository.generatePaymentInstallments(params, adjusted),
-        ).called(1);
-      },
-    );
-
-    test(
-      'generateInstallments ignores late results after a manual edit and skips duplicate requests',
-      () async {
-        final started = Completer<void>();
-        final response = Completer<PaymentChangeGroupEntity>();
-        when(generate).thenAnswer((_) {
-          started.complete();
-          return response.future;
-        });
-        final first = controller().generateInstallments(
-          confirmReplacement: true,
-        );
-        await started.future;
-        expect(container.read(editor).isLoading, isTrue);
-        await controller().generateInstallments(confirmReplacement: true);
-        edits().editSchedule(defaultMethodId: 7);
-        response.complete(generated);
-        await first;
-        expect(current().activeGroup!.defaultMethodId, 7);
-        expect(current().activeGroup!.portions, fiscal.portions);
-        expect(container.read(editor).isLoading, isFalse);
-        verify(generate).called(1);
-      },
-    );
-
-    test(
-      'generateInstallments preserves the draft on a typed rejection',
-      () async {
-        const failure = PaymentChangeFailureCode.unsupportedPrecision;
-        when(generate).thenThrow(failure);
-        final draft = current().draft;
-        await controller().generateInstallments(confirmReplacement: true);
-        expect(current().draft, same(draft));
-        expect(container.read(editor).error, failure);
-        expect(container.read(editor).isLoading, isFalse);
-      },
-    );
-
-    test(
-      'generateInstallments reloads context after a revision conflict',
-      () async {
-        final fresh = PaymentChangeContextFactory.makeEligible(revision: 'r8');
-        when(() => lookup(original)).thenAnswer((_) async => fresh);
-        when(generate).thenThrow(PaymentChangeFailureCode.staleRevision);
-        await controller().generateInstallments(confirmReplacement: true);
-        await container.read(provider.future);
-        expect(container.read(provider).requireValue.original, same(fresh));
-        expect(current().activeGroup, isNull);
-        verify(generate).called(1);
-      },
-    );
     test(
       'Review keeps both groups pending on failure and retries the surcharge together',
       () async {
@@ -347,13 +271,16 @@ void main() {
         edits().openGroup(1);
         expect(container.read(editor).isLoading, isFalse);
         expect(await controller().prepareReview(), isFalse);
-        expect(current().activeGroupIndex, 0);
-        expect(current().totalsMatch, isFalse);
+        expect(current().activeGroupIndex, 1);
+        expect(current().activeGroup!.fullyPaid, isFalse);
         expect(current().draft.groups.map((g) => g.dueCents), [4440, 4400]);
-        expect(current().activeDueCents, 4440);
-        expect(current().activeGroup!.portions, [edited]);
-        expect(current().activeGroup!.defaultMethodId, fiscal.defaultMethodId);
-        expect(current().draft.groups.last.portions, other.portions);
+        expect(current().activeDueCents, 4400);
+        expect(current().draft.groups.first.portions.single.amountCents, 4440);
+        expect(
+          current().draft.groups.first.defaultMethodId,
+          fiscal.defaultMethodId,
+        );
+        expect(current().draft.groups.last.portions.single.amountCents, 4400);
         expect(current().groupsNeedingRecalculation, isEmpty);
       },
     );

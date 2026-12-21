@@ -28,12 +28,14 @@ abstract final class PaymentChangeContextFactory {
   );
 
   static PaymentChangeConditionEntity makeCondition({
+    bool isAtSight = false,
     bool internalReadSale = true,
   }) => PaymentChangeConditionEntity(
     id: 5,
     description: 'Condition',
     composition: '30',
     internalReadSale: internalReadSale,
+    isAtSight: isAtSight,
   );
 
   static PaymentChangeContextEntity makeBlocked({

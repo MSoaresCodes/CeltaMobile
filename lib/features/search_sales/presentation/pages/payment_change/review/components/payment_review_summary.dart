@@ -2,11 +2,13 @@ part of '../payment_review_page.dart';
 
 class _PaymentReviewSummary extends StatelessWidget {
   final String title;
+  final List<PaymentChangeGroupEntity>? originalGroups;
   final PaymentReview review;
   final Set<PaymentChangeRepresentation> outdated;
 
   const _PaymentReviewSummary({
     required this.title,
+    this.originalGroups,
     required this.review,
     this.outdated = const {},
   });
@@ -67,25 +69,14 @@ class _PaymentReviewSummary extends StatelessWidget {
                   (sum, row) => sum + row.amountCents,
                 ),
               ),
-              TitleAndSubTitle(
-                title: l.paymentBaseDate,
-                subTitle: group.baseDate.formatDate(),
-              ),
-              TitleAndSubTitle(
-                title: l.paymentTerms,
-                subTitle: paymentConditionLabel(
-                  group,
-                  sale.conditions
-                      .where((c) => c.id == group.conditionId)
-                      .firstOrNull,
-                ),
-              ),
-              if (group.defaultMethodId != null)
-                TitleAndSubTitle(
-                  title: l.paymentDefaultMethod,
-                  subTitle: method(group.defaultMethodId!),
-                ),
-              for (final row in group.portions) ...[
+              for (final (index, row) in group.portions.indexed) ...[
+                if (originalGroups
+                        ?.where((g) => g.representation == group.representation)
+                        .firstOrNull
+                    case final original?)
+                  if (index < original.portions.length &&
+                      PaymentReview.methodChanged(original, group, index))
+                    BaseText.titleMedium(l.paymentChanged),
                 gapH8,
                 PaymentMoney(row.dueDate.formatDate(), row.amountCents),
                 if (row.remainingCents > 0 && group.defaultMethodId != null)

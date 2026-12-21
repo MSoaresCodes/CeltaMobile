@@ -18,9 +18,6 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
     ref.watch(paymentChangeDraftControllerProvider);
   }
 
-  Future<void> generateInstallments({bool confirmReplacement = false}) =>
-      _calculate(amountOnly: false, confirmReplacement: confirmReplacement);
-
   void updateDiscountOrSurcharge(
     PaymentChangeAdjustmentEntity adjustment, {
     required bool discount,
@@ -36,7 +33,7 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
   }
 
   Future<bool> prepareReview() async {
-    await _calculate(amountOnly: true);
+    await recalculate();
     if (!ref.mounted) return false;
     final draft = ref.read(paymentChangeDraftControllerProvider);
     if (draft == null ||
@@ -44,7 +41,7 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
         draft.groupsNeedingRecalculation.isNotEmpty) {
       return false;
     }
-    final mismatch = draft.draft.groups.indexWhere((e) => !e.amountMatches);
+    final mismatch = draft.draft.groups.indexWhere((e) => !e.fullyPaid);
     if (mismatch < 0) return true;
     if (mismatch != draft.activeGroupIndex) {
       ref
@@ -54,10 +51,7 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
     return false;
   }
 
-  Future<void> _calculate({
-    required bool amountOnly,
-    bool confirmReplacement = false,
-  }) async {
+  Future<void> recalculate({bool atSight = false}) async {
     final session = ref.read(paymentChangeContextControllerProvider);
     final changeContextState = session.asData?.value;
     if (state.isLoading ||
@@ -70,23 +64,23 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
     final current = ref.read(draft);
     final group = current?.activeGroup;
     if (current == null || group == null) return;
-    if (!amountOnly) {
-      if (group.portions.isNotEmpty && !confirmReplacement) return;
-      final condition = changeContextState.context.conditions
-          .where((item) => item.id == group.conditionId)
-          .singleOrNull;
-      if (condition == null || condition.internalReadSale) return;
-    } else if (current.groupsNeedingRecalculation.isEmpty) {
+    final condition = changeContextState.context.conditions
+        .where((c) => c.isAtSight && !c.internalReadSale)
+        .singleOrNull;
+    if (atSight && condition == null) {
+      state = AsyncError(
+        PaymentChangeFailureCode.invalidCondition,
+        StackTrace.current,
+      );
       return;
     }
-
-    // Select groups for the API request. The draft keeps every group.
-    final groups = amountOnly
-        ? current.draft.groups.where(
+    if (!atSight && current.groupsNeedingRecalculation.isEmpty) return;
+    final groups = atSight
+        ? [group]
+        : current.draft.groups.where(
             (g) =>
                 current.groupsNeedingRecalculation.contains(g.representation),
-          )
-        : [group];
+          );
     final request = ref;
     state = const AsyncLoading();
     final result = await AsyncValue.guard(() async {
@@ -101,8 +95,8 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
               revision: changeContextState.original.revision!,
               representation: item.representation,
               baseDate: item.baseDate,
-              conditionId: item.conditionId,
-              amountOnly: amountOnly,
+              conditionId: atSight ? condition!.id : item.conditionId,
+              amountOnly: !atSight,
               discount: current.draft.discount,
               surcharge: current.draft.surcharge,
             ),
@@ -127,16 +121,27 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
     state = result.whenData<void>((_) {});
     if (result.hasValue) {
       final edits = request.read(draft.notifier);
-      // Review refreshes due amounts and keeps existing installments.
-      if (amountOnly) {
-        edits.applyDueAmounts({
-          for (final item in result.requireValue)
-            item.representation: item.dueCents,
-        });
-      } else {
-        // Generation replaces only the active group's installment schedule.
-        edits.applyGenerated(result.requireValue.single);
+      if (atSight) {
+        final generated = result.requireValue.single;
+        if (generated.conditionId != condition!.id ||
+            generated.representation != group.representation ||
+            generated.baseDate != group.baseDate ||
+            generated.portions.length != 1 ||
+            !generated.amountMatches ||
+            generated.dueCents != group.dueCents) {
+          state = AsyncError(
+            PaymentChangeFailureCode.invalidInstallment,
+            StackTrace.current,
+          );
+          return;
+        }
+        edits.applyImmediatePayment(generated);
+        return;
       }
+      edits.applyDueAmounts({
+        for (final item in result.requireValue)
+          item.representation: item.dueCents,
+      });
     }
   }
 }

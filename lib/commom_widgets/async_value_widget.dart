@@ -15,10 +15,12 @@ class AsyncValueWidget<T> extends StatelessWidget {
     required this.data,
     this.isSliver,
     this.errorMaxLines,
+    this.errorBuilder,
     this.useLinearProgressIndicator,
   });
   final AsyncValue<T> value;
   final Widget Function(T) data;
+  final Widget Function(Object error)? errorBuilder;
   final VoidCallback? tryAgain;
   final bool? isSliver;
   final bool? useLinearProgressIndicator;
@@ -39,11 +41,15 @@ class AsyncValueWidget<T> extends StatelessWidget {
         isSliver: isSliver,
         useLinearProgressIndicator: useLinearProgressIndicator,
       ),
-      error: (e, st) => isSliver == true
-          ? SliverToBoxAdapter(
-              child: _Error(e: e, tryAgain: tryAgain, maxLines: errorMaxLines),
-            )
-          : _Error(e: e, tryAgain: tryAgain, maxLines: errorMaxLines),
+      error: (e, st) {
+        final child = _Error(
+          e: e,
+          tryAgain: tryAgain,
+          maxLines: errorMaxLines,
+          errorBuilder: errorBuilder,
+        );
+        return isSliver == true ? SliverToBoxAdapter(child: child) : child;
+      },
     );
   }
 }
@@ -117,10 +123,12 @@ class _Loading extends StatelessWidget {
 
 class _Error extends StatelessWidget {
   final Object e;
+  final Widget Function(Object error)? errorBuilder;
   final VoidCallback? tryAgain;
   final int? maxLines;
   const _Error({
     required this.e,
+    this.errorBuilder,
     required this.tryAgain,
     required this.maxLines,
   });
@@ -134,12 +142,13 @@ class _Error extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            BaseText.bodySmall(
-              parseErrorMessage(e, translations: context.l10n),
-              textAlign: TextAlign.center,
-              maxLines: maxLines,
-              color: Colors.red,
-            ),
+            errorBuilder?.call(e) ??
+                BaseText.bodySmall(
+                  parseErrorMessage(e, translations: context.l10n),
+                  textAlign: TextAlign.center,
+                  maxLines: maxLines,
+                  color: Colors.red,
+                ),
             if (tryAgain != null)
               PrimaryTextButton(
                 text: context.l10n.tryAgain,

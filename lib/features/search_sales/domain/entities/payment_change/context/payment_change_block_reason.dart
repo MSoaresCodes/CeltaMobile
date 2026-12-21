@@ -8,6 +8,7 @@ enum PaymentChangeBlockReason implements Exception {
   invalidCovenant('InvalidCovenant'),
   missingReadSaleCondition('MissingReadSaleCondition'),
   unsupportedSchedule('UnsupportedSchedule'),
+  requiresErpValidation('RequiresErpValidation'),
   unknown('Unknown');
 
   const PaymentChangeBlockReason(this.wireValue);

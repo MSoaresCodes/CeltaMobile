@@ -35,10 +35,11 @@ class _PaymentChangeFlow extends HookConsumerWidget {
         showAlertDialog(
           context: context,
           title: context.l10n.changePayments,
-          content:
-              error is PaymentChangeFailureCode && error.requiresSaveRecheck
-              ? context.l10n.paymentCheckSale
-              : paymentFeedback(context, error),
+          contentWidget: PaymentErrorText(
+            error is PaymentChangeFailureCode && error.requiresSaveRecheck
+                ? context.l10n.paymentCheckSale
+                : paymentFeedback(context, error),
+          ),
         );
       }
     });

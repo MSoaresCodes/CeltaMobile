@@ -1,3 +1,4 @@
+export 'package:celta_inventario/features/search_sales/presentation/extensions/extensions.dart';
 export 'daily_sales_results_state.dart';
 export 'payment_change_context_state.dart';
 export 'payment_change_draft_state.dart';

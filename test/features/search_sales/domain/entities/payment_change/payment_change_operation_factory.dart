@@ -41,6 +41,7 @@ abstract final class PaymentChangeOperationFactory {
   );
 
   static PaymentChangeSaveInputEntity makeSave({
+    bool fullyAllocated = false,
     int? covenantId = 9,
     String revision = 'r7',
   }) => PaymentChangeSaveInputEntity(
@@ -51,10 +52,24 @@ abstract final class PaymentChangeOperationFactory {
     revision: revision,
     draft: PaymentChangeEntityFactory.makeDraft(
       groups: [
-        PaymentChangeEntityFactory.makeGroup(),
-        PaymentChangeEntityFactory.makeGroup(
-          representation: PaymentChangeRepresentation.nonFiscal,
-        ),
+        for (final type in [
+          PaymentChangeRepresentation.fiscal,
+          PaymentChangeRepresentation.nonFiscal,
+        ])
+          PaymentChangeEntityFactory.makeGroup(
+            representation: type,
+            portions: fullyAllocated
+                ? [
+                    PaymentChangeEntityFactory.makePortion(
+                      allocations: [
+                        PaymentChangeEntityFactory.makeAllocation(
+                          amountCents: 4190,
+                        ),
+                      ],
+                    ),
+                  ]
+                : null,
+          ),
       ],
     ),
   );

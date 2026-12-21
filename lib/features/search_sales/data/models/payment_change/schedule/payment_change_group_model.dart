@@ -58,7 +58,13 @@ class PaymentChangeGroupModel extends PaymentChangeGroupEntity {
     'dueCents': dueCents,
     'conditionId': conditionId,
     if (composition != null) 'composition': composition,
-    if (defaultMethodId != null) 'defaultMethodId': defaultMethodId,
+    if (defaultMethodId != null &&
+        portions.any(
+          (p) =>
+              p.allocations.fold<int>(0, (sum, a) => sum + a.amountCents) <
+              p.amountCents,
+        ))
+      'defaultMethodId': defaultMethodId,
     'portions': portions
         .map((item) => (item as PaymentChangePortionModel).toJson())
         .toList(),

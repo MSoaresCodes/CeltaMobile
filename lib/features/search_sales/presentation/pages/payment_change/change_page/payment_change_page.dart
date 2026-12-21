@@ -37,7 +37,7 @@ class PaymentChangePage extends ConsumerWidget {
         builder: (_, ref, _) {
           final query = this.query;
           if (query == null) {
-            return Center(child: BaseText.error(context.l10n.noSalesFound));
+            return Center(child: PaymentErrorText(context.l10n.noSalesFound));
           }
           final access = ref.watch(
             canAccessResourceStateControllerProvider(.generic, .changePayments),
@@ -45,7 +45,7 @@ class PaymentChangePage extends ConsumerWidget {
           if (access.isLoading) return const Center(child: LoadingWidget());
           if (access.asData?.value != true) {
             return Center(
-              child: BaseText.error(context.l10n.userLacksPermission),
+              child: PaymentErrorText(context.l10n.userLacksPermission),
             );
           }
 
@@ -53,6 +53,8 @@ class PaymentChangePage extends ConsumerWidget {
           return AsyncValueWidget(
             value: ref.watch(details),
             tryAgain: () => ref.invalidate(details),
+            errorBuilder: (error) =>
+                PaymentErrorText(paymentFeedback(context, error)),
             data: (sale) {
               if (sale == null ||
                   sale.isCancelled == true ||
@@ -60,7 +62,7 @@ class PaymentChangePage extends ConsumerWidget {
                   sale.id != query.movementId ||
                   sale.enterpriseId != query.enterpriseId) {
                 return Center(
-                  child: BaseText(context.l10n.salePaymentsReadOnly),
+                  child: PaymentErrorText(context.l10n.salePaymentsReadOnly),
                 );
               }
               final args = (

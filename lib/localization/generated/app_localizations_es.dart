@@ -25,6 +25,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get paymentInternalCustomers => 'Clientes internos';
 
   @override
+  String get paymentNoCovenantMethod =>
+      'No hay formas de pago de convenio disponibles para este cliente.';
+
+  @override
+  String get paymentMissingCovenantAmount =>
+      'Asigne un importe al convenio o seleccione Sin convenio.';
+
+  @override
   String get paymentNoCovenant => 'Sin convenio';
 
   @override
@@ -51,12 +59,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get paymentFinancial => 'Información financiera';
 
   @override
-  String get paymentBaseDate => 'Fecha base';
-
-  @override
-  String get paymentDefaultMethod => 'Forma de pago predeterminada';
-
-  @override
   String get paymentLastConfirmedDue => 'Último neto confirmado';
 
   @override
@@ -72,13 +74,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get paymentCashChange => 'Cambio';
 
   @override
-  String get paymentGenerate => 'Generar cuotas';
-
-  @override
-  String get paymentReplace =>
-      '¿Reemplazar las cuotas y los repartos actuales? Se perderán los cambios manuales.';
-
-  @override
   String get paymentGenerationFailed =>
       'No se pudieron generar las cuotas. Revisa los datos e inténtalo de nuevo.';
 
@@ -92,17 +87,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get paymentPortion => 'Cuota';
 
   @override
-  String get paymentAddPortion => 'Agregar cuota';
-
-  @override
-  String get paymentSplit => 'Dividir pago';
+  String get paymentEditInErp =>
+      'Utilice el ERP para cambiar las fechas, los importes o el reparto entre formas de pago.';
 
   @override
   String get paymentAddMethod => 'Agregar forma de pago';
-
-  @override
-  String get paymentSplitTotal =>
-      'La suma de los pagos debe coincidir con el importe de la cuota.';
 
   @override
   String get paymentInvalidAmount =>
@@ -158,6 +147,28 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo confirmar el guardado. Revisa la venta actual antes de volver a intentarlo.';
 
   @override
+  String get paymentConvertAtSight => 'Al contado (1 cuota)';
+
+  @override
+  String get paymentReplaceAtSight =>
+      '¿Reemplazar las cuotas y las formas de pago actuales por una sola cuota al contado?';
+
+  @override
+  String get paymentChanged => 'Pago modificado';
+
+  @override
+  String get paymentInvalidGroups =>
+      'Revise los grupos fiscales y no fiscales de la venta.';
+
+  @override
+  String get paymentRejected =>
+      'El ERP rechazó el pago. Revise las formas de pago y las reglas de la venta.';
+
+  @override
+  String get paymentRequiresErp =>
+      'Esta venta incluye un cheque o crédito que requiere validación en el ERP.';
+
+  @override
   String get paymentCheckTotals =>
       'Revisa los importes de las cuotas y el total de cada grupo.';
 
@@ -194,12 +205,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get paymentTransferBlocked =>
       'Modifica los títulos de la solicitud de transferencia en el ERP.';
-
-  @override
-  String get paymentClearDefault => 'Quitar método predeterminado';
-
-  @override
-  String get paymentUnallocated => 'Saldo en el método predeterminado';
 
   @override
   String get customerAndCovenant => 'Cliente y convenio';

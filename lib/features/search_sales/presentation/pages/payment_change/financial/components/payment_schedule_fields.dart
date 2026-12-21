@@ -6,89 +6,25 @@ class _PaymentScheduleFields extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final session = ref
-        .watch(paymentChangeContextControllerProvider)
-        .requireValue
-        .context;
     final state = ref.watch(paymentChangeDraftControllerProvider)!;
     final group = state.activeGroup!;
-    final controller = ref.read(paymentChangeDraftControllerProvider.notifier);
-    final conditions = {for (final c in session.conditions) c.id: c};
-
-    final credit = group.portions.fold<int>(
-      0,
-      (sum, p) => sum + p.financialCreditCents,
-    );
-    final change = group.portions.fold<int>(0, (sum, p) => sum + p.changeCents);
+    final paid = group.paidCents;
+    final balance = group.dueCents - paid;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PaymentDateButton(
-          label: l.paymentBaseDate,
-          date: group.baseDate,
-          onChanged: (date) => controller.editSchedule(baseDate: date),
-        ),
-        PaymentSelector(
-          label: l.paymentTerms,
-          selected: group.conditionId,
-          selectedLabel: paymentConditionLabel(
-            group,
-            conditions[group.conditionId],
-          ),
-          choices: {
-            for (final c in conditions.values)
-              if (!c.internalReadSale) c.id: c.description,
-          },
-          onChanged: (id) => controller.editSchedule(condition: conditions[id]),
-        ),
-        PaymentSelector(
-          label: l.paymentDefaultMethod,
-          selected: group.defaultMethodId,
-          choices: {
-            for (final method in session.defaultPaymentMethods)
-              method.id: method.description,
-          },
-          onChanged: (id) => controller.editSchedule(defaultMethodId: id),
-        ),
-        if (group.defaultMethodId != null)
-          PrimaryTextButton(
-            text: l.paymentClearDefault,
-            onPressed: () =>
-                controller.editSchedule(annulDefaultMethodId: true),
-          ),
         PaymentDue(state),
-        PaymentMoney(l.paymentEntered, group.enteredCents),
-        if (state.activeDueCents != null &&
-            group.enteredCents != group.dueCents)
-          PaymentErrorText(
-            group.enteredCents < group.dueCents
-                ? l.paymentRemaining
-                : l.paymentExcess,
-            cents: (group.dueCents - group.enteredCents).abs(),
-          ),
-        Wrap(
-          alignment: WrapAlignment.spaceEvenly,
-          children: [
-            _AdjustmentButton(
-              label: l.discount,
-              entry: state.draft.discount,
-              discount: true,
-            ),
-            _AdjustmentButton(label: l.surcharge, entry: state.draft.surcharge),
-          ],
-        ),
-
-        if (credit != 0) PaymentMoney(l.paymentCredit, credit),
-        if (change != 0) PaymentMoney(l.paymentCashChange, change),
-        if (conditions[group.conditionId]?.internalReadSale == false)
+        PaymentMoney(l.paymentEntered, paid),
+        if (group.portions.length > 1)
           PrimaryTextButton(
-            text: l.paymentGenerate,
+            text: l.paymentConvertAtSight,
             onPressed: () async {
-              if (group.portions.isNotEmpty) {
+              if (group.portions.any((row) => row.allocations.isNotEmpty) ||
+                  group.defaultMethodId != null) {
                 final confirmed = await showAlertDialog(
                   context: context,
-                  title: l.paymentGenerate,
-                  content: l.paymentReplace,
+                  title: l.paymentConvertAtSight,
+                  content: l.paymentReplaceAtSight,
                   cancelActionText: l.cancel,
                   defaultActionText: l.confirm,
                 );
@@ -103,8 +39,36 @@ class _PaymentScheduleFields extends ConsumerWidget {
               }
               await ref
                   .read(paymentChangeEditorControllerProvider.notifier)
-                  .generateInstallments(confirmReplacement: true);
+                  .recalculate(atSight: true);
             },
+          ),
+        if (group.portions.length == 1 &&
+            ref
+                .watch(paymentChangeContextControllerProvider)
+                .requireValue
+                .context
+                .conditions
+                .any((c) => c.id == group.conditionId && c.isAtSight))
+          TitleAndSubTitle(title: l.paymentTerms, subTitle: l.immediatePayment),
+        if (state.activeDueCents != null && balance != 0)
+          PaymentErrorText(
+            balance > 0 ? l.paymentRemaining : l.paymentExcess,
+            cents: balance.abs(),
+          ),
+        if (state.draft.groups.every((g) => g.portions.length == 1))
+          Wrap(
+            alignment: WrapAlignment.spaceEvenly,
+            children: [
+              _AdjustmentButton(
+                label: l.discount,
+                entry: state.draft.discount,
+                discount: true,
+              ),
+              _AdjustmentButton(
+                label: l.surcharge,
+                entry: state.draft.surcharge,
+              ),
+            ],
           ),
       ],
     );
@@ -136,9 +100,11 @@ class _AdjustmentButton extends ConsumerWidget {
                 context,
               );
               if (!context.mounted || result == null) return;
-              ref
-                  .read(paymentChangeEditorControllerProvider.notifier)
-                  .updateDiscountOrSurcharge(result, discount: discount);
+              final editor = ref.read(
+                paymentChangeEditorControllerProvider.notifier,
+              );
+              editor.updateDiscountOrSurcharge(result, discount: discount);
+              await editor.recalculate();
             },
     );
   }

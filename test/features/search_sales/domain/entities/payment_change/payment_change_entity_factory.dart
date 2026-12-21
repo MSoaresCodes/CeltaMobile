@@ -44,6 +44,7 @@ abstract final class PaymentChangeEntityFactory {
   );
 
   static PaymentChangeGroupEntity makeGroup({
+    int conditionId = 5,
     int dueCents = 4190,
     DateTime? baseDate,
     PaymentChangeRepresentation representation =
@@ -54,7 +55,7 @@ abstract final class PaymentChangeEntityFactory {
     representation: representation,
     baseDate: baseDate ?? DateTime(2026, 11, 18),
     dueCents: dueCents,
-    conditionId: 5,
+    conditionId: conditionId,
     composition: '30',
     defaultMethodId: defaultMethodId,
     portions: portions ?? [makePortion()],

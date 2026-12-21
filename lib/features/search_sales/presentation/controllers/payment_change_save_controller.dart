@@ -39,7 +39,7 @@ class PaymentChangeSaveController extends _$PaymentChangeSaveController {
     final index = draft.groups.indexWhere(
       (e) => e.representation == editedGroup.representation,
     );
-    if (index < 0) {
+    if (index < 0 || !draft.groups[index].allowsManualEdit(editedGroup)) {
       state = AsyncError(
         PaymentChangeFailureCode.invalidPaymentGroups,
         StackTrace.current,
@@ -58,6 +58,12 @@ class PaymentChangeSaveController extends _$PaymentChangeSaveController {
         PaymentChangeFailureCode.invalidTotals,
         StackTrace.current,
       );
+      return;
+    }
+    if (!PaymentReview(
+      changeContext.context,
+      edited.draft,
+    ).hasChangesFrom(changeContext.original)) {
       return;
     }
     final selection = changeContext.selection;

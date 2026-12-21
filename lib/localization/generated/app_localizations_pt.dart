@@ -25,6 +25,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get paymentInternalCustomers => 'Clientes internos';
 
   @override
+  String get paymentNoCovenantMethod =>
+      'Não há forma de pagamento de convênio disponível para este cliente.';
+
+  @override
+  String get paymentMissingCovenantAmount =>
+      'Atribua um valor ao convênio ou selecione Sem convênio.';
+
+  @override
   String get paymentNoCovenant => 'Sem convênio';
 
   @override
@@ -51,12 +59,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get paymentFinancial => 'Informações financeiras';
 
   @override
-  String get paymentBaseDate => 'Data base';
-
-  @override
-  String get paymentDefaultMethod => 'Forma de pagamento padrão';
-
-  @override
   String get paymentLastConfirmedDue => 'Último líquido confirmado';
 
   @override
@@ -72,13 +74,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get paymentCashChange => 'Troco';
 
   @override
-  String get paymentGenerate => 'Gerar parcelas';
-
-  @override
-  String get paymentReplace =>
-      'Substituir as parcelas e os rateios atuais? As alterações manuais serão perdidas.';
-
-  @override
   String get paymentGenerationFailed =>
       'Não foi possível gerar as parcelas. Confira os dados e tente novamente.';
 
@@ -92,17 +87,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get paymentPortion => 'Parcela';
 
   @override
-  String get paymentAddPortion => 'Adicionar parcela';
-
-  @override
-  String get paymentSplit => 'Dividir pagamento';
+  String get paymentEditInErp =>
+      'Para alterar datas, valores ou rateios entre formas de pagamento, utilize o ERP.';
 
   @override
   String get paymentAddMethod => 'Adicionar forma de pagamento';
-
-  @override
-  String get paymentSplitTotal =>
-      'A soma dos pagamentos deve ser igual ao valor da parcela.';
 
   @override
   String get paymentInvalidAmount =>
@@ -158,6 +147,28 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível confirmar a gravação. Confira a venda atual antes de tentar novamente.';
 
   @override
+  String get paymentConvertAtSight => 'À vista (1 parcela)';
+
+  @override
+  String get paymentReplaceAtSight =>
+      'As parcelas e as formas de pagamento atuais serão substituídas por uma única parcela à vista. Deseja continuar?';
+
+  @override
+  String get paymentChanged => 'Pagamento alterado';
+
+  @override
+  String get paymentInvalidGroups =>
+      'Confira os grupos fiscais e não fiscais da venda.';
+
+  @override
+  String get paymentRejected =>
+      'O ERP recusou o pagamento. Confira as finalizadoras e as regras da venda.';
+
+  @override
+  String get paymentRequiresErp =>
+      'Esta venda contém cheque ou crédito que exige validação no ERP.';
+
+  @override
   String get paymentCheckTotals =>
       'Confira os valores das parcelas e os totais de cada grupo.';
 
@@ -195,12 +206,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get paymentTransferBlocked =>
       'Altere os títulos do pedido de transferência no ERP.';
-
-  @override
-  String get paymentClearDefault => 'Remover forma padrão';
-
-  @override
-  String get paymentUnallocated => 'Saldo na forma padrão';
 
   @override
   String get customerAndCovenant => 'Cliente e convênio';

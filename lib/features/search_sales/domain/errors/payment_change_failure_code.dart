@@ -1,3 +1,9 @@
+class PaymentValidationFailure implements Exception {
+  final PaymentChangeFailureCode code;
+  final String reason;
+  const PaymentValidationFailure(this.code, this.reason);
+}
+
 enum PaymentChangeFailureCode implements Exception {
   invalidRequest('InvalidRequest'),
   staleRevision('StaleRevision'),

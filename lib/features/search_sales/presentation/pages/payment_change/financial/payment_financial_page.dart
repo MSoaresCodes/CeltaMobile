@@ -5,15 +5,14 @@ import 'package:celta_inventario/features/search_sales/presentation/controllers/
 import 'package:celta_inventario/features/search_sales/presentation/models/models.dart';
 import 'package:celta_inventario/features/search_sales/presentation/pages/payment_change/components/components.dart';
 import 'package:celta_inventario/utils/utils.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 part 'components/payment_adjustment_editor.dart';
 part 'components/payment_allocation_editor.dart';
 part 'components/payment_installments.dart';
-part 'components/payment_portion_editor.dart';
 part 'components/payment_schedule_fields.dart';
 
 class PaymentFinancialPage extends ConsumerWidget {
@@ -57,7 +56,9 @@ class PaymentFinancialPage extends ConsumerWidget {
                       paymentFeedback(context, generation.error),
                     ),
                   ),
-                SliverToBoxAdapter(child: BaseText.titleMedium(l.installments)),
+                SliverToBoxAdapter(
+                  child: BaseText.titleMedium(l.paymentMethods),
+                ),
                 const _PaymentInstallments(),
                 if (index > 0)
                   SliverToBoxAdapter(
@@ -74,8 +75,7 @@ class PaymentFinancialPage extends ConsumerWidget {
                   SliverToBoxAdapter(
                     child: PrimaryButton(
                       text: l.paymentNextGroup,
-                      onPressed:
-                          state.activeDueCents == null || group.amountMatches
+                      onPressed: state.activeDueCents == null || group.fullyPaid
                           ? () => controller.openGroup(index + 1)
                           : null,
                     ),
@@ -86,7 +86,7 @@ class PaymentFinancialPage extends ConsumerWidget {
                       text: l.paymentReview,
                       onPressed:
                           state.groupsNeedingRecalculation.isNotEmpty ||
-                              state.totalsMatch
+                              state.draft.groups.every((g) => g.fullyPaid)
                           ? () async {
                               final ready = await ref
                                   .read(

@@ -6,8 +6,8 @@ import 'package:celta_inventario/features/search_sales/presentation/controllers/
 import 'package:celta_inventario/features/search_sales/presentation/models/models.dart';
 import 'package:celta_inventario/features/search_sales/presentation/pages/payment_change/components/components.dart';
 import 'package:celta_inventario/utils/utils.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -51,7 +51,13 @@ class PaymentReviewPage extends HookConsumerWidget {
         error == PaymentChangeFailureCode.invalidPassword;
     final proposed = PaymentReview(session.context, state.draft);
     final invalidMethods = proposed.hasInvalidMethods;
-    final ready = !invalidMethods && state.totalsMatch;
+    final missingCovenant =
+        session.hasNewCovenant && proposed.covenantCents == 0;
+    final ready =
+        proposed.hasChangesFrom(session.original) &&
+        !invalidMethods &&
+        !missingCovenant &&
+        state.totalsMatch;
 
     void submit() {
       if (save.isLoading || !ready || (challenge && password.text.isEmpty)) {
@@ -84,10 +90,12 @@ class PaymentReviewPage extends HookConsumerWidget {
           _PaymentReviewSummary(
             title: l.paymentProposed,
             review: proposed,
+            originalGroups: session.original.groups,
             outdated: state.groupsNeedingRecalculation,
           ),
           gapH12,
           if (!state.totalsMatch) PaymentErrorText(l.paymentCheckTotals),
+          if (missingCovenant) PaymentErrorText(l.paymentMissingCovenantAmount),
           if (invalidMethods) PaymentErrorText(l.paymentCheckMethod),
           if (error != null) PaymentErrorText(paymentFeedback(context, error)),
           if (challenge)

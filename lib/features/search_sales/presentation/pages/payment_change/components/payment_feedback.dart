@@ -7,6 +7,7 @@ String paymentFeedback(BuildContext context, Object? error) {
   final l = context.l10n;
   //TODO create an extension instead of calling a method
   return switch (error) {
+    PaymentValidationFailure(:final reason) => reason,
     PaymentChangeFailureCode.passwordRequired => l.paymentPasswordHint,
     PaymentChangeFailureCode.invalidPassword => l.paymentWrongPassword,
     PaymentChangeFailureCode.accessDenied => l.userLacksPermission,
@@ -16,9 +17,10 @@ String paymentFeedback(BuildContext context, Object? error) {
     PaymentChangeFailureCode.invalidAllocation => l.paymentCheckMethod,
     PaymentChangeFailureCode.invalidInstallment ||
     PaymentChangeFailureCode.invalidCondition => l.paymentCheckCondition,
-    PaymentChangeFailureCode.invalidTotals ||
-    PaymentChangeFailureCode.invalidPaymentGroups ||
-    PaymentChangeFailureCode.invalidPayment => l.paymentCheckTotals,
+    PaymentChangeFailureCode.invalidTotals => l.paymentCheckTotals,
+    PaymentChangeFailureCode.invalidPaymentGroups => l.paymentInvalidGroups,
+    PaymentChangeFailureCode.invalidPayment => l.paymentRejected,
+    PaymentChangeBlockReason.requiresErpValidation => l.paymentRequiresErp,
     PaymentChangeFailureCode.invalidCovenant ||
     PaymentChangeBlockReason.invalidCovenant ||
     PaymentChangeFailureCode.covenantSaleBlocked => l.paymentCheckLink,

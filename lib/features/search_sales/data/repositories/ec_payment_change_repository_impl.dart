@@ -103,6 +103,14 @@ class EcPaymentChangeRepositoryImpl implements IEcPaymentChangeRepository {
         response.reason != null) {
       throw PaymentChangeBlockReason.fromWireValue(response.reason!);
     }
+    final reason = response.reason?.trim();
+    if (status == 400 &&
+        reason != null &&
+        reason.isNotEmpty &&
+        (code == PaymentChangeFailureCode.invalidPayment ||
+            code == PaymentChangeFailureCode.insufficientCredit)) {
+      throw PaymentValidationFailure(code, reason);
+    }
     if (code != PaymentChangeFailureCode.unknown) throw code;
     throw switch (status) {
       403 => PaymentChangeFailureCode.accessDenied,

@@ -6,6 +6,7 @@ class PaymentChangeConditionModel extends PaymentChangeConditionEntity {
     required super.description,
     required super.composition,
     required super.internalReadSale,
+    required super.isAtSight,
   });
 
   factory PaymentChangeConditionModel.fromJson(Map json) =>
@@ -14,6 +15,7 @@ class PaymentChangeConditionModel extends PaymentChangeConditionEntity {
         description: json['description'] as String,
         composition: json['composition'] as String,
         internalReadSale: json['internalReadSale'] as bool,
+        isAtSight: json['isAtSight'] as bool? ?? false,
       );
 
   factory PaymentChangeConditionModel.fromEntity(
@@ -23,6 +25,7 @@ class PaymentChangeConditionModel extends PaymentChangeConditionEntity {
     description: entity.description,
     composition: entity.composition,
     internalReadSale: entity.internalReadSale,
+    isAtSight: entity.isAtSight,
   );
 
   PaymentChangeConditionEntity toEntity() => PaymentChangeConditionEntity(
@@ -30,6 +33,7 @@ class PaymentChangeConditionModel extends PaymentChangeConditionEntity {
     description: description,
     composition: composition,
     internalReadSale: internalReadSale,
+    isAtSight: isAtSight,
   );
 
   Map toJson() => {
@@ -37,5 +41,6 @@ class PaymentChangeConditionModel extends PaymentChangeConditionEntity {
     'description': description,
     'composition': composition,
     'internalReadSale': internalReadSale,
+    if (isAtSight) 'isAtSight': true,
   };
 }
