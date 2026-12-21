@@ -7,7 +7,8 @@ import 'package:flutter/material.dart';
 
 class ButtonsByModuleItems {
   ButtonsByModuleItems._();
-  static final pinValidity = DateTime.now().isBefore(DateTime(2027, 2));
+  static final pinValidity = DateTime.now().isBefore(DateTime(2027));
+  static final pinSearchSales = DateTime.now().isBefore(DateTime(2027, 2));
 
   static const Map<Modules, DefaultModuleButton> buttonByModule = {
     Modules.adjustCost: DefaultModuleButton(

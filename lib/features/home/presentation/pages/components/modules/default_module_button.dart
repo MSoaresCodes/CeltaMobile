@@ -136,6 +136,9 @@ class DefaultModuleButton extends HookConsumerWidget {
                 if (module == Modules.validity &&
                     ButtonsByModuleItems.pinValidity)
                   MessageBadge(message: context.l10n.newAction),
+                if (module == Modules.searchSales &&
+                    ButtonsByModuleItems.pinSearchSales)
+                  MessageBadge(message: context.l10n.newAction),
               ],
             ),
           );

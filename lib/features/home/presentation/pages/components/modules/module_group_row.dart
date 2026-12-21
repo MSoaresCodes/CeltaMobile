@@ -34,6 +34,11 @@ class ModuleGroupRow extends StatelessWidget {
       modules.remove(Modules.validity);
       modules.insert(0, Modules.validity);
     }
+    if (ButtonsByModuleItems.pinSearchSales &&
+        group == HomeModuleGroup.inquiries) {
+      modules.remove(Modules.searchSales);
+      modules.insert(0, Modules.searchSales);
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
