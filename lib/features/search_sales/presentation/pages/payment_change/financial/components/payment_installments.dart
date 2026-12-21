@@ -35,7 +35,7 @@ class _PaymentInstallments extends ConsumerWidget {
           }
           ref
               .read(paymentChangeDraftControllerProvider.notifier)
-              .updateAllocations(position, allocations);
+              .updateAllocations(row, allocations);
         }
 
         return HookBuilder(

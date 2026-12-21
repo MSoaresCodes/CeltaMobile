@@ -83,9 +83,27 @@ void main() {
         ),
       );
       edits().openGroup(0);
-      edits().updateAllocations(1, [rows[1].allocations.last]);
+      edits().updateAllocations(rows[1], [rows[1].allocations.last]);
       expect(current().activeGroup!.portions, hasLength(3));
-      edits().updateAllocations(1, []);
+      expect(current().activeGroup!.portions.first, rows.first);
+      expect(current().activeGroup!.portions.last, rows.last);
+      edits().updateAllocations(rows[1], []);
+      expect(current().activeGroup!.portions[1].allocations, [
+        rows[1].allocations.last,
+      ]);
+      final second = current().activeGroup!.portions[1];
+      final newMethod = PaymentChangeEntityFactory.makeAllocation(
+        id: 0,
+        methodId: 17,
+        amountCents: 1000,
+      );
+      edits().updateAllocations(second, [...second.allocations, newMethod]);
+      expect(current().activeGroup!.portions.first, rows.first);
+      expect(current().activeGroup!.portions[1].allocations, [
+        rows[1].allocations.last,
+        newMethod,
+      ]);
+      edits().updateAllocations(current().activeGroup!.portions[1], []);
       expect(current().activeGroup!.portions, hasLength(3));
       expect(current().activeGroup!.portions[1].allocations, isEmpty);
       edits().removeInstallment(1);
@@ -96,13 +114,13 @@ void main() {
       expect(group.portions.first.allocations, rows.first.allocations);
       expect(group.portions.last, rows.last);
       expect(current().totalsMatch, isFalse);
-      edits().updateAllocations(0, [
+      edits().updateAllocations(current().activeGroup!.portions.first, [
         ...rows.first.allocations,
         PaymentChangeEntityFactory.makeAllocation(amountCents: 8100),
       ]);
       expect(current().totalsMatch, isTrue);
       edits().removeInstallment(0);
-      edits().updateAllocations(0, []);
+      edits().updateAllocations(current().activeGroup!.portions.first, []);
       edits().removeInstallment(0);
       expect(current().activeGroup!.portions.single.amountCents, 9500);
       expect(current().activeGroup!.portions.single.allocations, isEmpty);

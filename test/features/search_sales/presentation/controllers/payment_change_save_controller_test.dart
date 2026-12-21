@@ -77,7 +77,10 @@ void main() {
     );
     if (active >= 0 && draft.draft.groups[active].defaultMethodId != null) {
       edits.openGroup(active);
-      edits.updateAllocations(0, edited.portions.single.allocations);
+      edits.updateAllocations(
+        current().activeGroup!.portions.single,
+        edited.portions.single.allocations,
+      );
     }
     await container
         .read(saveProvider.notifier)
@@ -107,7 +110,10 @@ void main() {
     await open(context);
     final edits = container.read(draftProvider.notifier)..openGroup(0);
     final reviewedDraft = current();
-    edits.updateAllocations(0, edited.portions.single.allocations);
+    edits.updateAllocations(
+      reviewedDraft.activeGroup!.portions.single,
+      edited.portions.single.allocations,
+    );
 
     await container
         .read(saveProvider.notifier)

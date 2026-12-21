@@ -68,12 +68,12 @@ class _PaymentReviewSummary extends StatelessWidget {
               ),
               PaymentMoney(l.paymentEntered, group.enteredCents),
               for (final (index, row) in group.portions.indexed) ...[
-                if (originals[group.representation] case final original?)
-                  if (index < original.portions.length &&
-                      PaymentReview.methodChanged(original, group, index))
-                    BaseText.titleMedium(l.paymentChanged),
+                if (index > 0) const Divider(),
                 gapH8,
                 PaymentMoney(row.dueDate.formatDate(), row.amountCents),
+                if (originals[group.representation] case final original?)
+                  if (PaymentReview.methodChanged(original, group, index))
+                    BaseText.titleMedium(l.paymentChanged),
                 if (row.remainingCents > 0 && group.defaultMethodId != null)
                   PaymentMoney(
                     method(group.defaultMethodId!),

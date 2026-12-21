@@ -38,18 +38,27 @@ class PaymentReview {
     PaymentChangeGroupEntity after,
     int index,
   ) {
-    Map<int, int> totals(PaymentChangeGroupEntity group) {
+    final installment = after.portions[index];
+    final previous = installment.id > 0
+        ? before.portions.where((row) => row.id == installment.id).firstOrNull
+        : index < before.portions.length && before.portions[index].id == 0
+        ? before.portions[index]
+        : null;
+    if (previous == null) return true;
+
+    Map<int, int> totals(PaymentChangePortionEntity row, int? defaultMethodId) {
       final amounts = <int, int>{};
-      for (final line in group.portions[index].effectiveAllocations(
-        group.defaultMethodId,
-      )) {
+      for (final line in row.effectiveAllocations(defaultMethodId)) {
         amounts[line.methodId] =
             (amounts[line.methodId] ?? 0) + line.amountCents;
       }
       return amounts;
     }
 
-    return !mapEquals(totals(before), totals(after));
+    return !mapEquals(
+      totals(previous, before.defaultMethodId),
+      totals(installment, after.defaultMethodId),
+    );
   }
 
   factory PaymentReview.original(PaymentChangeContextEntity original) =>

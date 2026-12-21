@@ -160,12 +160,15 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
   }
 
   void updateAllocations(
-    int position,
+    PaymentChangePortionEntity installment,
     List<PaymentChangeAllocationEntity> lines,
   ) {
     final group = _editable?.activeGroup;
     if (group == null) return;
-    if (position < 0 || position >= group.portions.length) return;
+    final position = group.portions.indexWhere(
+      (row) => identical(row, installment),
+    );
+    if (position < 0) return;
     final rows = _explicitAllocations(group);
     rows[position] = rows[position].withAllocations(lines);
     editSchedule(annulDefaultMethodId: true, portions: rows);

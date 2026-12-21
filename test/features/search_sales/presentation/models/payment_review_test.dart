@@ -6,6 +6,23 @@ import '../../domain/entities/payment_change/payment_change_context_factory.dart
 import '../../domain/entities/payment_change/payment_change_entity_factory.dart';
 
 void main() {
+  test('review matches a surviving installment after its index changes', () {
+    final first = PaymentChangeEntityFactory.makePortion(
+      id: 41,
+      allocations: [PaymentChangeEntityFactory.makeAllocation(methodId: 3)],
+    );
+    final second = PaymentChangeEntityFactory.makePortion(
+      id: 42,
+      allocations: [PaymentChangeEntityFactory.makeAllocation(methodId: 9)],
+    );
+    final before = PaymentChangeEntityFactory.makeGroup(
+      portions: [first, second],
+    );
+    final after = PaymentChangeEntityFactory.makeGroup(portions: [second]);
+
+    expect(PaymentReview.methodChanged(before, after, 0), isFalse);
+  });
+
   final cash = PaymentChangeContextFactory.makeMethod();
   final covenant = PaymentChangeContextFactory.makeMethod(
     id: 8,
