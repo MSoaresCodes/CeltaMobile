@@ -31,7 +31,14 @@ class _PaymentScheduleFields extends ConsumerWidget {
         PaymentSelector(
           label: l.paymentTerms,
           selected: group.conditionId,
-          choices: {for (final c in conditions.values) c.id: c.description},
+          selectedLabel: paymentConditionLabel(
+            group,
+            conditions[group.conditionId],
+          ),
+          choices: {
+            for (final c in conditions.values)
+              if (!c.internalReadSale) c.id: c.description,
+          },
           onChanged: (id) => controller.editSchedule(condition: conditions[id]),
         ),
         PaymentSelector(

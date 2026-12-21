@@ -12,6 +12,7 @@ class BaseDropDown<T> extends StatelessWidget {
     required this.selectedItem,
     required this.label,
     this.hint,
+    this.selectedDisplay,
     this.dropdownHeight = 45,
     this.validator,
     this.showLabelAtTopLeft = false,
@@ -22,6 +23,7 @@ class BaseDropDown<T> extends StatelessWidget {
   final void Function(T)? onChanged;
   final List<DropdownMenuItem<T>>? items;
   final Widget? hint;
+  final Widget? selectedDisplay;
   final T? selectedItem;
   final String? label;
   final double? dropdownHeight;
@@ -46,7 +48,7 @@ class BaseDropDown<T> extends StatelessWidget {
     }).toList();
 
     final topLeftLabel =
-        selectedItem != null &&
+        (selectedItem != null || selectedDisplay != null) &&
             showLabelAtTopLeft &&
             (label?.isNotEmpty ?? false)
         ? Positioned(
@@ -155,10 +157,13 @@ class BaseDropDown<T> extends StatelessWidget {
                                     textAlign: TextAlign.center,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    child: selectedMenuItem.child,
+                                    child:
+                                        selectedDisplay ??
+                                        selectedMenuItem.child,
                                   )
                                 : Center(
                                     child:
+                                        selectedDisplay ??
                                         hint ??
                                         BaseText(
                                           label ?? context.l10n.select2,
@@ -245,7 +250,10 @@ class BaseDropDown<T> extends StatelessWidget {
                                   content: adviceMessage,
                                 );
                               },
-                        hint: hint ?? (label != null ? BaseText(label!) : null),
+                        hint:
+                            selectedDisplay ??
+                            hint ??
+                            (label != null ? BaseText(label!) : null),
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: theme.textTheme.titleMedium?.fontSize,
@@ -253,6 +261,12 @@ class BaseDropDown<T> extends StatelessWidget {
                           height: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
+                        selectedItemBuilder: selectedDisplay == null
+                            ? null
+                            : (_) => List<Widget>.filled(
+                                centeredItems?.length ?? 0,
+                                Center(child: selectedDisplay),
+                              ),
                         items: centeredItems,
                         onChanged:
                             onChanged == null ||

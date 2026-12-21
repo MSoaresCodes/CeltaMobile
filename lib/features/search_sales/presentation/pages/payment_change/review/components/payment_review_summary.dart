@@ -19,7 +19,6 @@ class _PaymentReviewSummary extends StatelessWidget {
     final link = sale.covenants
         .where((c) => c.id == sale.covenantId)
         .firstOrNull;
-    final dates = MaterialLocalizations.of(context);
     String method(int id) => review.methods[id]?.description ?? id.toString();
     Widget adjustment(String title, PaymentChangeAdjustmentEntity? value) =>
         value?.type == PaymentChangeAdjustmentType.percentage
@@ -70,16 +69,16 @@ class _PaymentReviewSummary extends StatelessWidget {
               ),
               TitleAndSubTitle(
                 title: l.paymentBaseDate,
-                subTitle: dates.formatShortDate(group.baseDate),
+                subTitle: group.baseDate.formatDate(),
               ),
               TitleAndSubTitle(
                 title: l.paymentTerms,
-                subTitle:
-                    sale.conditions
-                        .where((c) => c.id == group.conditionId)
-                        .firstOrNull
-                        ?.description ??
-                    group.conditionId.toString(),
+                subTitle: paymentConditionLabel(
+                  group,
+                  sale.conditions
+                      .where((c) => c.id == group.conditionId)
+                      .firstOrNull,
+                ),
               ),
               if (group.defaultMethodId != null)
                 TitleAndSubTitle(
@@ -88,10 +87,7 @@ class _PaymentReviewSummary extends StatelessWidget {
                 ),
               for (final row in group.portions) ...[
                 gapH8,
-                PaymentMoney(
-                  dates.formatShortDate(row.dueDate),
-                  row.amountCents,
-                ),
+                PaymentMoney(row.dueDate.formatDate(), row.amountCents),
                 if (row.remainingCents > 0 && group.defaultMethodId != null)
                   PaymentMoney(
                     method(group.defaultMethodId!),
