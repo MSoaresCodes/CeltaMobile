@@ -93,16 +93,15 @@ class PaymentReview {
     return false;
   }
 
-  int get covenantCents {
+  late final int covenantCents = _calculateCovenantCents();
+
+  int _calculateCovenantCents() {
     var total = 0;
     for (final group in draft.groups) {
       for (final row in group.portions) {
-        if (methods[group.defaultMethodId]?.action == 'Covenant') {
-          total += row.remainingCents;
-        }
-        for (final split in row.allocations) {
-          if (methods[split.methodId]?.action == 'Covenant') {
-            total += split.amountCents;
+        for (final line in row.effectiveAllocations(group.defaultMethodId)) {
+          if (methods[line.methodId]?.action == 'Covenant') {
+            total += line.amountCents;
           }
         }
       }

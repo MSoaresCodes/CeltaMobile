@@ -19,7 +19,7 @@ class PaymentChangeSaveController extends _$PaymentChangeSaveController {
 
   /// Call only after the user confirms the current draft.
   Future<void> save({
-    required PaymentChangeGroupEntity editedGroup,
+    required PaymentChangeDraftState reviewedDraft,
     String? customerPassword,
     SaleMovementQuery? detailsQuery,
   }) async {
@@ -29,30 +29,14 @@ class PaymentChangeSaveController extends _$PaymentChangeSaveController {
     final context = ref.read(paymentChangeContextControllerProvider);
     if (context.isLoading) return;
     final changeContext = context.asData?.value;
-    final draft = ref.read(paymentChangeDraftControllerProvider)?.draft;
+    final edited = ref.read(paymentChangeDraftControllerProvider);
     if (changeContext == null ||
         !changeContext.context.eligible ||
-        draft == null) {
+        edited == null) {
       return;
     }
 
-    final index = draft.groups.indexWhere(
-      (e) => e.representation == editedGroup.representation,
-    );
-    if (index < 0 || !draft.groups[index].allowsManualEdit(editedGroup)) {
-      state = AsyncError(
-        PaymentChangeFailureCode.invalidPaymentGroups,
-        StackTrace.current,
-      );
-      return;
-    }
-
-    if (draft.groups[index] != editedGroup) {
-      ref
-          .read(paymentChangeDraftControllerProvider.notifier)
-          .replaceGroup(index, editedGroup);
-    }
-    final edited = ref.read(paymentChangeDraftControllerProvider)!;
+    if (!identical(edited, reviewedDraft)) return;
     if (!edited.totalsMatch) {
       state = AsyncError(
         PaymentChangeFailureCode.invalidTotals,
@@ -92,10 +76,8 @@ class PaymentChangeSaveController extends _$PaymentChangeSaveController {
     });
     if (!ref.mounted) return;
     switch (result.error) {
-      case PaymentChangeFailureCode.staleRevision ||
-          PaymentChangeFailureCode.paymentChangeBlocked ||
-          PaymentChangeBlockReason() ||
-          PaymentChangeFailureCode(requiresSaveRecheck: true):
+      case PaymentChangeBlockReason() ||
+          PaymentChangeFailureCode(reloadsAfterSaveFailure: true):
         ref.invalidate(paymentChangeContextControllerProvider, asReload: true);
       case final PaymentChangeFailureCode code when code.stopsEditing:
         ref

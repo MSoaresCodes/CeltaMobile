@@ -82,17 +82,19 @@ class EcPaymentChangeRepositoryImpl implements IEcPaymentChangeRepository {
           : PaymentChangeFailureCode.invalidResponse;
     }
     final code = PaymentChangeFailureCode.fromWireValue(response.code);
+    final statusFailure = switch (status) {
+      403 => PaymentChangeFailureCode.accessDenied,
+      404 => PaymentChangeFailureCode.movementNotFound,
+      409 => PaymentChangeFailureCode.staleRevision,
+      422 => PaymentChangeFailureCode.unsupportedPrecision,
+      _ => PaymentChangeFailureCode.unknown,
+    };
     if (saving) {
       // A conflicting body must not turn a denial or uncertain write into a retry.
       switch (status) {
-        case 403:
-          throw PaymentChangeFailureCode.accessDenied;
-        case 404:
-          throw PaymentChangeFailureCode.movementNotFound;
+        case 403 || 404 || 422:
         case 409 when code != PaymentChangeFailureCode.paymentChangeBlocked:
-          throw PaymentChangeFailureCode.staleRevision;
-        case 422:
-          throw PaymentChangeFailureCode.unsupportedPrecision;
+          throw statusFailure;
         case < 400 || >= 500:
           throw code.requiresSaveRecheck
               ? code
@@ -112,12 +114,6 @@ class EcPaymentChangeRepositoryImpl implements IEcPaymentChangeRepository {
       throw PaymentValidationFailure(code, reason);
     }
     if (code != PaymentChangeFailureCode.unknown) throw code;
-    throw switch (status) {
-      403 => PaymentChangeFailureCode.accessDenied,
-      404 => PaymentChangeFailureCode.movementNotFound,
-      409 => PaymentChangeFailureCode.staleRevision,
-      422 => PaymentChangeFailureCode.unsupportedPrecision,
-      _ => PaymentChangeFailureCode.unknown,
-    };
+    throw statusFailure;
   }
 }

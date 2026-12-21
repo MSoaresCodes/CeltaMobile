@@ -44,6 +44,11 @@ enum PaymentChangeFailureCode implements Exception {
       this == paymentChangeUnavailable ||
       this == passwordVerificationUnavailable;
 
+  bool get reloadsAfterSaveFailure =>
+      this == staleRevision ||
+      this == paymentChangeBlocked ||
+      requiresSaveRecheck;
+
   static PaymentChangeFailureCode fromWireValue(Object? value) {
     for (final code in values) {
       if (code.wireValue == value) return code;

@@ -21,6 +21,10 @@ class _PaymentReviewSummary extends StatelessWidget {
     final link = sale.covenants
         .where((c) => c.id == sale.covenantId)
         .firstOrNull;
+    final originals = {
+      for (final group in originalGroups ?? <PaymentChangeGroupEntity>[])
+        group.representation: group,
+    };
     String method(int id) => review.methods[id]?.description ?? id.toString();
     Widget adjustment(String title, PaymentChangeAdjustmentEntity? value) =>
         value?.type == PaymentChangeAdjustmentType.percentage
@@ -62,18 +66,9 @@ class _PaymentReviewSummary extends StatelessWidget {
                 l.paymentNetDue,
                 outdated.contains(group.representation) ? null : group.dueCents,
               ),
-              PaymentMoney(
-                l.paymentEntered,
-                group.portions.fold<int>(
-                  0,
-                  (sum, row) => sum + row.amountCents,
-                ),
-              ),
+              PaymentMoney(l.paymentEntered, group.enteredCents),
               for (final (index, row) in group.portions.indexed) ...[
-                if (originalGroups
-                        ?.where((g) => g.representation == group.representation)
-                        .firstOrNull
-                    case final original?)
+                if (originals[group.representation] case final original?)
                   if (index < original.portions.length &&
                       PaymentReview.methodChanged(original, group, index))
                     BaseText.titleMedium(l.paymentChanged),

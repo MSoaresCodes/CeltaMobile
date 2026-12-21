@@ -2,14 +2,14 @@ import 'package:celta_inventario/features/search_sales/domain/entities/entities.
 import 'package:celta_inventario/features/search_sales/presentation/extensions/extensions.dart';
 
 extension PaymentGroupTotals on PaymentChangeGroupEntity {
+  bool canRemoveInstallment(PaymentChangePortionEntity row) =>
+      portions.length > 1 &&
+      row.changeCents == 0 &&
+      row.financialCreditCents == 0;
+
   bool get hasSplitUsingDefault =>
       portions.length > 1 &&
-      portions.any(
-        (p) =>
-            p.allocations.isNotEmpty &&
-            p.allocations.fold<int>(0, (sum, a) => sum + a.amountCents) <
-                p.amountCents,
-      );
+      portions.any((p) => p.allocations.isNotEmpty && p.remainingCents > 0);
 
   bool allowsManualEdit(PaymentChangeGroupEntity next) {
     if (identical(this, next)) return true;
@@ -30,8 +30,7 @@ extension PaymentGroupTotals on PaymentChangeGroupEntity {
           row.changeCents != previous.changeCents ||
           row.financialCreditCents != previous.financialCreditCents ||
           row.allocations.any((a) => a.amountCents <= 0) ||
-          row.allocations.fold<int>(0, (sum, a) => sum + a.amountCents) >
-              row.paymentTotalCents) {
+          row.allocatedCents > row.paymentTotalCents) {
         return false;
       }
     }
@@ -39,10 +38,7 @@ extension PaymentGroupTotals on PaymentChangeGroupEntity {
   }
 
   int get paidCents => portions.fold<int>(0, (sum, row) {
-    final paid = row.allocations.fold<int>(
-      0,
-      (total, a) => total + a.amountCents,
-    );
+    final paid = row.allocatedCents;
     return sum +
         (defaultMethodId != null && paid < row.amountCents
             ? row.amountCents

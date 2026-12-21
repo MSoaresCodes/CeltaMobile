@@ -27,10 +27,8 @@ class _PaymentChangeFlow extends HookConsumerWidget {
         ref.invalidate(saleMovementDetailsProvider(query));
       }
       if (error
-          case PaymentChangeFailureCode.staleRevision ||
-              PaymentChangeFailureCode.paymentChangeBlocked ||
-              PaymentChangeBlockReason() ||
-              PaymentChangeFailureCode(requiresSaveRecheck: true)) {
+          case PaymentChangeBlockReason() ||
+              PaymentChangeFailureCode(reloadsAfterSaveFailure: true)) {
         reviewing.value = false;
         showAlertDialog(
           context: context,

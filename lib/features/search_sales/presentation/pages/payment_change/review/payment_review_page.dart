@@ -53,11 +53,12 @@ class PaymentReviewPage extends HookConsumerWidget {
     final invalidMethods = proposed.hasInvalidMethods;
     final missingCovenant =
         session.hasNewCovenant && proposed.covenantCents == 0;
+    final totalsMatch = state.totalsMatch;
     final ready =
         proposed.hasChangesFrom(session.original) &&
         !invalidMethods &&
         !missingCovenant &&
-        state.totalsMatch;
+        totalsMatch;
 
     void submit() {
       if (save.isLoading || !ready || (challenge && password.text.isEmpty)) {
@@ -69,7 +70,7 @@ class PaymentReviewPage extends HookConsumerWidget {
       ref
           .read(paymentChangeSaveControllerProvider.notifier)
           .save(
-            editedGroup: state.activeGroup!,
+            reviewedDraft: state,
             detailsQuery: query,
             customerPassword: secret,
           );
@@ -94,7 +95,7 @@ class PaymentReviewPage extends HookConsumerWidget {
             outdated: state.groupsNeedingRecalculation,
           ),
           gapH12,
-          if (!state.totalsMatch) PaymentErrorText(l.paymentCheckTotals),
+          if (!totalsMatch) PaymentErrorText(l.paymentCheckTotals),
           if (missingCovenant) PaymentErrorText(l.paymentMissingCovenantAmount),
           if (invalidMethods) PaymentErrorText(l.paymentCheckMethod),
           if (error != null) PaymentErrorText(paymentFeedback(context, error)),

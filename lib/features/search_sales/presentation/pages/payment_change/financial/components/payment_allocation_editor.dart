@@ -1,36 +1,28 @@
 part of '../payment_financial_page.dart';
 
 class _PaymentAllocationEditor extends HookWidget {
-  final List<PaymentChangeMethodEntity> methods;
+  final Map<int, String> choices;
   final PaymentChangeAllocationEntity? initial;
   final int remaining;
-  final PaymentChangeAllocationEntity? source;
   final ValueChanged<PaymentChangeAllocationEntity> onSubmit;
   final VoidCallback onCancel;
   const _PaymentAllocationEditor({
     super.key,
     required this.onSubmit,
     required this.onCancel,
-    required this.methods,
+    required this.choices,
     required this.initial,
     required this.remaining,
-    this.source,
   });
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final form = useMemoized(GlobalKey<FormState>.new);
-    final choices = {
-      for (final method in methods)
-        if (method.id != source?.methodId) method.id: method.description,
-    };
     final method = useState<int?>(
       choices.containsKey(initial?.methodId) ? initial?.methodId : null,
     );
-    final start = source != null
-        ? null
-        : initial?.amountCents ?? (remaining > 0 ? remaining : 0);
+    final start = initial?.amountCents ?? (remaining > 0 ? remaining : 0);
     final amount = useState<int?>(start);
     final excess =
         (amount.value ?? 0) - (remaining + (initial?.amountCents ?? 0));
@@ -45,8 +37,7 @@ class _PaymentAllocationEditor extends HookWidget {
               BaseText.titleMedium(
                 initial == null ? l.newPaymentMethod : l.paymentMethod,
               ),
-              if (initial == null && source == null)
-                PaymentMoney(l.missing, remaining),
+              if (initial == null) PaymentMoney(l.missing, remaining),
               gapH8,
               PaymentSelector(
                 label: l.paymentMethod,
@@ -65,10 +56,7 @@ class _PaymentAllocationEditor extends HookWidget {
                   gapW8,
                   PrimaryButton(
                     text: l.confirm,
-                    onPressed:
-                        method.value == null ||
-                            excess > 0 ||
-                            (source != null && excess == 0)
+                    onPressed: method.value == null || excess > 0
                         ? null
                         : () {
                             if (!form.currentState!.validate()) return;
@@ -84,19 +72,8 @@ class _PaymentAllocationEditor extends HookWidget {
                   ),
                 ],
               ),
-              if (source case final line? when excess < 0)
-                PaymentMoney(
-                  methods
-                          .where((m) => m.id == line.methodId)
-                          .firstOrNull
-                          ?.description ??
-                      line.methodId.toString(),
-                  -excess,
-                ),
               if (excess > 0) PaymentErrorText(l.paymentExcess, cents: excess),
-              if (source != null && excess == 0)
-                PaymentErrorText(l.paymentInvalidAmount),
-              if (initial != null || source != null)
+              if (initial != null)
                 PrimaryTextButton(text: l.cancel, onPressed: onCancel),
             ],
           ),

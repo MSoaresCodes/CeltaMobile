@@ -1,4 +1,3 @@
-import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
 import 'package:equatable/equatable.dart';
 
 class PaymentChangeAdjustmentEntity extends Equatable {
@@ -12,4 +11,22 @@ class PaymentChangeAdjustmentEntity extends Equatable {
 
   @override
   List<Object?> get props => [type, value];
+}
+
+enum PaymentChangeAdjustmentType {
+  cents('cents'),
+
+  /// The value is in basis points. For example, 250 represents 2.50%.
+  percentage('basisPoints');
+
+  const PaymentChangeAdjustmentType(this.wireValue);
+
+  final String wireValue;
+
+  static PaymentChangeAdjustmentType fromWireValue(Object? value) {
+    for (final type in values) {
+      if (type.wireValue == value) return type;
+    }
+    throw const FormatException('Invalid adjustment type');
+  }
 }

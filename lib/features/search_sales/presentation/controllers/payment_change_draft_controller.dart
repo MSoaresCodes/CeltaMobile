@@ -61,43 +61,35 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
 
     // Undo only untouched automatic assignments when returning to the customer step.
     final draft = current.draft;
-    final previous = PaymentChangeDraftEntity(
-      discount: draft.discount,
-      surcharge: draft.surcharge,
-      groups: [
-        for (final (index, group) in draft.groups.indexed)
-          if (group == _afterCovenant?.groups[index])
-            _beforeCovenant!.groups[index]
-          else
-            group,
-      ],
-    );
+    final previous = _withGroups(draft, [
+      for (final (index, group) in draft.groups.indexed)
+        if (group == _afterCovenant?.groups[index])
+          _beforeCovenant!.groups[index]
+        else
+          group,
+    ]);
     final updated = method == null
         ? previous
-        : PaymentChangeDraftEntity(
-            discount: previous.discount,
-            surcharge: previous.surcharge,
-            groups: [
-              for (final group in previous.groups)
-                PaymentChangeGroupEntity(
-                  representation: group.representation,
-                  baseDate: group.baseDate,
-                  dueCents: group.dueCents,
-                  conditionId: group.conditionId,
-                  composition: group.composition,
-                  defaultMethodId: group.hasSplitUsingDefault
-                      ? group.defaultMethodId
-                      : null,
-                  portions: [
-                    for (final row in group.portions)
-                      if (group.portions.length > 1 && row.hasSplit)
-                        row
-                      else
-                        row.withPaymentMethod(method),
-                  ],
-                ),
-            ],
-          );
+        : _withGroups(previous, [
+            for (final group in previous.groups)
+              PaymentChangeGroupEntity(
+                representation: group.representation,
+                baseDate: group.baseDate,
+                dueCents: group.dueCents,
+                conditionId: group.conditionId,
+                composition: group.composition,
+                defaultMethodId: group.hasSplitUsingDefault
+                    ? group.defaultMethodId
+                    : null,
+                portions: [
+                  for (final row in group.portions)
+                    if (group.portions.length > 1 && row.hasSplit)
+                      row
+                    else
+                      row.withPaymentMethod(method),
+                ],
+              ),
+          ]);
     _beforeCovenant = previous;
     _afterCovenant = updated;
     _appliedMethod = method;
@@ -173,6 +165,7 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
   ) {
     final group = _editable?.activeGroup;
     if (group == null) return;
+    if (position < 0 || position >= group.portions.length) return;
     final rows = _explicitAllocations(group);
     rows[position] = rows[position].withAllocations(lines);
     editSchedule(annulDefaultMethodId: true, portions: rows);
@@ -192,8 +185,9 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
     final current = _editable;
     final group = current?.activeGroup;
     if (current == null || group == null || group.portions.length <= 1) return;
+    if (position < 0 || position >= group.portions.length) return;
+    if (!group.canRemoveInstallment(group.portions[position])) return;
     final row = group.portions[position];
-    if (row.changeCents != 0 || row.financialCreditCents != 0) return;
     final rows = _explicitAllocations(group)..removeAt(position);
     // Keep the removed balance open for entry without increasing any payment.
     final first = rows.first;
@@ -294,17 +288,22 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
     );
   }
 
+  PaymentChangeDraftEntity _withGroups(
+    PaymentChangeDraftEntity draft,
+    List<PaymentChangeGroupEntity> groups,
+  ) => PaymentChangeDraftEntity(
+    discount: draft.discount,
+    surcharge: draft.surcharge,
+    groups: groups,
+  );
+
   void _replaceGroup(int index, PaymentChangeGroupEntity group) {
     final current = state!;
     final draft = current.draft;
     final groups = draft.groups.toList()..[index] = group;
     state = PaymentChangeDraftState(
       activeGroupIndex: current.activeGroupIndex,
-      draft: PaymentChangeDraftEntity(
-        discount: draft.discount,
-        surcharge: draft.surcharge,
-        groups: groups,
-      ),
+      draft: _withGroups(draft, groups),
       groupsNeedingRecalculation: current.groupsNeedingRecalculation,
     );
   }
@@ -318,36 +317,30 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
     final draft = current.draft;
     state = PaymentChangeDraftState(
       activeGroupIndex: current.activeGroupIndex,
-      draft: PaymentChangeDraftEntity(
-        discount: draft.discount,
-        surcharge: draft.surcharge,
-        groups: [
-          for (final group in draft.groups)
-            if (current.groupsNeedingRecalculation.contains(
-              group.representation,
-            ))
-              PaymentChangeGroupEntity(
-                representation: group.representation,
-                baseDate: group.baseDate,
-                dueCents: amounts[group.representation]!,
-                conditionId: group.conditionId,
-                composition: group.composition,
-                defaultMethodId: group.defaultMethodId,
-                portions: [
-                  for (final row in group.portions)
-                    if (group.portions.length == 1)
-                      row.withAllocations(
-                        row.allocations,
-                        amount: amounts[group.representation]!,
-                      )
-                    else
-                      row,
-                ],
-              )
-            else
-              group,
-        ],
-      ),
+      draft: _withGroups(draft, [
+        for (final group in draft.groups)
+          if (current.groupsNeedingRecalculation.contains(group.representation))
+            PaymentChangeGroupEntity(
+              representation: group.representation,
+              baseDate: group.baseDate,
+              dueCents: amounts[group.representation]!,
+              conditionId: group.conditionId,
+              composition: group.composition,
+              defaultMethodId: group.defaultMethodId,
+              portions: [
+                for (final row in group.portions)
+                  if (group.portions.length == 1)
+                    row.withAllocations(
+                      row.allocations,
+                      amount: amounts[group.representation]!,
+                    )
+                  else
+                    row,
+              ],
+            )
+          else
+            group,
+      ]),
     );
   }
 }

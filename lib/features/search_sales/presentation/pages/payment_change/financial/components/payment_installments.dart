@@ -22,7 +22,8 @@ class _PaymentInstallments extends ConsumerWidget {
         final lines = row.effectiveAllocations(group.defaultMethodId);
         final remaining =
             row.paymentTotalCents -
-            lines.fold<int>(0, (sum, line) => sum + line.amountCents);
+            row.allocatedCents -
+            (group.defaultMethodId == null ? 0 : row.remainingCents);
 
         void apply(List<PaymentChangeAllocationEntity> allocations) {
           if (!context.mounted ||
@@ -41,30 +42,16 @@ class _PaymentInstallments extends ConsumerWidget {
           key: ObjectKey(row),
           builder: (context) {
             final editing = useState<int?>(null);
-            final splitting = useState<int?>(null);
-            final index = editing.value;
-            final splitIndex = splitting.value;
-            final source = splitIndex == null ? null : lines[splitIndex];
-            void reset() {
-              editing.value = null;
-              splitting.value = null;
-            }
 
+            final index = editing.value;
             void submit(PaymentChangeAllocationEntity result) {
               final next = lines.toList();
-              if (splitIndex != null && source != null) {
-                next[splitIndex] = PaymentChangeAllocationEntity(
-                  id: source.id,
-                  methodId: source.methodId,
-                  amountCents: source.amountCents - result.amountCents,
-                );
-                next.insert(splitIndex + 1, result);
-              } else if (index == null) {
+              if (index == null) {
                 next.add(result);
               } else {
                 next[index] = result;
               }
-              reset();
+              editing.value = null;
               apply(next);
             }
 
@@ -81,7 +68,7 @@ class _PaymentInstallments extends ConsumerWidget {
                           row.amountCents,
                         ),
                       ),
-                      if (row.changeCents == 0 && row.financialCreditCents == 0)
+                      if (group.canRemoveInstallment(row))
                         IconButton(
                           tooltip:
                               '${l.remove} ${l.paymentPortion.toLowerCase()} ${position + 1}',
@@ -103,15 +90,14 @@ class _PaymentInstallments extends ConsumerWidget {
                 ),
                 if (row.changeCents > 0)
                   PaymentMoney(l.paymentCashChange, row.changeCents),
-                if (remaining > 0 || index != null || splitIndex != null)
+                if (remaining > 0 || index != null)
                   _PaymentAllocationEditor(
-                    key: ValueKey((index, splitIndex)),
-                    methods: methods,
+                    key: ValueKey(index),
+                    choices: names,
                     initial: index == null ? null : lines[index],
-                    remaining: source?.amountCents ?? remaining,
-                    source: source,
+                    remaining: remaining,
                     onSubmit: submit,
-                    onCancel: reset,
+                    onCancel: () => editing.value = null,
                   ),
                 if (lines.isEmpty) Center(child: BaseText(l.noPaymentsAdded)),
                 for (final (lineIndex, line) in lines.indexed)
@@ -138,10 +124,7 @@ class _PaymentInstallments extends ConsumerWidget {
                             ),
                             PrimaryTextButton(
                               text: l.edit,
-                              onPressed: () {
-                                reset();
-                                editing.value = lineIndex;
-                              },
+                              onPressed: () => editing.value = lineIndex,
                             ),
                           ],
                         ),

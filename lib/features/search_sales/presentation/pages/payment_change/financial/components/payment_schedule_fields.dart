@@ -18,7 +18,12 @@ class _PaymentScheduleFields extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PaymentDue(state),
+        PaymentMoney(
+          state.activeDueCents == null
+              ? l.paymentLastConfirmedDue
+              : l.paymentNetDue,
+          group.dueCents,
+        ),
         PaymentMoney(l.paymentEntered, paid),
         if (immediate != null &&
             (group.portions.length > 1 ||

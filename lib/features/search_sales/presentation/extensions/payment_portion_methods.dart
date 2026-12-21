@@ -12,11 +12,11 @@ extension PaymentPortionMethods on PaymentChangePortionEntity {
 
   int get paymentTotalCents => amountCents + changeCents + financialCreditCents;
 
+  int get allocatedCents =>
+      allocations.fold<int>(0, (sum, row) => sum + row.amountCents);
+
   int get remainingCents {
-    final allocated = allocations.fold<int>(
-      0,
-      (sum, row) => sum + row.amountCents,
-    );
+    final allocated = allocatedCents;
     return allocated < amountCents ? amountCents - allocated : 0;
   }
 

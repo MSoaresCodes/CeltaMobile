@@ -65,9 +65,29 @@ void main() {
   final context = PaymentChangeContextFactory.makeEligible(
     groups: [PaymentChangeEntityFactory.makeGroup(defaultMethodId: 7), other],
   );
-  Future<void> submit({String? password}) => container
-      .read(saveProvider.notifier)
-      .save(editedGroup: edited, customerPassword: password);
+  Future<void> submit({
+    String? password,
+    SaleMovementQuery? detailsQuery,
+  }) async {
+    final draft = container.read(draftProvider);
+    if (draft == null) return;
+    final edits = container.read(draftProvider.notifier);
+    final active = draft.draft.groups.indexWhere(
+      (group) => group.representation == edited.representation,
+    );
+    if (active >= 0 && draft.draft.groups[active].defaultMethodId != null) {
+      edits.openGroup(active);
+      edits.updateAllocations(0, edited.portions.single.allocations);
+    }
+    await container
+        .read(saveProvider.notifier)
+        .save(
+          reviewedDraft: current(),
+          customerPassword: password,
+          detailsQuery: detailsQuery,
+        );
+  }
+
   Future<SaleMovementItemEntity?> write() =>
       repository.changePayments(params, input);
 
@@ -79,6 +99,21 @@ void main() {
     await open(context);
     expect(container.read(saveProvider).requireValue, isNull);
     expect(current().draft.groups.first.defaultMethodId, 7);
+    verify(() => lookup(original)).called(1);
+    verifyNoMoreInteractions(repository);
+  });
+
+  test('save skips a reviewed draft superseded by another edit', () async {
+    await open(context);
+    final edits = container.read(draftProvider.notifier)..openGroup(0);
+    final reviewedDraft = current();
+    edits.updateAllocations(0, edited.portions.single.allocations);
+
+    await container
+        .read(saveProvider.notifier)
+        .save(reviewedDraft: reviewedDraft);
+
+    expect(container.read(saveProvider).requireValue, isNull);
     verify(() => lookup(original)).called(1);
     verifyNoMoreInteractions(repository);
   });
@@ -105,22 +140,22 @@ void main() {
       );
       await container
           .read(saveProvider.notifier)
-          .save(editedGroup: current().activeGroup!);
+          .save(reviewedDraft: current());
       verify(() => lookup(original)).called(1);
       verifyNoMoreInteractions(repository);
     },
   );
 
-  test('save rejects a missing representation without submitting', () async {
-    await open(PaymentChangeContextFactory.makeEligible(groups: [other]));
-    await submit();
-    expect(
-      container.read(saveProvider).error,
-      PaymentChangeFailureCode.invalidPaymentGroups,
-    );
-    verify(() => lookup(original)).called(1);
-    verifyNoMoreInteractions(repository);
-  });
+  test(
+    'save skips an unchanged draft containing only the other group',
+    () async {
+      await open(PaymentChangeContextFactory.makeEligible(groups: [other]));
+      await submit();
+      expect(container.read(saveProvider).requireValue, isNull);
+      verify(() => lookup(original)).called(1);
+      verifyNoMoreInteractions(repository);
+    },
+  );
 
   for (final includeSale in [true, false]) {
     test(
@@ -291,9 +326,7 @@ void main() {
           (_) async => SaleMovementTestFactory.makeDetailsPage([sale]),
         );
         when(write).thenAnswer((_) async => status == 200 ? sale : null);
-        await container
-            .read(saveProvider.notifier)
-            .save(editedGroup: edited, detailsQuery: query);
+        await submit(detailsQuery: query);
         await container.pump();
         expect(await container.read(details.future), same(sale));
         expect(container.read(saveProvider).requireValue, isNotNull);
@@ -319,9 +352,7 @@ void main() {
     final pending = Completer<SaleMovementEntity>();
     when(() => sales.search(params, query)).thenAnswer((_) => pending.future);
     when(write).thenAnswer((_) async => null);
-    await container
-        .read(saveProvider.notifier)
-        .save(editedGroup: edited, detailsQuery: query);
+    await submit(detailsQuery: query);
     expect(container.read(saveProvider).requireValue!.sale, isNull);
     expect(container.read(details).isLoading, isTrue);
     await container.pump();
