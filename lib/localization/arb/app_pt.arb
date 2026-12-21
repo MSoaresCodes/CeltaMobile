@@ -306,6 +306,7 @@
   "coreUsageTypeShallowSearchSaleRequest": "Consulta SIMPLES de pedido de vendas",
   "coreUsageTypeStockReplacement": "Substituiu estoque",
   "coreUsageTypeSynchronizer": "Sincronismo (manipulou)",
+  "coreUsageTypeManageValidity": "Gerenciou registros de validade",
   "coreUsageTypeTransferBetweenStocks": "Transferiu entre estoques",
   "coreCustomerPersonTypeFisica": "Pessoa física",
   "coreCustomerPersonTypeJuridica": "Pessoa jurídica",

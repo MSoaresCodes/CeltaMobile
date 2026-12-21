@@ -795,6 +795,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get coreUsageTypeSynchronizer => '托管同步';
 
   @override
+  String get coreUsageTypeManageValidity => '管理了有效期记录';
+
+  @override
   String get coreUsageTypeTransferBetweenStocks => '股票之间转移';
 
   @override

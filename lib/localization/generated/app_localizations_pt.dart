@@ -843,6 +843,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get coreUsageTypeSynchronizer => 'Sincronismo (manipulou)';
 
   @override
+  String get coreUsageTypeManageValidity => 'Gerenciou registros de validade';
+
+  @override
   String get coreUsageTypeTransferBetweenStocks => 'Transferiu entre estoques';
 
   @override

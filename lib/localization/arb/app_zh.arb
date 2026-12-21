@@ -256,6 +256,7 @@
   "coreUsageTypeShallowSearchSaleRequest": "查看销售订单摘要",
   "coreUsageTypeStockReplacement": "更换库存",
   "coreUsageTypeSynchronizer": "托管同步",
+  "coreUsageTypeManageValidity": "管理了有效期记录",
   "coreUsageTypeTransferBetweenStocks": "股票之间转移",
   "coreCustomerPersonTypeFisica": "个人",
   "coreCustomerPersonTypeJuridica": "法人实体",

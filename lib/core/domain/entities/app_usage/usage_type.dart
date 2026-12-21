@@ -28,7 +28,8 @@ enum UsageType {
   shallowSearchSaleRequest('Consulta SIMPLES de pedido de vendas'),
   stockReplacement('Substituiu estoque'),
   synchronizer('Sincronismo (manipulou)'),
-  transferBetweenStocks('Transferiu entre estoques');
+  transferBetweenStocks('Transferiu entre estoques'),
+  manageValidity('Gerenciou registros de validade');
 
   final String description;
   const UsageType(this.description);

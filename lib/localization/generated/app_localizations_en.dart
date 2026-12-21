@@ -832,6 +832,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coreUsageTypeSynchronizer => 'Managed synchronization';
 
   @override
+  String get coreUsageTypeManageValidity => 'Managed validity records';
+
+  @override
   String get coreUsageTypeTransferBetweenStocks => 'Transferred between stocks';
 
   @override

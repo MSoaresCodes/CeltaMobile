@@ -1650,6 +1650,12 @@ abstract class AppLocalizations {
   /// **'Sincronismo (manipulou)'**
   String get coreUsageTypeSynchronizer;
 
+  /// No description provided for @coreUsageTypeManageValidity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerenciou registros de validade'**
+  String get coreUsageTypeManageValidity;
+
   /// No description provided for @coreUsageTypeTransferBetweenStocks.
   ///
   /// In pt, this message translates to:

@@ -258,6 +258,7 @@
   "coreUsageTypeShallowSearchSaleRequest": "Viewed sales order summary",
   "coreUsageTypeStockReplacement": "Replaced stock",
   "coreUsageTypeSynchronizer": "Managed synchronization",
+  "coreUsageTypeManageValidity": "Managed validity records",
   "coreUsageTypeTransferBetweenStocks": "Transferred between stocks",
   "coreCustomerPersonTypeFisica": "Individual",
   "coreCustomerPersonTypeJuridica": "Legal entity",

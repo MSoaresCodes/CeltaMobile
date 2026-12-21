@@ -121,6 +121,7 @@ extension CoreEnumLocalizations on AppLocalizations {
     UsageType.stockReplacement => coreUsageTypeStockReplacement,
     UsageType.synchronizer => coreUsageTypeSynchronizer,
     UsageType.transferBetweenStocks => coreUsageTypeTransferBetweenStocks,
+    UsageType.manageValidity => coreUsageTypeManageValidity,
   };
 
   String personTypeName(CustomerPersonType value) => switch (value) {

@@ -845,6 +845,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get coreUsageTypeSynchronizer => 'Sincronización gestionada';
 
   @override
+  String get coreUsageTypeManageValidity => 'Gestionó registros de caducidad';
+
+  @override
   String get coreUsageTypeTransferBetweenStocks => 'Transferido entre acciones';
 
   @override

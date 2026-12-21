@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/domain/errors/errors.dart';
+import 'package:celta_inventario/core/presentation/controllers/app_usage/app_usage.dart';
 import 'package:celta_inventario/core/presentation/controllers/resource/resource.dart';
 import 'package:celta_inventario/core/providers/ec_request_params/ec_request_params.dart';
 import 'package:celta_inventario/exceptions/exceptions.dart';
@@ -52,6 +53,7 @@ void main() {
     ],
   );
   late _RepositoryMock repository;
+  late FakeAppUsageStateController usage;
   late ProviderContainer container;
   late ValidityActionsController controller;
   BsResource? deniedResource;
@@ -59,10 +61,12 @@ void main() {
   setUp(() {
     deniedResource = null;
     repository = _RepositoryMock();
+    usage = FakeAppUsageStateController();
     container = ProviderContainer.test(
       retry: (_, _) => null,
       overrides: [
         ecValidityRepositoryProvider.overrideWithValue(repository),
+        appUsageStateControllerProvider.overrideWith(() => usage),
         canAccessResourceStateControllerProvider(
           .generic,
           .validityDelete,
@@ -224,8 +228,10 @@ void main() {
 
     final saving = saveMixedDrafts();
     expect(await saveMixedDrafts(), isFalse);
+    expect(usage.lastUsageType, isNull);
     pending.complete();
     expect(await saving, isTrue);
+    expect(usage.lastUsageType, UsageType.manageValidity);
     await container.read(search.future);
 
     verify(
@@ -259,6 +265,7 @@ void main() {
       parseErrorMessage(container.read(actions).error),
       defaultLocalizations.validityDuplicateRows,
     );
+    expect(usage.lastUsageType, isNull);
     expect(container.read(drafts)!.rows.first.notes, 'changed');
     verify(
       () => repository.search(params: params, criteria: criteria),

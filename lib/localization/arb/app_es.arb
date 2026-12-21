@@ -256,6 +256,7 @@
   "coreUsageTypeShallowSearchSaleRequest": "Resumen del pedido de ventas visto",
   "coreUsageTypeStockReplacement": "Stock reemplazado",
   "coreUsageTypeSynchronizer": "Sincronización gestionada",
+  "coreUsageTypeManageValidity": "Gestionó registros de caducidad",
   "coreUsageTypeTransferBetweenStocks": "Transferido entre acciones",
   "coreCustomerPersonTypeFisica": "Individual",
   "coreCustomerPersonTypeJuridica": "entidad legal",
