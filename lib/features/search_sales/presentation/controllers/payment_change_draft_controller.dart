@@ -167,6 +167,60 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
     }
   }
 
+  void updateAllocations(
+    int position,
+    List<PaymentChangeAllocationEntity> lines,
+  ) {
+    final current = _editable;
+    final group = current?.activeGroup;
+    if (current == null || group == null) return;
+    final rows = [
+      for (final row in group.portions)
+        if (group.defaultMethodId != null && row.remainingCents > 0)
+          row.withAllocations(row.effectiveAllocations(group.defaultMethodId))
+        else
+          row,
+    ];
+    final row = rows[position];
+    if (lines.isNotEmpty ||
+        rows.length == 1 ||
+        row.changeCents != 0 ||
+        row.financialCreditCents != 0) {
+      rows[position] = row.withAllocations(lines);
+      editSchedule(annulDefaultMethodId: true, portions: rows);
+      return;
+    }
+
+    rows.removeAt(position);
+    // Keep the removed balance open for entry without increasing any payment.
+    final first = rows.first;
+    rows[0] = first.withAllocations(
+      first.allocations,
+      amount: first.amountCents + row.amountCents,
+    );
+    final session = ref
+        .read(paymentChangeContextControllerProvider)
+        .requireValue;
+    final immediate = rows.length == 1 && first.dueDate == group.baseDate
+        ? session.immediateCondition
+        : null;
+    final condition =
+        immediate ??
+        session.context.conditions.where((c) => c.internalReadSale).firstOrNull;
+    _replaceGroup(
+      current.activeGroupIndex!,
+      PaymentChangeGroupEntity(
+        representation: group.representation,
+        baseDate: group.baseDate,
+        dueCents: group.dueCents,
+        conditionId: condition?.id ?? group.conditionId,
+        composition: condition?.composition ?? group.composition,
+        defaultMethodId: null,
+        portions: rows,
+      ),
+    );
+  }
+
   void editSchedule({
     int? defaultMethodId,
     bool annulDefaultMethodId = false,
@@ -203,7 +257,13 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
   void applyImmediatePayment() {
     final current = _editable;
     final group = current?.activeGroup;
-    if (current == null || group == null || group.portions.length < 2) return;
+    if (current == null ||
+        group == null ||
+        group.portions.isEmpty ||
+        (group.portions.length == 1 &&
+            group.portions.single.dueDate == group.baseDate)) {
+      return;
+    }
     final condition = ref
         .read(paymentChangeContextControllerProvider)
         .requireValue

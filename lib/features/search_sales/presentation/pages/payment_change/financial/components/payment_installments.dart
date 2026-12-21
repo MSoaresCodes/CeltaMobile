@@ -34,21 +34,7 @@ class _PaymentInstallments extends ConsumerWidget {
           }
           ref
               .read(paymentChangeDraftControllerProvider.notifier)
-              .editSchedule(
-                annulDefaultMethodId: true,
-                portions: [
-                  for (final (i, item) in group.portions.indexed)
-                    if (i == position)
-                      row.withAllocations(allocations)
-                    else if (group.defaultMethodId != null &&
-                        item.remainingCents > 0)
-                      item.withAllocations(
-                        item.effectiveAllocations(group.defaultMethodId),
-                      )
-                    else
-                      item,
-                ],
-              );
+              .updateAllocations(position, allocations);
         }
 
         return HookBuilder(

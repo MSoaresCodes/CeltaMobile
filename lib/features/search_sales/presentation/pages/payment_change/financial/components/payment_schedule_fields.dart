@@ -20,7 +20,9 @@ class _PaymentScheduleFields extends ConsumerWidget {
       children: [
         PaymentDue(state),
         PaymentMoney(l.paymentEntered, paid),
-        if (group.portions.length > 1 && immediate != null)
+        if (immediate != null &&
+            (group.portions.length > 1 ||
+                group.portions.singleOrNull?.dueDate != group.baseDate))
           PrimaryTextButton(
             text: l.paymentConvertAtSight,
             onPressed: () async {

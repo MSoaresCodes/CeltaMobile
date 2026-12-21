@@ -53,6 +53,60 @@ void main() {
   }
 
   test(
+    'only the last payment removes a row and leaves its balance unpaid',
+    () async {
+      final rows = [
+        for (final (id, day, amounts) in [
+          (1, 16, [700]),
+          (2, 31, [1000, 7100]),
+          (3, 47, [700]),
+        ])
+          PaymentChangeEntityFactory.makePortion(
+            id: id,
+            dueDate: DateTime(2026, 12, day),
+            amountCents: amounts.reduce((a, b) => a + b),
+            allocations: [
+              for (final amount in amounts)
+                PaymentChangeEntityFactory.makeAllocation(amountCents: amount),
+            ],
+          ),
+      ];
+      await open(
+        PaymentChangeContextFactory.makeEligible(
+          groups: [
+            PaymentChangeEntityFactory.makeGroup(
+              conditionId: 9,
+              dueCents: 9500,
+              portions: rows,
+            ),
+          ],
+        ),
+      );
+      edits().openGroup(0);
+      edits().updateAllocations(1, [rows[1].allocations.last]);
+      expect(current().activeGroup!.portions, hasLength(3));
+      edits().updateAllocations(1, []);
+      final group = current().activeGroup!;
+      expect(group.conditionId, 5);
+      expect(group.portions.map((p) => p.id), [1, 3]);
+      expect(group.portions.first.amountCents, 8800);
+      expect(group.portions.first.allocations, rows.first.allocations);
+      expect(group.portions.last, rows.last);
+      expect(current().totalsMatch, isFalse);
+      edits().updateAllocations(0, [
+        ...rows.first.allocations,
+        PaymentChangeEntityFactory.makeAllocation(amountCents: 8100),
+      ]);
+      expect(current().totalsMatch, isTrue);
+      edits().updateAllocations(0, []);
+      edits().updateAllocations(0, []);
+      expect(current().activeGroup!.portions.single.amountCents, 9500);
+      expect(current().activeGroup!.portions.single.allocations, isEmpty);
+      expect(rows[1].allocations, hasLength(2));
+    },
+  );
+
+  test(
     'startPayments assigns both installments to the covenant and restores cards on deselection',
     () async {
       final rows = [
