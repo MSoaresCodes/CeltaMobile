@@ -78,6 +78,17 @@ class DailySalesTable extends StatelessWidget {
           isMoney: true,
           cellBuilder: (sale) =>
               BaseText(sale.totalLiquid?.toString().toBrl() ?? '—'),
+          footerCellBuilder: (items) => BaseRichText(
+            texts: [
+              BaseText.caption('R\$ '),
+              BaseText(
+                items
+                    .fold(0.0, (a, b) => a + (b.totalLiquid ?? 0))
+                    .toString()
+                    .toBrl(),
+              ),
+            ],
+          ),
         ),
       ],
     );
