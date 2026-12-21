@@ -53,7 +53,7 @@ void main() {
   }
 
   test(
-    'only the last payment removes a row and leaves its balance unpaid',
+    'clearing payments keeps the row until the installment is explicitly removed',
     () async {
       final rows = [
         for (final (id, day, amounts) in [
@@ -86,6 +86,9 @@ void main() {
       edits().updateAllocations(1, [rows[1].allocations.last]);
       expect(current().activeGroup!.portions, hasLength(3));
       edits().updateAllocations(1, []);
+      expect(current().activeGroup!.portions, hasLength(3));
+      expect(current().activeGroup!.portions[1].allocations, isEmpty);
+      edits().removeInstallment(1);
       final group = current().activeGroup!;
       expect(group.conditionId, 5);
       expect(group.portions.map((p) => p.id), [1, 3]);
@@ -98,8 +101,9 @@ void main() {
         PaymentChangeEntityFactory.makeAllocation(amountCents: 8100),
       ]);
       expect(current().totalsMatch, isTrue);
+      edits().removeInstallment(0);
       edits().updateAllocations(0, []);
-      edits().updateAllocations(0, []);
+      edits().removeInstallment(0);
       expect(current().activeGroup!.portions.single.amountCents, 9500);
       expect(current().activeGroup!.portions.single.allocations, isEmpty);
       expect(rows[1].allocations, hasLength(2));

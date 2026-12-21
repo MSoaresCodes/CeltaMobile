@@ -72,9 +72,30 @@ class _PaymentInstallments extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (group.portions.length > 1)
-                  PaymentMoney(
-                    '${l.paymentPortion} ${position + 1}',
-                    row.amountCents,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: PaymentMoney(
+                          '${l.paymentPortion} ${position + 1}',
+                          row.amountCents,
+                        ),
+                      ),
+                      if (row.changeCents == 0 && row.financialCreditCents == 0)
+                        IconButton(
+                          tooltip:
+                              '${l.remove} ${l.paymentPortion.toLowerCase()} ${position + 1}',
+                          icon: const Icon(
+                            Icons.delete_outline,
+                            color: Colors.red,
+                          ),
+                          onPressed: () => ref
+                              .read(
+                                paymentChangeDraftControllerProvider.notifier,
+                              )
+                              .removeInstallment(position),
+                        ),
+                    ],
                   ),
                 TitleAndSubTitle(
                   title: l.salePaymentDueDate,

@@ -171,27 +171,30 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
     int position,
     List<PaymentChangeAllocationEntity> lines,
   ) {
+    final group = _editable?.activeGroup;
+    if (group == null) return;
+    final rows = _explicitAllocations(group);
+    rows[position] = rows[position].withAllocations(lines);
+    editSchedule(annulDefaultMethodId: true, portions: rows);
+  }
+
+  List<PaymentChangePortionEntity> _explicitAllocations(
+    PaymentChangeGroupEntity group,
+  ) => [
+    for (final row in group.portions)
+      if (group.defaultMethodId != null && row.remainingCents > 0)
+        row.withAllocations(row.effectiveAllocations(group.defaultMethodId))
+      else
+        row,
+  ];
+
+  void removeInstallment(int position) {
     final current = _editable;
     final group = current?.activeGroup;
-    if (current == null || group == null) return;
-    final rows = [
-      for (final row in group.portions)
-        if (group.defaultMethodId != null && row.remainingCents > 0)
-          row.withAllocations(row.effectiveAllocations(group.defaultMethodId))
-        else
-          row,
-    ];
-    final row = rows[position];
-    if (lines.isNotEmpty ||
-        rows.length == 1 ||
-        row.changeCents != 0 ||
-        row.financialCreditCents != 0) {
-      rows[position] = row.withAllocations(lines);
-      editSchedule(annulDefaultMethodId: true, portions: rows);
-      return;
-    }
-
-    rows.removeAt(position);
+    if (current == null || group == null || group.portions.length <= 1) return;
+    final row = group.portions[position];
+    if (row.changeCents != 0 || row.financialCreditCents != 0) return;
+    final rows = _explicitAllocations(group)..removeAt(position);
     // Keep the removed balance open for entry without increasing any payment.
     final first = rows.first;
     rows[0] = first.withAllocations(
