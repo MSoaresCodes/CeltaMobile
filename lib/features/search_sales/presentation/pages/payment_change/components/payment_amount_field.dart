@@ -17,13 +17,21 @@ class PaymentAmountField extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final field = useTextEditingController(
-      text: initial == null ? '' : initial!.formatHundredths(),
+      text: initial == null ? '' : initial!.formatHundredths().toBrl(),
     );
     final focusNode = useFocusNode();
     return BaseTextFormField(
       controller: field,
       focusNode: focusNode,
       labelText: context.l10n.amount,
+      onTap: () {
+        if (!focusNode.hasFocus) {
+          field.selection = TextSelection(
+            baseOffset: 0,
+            extentOffset: field.text.length,
+          );
+        }
+      },
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       onChanged: (text) => onChanged(text.toHundredths()),
       validator: (text) {

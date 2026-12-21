@@ -9,11 +9,11 @@ class _PaymentInstallments extends ConsumerWidget {
     final state = ref.watch(paymentChangeDraftControllerProvider)!;
     final group = state.activeGroup!;
 
-    final methods = ref
-        .watch(paymentChangeContextControllerProvider)
-        .requireValue
-        .context
-        .installmentPaymentMethods;
+    final methods = ref.watch(
+      paymentChangeContextControllerProvider.select(
+        (s) => s.requireValue.context.installmentPaymentMethods,
+      ),
+    );
     final names = {for (final m in methods) m.id: m.description};
     return SliverList.builder(
       itemCount: group.portions.length,
@@ -93,46 +93,39 @@ class _PaymentInstallments extends ConsumerWidget {
                     onCancel: reset,
                   ),
                 if (lines.isEmpty) Center(child: BaseText(l.noPaymentsAdded)),
-                for (final (index, line) in lines.indexed)
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(Sizes.p12),
-                      child: Column(
-                        children: [
-                          PaymentMoney(
-                            names[line.methodId] ?? line.methodId.toString(),
-                            line.amountCents,
-                          ),
-                          Wrap(
-                            children: [
-                              PrimaryTextButton(
-                                text: l.edit,
-                                onPressed: () {
-                                  reset();
-                                  editing.value = index;
-                                },
-                              ),
-                              if (remaining == 0 &&
-                                  line.amountCents > 1 &&
-                                  methods.any((m) => m.id != line.methodId))
-                                PrimaryTextButton(
-                                  text: l.paymentAddMethod,
-                                  onPressed: () {
-                                    reset();
-                                    splitting.value = index;
-                                  },
-                                ),
-                              PrimaryTextButton(
-                                text: l.remove,
-                                onPressed: () =>
-                                    apply(lines.toList()..removeAt(index)),
-                              ),
-                            ],
-                          ),
-                        ],
+                for (final (lineIndex, line) in lines.indexed)
+                  if (lineIndex != index)
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(Sizes.p8),
+                        child: Wrap(
+                          runSpacing: Sizes.p8,
+                          spacing: Sizes.p8,
+                          alignment: .spaceBetween,
+                          runAlignment: .end,
+                          crossAxisAlignment: .center,
+                          children: [
+                            PaymentMoney(
+                              names[line.methodId] ?? line.methodId.toString(),
+                              line.amountCents,
+                            ),
+                            PrimaryTextButton(
+                              text: l.remove,
+                              onPressed: () =>
+                                  apply(lines.toList()..removeAt(lineIndex)),
+                              color: Colors.red,
+                            ),
+                            PrimaryTextButton(
+                              text: l.edit,
+                              onPressed: () {
+                                reset();
+                                editing.value = lineIndex;
+                              },
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
               ],
             );
           },

@@ -35,12 +35,7 @@ class _PaymentScheduleFields extends ConsumerWidget {
                   cancelActionText: l.cancel,
                   defaultActionText: l.confirm,
                 );
-                if (!context.mounted ||
-                    confirmed != true ||
-                    !identical(
-                      ref.read(paymentChangeDraftControllerProvider),
-                      state,
-                    )) {
+                if (!context.mounted || confirmed != true) {
                   return;
                 }
               }
@@ -56,30 +51,33 @@ class _PaymentScheduleFields extends ConsumerWidget {
             balance > 0 ? l.paymentRemaining : l.paymentExcess,
             cents: balance.abs(),
           ),
-        if (state.draft.groups.every((g) => g.portions.length == 1))
-          Wrap(
-            alignment: WrapAlignment.spaceEvenly,
-            children: [
-              _AdjustmentButton(
-                label: l.discount,
-                entry: state.draft.discount,
-                discount: true,
-              ),
-              _AdjustmentButton(
-                label: l.surcharge,
-                entry: state.draft.surcharge,
-              ),
-            ],
-          ),
+        //! removing discount and increment options
+        // if (state.draft.groups.every((g) => g.portions.length == 1))
+        //   Wrap(
+        //     alignment: WrapAlignment.spaceEvenly,
+        //     children: [
+        //       _AdjustmentButton(
+        //         label: l.discount,
+        //         entry: state.draft.discount,
+        //         discount: true,
+        //       ),
+        //       _AdjustmentButton(
+        //         label: l.surcharge,
+        //         entry: state.draft.surcharge,
+        //       ),
+        //     ],
+        //   ),
       ],
     );
   }
 }
 
+// ignore: unused_element
 class _AdjustmentButton extends ConsumerWidget {
   const _AdjustmentButton({
     required this.label,
     required this.entry,
+    // ignore: unused_element_parameter
     this.discount = false,
   });
   final String label;

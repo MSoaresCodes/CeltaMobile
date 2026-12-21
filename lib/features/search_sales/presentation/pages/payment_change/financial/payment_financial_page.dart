@@ -48,7 +48,6 @@ class PaymentFinancialPage extends ConsumerWidget {
               slivers: [
                 if (state.draft.groups.length > 1)
                   SliverToBoxAdapter(child: BaseText.titleMedium(label)),
-                gapSliverH12,
                 const SliverToBoxAdapter(child: _PaymentScheduleFields()),
                 if (generation.hasError)
                   SliverToBoxAdapter(

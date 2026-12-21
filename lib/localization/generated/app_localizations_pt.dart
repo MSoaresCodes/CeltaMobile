@@ -2538,7 +2538,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get notProvided4 => 'Não informado';
 
   @override
-  String get paymentMethods => 'Formas de Pagamento';
+  String get paymentMethods => 'Formas de pagamento';
 
   @override
   String get itemTotal => 'Total do item';

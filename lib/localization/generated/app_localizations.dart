@@ -4779,7 +4779,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentMethods.
   ///
   /// In pt, this message translates to:
-  /// **'Formas de Pagamento'**
+  /// **'Formas de pagamento'**
   String get paymentMethods;
 
   /// No description provided for @itemTotal.
