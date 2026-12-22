@@ -31,6 +31,8 @@
   "paymentNextGroup": "下一组",
   "paymentReview": "核对更改",
   "paymentOriginal": "原销售记录",
+  "paymentCurrentPayments": "当前付款",
+  "paymentNewPayments": "新付款",
   "paymentProposed": "拟议更改",
   "paymentCovenantTotal": "协议付款金额",
   "paymentConfirmSave": "确认并保存",

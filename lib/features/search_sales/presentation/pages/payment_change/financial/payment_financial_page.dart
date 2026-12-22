@@ -13,6 +13,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 part 'components/payment_adjustment_editor.dart';
 part 'components/payment_allocation_editor.dart';
+part 'components/payment_current_summary.dart';
 part 'components/payment_installments.dart';
 part 'components/payment_schedule_fields.dart';
 
@@ -49,6 +50,11 @@ class PaymentFinancialPage extends ConsumerWidget {
               slivers: [
                 if (state.draft.groups.length > 1)
                   SliverToBoxAdapter(child: BaseText.titleMedium(label)),
+                const SliverToBoxAdapter(child: _PaymentCurrentSummary()),
+                gapSliverH12,
+                SliverToBoxAdapter(
+                  child: BaseText.titleMedium(l.paymentNewPayments),
+                ),
                 const SliverToBoxAdapter(child: _PaymentScheduleFields()),
                 if (generation.hasError)
                   SliverToBoxAdapter(

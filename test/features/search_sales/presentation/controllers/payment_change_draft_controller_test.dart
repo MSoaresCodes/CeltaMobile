@@ -472,17 +472,18 @@ void main() {
   );
 
   test(
-    'initialization creates one empty at-sight row per group and retains the original payments',
+    'the original multi-date at-sight schedule survives drafting and allocating new payments',
     () async {
       final rows = [
-        for (final id in [31, 32])
+        for (final (id, day, amount) in [(31, 18, 6500), (32, 33, 3000)])
           PaymentChangeEntityFactory.makePortion(
             id: id,
-            amountCents: 4750,
+            dueDate: DateTime(2026, 11, day),
+            amountCents: amount,
             allocations: [
               PaymentChangeEntityFactory.makeAllocation(
                 id: id,
-                amountCents: 4750,
+                amountCents: amount,
               ),
             ],
           ),
@@ -497,6 +498,12 @@ void main() {
       );
       final sale = PaymentChangeContextFactory.makeEligible(
         groups: [group, other],
+        conditions: [
+          PaymentChangeContextFactory.makeCondition(
+            isAtSight: true,
+            internalReadSale: false,
+          ),
+        ],
       );
       await open(sale);
       expect(current().activeGroup, isNull);
@@ -539,6 +546,14 @@ void main() {
         ),
       ]);
       expect(current().hasDraftChanges, isTrue);
+      final originalGroup = container
+          .read(provider)
+          .requireValue
+          .original
+          .groups
+          .first;
+      expect(originalGroup, same(group));
+      expect(originalGroup.portions, rows);
     },
   );
   test(

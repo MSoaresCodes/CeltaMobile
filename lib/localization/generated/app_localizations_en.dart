@@ -112,6 +112,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentOriginal => 'Original sale';
 
   @override
+  String get paymentCurrentPayments => 'Current payments';
+
+  @override
+  String get paymentNewPayments => 'New payments';
+
+  @override
   String get paymentProposed => 'Proposed changes';
 
   @override

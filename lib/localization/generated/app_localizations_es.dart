@@ -113,6 +113,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get paymentOriginal => 'Venta original';
 
   @override
+  String get paymentCurrentPayments => 'Pagos actuales';
+
+  @override
+  String get paymentNewPayments => 'Nuevos pagos';
+
+  @override
   String get paymentProposed => 'Cambios propuestos';
 
   @override

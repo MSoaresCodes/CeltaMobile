@@ -294,6 +294,18 @@ abstract class AppLocalizations {
   /// **'Venda original'**
   String get paymentOriginal;
 
+  /// No description provided for @paymentCurrentPayments.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pagamentos atuais'**
+  String get paymentCurrentPayments;
+
+  /// No description provided for @paymentNewPayments.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novos pagamentos'**
+  String get paymentNewPayments;
+
   /// No description provided for @paymentProposed.
   ///
   /// In pt, this message translates to:

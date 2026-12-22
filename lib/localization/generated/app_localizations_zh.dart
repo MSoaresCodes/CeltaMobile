@@ -105,6 +105,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paymentOriginal => '原销售记录';
 
   @override
+  String get paymentCurrentPayments => '当前付款';
+
+  @override
+  String get paymentNewPayments => '新付款';
+
+  @override
   String get paymentProposed => '拟议更改';
 
   @override

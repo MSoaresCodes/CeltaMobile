@@ -31,6 +31,8 @@
   "paymentNextGroup": "Próximo grupo",
   "paymentReview": "Revisar alterações",
   "paymentOriginal": "Venda original",
+  "paymentCurrentPayments": "Pagamentos atuais",
+  "paymentNewPayments": "Novos pagamentos",
   "paymentProposed": "Alterações propostas",
   "paymentCovenantTotal": "Valor no convênio",
   "paymentConfirmSave": "Confirmar e salvar",

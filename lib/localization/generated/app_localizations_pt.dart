@@ -113,6 +113,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get paymentOriginal => 'Venda original';
 
   @override
+  String get paymentCurrentPayments => 'Pagamentos atuais';
+
+  @override
+  String get paymentNewPayments => 'Novos pagamentos';
+
+  @override
   String get paymentProposed => 'Alterações propostas';
 
   @override

@@ -31,6 +31,8 @@
   "paymentNextGroup": "Next group",
   "paymentReview": "Review changes",
   "paymentOriginal": "Original sale",
+  "paymentCurrentPayments": "Current payments",
+  "paymentNewPayments": "New payments",
   "paymentProposed": "Proposed changes",
   "paymentCovenantTotal": "Covenant amount",
   "paymentConfirmSave": "Confirm and save",
