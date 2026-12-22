@@ -78,6 +78,22 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudieron generar las cuotas. Revisa los datos e inténtalo de nuevo.';
 
   @override
+  String get paymentInstallmentCount => 'Cantidad de cuotas';
+
+  @override
+  String get paymentFirstDueDate => 'Primer vencimiento';
+
+  @override
+  String get paymentIntervalDays => 'Intervalo en días';
+
+  @override
+  String get paymentGenerateInstallments => 'Generar cuotas';
+
+  @override
+  String get paymentReplaceSchedule =>
+      '¿Reemplazar las cuotas editadas y sus pagos en este grupo?';
+
+  @override
   String get paymentRecalculate => 'Pendiente de recálculo';
 
   @override

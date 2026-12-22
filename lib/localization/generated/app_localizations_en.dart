@@ -77,6 +77,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not generate installments. Check the details and try again.';
 
   @override
+  String get paymentInstallmentCount => 'Installment count';
+
+  @override
+  String get paymentFirstDueDate => 'First due date';
+
+  @override
+  String get paymentIntervalDays => 'Interval in days';
+
+  @override
+  String get paymentGenerateInstallments => 'Generate installments';
+
+  @override
+  String get paymentReplaceSchedule =>
+      'Replace the edited installments and their payments in this group?';
+
+  @override
   String get paymentRecalculate => 'Pending recalculation';
 
   @override

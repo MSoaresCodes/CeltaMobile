@@ -78,6 +78,22 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível gerar as parcelas. Confira os dados e tente novamente.';
 
   @override
+  String get paymentInstallmentCount => 'Quantidade de parcelas';
+
+  @override
+  String get paymentFirstDueDate => 'Primeiro vencimento';
+
+  @override
+  String get paymentIntervalDays => 'Intervalo em dias';
+
+  @override
+  String get paymentGenerateInstallments => 'Gerar parcelas';
+
+  @override
+  String get paymentReplaceSchedule =>
+      'Substituir as parcelas editadas e seus pagamentos neste grupo?';
+
+  @override
   String get paymentRecalculate => 'A recalcular';
 
   @override

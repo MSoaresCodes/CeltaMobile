@@ -72,6 +72,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paymentGenerationFailed => '无法生成分期。请检查信息后重试。';
 
   @override
+  String get paymentInstallmentCount => '分期期数';
+
+  @override
+  String get paymentFirstDueDate => '首次到期日';
+
+  @override
+  String get paymentIntervalDays => '间隔天数';
+
+  @override
+  String get paymentGenerateInstallments => '生成分期付款';
+
+  @override
+  String get paymentReplaceSchedule => '要替换此组中已编辑的分期及其付款吗？';
+
+  @override
   String get paymentRecalculate => '待重新计算';
 
   @override

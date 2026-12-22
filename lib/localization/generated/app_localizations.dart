@@ -228,6 +228,36 @@ abstract class AppLocalizations {
   /// **'Não foi possível gerar as parcelas. Confira os dados e tente novamente.'**
   String get paymentGenerationFailed;
 
+  /// No description provided for @paymentInstallmentCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quantidade de parcelas'**
+  String get paymentInstallmentCount;
+
+  /// No description provided for @paymentFirstDueDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Primeiro vencimento'**
+  String get paymentFirstDueDate;
+
+  /// No description provided for @paymentIntervalDays.
+  ///
+  /// In pt, this message translates to:
+  /// **'Intervalo em dias'**
+  String get paymentIntervalDays;
+
+  /// No description provided for @paymentGenerateInstallments.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerar parcelas'**
+  String get paymentGenerateInstallments;
+
+  /// No description provided for @paymentReplaceSchedule.
+  ///
+  /// In pt, this message translates to:
+  /// **'Substituir as parcelas editadas e seus pagamentos neste grupo?'**
+  String get paymentReplaceSchedule;
+
   /// No description provided for @paymentRecalculate.
   ///
   /// In pt, this message translates to:

@@ -1,6 +1,6 @@
 part of '../payment_financial_page.dart';
 
-class _PaymentScheduleFields extends ConsumerWidget {
+class _PaymentScheduleFields extends HookConsumerWidget {
   const _PaymentScheduleFields();
 
   @override
@@ -8,71 +8,141 @@ class _PaymentScheduleFields extends ConsumerWidget {
     final l = context.l10n;
     final state = ref.watch(paymentChangeDraftControllerProvider)!;
     final group = state.activeGroup!;
-    final immediate = ref.watch(
+    final atSightId = ref.watch(
       paymentChangeContextControllerProvider.select(
-        (s) => s.value?.immediateCondition,
+        (s) => s.value?.context.replacementOptions?.atSightConditionId,
       ),
     );
-    final paid = group.paidCents;
+    final editor = paymentChangeEditorControllerProvider;
+    final generating = ref.watch(editor.select((s) => s.isLoading));
+    final form = useMemoized(GlobalKey<FormState>.new);
+    final count = useTextEditingController(
+      text: group.portions.isEmpty ? '1' : group.portions.length.toString(),
+    );
+    final showInterval = useListenableSelector(
+      count,
+      () => (int.tryParse(count.text) ?? 0) > 1,
+    );
+    final firstDueDate = useState(
+      group.portions.firstOrNull?.dueDate ?? group.baseDate,
+    );
+    final interval = useTextEditingController(
+      text: group.portions.length > 1
+          ? group.portions[1].dueDate
+                .difference(group.portions.first.dueDate)
+                .inDays
+                .toString()
+          : '',
+    );
     final balance = group.paymentBalanceCents;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        PaymentMoney(
-          state.activeDueCents == null
-              ? l.paymentLastConfirmedDue
-              : l.paymentNetDue,
-          group.dueCents,
-        ),
-        PaymentMoney(l.paymentEntered, paid),
-        if (immediate != null &&
-            (group.portions.length > 1 ||
-                group.portions.singleOrNull?.dueDate != group.baseDate))
-          PrimaryTextButton(
-            text: l.paymentConvertAtSight,
-            onPressed: () async {
-              if (group.portions.any((row) => row.allocations.isNotEmpty) ||
-                  group.defaultMethodId != null) {
-                final confirmed = await showAlertDialog(
-                  context: context,
-                  title: l.paymentConvertAtSight,
-                  content: l.paymentReplaceAtSight,
-                  cancelActionText: l.cancel,
-                  defaultActionText: l.confirm,
-                );
-                if (!context.mounted || confirmed != true) {
-                  return;
-                }
-              }
-              ref
-                  .read(paymentChangeDraftControllerProvider.notifier)
-                  .applyImmediatePayment();
-            },
+    final inputFormatters = [FilteringTextInputFormatter.digitsOnly];
+
+    Future<void> selectFirstDueDate() async {
+      final date = await GetNewDate.get(
+        context: context,
+        insertHoursAndMinutes: false,
+        currentSelectedDate: DateUtils.dateOnly(firstDueDate.value),
+        minimumDate: DateUtils.dateOnly(group.baseDate),
+        maximumDate: DateTime(9999, 12, 31),
+      );
+      if (context.mounted && date != null) firstDueDate.value = date;
+    }
+
+    Future<void> generate() async {
+      if (form.currentState?.validate() != true) return;
+      FocusManager.instance.primaryFocus?.unfocus();
+      final installmentCount = int.parse(count.text);
+      final schedule = PaymentChangeReplacementScheduleEntity(
+        count: installmentCount,
+        firstDueDate: firstDueDate.value,
+        intervalDays: installmentCount > 1 ? int.parse(interval.text) : null,
+      );
+      final initialGroup = state.initialDraft.groups[state.activeGroupIndex!];
+      final session = ref.read(paymentChangeContextControllerProvider);
+      if (!listEquals(group.portions, initialGroup.portions) ||
+          group.defaultMethodId != initialGroup.defaultMethodId) {
+        final confirmed = await showAlertDialog(
+          context: context,
+          title: l.paymentGenerateInstallments,
+          content: l.paymentReplaceSchedule,
+          cancelActionText: l.cancel,
+          defaultActionText: l.confirm,
+        );
+        if (!context.mounted ||
+            confirmed != true ||
+            !identical(
+              ref.read(paymentChangeContextControllerProvider),
+              session,
+            ) ||
+            !identical(ref.read(paymentChangeDraftControllerProvider), state)) {
+          return;
+        }
+      }
+      await ref.read(editor.notifier).generateInstallments(schedule);
+    }
+
+    return Form(
+      key: form,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PaymentMoney(
+            state.activeDueCents == null
+                ? l.paymentLastConfirmedDue
+                : l.paymentNetDue,
+            group.dueCents,
           ),
-        if (group.portions.length == 1 && immediate?.id == group.conditionId)
-          TitleAndSubTitle(title: l.paymentTerms, subTitle: l.immediatePayment),
-        if (state.activeDueCents != null && balance != 0)
-          PaymentErrorText(
-            balance > 0 ? l.paymentRemaining : l.paymentExcess,
-            cents: balance.abs(),
+          PaymentMoney(l.paymentEntered, group.paidCents),
+          if (group.portions.length == 1 && atSightId == group.conditionId)
+            TitleAndSubTitle(
+              title: l.paymentTerms,
+              subTitle: l.immediatePayment,
+            ),
+          if (state.activeDueCents != null && balance != 0)
+            PaymentErrorText(
+              balance > 0 ? l.paymentRemaining : l.paymentExcess,
+              cents: balance.abs(),
+            ),
+          BaseTextFormField(
+            controller: count,
+            enabled: !generating,
+            labelText: l.paymentInstallmentCount,
+            keyboardType: TextInputType.number,
+            inputFormatters: inputFormatters,
+            validator: FormValidators.compose([
+              NumberValidator(allowDecimal: false),
+            ]),
+            maxLength: null,
           ),
-        //! removing discount and increment options
-        // if (state.draft.groups.every((g) => g.portions.length == 1))
-        //   Wrap(
-        //     alignment: WrapAlignment.spaceEvenly,
-        //     children: [
-        //       _AdjustmentButton(
-        //         label: l.discount,
-        //         entry: state.draft.discount,
-        //         discount: true,
-        //       ),
-        //       _AdjustmentButton(
-        //         label: l.surcharge,
-        //         entry: state.draft.surcharge,
-        //       ),
-        //     ],
-        //   ),
-      ],
+          gapH8,
+          OutlinedButton(
+            onPressed: generating ? null : selectFirstDueDate,
+            child: BaseText(
+              [
+                l.paymentFirstDueDate,
+                firstDueDate.value.formatDate(),
+              ].join(' '),
+            ),
+          ),
+          if (showInterval)
+            BaseTextFormField(
+              controller: interval,
+              enabled: !generating,
+              labelText: l.paymentIntervalDays,
+              keyboardType: TextInputType.number,
+              inputFormatters: inputFormatters,
+              validator: FormValidators.compose([
+                NumberValidator(allowDecimal: false),
+              ]),
+              maxLength: null,
+            ),
+          gapH8,
+          PrimaryButton(
+            text: l.paymentGenerateInstallments,
+            onPressed: generating ? null : generate,
+          ),
+        ],
+      ),
     );
   }
 }
