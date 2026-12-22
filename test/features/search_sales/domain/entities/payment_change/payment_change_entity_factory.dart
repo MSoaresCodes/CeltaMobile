@@ -63,9 +63,10 @@ abstract final class PaymentChangeEntityFactory {
 
   static PaymentChangeDraftEntity makeDraft({
     required List<PaymentChangeGroupEntity> groups,
+    PaymentChangeAdjustmentEntity? surcharge,
   }) => PaymentChangeDraftEntity(
     discount: makeAdjustment(),
-    surcharge: null,
+    surcharge: surcharge,
     groups: groups,
   );
 }

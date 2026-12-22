@@ -56,34 +56,37 @@ abstract final class PaymentChangeOperationFactory {
     bool fullyAllocated = false,
     int? covenantId = 9,
     String revision = 'r7',
+    PaymentChangeDraftEntity? draft,
   }) => PaymentChangeSaveInputEntity(
     enterpriseId: 3,
     movementId: 701,
     customerId: 10,
     covenantId: covenantId,
     revision: revision,
-    draft: PaymentChangeEntityFactory.makeDraft(
-      groups: [
-        for (final type in [
-          PaymentChangeRepresentation.fiscal,
-          PaymentChangeRepresentation.nonFiscal,
-        ])
-          PaymentChangeEntityFactory.makeGroup(
-            representation: type,
-            portions: fullyAllocated
-                ? [
-                    PaymentChangeEntityFactory.makePortion(
-                      allocations: [
-                        PaymentChangeEntityFactory.makeAllocation(
-                          amountCents: 4190,
+    draft:
+        draft ??
+        PaymentChangeEntityFactory.makeDraft(
+          groups: [
+            for (final type in [
+              PaymentChangeRepresentation.fiscal,
+              PaymentChangeRepresentation.nonFiscal,
+            ])
+              PaymentChangeEntityFactory.makeGroup(
+                representation: type,
+                portions: fullyAllocated
+                    ? [
+                        PaymentChangeEntityFactory.makePortion(
+                          allocations: [
+                            PaymentChangeEntityFactory.makeAllocation(
+                              amountCents: 4190,
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ]
-                : null,
-          ),
-      ],
-    ),
+                      ]
+                    : null,
+              ),
+          ],
+        ),
   );
 
   static SaleMovementItemEntity makeUpdatedSale() => _sale;
