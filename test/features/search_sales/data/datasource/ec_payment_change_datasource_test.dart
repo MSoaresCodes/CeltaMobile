@@ -4,7 +4,9 @@ import 'package:celta_inventario/core/domain/contracts/contracts.dart';
 import 'package:celta_inventario/core/domain/errors/errors.dart';
 import 'package:celta_inventario/features/search_sales/data/datasource/datasource.dart';
 import 'package:celta_inventario/features/search_sales/data/models/models.dart';
+import 'package:celta_inventario/features/search_sales/data/repositories/repositories.dart';
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
+import 'package:celta_inventario/features/search_sales/domain/errors/errors.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -144,6 +146,31 @@ void main() {
     }
   });
 
+  test(
+    'missing replacement options surface as a typed contract failure',
+    () async {
+      respond(
+        200,
+        jsonEncode(Map.of(eligibleContextJson)..remove('replacementOptions')),
+      );
+      final repository = EcPaymentChangeRepositoryImpl(datasource);
+
+      await expectLater(
+        repository.getPaymentChangeContext(params, originalSelection),
+        throwsA(PaymentChangeFailureCode.invalidResponse),
+      );
+      verify(
+        () => client.requestWithStatus(
+          url: url,
+          method: 'post',
+          headers: headers,
+          body: originalBody,
+        ),
+      ).called(1);
+      verifyNoMoreInteractions(client);
+    },
+  );
+
   test('getPaymentChangeContext propagates transport failures', () async {
     when(
       () => client.requestWithStatus(
@@ -225,8 +252,115 @@ void main() {
     expect(response.reason, 'SaleCancelled');
   });
 
+  for (final (count, intervalDays) in [(1, null), (3, 30)]) {
+    test(
+      'replacement generation sends the exact schedule for $count rows',
+      () async {
+        final input = PaymentChangeOperationFactory.makeGeneration(
+          representation: PaymentChangeRepresentation.nonFiscal,
+          discount: PaymentChangeEntityFactory.makeAdjustment(
+            type: PaymentChangeAdjustmentType.percentage,
+          ),
+          replacementSchedule:
+              PaymentChangeOperationFactory.makeReplacementSchedule(
+                count: count,
+                intervalDays: intervalDays,
+              ),
+        );
+        final request = {
+          ...generationBody,
+          'replacementSchedule': {
+            'count': count,
+            'firstDueDate': '2026-12-16',
+            'intervalDays': ?intervalDays,
+          },
+        };
+        final expected = {
+          ...groupJson,
+          'portions': [
+            for (var i = 0; i < count; i++)
+              {
+                ...portionJson,
+                'id': 0,
+                'dueDate': ['2026-12-16', '2027-01-15', '2027-02-14'][i],
+                'amountCents': count == 1 ? 4190 : (i == 2 ? 1396 : 1397),
+                'allocations': [],
+              },
+          ],
+        };
+        respond(
+          200,
+          jsonEncode(expected),
+          endpoint: generateUrl,
+          request: request,
+        );
+        final repository = EcPaymentChangeRepositoryImpl(datasource);
+
+        expect(
+          await repository.generatePaymentInstallments(params, input),
+          PaymentChangeGroupModel.fromJson(expected).toEntity(),
+        );
+        verify(
+          () => client.requestWithStatus(
+            url: generateUrl,
+            method: 'post',
+            headers: headers,
+            body: request,
+          ),
+        ).called(1);
+        verifyNoMoreInteractions(client);
+      },
+    );
+  }
+
+  test(
+    'repository rejects a mismatched representation returned by Commerce',
+    () async {
+      respond(
+        200,
+        jsonEncode({...groupJson, 'representation': 'fiscal'}),
+        endpoint: generateUrl,
+        request: generationBody,
+      );
+      final repository = EcPaymentChangeRepositoryImpl(datasource);
+
+      await expectLater(
+        repository.generatePaymentInstallments(params, generation),
+        throwsA(PaymentChangeFailureCode.invalidResponse),
+      );
+    },
+  );
+
   const saveUrl = 'https://example.test/api/SaleMovements/ChangePayments';
-  final save = PaymentChangeOperationFactory.makeSave();
+  final save = PaymentChangeOperationFactory.makeSave(
+    draft: PaymentChangeEntityFactory.makeDraft(
+      groups: [
+        for (final representation in PaymentChangeRepresentation.values)
+          PaymentChangeEntityFactory.makeGroup(
+            representation: representation,
+            portions: [PaymentChangeEntityFactory.makeNewPortion()],
+          ),
+      ],
+    ),
+  );
+  const replacementGroup = {
+    'baseDate': '2026-11-18',
+    'dueCents': 4190,
+    'conditionId': 5,
+    'composition': '30',
+    'portions': [
+      {
+        'id': 0,
+        'dueDate': '2026-11-18',
+        'amountCents': 4190,
+        'changeCents': 0,
+        'financialCreditCents': 0,
+        'allocations': [
+          {'id': 0, 'methodId': 8, 'amountCents': 4190},
+        ],
+      },
+    ],
+  };
   final saveBody = {
     ...originalBody,
     'customerId': 10,
@@ -235,11 +369,38 @@ void main() {
     'draft': {
       'discount': const {'type': 'cents', 'value': 250},
       'groups': [
-        {...groupJson, 'representation': 'fiscal'},
-        groupJson,
+        {...replacementGroup, 'representation': 'fiscal'},
+        {...replacementGroup, 'representation': 'nonFiscal'},
       ],
     },
   };
+
+  test(
+    'replacement save propagates the Commerce method rejection without retry',
+    () async {
+      respond(
+        400,
+        '{"code":"InvalidMethod"}',
+        endpoint: saveUrl,
+        request: saveBody,
+      );
+      final repository = EcPaymentChangeRepositoryImpl(datasource);
+
+      await expectLater(
+        repository.changePayments(params, save),
+        throwsA(PaymentChangeFailureCode.invalidMethod),
+      );
+      verify(
+        () => client.requestWithStatus(
+          url: saveUrl,
+          method: 'post',
+          headers: headers,
+          body: saveBody,
+        ),
+      ).called(1);
+      verifyNoMoreInteractions(client);
+    },
+  );
 
   test(
     'changePayments sends all groups and the supplied password in a single POST',
