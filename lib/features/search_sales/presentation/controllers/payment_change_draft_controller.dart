@@ -177,9 +177,7 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
       return PaymentChangeFailureCode.paymentChangeUnavailable;
     }
     final date = DateTime.utc(dueDate.year, dueDate.month, dueDate.day);
-    if (amountCents <= 0 ||
-        date.isBefore(group.baseDate) ||
-        group.portions.any((row) => row.dueDate == date)) {
+    if (!_validInstallment(group, date, amountCents)) {
       return PaymentChangeFailureCode.invalidInstallment;
     }
     final manualId = ref
@@ -215,6 +213,80 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
     );
     return null;
   }
+
+  PaymentChangeFailureCode? editInstallment(
+    PaymentChangePortionEntity installment, {
+    required DateTime dueDate,
+    required int amountCents,
+  }) {
+    final current = _editable;
+    final group = current?.activeGroup;
+    if (current == null || group == null) {
+      return PaymentChangeFailureCode.paymentChangeUnavailable;
+    }
+    final position = group.portions.indexWhere(
+      (e) => identical(e, installment),
+    );
+    if (position < 0 || installment.id != 0) {
+      return PaymentChangeFailureCode.invalidInstallment;
+    }
+    final date = DateTime.utc(dueDate.year, dueDate.month, dueDate.day);
+    if (!_validInstallment(group, date, amountCents, except: installment)) {
+      return PaymentChangeFailureCode.invalidInstallment;
+    }
+    if (date == installment.dueDate && amountCents == installment.amountCents) {
+      return null;
+    }
+    if (amountCents < installment.allocatedCents) {
+      return PaymentChangeFailureCode.invalidAllocation;
+    }
+    final options = ref
+        .read(paymentChangeContextControllerProvider)
+        .requireValue
+        .context
+        .replacementOptions;
+    final atSight = group.portions.length == 1 && date == group.baseDate;
+    final conditionId = atSight
+        ? options?.atSightConditionId
+        : options?.manualConditionId;
+    if (conditionId == null) return PaymentChangeFailureCode.invalidCondition;
+
+    final rows = group.portions.toList()
+      ..[position] = PaymentChangePortionEntity(
+        id: installment.id,
+        dueDate: date,
+        amountCents: amountCents,
+        changeCents: installment.changeCents,
+        financialCreditCents: installment.financialCreditCents,
+        allocations: installment.allocations,
+      )
+      ..sort((a, b) => a.dueDate.compareTo(b.dueDate));
+    _replaceGroup(
+      current.activeGroupIndex!,
+      PaymentChangeGroupEntity(
+        representation: group.representation,
+        baseDate: group.baseDate,
+        dueCents: group.dueCents,
+        conditionId: conditionId,
+        composition: null,
+        defaultMethodId: group.defaultMethodId,
+        portions: rows,
+      ),
+    );
+    return null;
+  }
+
+  bool _validInstallment(
+    PaymentChangeGroupEntity group,
+    DateTime date,
+    int amountCents, {
+    PaymentChangePortionEntity? except,
+  }) =>
+      amountCents > 0 &&
+      !date.isBefore(group.baseDate) &&
+      !group.portions.any(
+        (row) => !identical(row, except) && row.dueDate == date,
+      );
 
   void removeInstallment(int position) {
     final current = _editable;

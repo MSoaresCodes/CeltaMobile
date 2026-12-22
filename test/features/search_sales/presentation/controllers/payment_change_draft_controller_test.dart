@@ -59,6 +59,81 @@ void main() {
       (edits() as PaymentChangeDraftTestController).seedProposal(groups);
 
   test(
+    'editInstallment switches the single row between Commerce conditions',
+    () async {
+      final sale = PaymentChangeContextFactory.makeEligible(
+        replacementOptions: PaymentChangeContextFactory.makeReplacementOptions(
+          atSightConditionId: 51,
+          manualConditionId: 52,
+        ),
+      );
+      await open(sale);
+      edits().startPayments();
+      final date = current().activeGroup!.baseDate;
+      final later = DateTime(date.year, date.month, date.day + 15);
+      final initial = current().activeGroup!.portions.single;
+      final allocation = PaymentChangeEntityFactory.makeAllocation(
+        id: 0,
+        amountCents: 800,
+      );
+      edits().updateAllocations(initial, [allocation]);
+      final allocated = current().activeGroup!.portions.single;
+
+      expect(
+        edits().editInstallment(allocated, dueDate: later, amountCents: 1200),
+        isNull,
+      );
+      final deferred = current().activeGroup!;
+      expect(deferred.conditionId, 52);
+      expect(
+        deferred.portions.single.dueDate,
+        DateTime.utc(date.year, date.month, date.day + 15),
+      );
+      expect(deferred.portions.single.remainingCents, 400);
+      expect(deferred.portions.single.allocations, [allocation]);
+      expect(deferred.dueCents, initial.amountCents);
+
+      expect(
+        edits().editInstallment(
+          deferred.portions.single,
+          dueDate: date,
+          amountCents: initial.amountCents,
+        ),
+        isNull,
+      );
+      expect(current().activeGroup!.conditionId, 51);
+      expect(current().activeGroup!.portions.single, allocated);
+      expect(container.read(provider).requireValue.original, same(sale));
+    },
+  );
+
+  test(
+    'editInstallment preserves the draft for duplicate dates and amounts below allocations',
+    () async {
+      await open(PaymentChangeContextFactory.makeEligible());
+      edits().startPayments();
+      final date = current().activeGroup!.baseDate;
+      final later = DateTime.utc(date.year, date.month, date.day + 15);
+      edits().addInstallment(dueDate: later, amountCents: 1200);
+      edits().updateAllocations(current().activeGroup!.portions.first, [
+        PaymentChangeEntityFactory.makeAllocation(id: 0, amountCents: 800),
+      ]);
+      final before = current();
+      final row = before.activeGroup!.portions.first;
+
+      expect(
+        edits().editInstallment(row, dueDate: later, amountCents: 1200),
+        PaymentChangeFailureCode.invalidInstallment,
+      );
+      expect(
+        edits().editInstallment(row, dueDate: date, amountCents: 799),
+        PaymentChangeFailureCode.invalidAllocation,
+      );
+      expect(current(), same(before));
+    },
+  );
+
+  test(
     'addInstallment uses the Commerce manual condition and leaves the row unallocated',
     () async {
       final other = PaymentChangeEntityFactory.makeGroup(
