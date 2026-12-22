@@ -7,10 +7,6 @@ extension PaymentGroupTotals on PaymentChangeGroupEntity {
       row.changeCents == 0 &&
       row.financialCreditCents == 0;
 
-  bool get hasSplitUsingDefault =>
-      portions.length > 1 &&
-      portions.any((p) => p.allocations.isNotEmpty && p.remainingCents > 0);
-
   bool allowsManualEdit(PaymentChangeGroupEntity next) {
     if (identical(this, next)) return true;
     final rows = next.portions;

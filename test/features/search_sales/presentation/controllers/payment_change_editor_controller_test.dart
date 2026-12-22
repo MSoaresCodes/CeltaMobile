@@ -13,6 +13,7 @@ import '../../data/sale_movement_test_factory.dart';
 import '../../domain/entities/payment_change/payment_change_context_factory.dart';
 import '../../domain/entities/payment_change/payment_change_entity_factory.dart';
 import '../../domain/entities/payment_change/payment_change_operation_factory.dart';
+import 'payment_change_draft_test_controller.dart';
 
 class _Repository extends Mock implements IEcPaymentChangeRepository {}
 
@@ -37,6 +38,7 @@ void main() {
     container = ProviderContainer.test(
       retry: (_, _) => null,
       overrides: [
+        draftProvider.overrideWith(PaymentChangeDraftTestController.new),
         paymentChangeArgsProvider.overrideWithValue((
           enterpriseId: original.enterpriseId,
           movementId: original.movementId,
@@ -52,6 +54,7 @@ void main() {
     container.listen(provider, (_, _) {});
     container.listen(editor, (_, _) {});
     await container.read(provider.future);
+    (edits() as PaymentChangeDraftTestController).seedProposal(context.groups);
   }
 
   test(

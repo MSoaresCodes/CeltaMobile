@@ -82,15 +82,14 @@ class _PaymentChangeFlow extends HookConsumerWidget {
       if (ref.read(paymentChangeSaveControllerProvider).isLoading) return;
       final selection = ref.read(paymentChangeContextControllerProvider).value;
       final original = selection?.original;
-      final draft = ref.read(paymentChangeDraftControllerProvider)?.draft;
+      final draftChanged =
+          ref.read(paymentChangeDraftControllerProvider)?.hasDraftChanges ==
+          true;
       final changed =
           password.text.isNotEmpty ||
           selection?.context.customer?.id != original?.customer?.id ||
           selection?.context.covenantId != original?.covenantId ||
-          (draft != null &&
-              (draft.discount != original?.discount ||
-                  draft.surcharge != original?.surcharge ||
-                  !listEquals(draft.groups, original?.groups)));
+          draftChanged;
       if (changed) {
         final l = context.l10n;
         final leave = await showAlertDialog(

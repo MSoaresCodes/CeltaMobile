@@ -24,17 +24,6 @@ class PaymentChangeCustomerPage extends HookConsumerWidget {
     final l10n = context.l10n;
     final session = changeContext.asData?.value;
     final replacementUnavailable = session?.replacementUnavailableReason;
-    final newCovenant = session?.hasNewCovenant == true;
-    final methods = {
-      if (newCovenant)
-        for (final m in session!.covenantMethods) m.id: m.description,
-    };
-    final method = useState<int?>(null);
-    useEffect(() {
-      method.value = methods.keys.singleOrNull;
-      return null;
-    }, [current?.customer?.id, current?.covenantId]);
-
     const pagePadding = EdgeInsets.all(Sizes.p12);
 
     return Padding(
@@ -131,26 +120,15 @@ class PaymentChangeCustomerPage extends HookConsumerWidget {
                   },
                 ),
             ],
-            if (newCovenant && methods.isEmpty)
-              PaymentErrorText(l10n.paymentNoCovenantMethod)
-            else if (methods.length > 1)
-              PaymentSelector(
-                label: l10n.paymentMethod,
-                selected: method.value,
-                choices: methods,
-                onChanged: (id) => method.value = id,
-              ),
             if (current.groups.isNotEmpty) ...[
               gapH16,
               PrimaryButton(
                 text: l10n.next,
-                onPressed:
-                    replacementUnavailable != null ||
-                        (newCovenant && method.value == null)
+                onPressed: replacementUnavailable != null
                     ? null
                     : () => ref
                           .read(paymentChangeDraftControllerProvider.notifier)
-                          .startPayments(covenantMethodId: method.value),
+                          .startPayments(),
               ),
             ],
           ],

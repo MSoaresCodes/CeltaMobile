@@ -107,6 +107,12 @@ abstract final class PaymentChangeContextFactory {
     conditions: conditions ?? [makeCondition()],
     replacementOptions:
         replacementOptions ??
-        makeReplacementOptions(groups: [makeReplacementMethods()]),
+        makeReplacementOptions(
+          groups: [
+            for (final group
+                in groups ?? [PaymentChangeEntityFactory.makeGroup()])
+              makeReplacementMethods(representation: group.representation),
+          ],
+        ),
   );
 }

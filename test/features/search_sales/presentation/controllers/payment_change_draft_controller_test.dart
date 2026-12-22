@@ -12,6 +12,7 @@ import '../../data/sale_movement_test_factory.dart';
 import '../../domain/entities/payment_change/payment_change_context_factory.dart';
 import '../../domain/entities/payment_change/payment_change_entity_factory.dart';
 import '../../domain/entities/payment_change/payment_change_operation_factory.dart';
+import 'payment_change_draft_test_controller.dart';
 
 class _Repository extends Mock implements IEcPaymentChangeRepository {}
 
@@ -35,6 +36,7 @@ void main() {
     container = ProviderContainer.test(
       retry: (_, _) => null,
       overrides: [
+        draftProvider.overrideWith(PaymentChangeDraftTestController.new),
         paymentChangeArgsProvider.overrideWithValue((
           enterpriseId: original.enterpriseId,
           movementId: original.movementId,
@@ -51,6 +53,9 @@ void main() {
     container.listen(draftProvider, (_, _) {});
     await container.read(provider.future);
   }
+
+  void seedProposal(List<PaymentChangeGroupEntity> groups) =>
+      (edits() as PaymentChangeDraftTestController).seedProposal(groups);
 
   test(
     'clearing payments keeps the row until the installment is explicitly removed',
@@ -82,6 +87,13 @@ void main() {
           ],
         ),
       );
+      final originalGroup = container
+          .read(provider)
+          .requireValue
+          .original
+          .groups
+          .single;
+      seedProposal([originalGroup]);
       edits().openGroup(0);
       edits().updateAllocations(rows[1], [rows[1].allocations.last]);
       expect(current().activeGroup!.portions, hasLength(3));
@@ -129,7 +141,7 @@ void main() {
   );
 
   test(
-    'startPayments assigns both installments to the covenant and restores cards on deselection',
+    'initialization creates one empty at-sight row per group and retains the original payments',
     () async {
       final rows = [
         for (final id in [31, 32])
@@ -148,44 +160,89 @@ void main() {
         dueCents: 9500,
         portions: rows,
       );
+      final other = PaymentChangeEntityFactory.makeGroup(
+        representation: PaymentChangeRepresentation.nonFiscal,
+        baseDate: DateTime(2026, 12, 16),
+      );
       final sale = PaymentChangeContextFactory.makeEligible(
-        groups: [group],
-        covenantId: null,
+        groups: [group, other],
       );
       await open(sale);
-      final selected = PaymentChangeContextFactory.makeEligible(
-        groups: [group],
-        installmentMethods: [
-          PaymentChangeContextFactory.makeMethod(id: 7, action: 'Covenant'),
-        ],
-      );
-      when(
-        () => lookup(
-          PaymentChangeOperationFactory.makeCustomerSelection(covenantId: 9),
-        ),
-      ).thenAnswer((_) async => selected);
-      await container.read(provider.notifier).selectCovenant(9);
+      expect(current().activeGroup, isNull);
+      expect(current().hasDraftChanges, isFalse);
+      expect(current().draft.discount, sale.discount);
+      expect(current().draft.surcharge, sale.surcharge);
+      expect(current().draft.groups, hasLength(2));
+      for (final (index, replacement) in current().draft.groups.indexed) {
+        final source = sale.groups[index];
+        expect(replacement.representation, source.representation);
+        expect(replacement.baseDate, source.baseDate);
+        expect(replacement.dueCents, source.dueCents);
+        expect(
+          replacement.conditionId,
+          sale.replacementOptions!.atSightConditionId,
+        );
+        expect(replacement.defaultMethodId, isNull);
+        expect(replacement.composition, isNull);
+        final row = replacement.portions.single;
+        expect(row.id, 0);
+        expect(row.dueDate, source.baseDate);
+        expect(row.amountCents, source.dueCents);
+        expect(row.allocations, isEmpty);
+        expect(row.changeCents, 0);
+        expect(row.financialCreditCents, 0);
+      }
+      expect(container.read(provider).requireValue.original.groups, [
+        group,
+        other,
+      ]);
+      expect(sale.groups.first.portions, rows);
       edits().startPayments();
-      expect(PaymentReview(selected, current().draft).covenantCents, 9500);
-      expect(
-        current().activeGroup!.portions.map(
-          (r) => r.allocations.single.methodId,
+      expect(current().hasDraftChanges, isFalse);
+      final row = current().activeGroup!.portions.single;
+      edits().updateAllocations(row, [
+        PaymentChangeEntityFactory.makeAllocation(
+          id: 0,
+          amountCents: row.amountCents,
         ),
-        [7, 7],
+      ]);
+      expect(current().hasDraftChanges, isTrue);
+    },
+  );
+  test(
+    'an eligible customer can start a draft when the original had no methods',
+    () async {
+      final sale = PaymentChangeContextFactory.makeEligible(
+        replacementOptions: PaymentChangeContextFactory.makeReplacementOptions(
+          atSightConditionId: null,
+          manualConditionId: null,
+          unavailableReason:
+              PaymentChangeBlockReason.noEligibleReplacementMethods,
+        ),
       );
-      expect(sale.groups.single.portions.first.allocations.single.methodId, 8);
-      edits().openGroup(null);
-      when(
-        () => lookup(PaymentChangeOperationFactory.makeCustomerSelection()),
-      ).thenAnswer((_) async => sale);
-      await container.read(provider.notifier).selectCovenant(null);
+      await open(sale);
       edits().startPayments();
-      expect(current().activeGroup, group);
+      expect(container.read(draftProvider), isNull);
+      final selected = PaymentChangeOperationFactory.makeCustomerSelection(
+        customerId: 11,
+      );
+      when(() => lookup(selected)).thenAnswer(
+        (_) async => PaymentChangeContextFactory.makeEligible(
+          customerId: 11,
+          covenantId: null,
+        ),
+      );
+      await container.read(provider.notifier).selectCustomer(11);
+      edits().startPayments();
+
+      expect(current().activeGroup!.dueCents, sale.groups.single.dueCents);
+      expect(current().activeGroup!.portions.single.allocations, isEmpty);
+      expect(current().hasDraftChanges, isFalse);
     },
   );
 
   test(
-    'startPayments requires a choice between multiple covenant methods',
+    'startPayments leaves allocations empty after selecting a covenant',
     () async {
       await open(PaymentChangeContextFactory.makeEligible(covenantId: null));
       final selected = PaymentChangeContextFactory.makeEligible(
@@ -201,16 +258,13 @@ void main() {
       ).thenAnswer((_) async => selected);
       await container.read(provider.notifier).selectCovenant(9);
       edits().startPayments();
-      expect(current().activeGroup, isNull);
-      edits().startPayments(covenantMethodId: 7);
-      expect(
-        current().activeGroup!.portions.single.allocations.single.methodId,
-        7,
-      );
+      expect(current().activeGroupIndex, 0);
+      expect(current().activeGroup!.portions.single.allocations, isEmpty);
     },
   );
   Future<void> openSchedule(PaymentChangeGroupEntity group) async {
     await open(PaymentChangeContextFactory.makeEligible(groups: [group]));
+    seedProposal([group]);
     edits().openGroup(0);
   }
 
@@ -333,6 +387,7 @@ void main() {
     );
     setUp(() async {
       await open(context);
+      seedProposal([fiscal, other]);
       edits().openGroup(0);
     });
 
@@ -413,7 +468,12 @@ void main() {
       edits().cancel();
       expect(container.read(provider).requireValue.context, same(context));
       expect(current().activeGroup, isNull);
-      expect(current().draft.groups, context.groups);
+      expect(
+        current().draft.groups.every(
+          (g) => g.portions.single.allocations.isEmpty,
+        ),
+        isTrue,
+      );
     });
     test('build resets the draft after a revision change', () async {
       edits().editSchedule(defaultMethodId: 7);
@@ -421,7 +481,10 @@ void main() {
       when(() => lookup(original)).thenAnswer((_) async => fresh);
       await container.refresh(provider.future);
       expect(current().activeGroup, isNull);
-      expect(current().draft.groups, fresh.groups);
+      expect(
+        current().draft.groups.single.portions.single.allocations,
+        isEmpty,
+      );
     });
     test('openGroup selects the schedule in Commerce order', () {
       expect(current().activeGroup, same(fiscal));

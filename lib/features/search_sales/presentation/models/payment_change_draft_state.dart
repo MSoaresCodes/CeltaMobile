@@ -4,16 +4,21 @@ import 'package:equatable/equatable.dart';
 
 class PaymentChangeDraftState extends Equatable {
   final PaymentChangeDraftEntity draft;
+  final PaymentChangeDraftEntity initialDraft;
   final int? activeGroupIndex;
   final Set<PaymentChangeRepresentation> groupsNeedingRecalculation;
 
   PaymentChangeDraftState({
     required this.draft,
+    PaymentChangeDraftEntity? initialDraft,
     this.activeGroupIndex,
     Set<PaymentChangeRepresentation> groupsNeedingRecalculation = const {},
-  }) : groupsNeedingRecalculation = Set.unmodifiable(
+  }) : initialDraft = initialDraft ?? draft,
+       groupsNeedingRecalculation = Set.unmodifiable(
          groupsNeedingRecalculation,
        );
+
+  bool get hasDraftChanges => draft != initialDraft;
 
   PaymentChangeGroupEntity? get activeGroup {
     final index = activeGroupIndex;
@@ -35,13 +40,26 @@ class PaymentChangeDraftState extends Equatable {
 
   PaymentChangeDraftState withGroup(int? index) => PaymentChangeDraftState(
     draft: draft,
+    initialDraft: initialDraft,
     activeGroupIndex: index,
     groupsNeedingRecalculation: groupsNeedingRecalculation,
+  );
+
+  PaymentChangeDraftState withDraft(
+    PaymentChangeDraftEntity draft, {
+    Set<PaymentChangeRepresentation>? groupsNeedingRecalculation,
+  }) => PaymentChangeDraftState(
+    draft: draft,
+    initialDraft: initialDraft,
+    activeGroupIndex: activeGroupIndex,
+    groupsNeedingRecalculation:
+        groupsNeedingRecalculation ?? this.groupsNeedingRecalculation,
   );
 
   @override
   List<Object?> get props => [
     draft,
+    initialDraft,
     activeGroupIndex,
     groupsNeedingRecalculation,
   ];

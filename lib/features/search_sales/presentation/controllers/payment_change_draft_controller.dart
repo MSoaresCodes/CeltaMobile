@@ -9,14 +9,8 @@ part 'payment_change_draft_controller.g.dart';
 
 @Riverpod(dependencies: [PaymentChangeContextController])
 class PaymentChangeDraftController extends _$PaymentChangeDraftController {
-  PaymentChangeDraftEntity? _beforeCovenant;
-  PaymentChangeDraftEntity? _afterCovenant;
-  int? _appliedMethod;
-
   @override
   PaymentChangeDraftState? build() {
-    _beforeCovenant = _afterCovenant = null;
-    _appliedMethod = null;
     final original = ref.watch(
       paymentChangeContextControllerProvider.select(
         (s) => switch (s.error) {
@@ -25,79 +19,69 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
         },
       ),
     );
-    if (original == null || !original.eligible) return null;
+    final conditionId = original?.replacementOptions?.atSightConditionId;
+    if (original == null || !original.eligible || conditionId == null) {
+      return null;
+    }
+    return _newDraft(original, conditionId);
+  }
+
+  PaymentChangeDraftState _newDraft(
+    PaymentChangeContextEntity original,
+    int conditionId,
+  ) {
     return PaymentChangeDraftState(
       draft: PaymentChangeDraftEntity(
         discount: original.discount,
         surcharge: original.surcharge,
-        groups: original.groups,
+        groups: [
+          for (final group in original.groups)
+            PaymentChangeGroupEntity(
+              representation: group.representation,
+              baseDate: group.baseDate,
+              dueCents: group.dueCents,
+              conditionId: conditionId,
+              composition: null,
+              defaultMethodId: null,
+              portions: [
+                PaymentChangePortionEntity(
+                  dueDate: group.baseDate,
+                  amountCents: group.dueCents,
+                  changeCents: 0,
+                  financialCreditCents: 0,
+                  allocations: const [],
+                ),
+              ],
+            ),
+        ],
       ),
     );
   }
 
   PaymentChangeDraftState? get _editable {
     final session = ref.read(paymentChangeContextControllerProvider);
-    if (session.isLoading || session.asData?.value.context.eligible != true) {
+    if (session.isLoading ||
+        session.asData?.value.context.eligible != true ||
+        session.asData?.value.replacementUnavailableReason != null) {
       return null;
     }
     return state;
   }
 
-  void startPayments({int? covenantMethodId}) {
-    final current = _editable;
-    if (current == null || current.draft.groups.isEmpty) return;
-    final session = ref
-        .read(paymentChangeContextControllerProvider)
-        .requireValue;
-    final methods = session.covenantMethods;
-    final method = session.hasNewCovenant
-        ? covenantMethodId ?? methods.singleOrNull?.id
-        : null;
-    if (session.hasNewCovenant && !methods.any((m) => m.id == method)) return;
-    if (_appliedMethod == method) {
-      openGroup(0);
+  void startPayments() {
+    final session = ref.read(paymentChangeContextControllerProvider);
+    final selection = session.asData?.value;
+    if (session.isLoading ||
+        selection == null ||
+        !selection.context.eligible ||
+        selection.replacementUnavailableReason != null) {
       return;
     }
-
-    // Undo only untouched automatic assignments when returning to the customer step.
-    final draft = current.draft;
-    final previous = _withGroups(draft, [
-      for (final (index, group) in draft.groups.indexed)
-        if (group == _afterCovenant?.groups[index])
-          _beforeCovenant!.groups[index]
-        else
-          group,
-    ]);
-    final updated = method == null
-        ? previous
-        : _withGroups(previous, [
-            for (final group in previous.groups)
-              PaymentChangeGroupEntity(
-                representation: group.representation,
-                baseDate: group.baseDate,
-                dueCents: group.dueCents,
-                conditionId: group.conditionId,
-                composition: group.composition,
-                defaultMethodId: group.hasSplitUsingDefault
-                    ? group.defaultMethodId
-                    : null,
-                portions: [
-                  for (final row in group.portions)
-                    if (group.portions.length > 1 && row.hasSplit)
-                      row
-                    else
-                      row.withPaymentMethod(method),
-                ],
-              ),
-          ]);
-    _beforeCovenant = previous;
-    _afterCovenant = updated;
-    _appliedMethod = method;
-    state = PaymentChangeDraftState(
-      activeGroupIndex: 0,
-      draft: updated,
-      groupsNeedingRecalculation: current.groupsNeedingRecalculation,
-    );
+    final conditionId =
+        selection.context.replacementOptions?.atSightConditionId;
+    if (conditionId == null || selection.original.groups.isEmpty) return;
+    final current = state ?? _newDraft(selection.original, conditionId);
+    state = current.withGroup(0);
   }
 
   void openGroup(int? index) {
@@ -140,9 +124,8 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
         ? ((original.surcharge?.value ?? 0) == 0 ? original.surcharge : zero)
         : surcharge ?? draft.surcharge;
     if (draft.discount == discount && draft.surcharge == surcharge) return;
-    state = PaymentChangeDraftState(
-      activeGroupIndex: current.activeGroupIndex,
-      draft: PaymentChangeDraftEntity(
+    state = current.withDraft(
+      PaymentChangeDraftEntity(
         discount: discount,
         surcharge: surcharge,
         groups: draft.groups,
@@ -304,11 +287,7 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
     final current = state!;
     final draft = current.draft;
     final groups = draft.groups.toList()..[index] = group;
-    state = PaymentChangeDraftState(
-      activeGroupIndex: current.activeGroupIndex,
-      draft: _withGroups(draft, groups),
-      groupsNeedingRecalculation: current.groupsNeedingRecalculation,
-    );
+    state = current.withDraft(_withGroups(draft, groups));
   }
 
   void applyDueAmounts(Map<PaymentChangeRepresentation, int> amounts) {
@@ -318,9 +297,8 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
       return;
     }
     final draft = current.draft;
-    state = PaymentChangeDraftState(
-      activeGroupIndex: current.activeGroupIndex,
-      draft: _withGroups(draft, [
+    state = current.withDraft(
+      _withGroups(draft, [
         for (final group in draft.groups)
           if (current.groupsNeedingRecalculation.contains(group.representation))
             PaymentChangeGroupEntity(
@@ -344,6 +322,7 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
           else
             group,
       ]),
+      groupsNeedingRecalculation: const {},
     );
   }
 }

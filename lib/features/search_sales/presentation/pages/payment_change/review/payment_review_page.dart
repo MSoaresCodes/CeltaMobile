@@ -51,13 +51,10 @@ class PaymentReviewPage extends HookConsumerWidget {
         error == PaymentChangeFailureCode.invalidPassword;
     final proposed = PaymentReview(session.context, state.draft);
     final invalidMethods = proposed.hasInvalidMethods;
-    final missingCovenant =
-        session.hasNewCovenant && proposed.covenantCents == 0;
     final totalsMatch = state.totalsMatch;
     final ready =
         proposed.hasChangesFrom(session.original) &&
         !invalidMethods &&
-        !missingCovenant &&
         totalsMatch;
 
     void submit() {
@@ -96,7 +93,6 @@ class PaymentReviewPage extends HookConsumerWidget {
           ),
           gapH12,
           if (!totalsMatch) PaymentErrorText(l.paymentCheckTotals),
-          if (missingCovenant) PaymentErrorText(l.paymentMissingCovenantAmount),
           if (invalidMethods) PaymentErrorText(l.paymentCheckMethod),
           if (error != null) PaymentErrorText(paymentFeedback(context, error)),
           if (challenge)

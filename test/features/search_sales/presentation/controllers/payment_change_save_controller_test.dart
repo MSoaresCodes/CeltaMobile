@@ -15,6 +15,7 @@ import '../../data/sale_movement_test_factory.dart';
 import '../../domain/entities/payment_change/payment_change_context_factory.dart';
 import '../../domain/entities/payment_change/payment_change_entity_factory.dart';
 import '../../domain/entities/payment_change/payment_change_operation_factory.dart';
+import 'payment_change_draft_test_controller.dart';
 
 class _Repository extends Mock implements IEcPaymentChangeRepository {}
 
@@ -40,6 +41,7 @@ void main() {
     container = ProviderContainer.test(
       retry: (_, _) => null,
       overrides: [
+        draftProvider.overrideWith(PaymentChangeDraftTestController.new),
         paymentChangeArgsProvider.overrideWithValue((
           enterpriseId: original.enterpriseId,
           movementId: original.movementId,
@@ -51,11 +53,17 @@ void main() {
     );
   });
 
+  void seedProposal(List<PaymentChangeGroupEntity> groups) =>
+      (container.read(draftProvider.notifier)
+              as PaymentChangeDraftTestController)
+          .seedProposal(groups);
+
   Future<void> open(PaymentChangeContextEntity context) async {
     when(() => lookup(original)).thenAnswer((_) async => context);
     container.listen(provider, (_, _) {});
     container.listen(draftProvider, (_, _) {});
     await container.read(provider.future);
+    seedProposal(context.groups);
   }
 
   final saveProvider = paymentChangeSaveControllerProvider;
@@ -298,6 +306,7 @@ void main() {
         ),
       );
       await container.read(provider.future);
+      seedProposal(context.groups);
       verify(write).called(1);
       verify(() => lookup(original)).called(2);
       final updated = PaymentChangeOperationFactory.makeSave(

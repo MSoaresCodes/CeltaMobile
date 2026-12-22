@@ -34,16 +34,6 @@ class PaymentChangeContextState extends Equatable {
       ? context.replacementOptions?.unavailableReason
       : context.reason;
 
-  bool get hasNewCovenant =>
-      context.covenantId != null &&
-      (context.covenantId != original.covenantId ||
-          context.customer?.id != original.customer?.id);
-
-  List<PaymentChangeMethodEntity> get covenantMethods => context
-      .installmentPaymentMethods
-      .where((method) => method.action == 'Covenant')
-      .toList();
-
   PaymentChangeSelectionEntity get selection {
     final customer = context.customer;
     if (customer == null) {

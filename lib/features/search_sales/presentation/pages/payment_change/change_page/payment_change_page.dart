@@ -10,7 +10,6 @@ import 'package:celta_inventario/features/search_sales/presentation/pages/paymen
 import 'package:celta_inventario/features/search_sales/presentation/pages/payment_change/review/payment_review_page.dart';
 import 'package:celta_inventario/features/search_sales/providers.dart';
 import 'package:celta_inventario/utils/utils.dart';
-import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';

@@ -31,4 +31,27 @@ void main() {
     expect(state.withGroup(0).activeDueCents, isNull);
     expect(state.withGroup(1).activeDueCents, other.dueCents);
   });
+
+  test(
+    'editing and changing steps retain the initial draft for comparison',
+    () {
+      final initial = PaymentChangeDraftState(draft: draft);
+      final proposed = PaymentChangeEntityFactory.makeDraft(
+        groups: [fiscal, other],
+        surcharge: PaymentChangeEntityFactory.makeAdjustment(value: 100),
+      );
+      final edited = initial
+          .withDraft(
+            proposed,
+            groupsNeedingRecalculation: {other.representation},
+          )
+          .withGroup(1);
+
+      expect(initial.hasDraftChanges, isFalse);
+      expect(edited.initialDraft, same(draft));
+      expect(edited.hasDraftChanges, isTrue);
+      expect(edited.groupsNeedingRecalculation, {other.representation});
+      expect(edited.withDraft(draft).hasDraftChanges, isFalse);
+    },
+  );
 }

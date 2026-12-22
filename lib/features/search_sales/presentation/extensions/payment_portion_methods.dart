@@ -20,11 +20,6 @@ extension PaymentPortionMethods on PaymentChangePortionEntity {
     return allocated < amountCents ? amountCents - allocated : 0;
   }
 
-  bool get hasSplit =>
-      allocations.length > 1 ||
-      (allocations.isNotEmpty &&
-          allocations.single.amountCents < paymentTotalCents);
-
   PaymentChangePortionEntity withAllocations(
     List<PaymentChangeAllocationEntity> lines, {
     int? amount,
