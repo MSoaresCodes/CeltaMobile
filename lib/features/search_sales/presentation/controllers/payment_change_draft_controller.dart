@@ -274,6 +274,23 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
     );
   }
 
+  void applyGeneratedSchedule(PaymentChangeGroupEntity group) {
+    final current = _editable;
+    final index = current?.activeGroupIndex;
+    if (current == null ||
+        index == null ||
+        current.activeGroup?.representation != group.representation) {
+      return;
+    }
+    final draft = current.draft;
+    final groups = draft.groups.toList()..[index] = group;
+    state = current.withDraft(
+      _withGroups(draft, groups),
+      groupsNeedingRecalculation: {...current.groupsNeedingRecalculation}
+        ..remove(group.representation),
+    );
+  }
+
   PaymentChangeDraftEntity _withGroups(
     PaymentChangeDraftEntity draft,
     List<PaymentChangeGroupEntity> groups,

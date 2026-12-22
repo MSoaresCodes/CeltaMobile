@@ -33,6 +33,7 @@ abstract final class PaymentChangeOperationFactory {
 
   static PaymentChangeGenerationInputEntity makeGeneration({
     String revision = 'r7',
+    int conditionId = 5,
     PaymentChangeRepresentation representation =
         PaymentChangeRepresentation.fiscal,
     int? covenantId,
@@ -45,7 +46,7 @@ abstract final class PaymentChangeOperationFactory {
     revision: revision,
     representation: representation,
     baseDate: DateTime(2026, 11, 18, 15),
-    conditionId: 5,
+    conditionId: conditionId,
     amountOnly: amountOnly,
     replacementSchedule: replacementSchedule,
     discount: discount,

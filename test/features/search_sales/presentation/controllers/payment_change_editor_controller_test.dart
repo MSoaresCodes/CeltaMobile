@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:celta_inventario/core/providers/ec_request_params/ec_request_params.dart';
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
 import 'package:celta_inventario/features/search_sales/domain/errors/errors.dart';
@@ -56,6 +58,134 @@ void main() {
     await container.read(provider.future);
     (edits() as PaymentChangeDraftTestController).seedProposal(context.groups);
   }
+
+  for (final (count, day, interval, conditionId) in [
+    (1, 18, null, 18),
+    (1, 25, null, 23),
+    (2, 18, 14, 23),
+  ]) {
+    test(
+      'generates $count rows from day $day using condition $conditionId',
+      () async {
+        final other = PaymentChangeEntityFactory.makeGroup(
+          representation: PaymentChangeRepresentation.nonFiscal,
+        );
+        final sale = PaymentChangeContextFactory.makeEligible(
+          groups: [PaymentChangeEntityFactory.makeGroup(), other],
+        );
+        await open(sale);
+        edits().openGroup(0);
+        final schedule = PaymentChangeOperationFactory.makeReplacementSchedule(
+          count: count,
+          firstDueDate: DateTime(2026, 11, day),
+          intervalDays: interval,
+        );
+        final request = PaymentChangeOperationFactory.makeGeneration(
+          covenantId: 9,
+          conditionId: conditionId,
+          replacementSchedule: schedule,
+          discount: sale.discount,
+        );
+        final generated = PaymentChangeEntityFactory.makeGroup(
+          conditionId: conditionId,
+          portions: [
+            for (var i = 0; i < count; i++)
+              PaymentChangeEntityFactory.makePortion(
+                id: 0,
+                dueDate: DateTime(2026, 11, day + i * (interval ?? 0)),
+                allocations: [],
+              ),
+          ],
+        );
+        when(
+          () => repository.generatePaymentInstallments(params, request),
+        ).thenAnswer((_) async => generated);
+
+        expect(await controller().generateInstallments(schedule), isTrue);
+        expect(current().draft.groups, [generated, other]);
+        expect(container.read(provider).requireValue.original, same(sale));
+        verify(
+          () => repository.generatePaymentInstallments(params, request),
+        ).called(1);
+      },
+    );
+  }
+
+  test(
+    'generation requires both condition roles before calling Commerce',
+    () async {
+      final sale = PaymentChangeContextFactory.makeEligible(
+        replacementOptions: PaymentChangeContextFactory.makeReplacementOptions(
+          manualConditionId: null,
+        ),
+      );
+      await open(sale);
+      edits().openGroup(0);
+      final before = current();
+      final schedule = PaymentChangeOperationFactory.makeReplacementSchedule();
+      expect(await controller().generateInstallments(schedule), isFalse);
+      expect(current(), same(before));
+      expect(
+        container.read(editor).error,
+        PaymentChangeFailureCode.invalidResponse,
+      );
+      verify(() => lookup(original)).called(1);
+      verifyNoMoreInteractions(repository);
+    },
+  );
+
+  test('generation failure preserves the active proposal', () async {
+    await open(PaymentChangeContextFactory.makeEligible());
+    edits().openGroup(0);
+    final before = current();
+    final schedule = PaymentChangeOperationFactory.makeReplacementSchedule();
+    final request = PaymentChangeOperationFactory.makeGeneration(
+      covenantId: 9,
+      conditionId: 23,
+      replacementSchedule: schedule,
+      discount: before.draft.discount,
+    );
+    when(
+      () => repository.generatePaymentInstallments(params, request),
+    ).thenThrow(PaymentChangeFailureCode.staleRevision);
+    expect(await controller().generateInstallments(schedule), isFalse);
+    expect(current(), same(before));
+    expect(
+      container.read(editor).error,
+      PaymentChangeFailureCode.staleRevision,
+    );
+  });
+
+  test(
+    'generation ignores a response after leaving the active group',
+    () async {
+      await open(PaymentChangeContextFactory.makeEligible());
+      edits().openGroup(0);
+      final schedule = PaymentChangeOperationFactory.makeReplacementSchedule();
+      final request = PaymentChangeOperationFactory.makeGeneration(
+        covenantId: 9,
+        conditionId: 23,
+        replacementSchedule: schedule,
+        discount: current().draft.discount,
+      );
+      final started = Completer<void>();
+      final response = Completer<PaymentChangeGroupEntity>();
+      when(
+        () => repository.generatePaymentInstallments(params, request),
+      ).thenAnswer((_) {
+        started.complete();
+        return response.future;
+      });
+      final pending = controller().generateInstallments(schedule);
+      await started.future;
+      edits().openGroup(null);
+      final before = current();
+      response.complete(PaymentChangeEntityFactory.makeGroup(conditionId: 23));
+
+      expect(await pending, isFalse);
+      expect(current(), same(before));
+    },
+  );
 
   test(
     'at sight converts 58 and 37 to a single 95 installment without changing the original',

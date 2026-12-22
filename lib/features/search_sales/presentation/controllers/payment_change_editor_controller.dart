@@ -51,6 +51,88 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
     return false;
   }
 
+  Future<bool> generateInstallments(
+    PaymentChangeReplacementScheduleEntity
+    schedule, //TODO change this entity name
+  ) async {
+    final session = ref.read(paymentChangeContextControllerProvider);
+    final selection = session.asData?.value;
+    final current = ref.read(paymentChangeDraftControllerProvider);
+    final group = current?.activeGroup;
+    if (state.isLoading ||
+        session.isLoading ||
+        selection == null ||
+        !selection.context.eligible ||
+        current == null ||
+        group == null) {
+      return false;
+    }
+    final revision = selection.original.revision;
+    final options = selection.context.replacementOptions;
+    final atSightId = options?.atSightConditionId;
+    final manualId = options?.manualConditionId;
+    final unavailable = selection.replacementUnavailableReason;
+    if (unavailable != null) {
+      state = AsyncError(unavailable, StackTrace.current);
+      return false;
+    }
+    if (atSightId == null ||
+        atSightId <= 0 ||
+        manualId == null ||
+        manualId <= 0 ||
+        atSightId == manualId ||
+        revision == null) {
+      state = AsyncError(
+        PaymentChangeFailureCode.invalidResponse,
+        StackTrace.current,
+      );
+      return false;
+    }
+
+    bool isCurrent() =>
+        ref.mounted &&
+        identical(ref.read(paymentChangeContextControllerProvider), session) &&
+        identical(ref.read(paymentChangeDraftControllerProvider), current);
+
+    state = const AsyncLoading();
+    final result = await AsyncValue.guard(() async {
+      final params = await ref.read(ecRequestParamsProvider().future);
+      if (!isCurrent()) return null;
+      final atSight =
+          schedule.count == 1 && schedule.firstDueDate == group.baseDate;
+      return ref
+          .read(ecPaymentChangeRepositoryProvider)
+          .generatePaymentInstallments(
+            params,
+            PaymentChangeGenerationInputEntity(
+              selection: selection.selection,
+              revision: revision,
+              representation: group.representation,
+              baseDate: group.baseDate,
+              conditionId: atSight ? atSightId : manualId,
+              replacementSchedule: schedule,
+              discount: current.draft.discount,
+              surcharge: current.draft.surcharge,
+            ),
+          );
+    });
+    if (!isCurrent()) return false;
+    final generated = result.value;
+    if (generated != null && generated.representation != group.representation) {
+      state = AsyncError(
+        PaymentChangeFailureCode.invalidResponse,
+        StackTrace.current,
+      );
+      return false;
+    }
+    state = result.whenData<void>((_) {});
+    if (generated == null) return false;
+    ref
+        .read(paymentChangeDraftControllerProvider.notifier)
+        .applyGeneratedSchedule(generated);
+    return true;
+  }
+
   Future<void> recalculate() async {
     final session = ref.read(paymentChangeContextControllerProvider);
     final changeContextState = session.asData?.value;
@@ -68,11 +150,10 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
     final groups = current.draft.groups.where(
       (g) => current.groupsNeedingRecalculation.contains(g.representation),
     );
-    final request = ref;
     state = const AsyncLoading();
     final result = await AsyncValue.guard(() async {
-      final repository = request.read(ecPaymentChangeRepositoryProvider);
-      final params = await request.read(ecRequestParamsProvider().future);
+      final repository = ref.read(ecPaymentChangeRepositoryProvider);
+      final params = await ref.read(ecRequestParamsProvider().future);
       return Future.wait([
         for (final item in groups)
           repository.generatePaymentInstallments(
@@ -90,24 +171,21 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
           ),
       ]);
     });
-    if (!request.mounted ||
-        !identical(
-          request.read(paymentChangeContextControllerProvider),
-          session,
-        ) ||
-        !identical(request.read(draft), current)) {
+    if (!ref.mounted ||
+        !identical(ref.read(paymentChangeContextControllerProvider), session) ||
+        !identical(ref.read(draft), current)) {
       return;
     }
     if (result.error
         case PaymentChangeFailureCode.staleRevision ||
             PaymentChangeFailureCode.paymentChangeBlocked ||
             PaymentChangeBlockReason()) {
-      request.invalidate(paymentChangeContextControllerProvider);
+      ref.invalidate(paymentChangeContextControllerProvider);
       return;
     }
     state = result.whenData<void>((_) {});
     if (result.hasValue) {
-      final edits = request.read(draft.notifier);
+      final edits = ref.read(draft.notifier);
       edits.applyDueAmounts({
         for (final item in result.requireValue)
           item.representation: item.dueCents,
