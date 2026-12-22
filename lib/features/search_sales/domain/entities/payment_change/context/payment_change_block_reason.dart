@@ -7,7 +7,8 @@ enum PaymentChangeBlockReason implements Exception {
   invalidCustomer('InvalidCustomer'),
   invalidCovenant('InvalidCovenant'),
   missingReadSaleCondition('MissingReadSaleCondition'),
-  unsupportedSchedule('UnsupportedSchedule'),
+  unavailableAtSightCondition('UnavailableAtSightCondition'), 
+   unsupportedSchedule('UnsupportedSchedule'),
   requiresErpValidation('RequiresErpValidation'),
   unknown('Unknown');
 
