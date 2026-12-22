@@ -20,10 +20,14 @@ class PaymentChangeCustomerPage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = paymentChangeContextControllerProvider;
     final changeContext = ref.watch(provider);
-    final current = changeContext.asData?.value.context;
     final l10n = context.l10n;
     final session = changeContext.asData?.value;
+    final current = session?.context;
     final replacementUnavailable = session?.replacementUnavailableReason;
+    final canReload = switch (changeContext.error) {
+      PaymentChangeFailureCode(stopsEditing: true) => false,
+      _ => true,
+    };
     const pagePadding = EdgeInsets.all(Sizes.p12);
 
     return Padding(
@@ -43,13 +47,10 @@ class PaymentChangeCustomerPage extends HookConsumerWidget {
                   ? paymentFeedback(context, changeContext.error)
                   : paymentFeedback(context, current?.reason),
             ),
-            if (changeContext.hasError &&
-                changeContext.error != PaymentChangeFailureCode.accessDenied &&
-                changeContext.error !=
-                    PaymentChangeFailureCode.movementNotFound)
+            if (canReload)
               PrimaryTextButton(
-                text: l10n.tryAgain,
-                onPressed: () => ref.invalidate(provider),
+                text: changeContext.hasError ? l10n.tryAgain : l10n.reload,
+                onPressed: () => ref.read(provider.notifier).reload(),
               ),
           ] else ...[
             if (changeContext.requireValue.validationFailure != null) ...[
@@ -64,6 +65,10 @@ class PaymentChangeCustomerPage extends HookConsumerWidget {
             if (replacementUnavailable != null) ...[
               PaymentErrorText(
                 paymentFeedback(context, replacementUnavailable),
+              ),
+              PrimaryTextButton(
+                text: l10n.reload,
+                onPressed: () => ref.read(provider.notifier).reload(),
               ),
               gapH8,
             ],
@@ -124,11 +129,11 @@ class PaymentChangeCustomerPage extends HookConsumerWidget {
               gapH16,
               PrimaryButton(
                 text: l10n.next,
-                onPressed: replacementUnavailable != null
-                    ? null
-                    : () => ref
+                onPressed: session?.startConditionId != null
+                    ? () => ref
                           .read(paymentChangeDraftControllerProvider.notifier)
-                          .startPayments(),
+                          .startPayments()
+                    : null,
               ),
             ],
           ],

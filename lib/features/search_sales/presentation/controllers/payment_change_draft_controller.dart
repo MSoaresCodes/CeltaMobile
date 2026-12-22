@@ -19,8 +19,12 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
         },
       ),
     );
-    final conditionId = original?.replacementOptions?.atSightConditionId;
-    if (original == null || !original.eligible || conditionId == null) {
+    final options = original?.replacementOptions;
+    final conditionId = options?.atSightConditionId;
+    if (original == null ||
+        !original.eligible ||
+        options?.unavailableReason != null ||
+        conditionId == null) {
       return null;
     }
     return _newDraft(original, conditionId);
@@ -71,15 +75,10 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
   void startPayments() {
     final session = ref.read(paymentChangeContextControllerProvider);
     final selection = session.asData?.value;
-    if (session.isLoading ||
-        selection == null ||
-        !selection.context.eligible ||
-        selection.replacementUnavailableReason != null) {
+    final conditionId = selection?.startConditionId;
+    if (session.isLoading || selection == null || conditionId == null) {
       return;
     }
-    final conditionId =
-        selection.context.replacementOptions?.atSightConditionId;
-    if (conditionId == null || selection.original.groups.isEmpty) return;
     final current = state ?? _newDraft(selection.original, conditionId);
     state = current.withGroup(0);
   }

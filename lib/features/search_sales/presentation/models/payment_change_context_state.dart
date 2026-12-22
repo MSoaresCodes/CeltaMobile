@@ -35,6 +35,13 @@ class PaymentChangeContextState extends Equatable {
       ? context.replacementOptions?.unavailableReason
       : context.reason;
 
+  int? get startConditionId =>
+      context.eligible &&
+          replacementUnavailableReason == null &&
+          original.groups.isNotEmpty
+      ? context.replacementOptions?.atSightConditionId
+      : null;
+
   List<PaymentChangeReplacementMethodEntity> eligibleMethodsFor(
     PaymentChangeGroupEntity group,
   ) {

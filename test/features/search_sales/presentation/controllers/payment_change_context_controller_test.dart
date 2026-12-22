@@ -62,6 +62,63 @@ void main() {
     await container.read(provider.future);
   }
 
+  test(
+    'reload fetches fresh original context after a blocked response',
+    () async {
+      await open(
+        PaymentChangeContextFactory.makeBlocked(
+          reason: PaymentChangeBlockReason.missingReadSaleCondition,
+        ),
+      );
+      expect(current().startConditionId, isNull);
+      when(() => lookup(original)).thenAnswer((_) async => initial);
+
+      await controller().reload();
+      await container.read(provider.future);
+
+      expect(current().original, same(initial));
+      expect(
+        current().startConditionId,
+        initial.replacementOptions!.atSightConditionId,
+      );
+      verify(() => lookup(original)).called(2);
+    },
+  );
+
+  test(
+    'reload rechecks an unavailable selection and keeps the original draft',
+    () async {
+      await open(initial);
+      container.listen(draftProvider, (_, _) {});
+      when(() => lookup(selected)).thenAnswer(
+        (_) async => PaymentChangeContextFactory.makeEligible(
+          customerId: 11,
+          covenantId: null,
+          replacementOptions:
+              PaymentChangeContextFactory.makeReplacementOptions(
+                unavailableReason:
+                    PaymentChangeBlockReason.noEligibleReplacementMethods,
+              ),
+        ),
+      );
+      await controller().selectCustomer(11);
+      expect(current().startConditionId, isNull);
+      final draft = container.read(draftProvider);
+      when(() => lookup(selected)).thenAnswer((_) async => changed);
+
+      await controller().reload();
+
+      expect(current().selection, selected);
+      expect(current().original, same(initial));
+      expect(
+        current().startConditionId,
+        changed.replacementOptions!.atSightConditionId,
+      );
+      expect(container.read(draftProvider), same(draft));
+      verify(() => lookup(selected)).called(2);
+    },
+  );
+
   test('stopEditing clears the current selection and draft', () async {
     await open(initial);
     container.listen(draftProvider, (_, _) {});

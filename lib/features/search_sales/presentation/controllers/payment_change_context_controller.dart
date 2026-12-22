@@ -50,6 +50,22 @@ class PaymentChangeContextController extends _$PaymentChangeContextController {
     await _refresh(current, customerId, covenantId: covenantId);
   }
 
+  Future<void> reload() async {
+    if (state.isLoading) return;
+    final current = _current;
+    final customerId = current?.selection.customerId;
+    if (current != null && current.context.eligible && customerId != null) {
+      await _refresh(
+        current,
+        customerId,
+        covenantId: current.context.covenantId,
+      );
+      return;
+    }
+    if (state.error case PaymentChangeFailureCode(stopsEditing: true)) return;
+    ref.invalidateSelf();
+  }
+
   Future<void> _refresh(
     PaymentChangeContextState current,
     int customerId, {
