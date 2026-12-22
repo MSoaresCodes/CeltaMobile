@@ -19,11 +19,13 @@ class PaymentChangeContextEntity extends Equatable {
   final List<PaymentChangeMethodEntity> defaultPaymentMethods;
   final List<PaymentChangeMethodEntity> installmentPaymentMethods;
   final List<PaymentChangeConditionEntity> conditions;
+  final PaymentChangeReplacementOptionsEntity? replacementOptions;
 
   const PaymentChangeContextEntity.blocked({
     required this.enterpriseId,
     required this.movementId,
     required PaymentChangeBlockReason this.reason,
+    this.replacementOptions,
   }) : eligible = false,
        revision = null,
        customer = null,
@@ -55,6 +57,7 @@ class PaymentChangeContextEntity extends Equatable {
     required List<PaymentChangeMethodEntity> defaultPaymentMethods,
     required List<PaymentChangeMethodEntity> installmentPaymentMethods,
     required List<PaymentChangeConditionEntity> conditions,
+    this.replacementOptions,
   }) : eligible = true,
        reason = null,
        covenants = List.unmodifiable(covenants),
@@ -82,5 +85,6 @@ class PaymentChangeContextEntity extends Equatable {
     defaultPaymentMethods,
     installmentPaymentMethods,
     conditions,
+    replacementOptions,
   ];
 }

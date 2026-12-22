@@ -3,6 +3,29 @@ import 'package:celta_inventario/features/search_sales/domain/entities/entities.
 import 'payment_change_entity_factory.dart';
 
 abstract final class PaymentChangeContextFactory {
+  static PaymentChangeReplacementMethodsEntity makeReplacementMethods({
+    PaymentChangeRepresentation representation =
+        PaymentChangeRepresentation.fiscal,
+    List<int> atSightMethodIds = const [1, 5],
+    List<int> manualMethodIds = const [5, 67],
+  }) => PaymentChangeReplacementMethodsEntity(
+    representation: representation,
+    atSightMethodIds: atSightMethodIds,
+    manualMethodIds: manualMethodIds,
+  );
+
+  static PaymentChangeReplacementOptionsEntity makeReplacementOptions({
+    int? atSightConditionId = 18,
+    int? manualConditionId = 23,
+    PaymentChangeBlockReason? unavailableReason,
+    List<PaymentChangeReplacementMethodsEntity> groups = const [],
+  }) => PaymentChangeReplacementOptionsEntity(
+    atSightConditionId: atSightConditionId,
+    manualConditionId: manualConditionId,
+    unavailableReason: unavailableReason,
+    groups: groups,
+  );
+
   static PaymentChangeCustomerEntity makeCustomer({int id = 10}) =>
       PaymentChangeCustomerEntity(id: id, name: 'Customer');
 
@@ -42,10 +65,12 @@ abstract final class PaymentChangeContextFactory {
     int enterpriseId = 3,
     int movementId = 701,
     PaymentChangeBlockReason reason = PaymentChangeBlockReason.saleCancelled,
+    PaymentChangeReplacementOptionsEntity? replacementOptions,
   }) => PaymentChangeContextEntity.blocked(
     enterpriseId: enterpriseId,
     movementId: movementId,
     reason: reason,
+    replacementOptions: replacementOptions,
   );
 
   static PaymentChangeContextEntity makeEligible({
@@ -60,6 +85,7 @@ abstract final class PaymentChangeContextFactory {
     List<PaymentChangeGroupEntity>? groups,
     List<PaymentChangeMethodEntity>? defaultMethods,
     List<PaymentChangeMethodEntity>? installmentMethods,
+    PaymentChangeReplacementOptionsEntity? replacementOptions,
   }) => PaymentChangeContextEntity.eligible(
     enterpriseId: enterpriseId,
     movementId: movementId,
@@ -79,5 +105,6 @@ abstract final class PaymentChangeContextFactory {
     installmentPaymentMethods:
         installmentMethods ?? [makeMethod(), makeMethod(action: 'Check')],
     conditions: conditions ?? [makeCondition()],
+    replacementOptions: replacementOptions,
   );
 }
