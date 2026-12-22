@@ -3,6 +3,16 @@ import 'package:celta_inventario/features/search_sales/domain/entities/entities.
 import 'payment_change_entity_factory.dart';
 
 abstract final class PaymentChangeOperationFactory {
+  static PaymentChangeReplacementScheduleEntity makeReplacementSchedule({
+    int count = 1,
+    DateTime? firstDueDate,
+    int? intervalDays,
+  }) => PaymentChangeReplacementScheduleEntity(
+    count: count,
+    firstDueDate: firstDueDate ?? DateTime(2026, 12, 16, 15),
+    intervalDays: intervalDays,
+  );
+
   static PaymentChangeSelectionEntity makeOriginalSelection({
     int enterpriseId = 3,
     int movementId = 701,
@@ -27,6 +37,7 @@ abstract final class PaymentChangeOperationFactory {
         PaymentChangeRepresentation.fiscal,
     int? covenantId,
     bool amountOnly = false,
+    PaymentChangeReplacementScheduleEntity? replacementSchedule,
     PaymentChangeAdjustmentEntity? surcharge,
     PaymentChangeAdjustmentEntity? discount,
   }) => PaymentChangeGenerationInputEntity(
@@ -36,6 +47,7 @@ abstract final class PaymentChangeOperationFactory {
     baseDate: DateTime(2026, 11, 18, 15),
     conditionId: 5,
     amountOnly: amountOnly,
+    replacementSchedule: replacementSchedule,
     discount: discount,
     surcharge: surcharge,
   );

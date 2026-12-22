@@ -10,6 +10,7 @@ class PaymentChangeGenerationInputModel
     required super.baseDate,
     required super.conditionId,
     super.amountOnly,
+    PaymentChangeReplacementScheduleModel? super.replacementSchedule,
     PaymentChangeAdjustmentModel? super.discount,
     PaymentChangeAdjustmentModel? super.surcharge,
   });
@@ -24,6 +25,11 @@ class PaymentChangeGenerationInputModel
         baseDate: decodePaymentChangeDate(json['baseDate']),
         conditionId: json['conditionId'] as int,
         amountOnly: json['amountOnly'] as bool? ?? false,
+        replacementSchedule: json['replacementSchedule'] == null
+            ? null
+            : PaymentChangeReplacementScheduleModel.fromJson(
+                json['replacementSchedule'] as Map,
+              ),
         discount: json['discount'] == null
             ? null
             : PaymentChangeAdjustmentModel.fromJson(json['discount'] as Map),
@@ -41,6 +47,11 @@ class PaymentChangeGenerationInputModel
     baseDate: entity.baseDate,
     conditionId: entity.conditionId,
     amountOnly: entity.amountOnly,
+    replacementSchedule: entity.replacementSchedule == null
+        ? null
+        : PaymentChangeReplacementScheduleModel.fromEntity(
+            entity.replacementSchedule!,
+          ),
     discount: entity.discount == null
         ? null
         : PaymentChangeAdjustmentModel.fromEntity(entity.discount!),
@@ -57,6 +68,9 @@ class PaymentChangeGenerationInputModel
         baseDate: baseDate,
         conditionId: conditionId,
         amountOnly: amountOnly,
+        replacementSchedule:
+            (replacementSchedule as PaymentChangeReplacementScheduleModel?)
+                ?.toEntity(),
         discount: (discount as PaymentChangeAdjustmentModel?)?.toEntity(),
         surcharge: (surcharge as PaymentChangeAdjustmentModel?)?.toEntity(),
       );
@@ -68,6 +82,10 @@ class PaymentChangeGenerationInputModel
     'baseDate': encodePaymentChangeDate(baseDate),
     'conditionId': conditionId,
     if (amountOnly) 'amountOnly': true,
+    if (replacementSchedule != null)
+      'replacementSchedule':
+          (replacementSchedule as PaymentChangeReplacementScheduleModel)
+              .toJson(),
     'discount': (discount as PaymentChangeAdjustmentModel?)?.toJson(),
     'surcharge': (surcharge as PaymentChangeAdjustmentModel?)?.toJson(),
   };

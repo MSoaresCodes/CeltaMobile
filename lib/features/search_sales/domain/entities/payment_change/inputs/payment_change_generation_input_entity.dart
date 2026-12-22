@@ -8,6 +8,7 @@ class PaymentChangeGenerationInputEntity extends Equatable {
   final DateTime baseDate;
   final int conditionId;
   final bool amountOnly;
+  final PaymentChangeReplacementScheduleEntity? replacementSchedule;
   final PaymentChangeAdjustmentEntity? discount;
   final PaymentChangeAdjustmentEntity? surcharge;
 
@@ -18,6 +19,7 @@ class PaymentChangeGenerationInputEntity extends Equatable {
     required DateTime baseDate,
     required this.conditionId,
     this.amountOnly = false,
+    this.replacementSchedule,
     this.discount,
     this.surcharge,
   }) : baseDate = DateTime.utc(baseDate.year, baseDate.month, baseDate.day);
@@ -30,6 +32,7 @@ class PaymentChangeGenerationInputEntity extends Equatable {
     baseDate,
     conditionId,
     amountOnly,
+    replacementSchedule,
     discount,
     surcharge,
   ];

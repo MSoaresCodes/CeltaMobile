@@ -6,6 +6,40 @@ import '../../../../domain/entities/payment_change/payment_change_entity_factory
 import '../../../../domain/entities/payment_change/payment_change_operation_factory.dart';
 
 void main() {
+  test('single-date replacement omits the interval and sends a date only', () {
+    final schedule = PaymentChangeOperationFactory.makeReplacementSchedule();
+    final input = PaymentChangeOperationFactory.makeGeneration(
+      replacementSchedule: schedule,
+    );
+    final json = PaymentChangeGenerationInputModel.fromEntity(input).toJson();
+
+    expect(json['replacementSchedule'], {
+      'count': 1,
+      'firstDueDate': '2026-12-16',
+    });
+    expect(json.containsKey('amountOnly'), isFalse);
+    expect(PaymentChangeGenerationInputModel.fromJson(json).toEntity(), input);
+  });
+
+  test('multiple-date replacement preserves count and interval', () {
+    final schedule = PaymentChangeOperationFactory.makeReplacementSchedule(
+      count: 3,
+      intervalDays: 30,
+    );
+    final input = PaymentChangeOperationFactory.makeGeneration(
+      replacementSchedule: schedule,
+    );
+    final json = PaymentChangeGenerationInputModel.fromEntity(input).toJson();
+
+    expect(json['replacementSchedule'], {
+      'count': 3,
+      'firstDueDate': '2026-12-16',
+      'intervalDays': 30,
+    });
+    expect(PaymentChangeGenerationInputModel.fromJson(json).toEntity(), input);
+    expect(input, isNot(PaymentChangeOperationFactory.makeGeneration()));
+  });
+
   test(
     'generation round-trips a single representation and optional adjustments',
     () {
@@ -46,6 +80,7 @@ void main() {
     );
     final json = PaymentChangeGenerationInputModel.fromEntity(input).toJson();
     expect(json['amountOnly'], isTrue);
+    expect(json.containsKey('replacementSchedule'), isFalse);
     expect(json['discount'], {'type': 'basisPoints', 'value': 1000});
     expect(PaymentChangeGenerationInputModel.fromJson(json).toEntity(), input);
   });
