@@ -6,6 +6,7 @@ class PaymentChangeContextModel extends PaymentChangeContextEntity {
     required super.enterpriseId,
     required super.movementId,
     required super.reason,
+    super.replacementOptions,
   }) : super.blocked();
 
   PaymentChangeContextModel._eligible({
@@ -24,7 +25,9 @@ class PaymentChangeContextModel extends PaymentChangeContextEntity {
     required List<PaymentChangeMethodModel> defaultPaymentMethods,
     required List<PaymentChangeMethodModel> installmentPaymentMethods,
     required List<PaymentChangeConditionModel> conditions,
+    required PaymentChangeReplacementOptionsModel replacementOptions,
   }) : super.eligible(
+         replacementOptions: replacementOptions,
          customer: customer,
          covenants: covenants,
          discount: discount,
@@ -38,6 +41,13 @@ class PaymentChangeContextModel extends PaymentChangeContextEntity {
   factory PaymentChangeContextModel.fromJson(Map json) {
     final enterpriseId = json['enterpriseId'] as int;
     final movementId = json['movementId'] as int;
+    final replacementOptions = switch (json['replacementOptions']) {
+      null => null,
+      final Map options => PaymentChangeReplacementOptionsModel.fromJson(
+        options,
+      ),
+      _ => throw const FormatException(),
+    };
     if (!(json['eligible'] as bool)) {
       return PaymentChangeContextModel._blocked(
         enterpriseId: enterpriseId,
@@ -45,12 +55,14 @@ class PaymentChangeContextModel extends PaymentChangeContextEntity {
         reason: PaymentChangeBlockReason.fromWireValue(
           json['reason'] as String,
         ),
+        replacementOptions: replacementOptions,
       );
     }
     return PaymentChangeContextModel._eligible(
       enterpriseId: enterpriseId,
       movementId: movementId,
       revision: json['revision'] as String,
+      replacementOptions: replacementOptions ?? (throw const FormatException()),
       customer: PaymentChangeCustomerModel.fromJson(json['customer'] as Map),
       canChangeCustomer: json['canChangeCustomer'] as bool,
       covenantId: json['covenantId'] as int?,
@@ -84,17 +96,23 @@ class PaymentChangeContextModel extends PaymentChangeContextEntity {
   factory PaymentChangeContextModel.fromEntity(
     PaymentChangeContextEntity entity,
   ) {
+    final options = entity.replacementOptions;
+    final replacementOptions = options == null
+        ? null
+        : PaymentChangeReplacementOptionsModel.fromEntity(options);
     if (!entity.eligible) {
       return PaymentChangeContextModel._blocked(
         enterpriseId: entity.enterpriseId,
         movementId: entity.movementId,
         reason: entity.reason!,
+        replacementOptions: replacementOptions,
       );
     }
     return PaymentChangeContextModel._eligible(
       enterpriseId: entity.enterpriseId,
       movementId: entity.movementId,
       revision: entity.revision!,
+      replacementOptions: replacementOptions!,
       customer: PaymentChangeCustomerModel.fromEntity(entity.customer!),
       canChangeCustomer: entity.canChangeCustomer!,
       covenantId: entity.covenantId,
@@ -123,17 +141,22 @@ class PaymentChangeContextModel extends PaymentChangeContextEntity {
   }
 
   PaymentChangeContextEntity toEntity() {
+    final replacementOptions =
+        (this.replacementOptions as PaymentChangeReplacementOptionsModel?)
+            ?.toEntity();
     if (!eligible) {
       return PaymentChangeContextEntity.blocked(
         enterpriseId: enterpriseId,
         movementId: movementId,
         reason: reason!,
+        replacementOptions: replacementOptions,
       );
     }
     return PaymentChangeContextEntity.eligible(
       enterpriseId: enterpriseId,
       movementId: movementId,
       revision: revision!,
+      replacementOptions: replacementOptions!,
       customer: (customer as PaymentChangeCustomerModel).toEntity(),
       canChangeCustomer: canChangeCustomer!,
       covenantId: covenantId,
@@ -163,6 +186,9 @@ class PaymentChangeContextModel extends PaymentChangeContextEntity {
     'enterpriseId': enterpriseId,
     'movementId': movementId,
     'eligible': eligible,
+    if (replacementOptions != null)
+      'replacementOptions':
+          (replacementOptions as PaymentChangeReplacementOptionsModel).toJson(),
     if (eligible) ...{
       'revision': revision,
       'customer': (customer as PaymentChangeCustomerModel).toJson(),

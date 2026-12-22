@@ -57,7 +57,7 @@ class PaymentChangeContextEntity extends Equatable {
     required List<PaymentChangeMethodEntity> defaultPaymentMethods,
     required List<PaymentChangeMethodEntity> installmentPaymentMethods,
     required List<PaymentChangeConditionEntity> conditions,
-    this.replacementOptions,
+    required PaymentChangeReplacementOptionsEntity this.replacementOptions,
   }) : eligible = true,
        reason = null,
        covenants = List.unmodifiable(covenants),

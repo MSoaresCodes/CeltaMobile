@@ -11,10 +11,20 @@ void main() {
     );
 
     expect(
-      PaymentChangeContextFactory.makeEligible().replacementOptions,
+      PaymentChangeContextFactory.makeBlocked().replacementOptions,
       isNull,
     );
-    expect(withOptions, isNot(PaymentChangeContextFactory.makeEligible()));
+    expect(
+      withOptions,
+      isNot(
+        PaymentChangeContextFactory.makeEligible(
+          replacementOptions:
+              PaymentChangeContextFactory.makeReplacementOptions(
+                manualConditionId: 24,
+              ),
+        ),
+      ),
+    );
     expect(
       withOptions,
       PaymentChangeContextFactory.makeEligible(

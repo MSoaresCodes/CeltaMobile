@@ -128,7 +128,12 @@ void main() {
   });
 
   test('getPaymentChangeContext returns no model for malformed data', () async {
-    for (final body in ['{', '[]', '{"eligible":true}']) {
+    for (final body in [
+      '{',
+      '[]',
+      '{"eligible":true}',
+      jsonEncode(Map.of(eligibleContextJson)..remove('replacementOptions')),
+    ]) {
       respond(200, body);
       final response = await datasource.getPaymentChangeContext(
         params,

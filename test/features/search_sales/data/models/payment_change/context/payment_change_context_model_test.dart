@@ -6,6 +6,112 @@ import '../../../../domain/entities/payment_change/payment_change_context_factor
 import '../context_json_fixtures.dart';
 
 void main() {
+  test('replacement options round-trip with separate representation lists', () {
+    final options = PaymentChangeContextFactory.makeReplacementOptions(
+      groups: [
+        PaymentChangeContextFactory.makeReplacementMethods(),
+        PaymentChangeContextFactory.makeReplacementMethods(
+          representation: PaymentChangeRepresentation.nonFiscal,
+          atSightMethodIds: [19],
+          manualMethodIds: const [],
+        ),
+      ],
+    );
+    final entity = PaymentChangeContextFactory.makeEligible(
+      replacementOptions: options,
+    );
+    final json = Map.of(eligibleContextJson)
+      ..['replacementOptions'] = {
+        'atSightConditionId': 18,
+        'manualConditionId': 23,
+        'groups': [
+          {
+            'representation': 'fiscal',
+            'atSightMethodIds': [1, 5],
+            'manualMethodIds': [5, 67],
+          },
+          {
+            'representation': 'nonFiscal',
+            'atSightMethodIds': [19],
+            'manualMethodIds': [],
+          },
+        ],
+      };
+
+    expect(PaymentChangeContextModel.fromJson(json).toEntity(), entity);
+    expect(PaymentChangeContextModel.fromEntity(entity).toJson(), json);
+  });
+
+  test('unavailable options round-trip in eligible and blocked contexts', () {
+    for (final (context, reason) in [
+      (
+        eligibleContextJson,
+        PaymentChangeBlockReason.unavailableAtSightCondition,
+      ),
+      (blockedContextJson, PaymentChangeBlockReason.missingReadSaleCondition),
+    ]) {
+      final json = Map.of(context)
+        ..['replacementOptions'] = {'unavailableReason': reason.wireValue};
+      final model = PaymentChangeContextModel.fromJson(json);
+      expect(model.replacementOptions?.unavailableReason, reason);
+      expect(model.replacementOptions?.hasVerifiedConditions, isFalse);
+      expect(model.toJson(), json);
+      expect(
+        PaymentChangeContextModel.fromEntity(model.toEntity()).toJson(),
+        json,
+      );
+    }
+  });
+
+  test(
+    'eligible contexts require options even with an at-sight legacy label',
+    () {
+      final json = Map.of(eligibleContextJson)
+        ..remove('replacementOptions')
+        ..['conditions'] = [
+          {
+            'id': 5,
+            'description': 'À vista',
+            'composition': '0',
+            'internalReadSale': false,
+          },
+        ];
+      expect(
+        () => PaymentChangeContextModel.fromJson(json),
+        throwsFormatException,
+      );
+      expect(
+        () => PaymentChangeContextModel.fromJson({
+          ...json,
+          'replacementOptions': null,
+        }),
+        throwsFormatException,
+      );
+    },
+  );
+
+  test('options without verified IDs require an unavailable reason', () {
+    final json = Map.of(eligibleContextJson)
+      ..['replacementOptions'] = {'atSightConditionId': 18};
+    expect(
+      () => PaymentChangeContextModel.fromJson(json),
+      throwsFormatException,
+    );
+  });
+
+  test('unknown replacement reasons cannot enable replacement', () {
+    final json = Map.of(eligibleContextJson)
+      ..['replacementOptions'] = {
+        'atSightConditionId': 18,
+        'manualConditionId': 23,
+        'unavailableReason': 'FutureReason',
+      };
+    final options = PaymentChangeContextModel.fromJson(json).replacementOptions;
+
+    expect(options?.unavailableReason, PaymentChangeBlockReason.unknown);
+    expect(options?.hasVerifiedConditions, isFalse);
+  });
+
   test('ERP-only payments keep the sale blocked', () {
     final json = Map.of(blockedContextJson)
       ..['reason'] = 'RequiresErpValidation';
