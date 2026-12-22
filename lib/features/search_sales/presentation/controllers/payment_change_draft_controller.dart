@@ -180,12 +180,7 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
     if (!_validInstallment(group, date, amountCents)) {
       return PaymentChangeFailureCode.invalidInstallment;
     }
-    final manualId = ref
-        .read(paymentChangeContextControllerProvider)
-        .requireValue
-        .context
-        .replacementOptions
-        ?.manualConditionId;
+    final manualId = _conditionIdFor(atSight: false);
     if (manualId == null) return PaymentChangeFailureCode.invalidCondition;
 
     final rows = _explicitAllocations(group)
@@ -240,15 +235,9 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
     if (amountCents < installment.allocatedCents) {
       return PaymentChangeFailureCode.invalidAllocation;
     }
-    final options = ref
-        .read(paymentChangeContextControllerProvider)
-        .requireValue
-        .context
-        .replacementOptions;
-    final atSight = group.portions.length == 1 && date == group.baseDate;
-    final conditionId = atSight
-        ? options?.atSightConditionId
-        : options?.manualConditionId;
+    final conditionId = _conditionIdFor(
+      atSight: group.portions.length == 1 && date == group.baseDate,
+    );
     if (conditionId == null) return PaymentChangeFailureCode.invalidCondition;
 
     final rows = group.portions.toList()
@@ -288,6 +277,15 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
         (row) => !identical(row, except) && row.dueDate == date,
       );
 
+  int? _conditionIdFor({required bool atSight}) {
+    final options = ref
+        .read(paymentChangeContextControllerProvider)
+        .requireValue
+        .context
+        .replacementOptions;
+    return atSight ? options?.atSightConditionId : options?.manualConditionId;
+  }
+
   void removeInstallment(int position) {
     final current = _editable;
     final group = current?.activeGroup;
@@ -296,29 +294,29 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
     if (!group.canRemoveInstallment(group.portions[position])) return;
     final row = group.portions[position];
     final rows = _explicitAllocations(group)..removeAt(position);
-    // Keep the removed balance open for entry without increasing any payment.
     final first = rows.first;
-    rows[0] = first.withAllocations(
-      first.allocations,
-      amount: first.amountCents + row.amountCents,
+    final conditionId = _conditionIdFor(
+      atSight: rows.length == 1 && first.dueDate == group.baseDate,
     );
-    final session = ref
-        .read(paymentChangeContextControllerProvider)
-        .requireValue;
-    final immediate = rows.length == 1 && first.dueDate == group.baseDate
-        ? session.immediateCondition
-        : null;
-    final condition =
-        immediate ??
-        session.context.conditions.where((c) => c.internalReadSale).firstOrNull;
+    if (conditionId == null) return;
+
+    // Reopen the shortfall without carrying any excess into the surviving rows.
+    final shortfall = group.dueCents - (group.enteredCents - row.amountCents);
+    final openCents = shortfall.clamp(0, row.amountCents).toInt();
+    if (openCents > 0) {
+      rows[0] = first.withAllocations(
+        first.allocations,
+        amount: first.amountCents + openCents,
+      );
+    }
     _replaceGroup(
       current.activeGroupIndex!,
       PaymentChangeGroupEntity(
         representation: group.representation,
         baseDate: group.baseDate,
         dueCents: group.dueCents,
-        conditionId: condition?.id ?? group.conditionId,
-        composition: condition?.composition ?? group.composition,
+        conditionId: conditionId,
+        composition: null,
         defaultMethodId: null,
         portions: rows,
       ),

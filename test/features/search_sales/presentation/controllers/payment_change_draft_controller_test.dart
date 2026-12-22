@@ -58,6 +58,81 @@ void main() {
   void seedProposal(List<PaymentChangeGroupEntity> groups) =>
       (edits() as PaymentChangeDraftTestController).seedProposal(groups);
 
+  for (final keepIssueDate in [true, false]) {
+    test(
+      'removeInstallment resolves the survivor condition with issue date $keepIssueDate',
+      () async {
+        final sale = PaymentChangeContextFactory.makeEligible(
+          replacementOptions:
+              PaymentChangeContextFactory.makeReplacementOptions(
+                atSightConditionId: 51,
+                manualConditionId: 52,
+              ),
+        );
+        await open(sale);
+        edits().startPayments();
+        final group = current().activeGroup!;
+        final issueDate = group.baseDate;
+        final deferredDate = DateTime.utc(
+          issueDate.year,
+          issueDate.month,
+          issueDate.day + 15,
+        );
+        edits().editInstallment(
+          group.portions.single,
+          dueDate: issueDate,
+          amountCents: 1200,
+        );
+        edits().addInstallment(
+          dueDate: deferredDate,
+          amountCents: group.dueCents - 1200,
+        );
+        final chosenIndex = keepIssueDate ? 0 : 1;
+        final allocation = PaymentChangeEntityFactory.makeAllocation(
+          id: 0,
+          amountCents: 800,
+        );
+        edits().updateAllocations(
+          current().activeGroup!.portions[chosenIndex],
+          [allocation],
+        );
+
+        edits().removeInstallment(1 - chosenIndex);
+
+        final remaining = current().activeGroup!;
+        expect(remaining.conditionId, keepIssueDate ? 51 : 52);
+        expect(
+          remaining.portions.single.dueDate,
+          keepIssueDate ? issueDate : deferredDate,
+        );
+        expect(remaining.portions.single.allocations, [allocation]);
+        expect(remaining.portions.single.remainingCents, group.dueCents - 800);
+        expect(container.read(provider).requireValue.original, same(sale));
+        final before = current();
+        edits().removeInstallment(0);
+        expect(current(), same(before));
+      },
+    );
+  }
+
+  test(
+    'removeInstallment does not transfer excess to the surviving row',
+    () async {
+      await open(PaymentChangeContextFactory.makeEligible());
+      edits().startPayments();
+      final first = current().activeGroup!.portions.single;
+      final date = first.dueDate;
+      edits().addInstallment(
+        dueDate: DateTime(date.year, date.month, date.day + 15),
+        amountCents: 1200,
+      );
+      edits().removeInstallment(1);
+
+      expect(current().activeGroup!.portions.single, same(first));
+      expect(current().activeGroup!.amountMatches, isTrue);
+    },
+  );
+
   test(
     'editInstallment switches the single row between Commerce conditions',
     () async {
@@ -279,7 +354,7 @@ void main() {
       expect(current().activeGroup!.portions[1].allocations, isEmpty);
       edits().removeInstallment(1);
       final group = current().activeGroup!;
-      expect(group.conditionId, 5);
+      expect(group.conditionId, 23);
       expect(group.portions.map((p) => p.id), [1, 3]);
       expect(group.portions.first.amountCents, 8800);
       expect(group.portions.first.allocations, rows.first.allocations);
