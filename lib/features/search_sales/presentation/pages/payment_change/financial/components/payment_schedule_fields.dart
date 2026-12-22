@@ -14,7 +14,7 @@ class _PaymentScheduleFields extends ConsumerWidget {
       ),
     );
     final paid = group.paidCents;
-    final balance = group.dueCents - paid;
+    final balance = group.paymentBalanceCents;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

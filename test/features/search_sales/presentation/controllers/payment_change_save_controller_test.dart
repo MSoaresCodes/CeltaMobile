@@ -67,11 +67,24 @@ void main() {
   }
 
   final saveProvider = paymentChangeSaveControllerProvider;
-  final input = PaymentChangeOperationFactory.makeSave(fullyAllocated: true);
+  final input = PaymentChangeOperationFactory.makeSave(
+    fullyAllocated: true,
+    allocationId: 0,
+  );
   final edited = input.draft.groups.first;
   final other = input.draft.groups.last;
   final context = PaymentChangeContextFactory.makeEligible(
     groups: [PaymentChangeEntityFactory.makeGroup(defaultMethodId: 7), other],
+    replacementOptions: PaymentChangeContextFactory.makeReplacementOptions(
+      atSightConditionId: edited.conditionId,
+      groups: [
+        PaymentChangeContextFactory.makeReplacementMethods(
+          atSightMethods: [
+            PaymentChangeContextFactory.makeReplacementMethod(8, 'Cash'),
+          ],
+        ),
+      ],
+    ),
   );
   Future<void> submit({
     String? password,
@@ -303,6 +316,7 @@ void main() {
         PaymentChangeContextFactory.makeEligible(
           revision: 'r8',
           groups: context.groups,
+          replacementOptions: context.replacementOptions,
         ),
       );
       await container.read(provider.future);
@@ -312,6 +326,7 @@ void main() {
       final updated = PaymentChangeOperationFactory.makeSave(
         revision: 'r8',
         fullyAllocated: true,
+        allocationId: 0,
       );
       when(
         () => repository.changePayments(params, updated),

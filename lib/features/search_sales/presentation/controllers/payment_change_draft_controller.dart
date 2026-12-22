@@ -153,6 +153,19 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
     );
     if (position < 0) return;
     final rows = _explicitAllocations(group);
+    final previous = rows[position].allocations.toList();
+    final methods = ref
+        .read(paymentChangeContextControllerProvider)
+        .requireValue
+        .eligibleMethodsFor(group);
+    for (final line in lines) {
+      // A refresh can invalidate an existing line while the operator fixes others.
+      if (previous.remove(line)) continue;
+      if (line.id != 0 ||
+          !methods.any((method) => method.id == line.methodId)) {
+        return;
+      }
+    }
     rows[position] = rows[position].withAllocations(lines);
     editSchedule(annulDefaultMethodId: true, portions: rows);
   }

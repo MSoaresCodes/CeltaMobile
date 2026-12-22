@@ -19,10 +19,7 @@ class _PaymentInstallments extends ConsumerWidget {
       itemBuilder: (context, position) {
         final row = group.portions[position];
         final lines = row.effectiveAllocations(group.defaultMethodId);
-        final remaining =
-            row.paymentTotalCents -
-            row.allocatedCents -
-            (group.defaultMethodId == null ? 0 : row.remainingCents);
+        final remaining = row.allocationBalanceCents(group.defaultMethodId);
 
         void apply(List<PaymentChangeAllocationEntity> allocations) {
           if (!context.mounted ||

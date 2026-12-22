@@ -55,6 +55,7 @@ abstract final class PaymentChangeOperationFactory {
 
   static PaymentChangeSaveInputEntity makeSave({
     bool fullyAllocated = false,
+    int allocationId = 41,
     int? covenantId = 9,
     String revision = 'r7',
     PaymentChangeDraftEntity? draft,
@@ -79,6 +80,7 @@ abstract final class PaymentChangeOperationFactory {
                         PaymentChangeEntityFactory.makePortion(
                           allocations: [
                             PaymentChangeEntityFactory.makeAllocation(
+                              id: allocationId,
                               amountCents: 4190,
                             ),
                           ],

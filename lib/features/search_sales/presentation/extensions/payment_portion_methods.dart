@@ -15,6 +15,11 @@ extension PaymentPortionMethods on PaymentChangePortionEntity {
   int get allocatedCents =>
       allocations.fold<int>(0, (sum, row) => sum + row.amountCents);
 
+  int allocationBalanceCents(int? defaultMethodId) =>
+      paymentTotalCents -
+      allocatedCents -
+      (defaultMethodId == null ? 0 : remainingCents);
+
   int get remainingCents {
     final allocated = allocatedCents;
     return allocated < amountCents ? amountCents - allocated : 0;

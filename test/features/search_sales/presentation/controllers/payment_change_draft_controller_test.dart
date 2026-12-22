@@ -58,6 +58,78 @@ void main() {
   void seedProposal(List<PaymentChangeGroupEntity> groups) =>
       (edits() as PaymentChangeDraftTestController).seedProposal(groups);
 
+  test(
+    'eligible splits track cents independently and cancel restores the empty proposal',
+    () async {
+      final sale = PaymentChangeContextFactory.makeEligible(
+        groups: [
+          PaymentChangeEntityFactory.makeGroup(),
+          PaymentChangeEntityFactory.makeGroup(
+            representation: PaymentChangeRepresentation.nonFiscal,
+          ),
+        ],
+      );
+      await open(sale);
+      edits().startPayments();
+      final before = current().draft;
+      final row = current().activeGroup!.portions.single;
+      final cash = PaymentChangeEntityFactory.makeAllocation(
+        id: 0,
+        methodId: 1,
+        amountCents: 1301,
+      );
+      final pix = PaymentChangeEntityFactory.makeAllocation(
+        id: 0,
+        methodId: 5,
+        amountCents: row.amountCents - 1301,
+      );
+
+      edits().updateAllocations(row, [cash]);
+      final partial = current().activeGroup!;
+      expect(partial.paymentBalanceCents, pix.amountCents);
+      expect(
+        partial.portions.single.allocationBalanceCents(null),
+        pix.amountCents,
+      );
+
+      final splits = [cash, pix];
+      edits().updateAllocations(partial.portions.single, splits);
+      splits.clear();
+      expect(current().activeGroup!.portions.single.allocations, [cash, pix]);
+      expect(current().activeGroup!.fullyPaid, isTrue);
+      expect(current().draft.groups.last, same(before.groups.last));
+
+      edits().cancel();
+      expect(current().draft, before);
+      expect(container.read(provider).requireValue.original, same(sale));
+    },
+  );
+
+  test(
+    'new allocations require an eligible method, zero ID and a valid amount',
+    () async {
+      await open(PaymentChangeContextFactory.makeEligible());
+      edits().startPayments();
+      final before = current();
+      final row = before.activeGroup!.portions.single;
+      for (final (id, methodId, amount) in [
+        (0, 67, row.amountCents),
+        (42, 1, row.amountCents),
+        (0, 1, row.amountCents + 1),
+        (0, 1, 0),
+      ]) {
+        edits().updateAllocations(row, [
+          PaymentChangeEntityFactory.makeAllocation(
+            id: id,
+            methodId: methodId,
+            amountCents: amount,
+          ),
+        ]);
+        expect(current(), same(before));
+      }
+    },
+  );
+
   for (final keepIssueDate in [true, false]) {
     test(
       'removeInstallment resolves the survivor condition with issue date $keepIssueDate',
@@ -67,6 +139,7 @@ void main() {
               PaymentChangeContextFactory.makeReplacementOptions(
                 atSightConditionId: 51,
                 manualConditionId: 52,
+                groups: [PaymentChangeContextFactory.makeReplacementMethods()],
               ),
         );
         await open(sale);
@@ -90,6 +163,7 @@ void main() {
         final chosenIndex = keepIssueDate ? 0 : 1;
         final allocation = PaymentChangeEntityFactory.makeAllocation(
           id: 0,
+          methodId: 5,
           amountCents: 800,
         );
         edits().updateAllocations(
@@ -140,6 +214,7 @@ void main() {
         replacementOptions: PaymentChangeContextFactory.makeReplacementOptions(
           atSightConditionId: 51,
           manualConditionId: 52,
+          groups: [PaymentChangeContextFactory.makeReplacementMethods()],
         ),
       );
       await open(sale);
@@ -149,6 +224,7 @@ void main() {
       final initial = current().activeGroup!.portions.single;
       final allocation = PaymentChangeEntityFactory.makeAllocation(
         id: 0,
+        methodId: 5,
         amountCents: 800,
       );
       edits().updateAllocations(initial, [allocation]);
@@ -191,7 +267,11 @@ void main() {
       final later = DateTime.utc(date.year, date.month, date.day + 15);
       edits().addInstallment(dueDate: later, amountCents: 1200);
       edits().updateAllocations(current().activeGroup!.portions.first, [
-        PaymentChangeEntityFactory.makeAllocation(id: 0, amountCents: 800),
+        PaymentChangeEntityFactory.makeAllocation(
+          id: 0,
+          methodId: 5,
+          amountCents: 800,
+        ),
       ]);
       final before = current();
       final row = before.activeGroup!.portions.first;
@@ -314,11 +394,28 @@ void main() {
         PaymentChangeContextFactory.makeEligible(
           groups: [
             PaymentChangeEntityFactory.makeGroup(
-              conditionId: 9,
+              conditionId: 23,
               dueCents: 9500,
               portions: rows,
             ),
           ],
+          replacementOptions:
+              PaymentChangeContextFactory.makeReplacementOptions(
+                groups: [
+                  PaymentChangeContextFactory.makeReplacementMethods(
+                    manualMethods: [
+                      PaymentChangeContextFactory.makeReplacementMethod(
+                        8,
+                        'Stored',
+                      ),
+                      PaymentChangeContextFactory.makeReplacementMethod(
+                        17,
+                        'New',
+                      ),
+                    ],
+                  ),
+                ],
+              ),
         ),
       );
       final originalGroup = container
@@ -362,7 +459,7 @@ void main() {
       expect(current().totalsMatch, isFalse);
       edits().updateAllocations(current().activeGroup!.portions.first, [
         ...rows.first.allocations,
-        PaymentChangeEntityFactory.makeAllocation(amountCents: 8100),
+        PaymentChangeEntityFactory.makeAllocation(id: 0, amountCents: 8100),
       ]);
       expect(current().totalsMatch, isTrue);
       edits().removeInstallment(0);
@@ -437,6 +534,7 @@ void main() {
       edits().updateAllocations(row, [
         PaymentChangeEntityFactory.makeAllocation(
           id: 0,
+          methodId: 1,
           amountCents: row.amountCents,
         ),
       ]);
