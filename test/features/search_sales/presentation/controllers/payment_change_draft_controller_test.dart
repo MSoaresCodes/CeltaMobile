@@ -1,5 +1,6 @@
 import 'package:celta_inventario/core/providers/ec_request_params/ec_request_params.dart';
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
+import 'package:celta_inventario/features/search_sales/domain/errors/errors.dart';
 import 'package:celta_inventario/features/search_sales/domain/repositories/repositories.dart';
 import 'package:celta_inventario/features/search_sales/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/search_sales/presentation/models/models.dart';
@@ -56,6 +57,89 @@ void main() {
 
   void seedProposal(List<PaymentChangeGroupEntity> groups) =>
       (edits() as PaymentChangeDraftTestController).seedProposal(groups);
+
+  test(
+    'addInstallment uses the Commerce manual condition and leaves the row unallocated',
+    () async {
+      final other = PaymentChangeEntityFactory.makeGroup(
+        representation: PaymentChangeRepresentation.nonFiscal,
+      );
+      final sale = PaymentChangeContextFactory.makeEligible(
+        groups: [PaymentChangeEntityFactory.makeGroup(), other],
+        replacementOptions: PaymentChangeContextFactory.makeReplacementOptions(
+          manualConditionId: 52,
+        ),
+      );
+      await open(sale);
+      edits().startPayments();
+      final before = current().draft;
+      final first = before.groups.first.portions.single;
+      final date = DateTime.utc(
+        first.dueDate.year,
+        first.dueDate.month,
+        first.dueDate.day + 15,
+      );
+
+      expect(edits().addInstallment(dueDate: date, amountCents: 1200), isNull);
+
+      final group = current().activeGroup!;
+      final added = group.portions.last;
+      expect(group.conditionId, 52);
+      expect(group.portions.first, same(first));
+      expect(added.id, 0);
+      expect(added.dueDate, date);
+      expect(added.remainingCents, 1200);
+      expect(added.allocations, isEmpty);
+      expect(group.amountMatches, isFalse);
+      expect(current().draft.groups.last, same(before.groups.last));
+      expect(container.read(provider).requireValue.original, same(sale));
+    },
+  );
+
+  test(
+    'addInstallment rejects duplicate dates and nonpositive amounts',
+    () async {
+      await open(PaymentChangeContextFactory.makeEligible());
+      edits().startPayments();
+      final before = current();
+      final date = before.activeGroup!.baseDate;
+      final sameDay = DateTime(date.year, date.month, date.day, 14);
+      final later = DateTime(date.year, date.month, date.day + 15);
+
+      for (final (dueDate, amountCents) in [
+        (sameDay, 100),
+        (later, 0),
+        (later, -1),
+      ]) {
+        expect(
+          edits().addInstallment(dueDate: dueDate, amountCents: amountCents),
+          PaymentChangeFailureCode.invalidInstallment,
+        );
+        expect(current(), same(before));
+      }
+    },
+  );
+
+  test('addInstallment requires a manual condition from Commerce', () async {
+    await open(
+      PaymentChangeContextFactory.makeEligible(
+        replacementOptions: PaymentChangeContextFactory.makeReplacementOptions(
+          manualConditionId: null,
+        ),
+      ),
+    );
+    edits().startPayments();
+    final before = current();
+    final date = before.activeGroup!.baseDate;
+    expect(
+      edits().addInstallment(
+        dueDate: DateTime(date.year, date.month, date.day + 15),
+        amountCents: 1200,
+      ),
+      PaymentChangeFailureCode.invalidCondition,
+    );
+    expect(current(), same(before));
+  });
 
   test(
     'clearing payments keeps the row until the installment is explicitly removed',

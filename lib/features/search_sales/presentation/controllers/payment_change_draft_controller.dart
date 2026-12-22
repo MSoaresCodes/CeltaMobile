@@ -167,6 +167,55 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
         row,
   ];
 
+  PaymentChangeFailureCode? addInstallment({
+    required DateTime dueDate,
+    required int amountCents,
+  }) {
+    final current = _editable;
+    final group = current?.activeGroup;
+    if (current == null || group == null) {
+      return PaymentChangeFailureCode.paymentChangeUnavailable;
+    }
+    final date = DateTime.utc(dueDate.year, dueDate.month, dueDate.day);
+    if (amountCents <= 0 ||
+        date.isBefore(group.baseDate) ||
+        group.portions.any((row) => row.dueDate == date)) {
+      return PaymentChangeFailureCode.invalidInstallment;
+    }
+    final manualId = ref
+        .read(paymentChangeContextControllerProvider)
+        .requireValue
+        .context
+        .replacementOptions
+        ?.manualConditionId;
+    if (manualId == null) return PaymentChangeFailureCode.invalidCondition;
+
+    final rows = _explicitAllocations(group)
+      ..add(
+        PaymentChangePortionEntity(
+          dueDate: date,
+          amountCents: amountCents,
+          changeCents: 0,
+          financialCreditCents: 0,
+          allocations: const [],
+        ),
+      )
+      ..sort((a, b) => a.dueDate.compareTo(b.dueDate));
+    _replaceGroup(
+      current.activeGroupIndex!,
+      PaymentChangeGroupEntity(
+        representation: group.representation,
+        baseDate: group.baseDate,
+        dueCents: group.dueCents,
+        conditionId: manualId,
+        composition: null,
+        defaultMethodId: null,
+        portions: rows,
+      ),
+    );
+    return null;
+  }
+
   void removeInstallment(int position) {
     final current = _editable;
     final group = current?.activeGroup;
