@@ -48,14 +48,19 @@ void main() {
   test(
     'method eligibility is immutable and separate for each representation',
     () {
-      final fiscalManualMethods = [5, 67];
+      final fiscalManualMethods = [
+        PaymentChangeContextFactory.makeReplacementMethod(5, 'PIX'),
+        PaymentChangeContextFactory.makeReplacementMethod(67, 'Boleto'),
+      ];
       final fiscal = PaymentChangeContextFactory.makeReplacementMethods(
-        manualMethodIds: fiscalManualMethods,
+        manualMethods: fiscalManualMethods,
       );
       final nonFiscal = PaymentChangeContextFactory.makeReplacementMethods(
         representation: PaymentChangeRepresentation.nonFiscal,
-        atSightMethodIds: [19],
-        manualMethodIds: const [],
+        atSightMethods: [
+          PaymentChangeContextFactory.makeReplacementMethod(19, 'Check'),
+        ],
+        manualMethods: [],
       );
       final groups = [fiscal, nonFiscal];
       final options = PaymentChangeContextFactory.makeReplacementOptions(
@@ -66,11 +71,16 @@ void main() {
       groups.clear();
 
       expect(options.groups, [fiscal, nonFiscal]);
-      expect(fiscal.manualMethodIds, [5, 67]);
-      expect(nonFiscal.atSightMethodIds, [19]);
-      expect(nonFiscal.manualMethodIds, isEmpty);
+      expect(fiscal.manualMethods, [
+        PaymentChangeContextFactory.makeReplacementMethod(5, 'PIX'),
+        PaymentChangeContextFactory.makeReplacementMethod(67, 'Boleto'),
+      ]);
+      expect(nonFiscal.atSightMethods, [
+        PaymentChangeContextFactory.makeReplacementMethod(19, 'Check'),
+      ]);
+      expect(nonFiscal.manualMethods, isEmpty);
       expect(() => options.groups.clear(), throwsUnsupportedError);
-      expect(() => fiscal.manualMethodIds.clear(), throwsUnsupportedError);
+      expect(() => fiscal.manualMethods.clear(), throwsUnsupportedError);
       expect(fiscal, PaymentChangeContextFactory.makeReplacementMethods());
       expect(
         options,

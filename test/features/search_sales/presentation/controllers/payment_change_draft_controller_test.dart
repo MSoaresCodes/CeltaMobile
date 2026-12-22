@@ -210,6 +210,75 @@ void main() {
     },
   );
   test(
+    'customer refresh flags a retained allocation until it is corrected',
+    () async {
+      final sale = PaymentChangeContextFactory.makeEligible();
+      await open(sale);
+      edits().startPayments();
+      final row = current().activeGroup!.portions.single;
+      final allocation = PaymentChangeEntityFactory.makeAllocation(
+        id: 0,
+        methodId: 1,
+        amountCents: row.amountCents,
+      );
+      edits().updateAllocations(row, [allocation]);
+      final proposal = current().draft;
+      expect(
+        container
+            .read(provider)
+            .requireValue
+            .hasIneligibleAllocations(proposal.groups.single),
+        isFalse,
+      );
+      edits().openGroup(null);
+
+      final selected = PaymentChangeOperationFactory.makeCustomerSelection(
+        customerId: 11,
+      );
+      when(() => lookup(selected)).thenAnswer(
+        (_) async => PaymentChangeContextFactory.makeEligible(
+          customerId: 11,
+          covenantId: null,
+          replacementOptions:
+              PaymentChangeContextFactory.makeReplacementOptions(
+                groups: [
+                  PaymentChangeContextFactory.makeReplacementMethods(
+                    atSightMethods: [
+                      PaymentChangeContextFactory.makeReplacementMethod(
+                        5,
+                        'PIX',
+                      ),
+                    ],
+                    manualMethods: [
+                      PaymentChangeContextFactory.makeReplacementMethod(
+                        1,
+                        'Cash',
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+        ),
+      );
+      await container.read(provider.notifier).selectCustomer(11);
+      edits().startPayments();
+
+      final session = container.read(provider).requireValue;
+      expect(session.original, same(sale));
+      expect(current().draft, same(proposal));
+      expect(session.hasIneligibleAllocations(current().activeGroup!), isTrue);
+
+      edits().updateAllocations(current().activeGroup!.portions.single, [
+        PaymentChangeEntityFactory.makeAllocation(
+          id: 0,
+          methodId: 5,
+          amountCents: row.amountCents,
+        ),
+      ]);
+      expect(session.hasIneligibleAllocations(current().activeGroup!), isFalse);
+    },
+  );
+  test(
     'an eligible customer can start a draft when the original had no methods',
     () async {
       final sale = PaymentChangeContextFactory.makeEligible(

@@ -1,5 +1,6 @@
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
 import 'package:celta_inventario/features/search_sales/domain/errors/errors.dart';
+import 'package:celta_inventario/features/search_sales/presentation/extensions/extensions.dart';
 import 'package:equatable/equatable.dart';
 
 class PaymentChangeContextState extends Equatable {
@@ -33,6 +34,32 @@ class PaymentChangeContextState extends Equatable {
   PaymentChangeBlockReason? get replacementUnavailableReason => context.eligible
       ? context.replacementOptions?.unavailableReason
       : context.reason;
+
+  List<PaymentChangeReplacementMethodEntity> eligibleMethodsFor(
+    PaymentChangeGroupEntity group,
+  ) {
+    final options = context.replacementOptions;
+    final methods = replacementMethodsFor(group.representation);
+    if (options == null || methods == null) return const [];
+    if (group.conditionId == options.atSightConditionId) {
+      return methods.atSightMethods;
+    }
+    if (group.conditionId == options.manualConditionId) {
+      return methods.manualMethods;
+    }
+    return const [];
+  }
+
+  bool hasIneligibleAllocations(PaymentChangeGroupEntity group) {
+    final eligibleIds = {
+      for (final method in eligibleMethodsFor(group)) method.id,
+    };
+    return group.portions.any(
+      (row) => row
+          .effectiveAllocations(group.defaultMethodId)
+          .any((allocation) => !eligibleIds.contains(allocation.methodId)),
+    );
+  }
 
   PaymentChangeSelectionEntity get selection {
     final customer = context.customer;

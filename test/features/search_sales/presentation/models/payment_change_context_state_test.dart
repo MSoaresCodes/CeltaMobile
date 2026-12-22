@@ -10,13 +10,17 @@ void main() {
   final original = PaymentChangeContextFactory.makeEligible();
   test('uses verified method lists from the refreshed representation', () {
     final fiscal = PaymentChangeContextFactory.makeReplacementMethods(
-      atSightMethodIds: const [],
-      manualMethodIds: const [5],
+      atSightMethods: [],
+      manualMethods: [
+        PaymentChangeContextFactory.makeReplacementMethod(5, 'PIX'),
+      ],
     );
     final nonFiscal = PaymentChangeContextFactory.makeReplacementMethods(
       representation: PaymentChangeRepresentation.nonFiscal,
-      atSightMethodIds: const [19],
-      manualMethodIds: const [],
+      atSightMethods: [
+        PaymentChangeContextFactory.makeReplacementMethod(19, 'Check'),
+      ],
+      manualMethods: [],
     );
     final context = PaymentChangeContextFactory.makeEligible(
       customerId: 11,

@@ -1,7 +1,7 @@
 part of '../payment_financial_page.dart';
 
 class _PaymentAllocationEditor extends HookWidget {
-  final Map<int, String> choices;
+  final List<PaymentChangeReplacementMethodEntity> methods;
   final PaymentChangeAllocationEntity? initial;
   final int remaining;
   final ValueChanged<PaymentChangeAllocationEntity> onSubmit;
@@ -10,7 +10,7 @@ class _PaymentAllocationEditor extends HookWidget {
     super.key,
     required this.onSubmit,
     required this.onCancel,
-    required this.choices,
+    required this.methods,
     required this.initial,
     required this.remaining,
   });
@@ -19,9 +19,10 @@ class _PaymentAllocationEditor extends HookWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final form = useMemoized(GlobalKey<FormState>.new);
-    final method = useState<int?>(
-      choices.containsKey(initial?.methodId) ? initial?.methodId : null,
-    );
+    final methodId = useState<int?>(initial?.methodId);
+    final method = methods
+        .where((item) => item.id == methodId.value)
+        .firstOrNull;
     final start = initial?.amountCents ?? (remaining > 0 ? remaining : 0);
     final amount = useState<int?>(start);
     final excess =
@@ -41,9 +42,9 @@ class _PaymentAllocationEditor extends HookWidget {
               gapH8,
               PaymentSelector(
                 label: l.paymentMethod,
-                selected: method.value,
-                choices: choices,
-                onChanged: (id) => method.value = id,
+                selected: method?.id,
+                methods: methods,
+                onChanged: (id) => methodId.value = id,
               ),
               Row(
                 children: [
@@ -56,7 +57,7 @@ class _PaymentAllocationEditor extends HookWidget {
                   gapW8,
                   PrimaryButton(
                     text: l.confirm,
-                    onPressed: method.value == null || excess > 0
+                    onPressed: method == null || excess > 0
                         ? null
                         : () {
                             if (!form.currentState!.validate()) return;
@@ -64,7 +65,8 @@ class _PaymentAllocationEditor extends HookWidget {
                             onSubmit(
                               PaymentChangeAllocationEntity(
                                 id: initial?.id ?? 0,
-                                methodId: method.value!,
+                                methodId: method.id,
+                                methodDescription: method.description,
                                 amountCents: amount.value!,
                               ),
                             );

@@ -11,10 +11,9 @@ class _PaymentInstallments extends ConsumerWidget {
 
     final methods = ref.watch(
       paymentChangeContextControllerProvider.select(
-        (s) => s.requireValue.context.installmentPaymentMethods,
+        (s) => s.requireValue.eligibleMethodsFor(group),
       ),
     );
-    final names = {for (final m in methods) m.id: m.description};
     return SliverList.builder(
       itemCount: group.portions.length,
       itemBuilder: (context, position) {
@@ -93,7 +92,7 @@ class _PaymentInstallments extends ConsumerWidget {
                 if (remaining > 0 || index != null)
                   _PaymentAllocationEditor(
                     key: ValueKey(index),
-                    choices: names,
+                    methods: methods,
                     initial: index == null ? null : lines[index],
                     remaining: remaining,
                     onSubmit: submit,
@@ -102,41 +101,67 @@ class _PaymentInstallments extends ConsumerWidget {
                 if (lines.isEmpty) Center(child: BaseText(l.noPaymentsAdded)),
                 for (final (lineIndex, line) in lines.indexed)
                   if (lineIndex != index)
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(Sizes.p8),
-                        child: Wrap(
-                          runSpacing: Sizes.p8,
-                          spacing: Sizes.p8,
-                          alignment: .spaceBetween,
-                          runAlignment: .end,
-                          crossAxisAlignment: .center,
-                          children: [
-                            PaymentMoney(
-                              line.methodDescription ??
-                                  names[line.methodId] ??
-                                  line.methodId.toString(),
-                              line.amountCents,
-                            ),
-                            PrimaryTextButton(
-                              text: l.remove,
-                              onPressed: () =>
-                                  apply(lines.toList()..removeAt(lineIndex)),
-                              color: Colors.red,
-                            ),
-                            PrimaryTextButton(
-                              text: l.edit,
-                              onPressed: () => editing.value = lineIndex,
-                            ),
-                          ],
-                        ),
-                      ),
+                    _PaymentAllocationCard(
+                      line: line,
+                      methods: methods,
+                      onRemove: () =>
+                          apply(lines.toList()..removeAt(lineIndex)),
+                      onEdit: () => editing.value = lineIndex,
                     ),
               ],
             );
           },
         );
       },
+    );
+  }
+}
+
+class _PaymentAllocationCard extends StatelessWidget {
+  const _PaymentAllocationCard({
+    required this.line,
+    required this.methods,
+    required this.onRemove,
+    required this.onEdit,
+  });
+
+  final PaymentChangeAllocationEntity line;
+  final List<PaymentChangeReplacementMethodEntity> methods;
+  final VoidCallback onRemove;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final method = methods
+        .where((item) => item.id == line.methodId)
+        .firstOrNull;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(Sizes.p8),
+        child: Wrap(
+          runSpacing: Sizes.p8,
+          spacing: Sizes.p8,
+          alignment: .spaceBetween,
+          runAlignment: .end,
+          crossAxisAlignment: .center,
+          children: [
+            PaymentMoney(
+              method?.description ??
+                  line.methodDescription ??
+                  line.methodId.toString(),
+              line.amountCents,
+            ),
+            if (method == null) PaymentErrorText(l.paymentCheckMethod),
+            PrimaryTextButton(
+              text: l.remove,
+              onPressed: onRemove,
+              color: Colors.red,
+            ),
+            PrimaryTextButton(text: l.edit, onPressed: onEdit),
+          ],
+        ),
+      ),
     );
   }
 }

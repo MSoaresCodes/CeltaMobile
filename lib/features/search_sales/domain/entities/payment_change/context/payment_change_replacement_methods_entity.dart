@@ -3,20 +3,16 @@ import 'package:equatable/equatable.dart';
 
 class PaymentChangeReplacementMethodsEntity extends Equatable {
   final PaymentChangeRepresentation representation;
-  final List<int> atSightMethodIds;
-  final List<int> manualMethodIds;
+  final List<PaymentChangeReplacementMethodEntity> atSightMethods;
+  final List<PaymentChangeReplacementMethodEntity> manualMethods;
 
   PaymentChangeReplacementMethodsEntity({
     required this.representation,
-    required List<int> atSightMethodIds,
-    required List<int> manualMethodIds,
-  }) : atSightMethodIds = List.unmodifiable(atSightMethodIds),
-       manualMethodIds = List.unmodifiable(manualMethodIds);
+    required List<PaymentChangeReplacementMethodEntity> atSightMethods,
+    required List<PaymentChangeReplacementMethodEntity> manualMethods,
+  }) : atSightMethods = List.unmodifiable(atSightMethods),
+       manualMethods = List.unmodifiable(manualMethods);
 
   @override
-  List<Object?> get props => [
-    representation,
-    atSightMethodIds,
-    manualMethodIds,
-  ];
+  List<Object?> get props => [representation, atSightMethods, manualMethods];
 }

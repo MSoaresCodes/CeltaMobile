@@ -12,8 +12,10 @@ void main() {
         PaymentChangeContextFactory.makeReplacementMethods(),
         PaymentChangeContextFactory.makeReplacementMethods(
           representation: PaymentChangeRepresentation.nonFiscal,
-          atSightMethodIds: [19],
-          manualMethodIds: const [],
+          atSightMethods: [
+            PaymentChangeContextFactory.makeReplacementMethod(19, 'Check'),
+          ],
+          manualMethods: [],
         ),
       ],
     );
@@ -27,13 +29,21 @@ void main() {
         'groups': [
           {
             'representation': 'fiscal',
-            'atSightMethodIds': [1, 5],
-            'manualMethodIds': [5, 67],
+            'atSightMethods': [
+              {'id': 1, 'description': 'Cash'},
+              {'id': 5, 'description': 'PIX'},
+            ],
+            'manualMethods': [
+              {'id': 5, 'description': 'PIX'},
+              {'id': 67, 'description': 'Boleto'},
+            ],
           },
           {
             'representation': 'nonFiscal',
-            'atSightMethodIds': [19],
-            'manualMethodIds': [],
+            'atSightMethods': [
+              {'id': 19, 'description': 'Check'},
+            ],
+            'manualMethods': [],
           },
         ],
       };

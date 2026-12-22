@@ -3,15 +3,24 @@ import 'package:celta_inventario/features/search_sales/domain/entities/entities.
 import 'payment_change_entity_factory.dart';
 
 abstract final class PaymentChangeContextFactory {
+  static PaymentChangeReplacementMethodEntity makeReplacementMethod(
+    int id,
+    String description,
+  ) => PaymentChangeReplacementMethodEntity(id: id, description: description);
+
   static PaymentChangeReplacementMethodsEntity makeReplacementMethods({
     PaymentChangeRepresentation representation =
         PaymentChangeRepresentation.fiscal,
-    List<int> atSightMethodIds = const [1, 5],
-    List<int> manualMethodIds = const [5, 67],
+    List<PaymentChangeReplacementMethodEntity>? atSightMethods,
+    List<PaymentChangeReplacementMethodEntity>? manualMethods,
   }) => PaymentChangeReplacementMethodsEntity(
     representation: representation,
-    atSightMethodIds: atSightMethodIds,
-    manualMethodIds: manualMethodIds,
+    atSightMethods:
+        atSightMethods ??
+        [makeReplacementMethod(1, 'Cash'), makeReplacementMethod(5, 'PIX')],
+    manualMethods:
+        manualMethods ??
+        [makeReplacementMethod(5, 'PIX'), makeReplacementMethod(67, 'Boleto')],
   );
 
   static PaymentChangeReplacementOptionsEntity makeReplacementOptions({

@@ -50,7 +50,9 @@ class PaymentReviewPage extends HookConsumerWidget {
         error == PaymentChangeFailureCode.passwordRequired ||
         error == PaymentChangeFailureCode.invalidPassword;
     final proposed = PaymentReview(session.context, state.draft);
-    final invalidMethods = proposed.hasInvalidMethods;
+    final invalidMethods =
+        proposed.hasInvalidMethods ||
+        state.draft.groups.any(session.hasIneligibleAllocations);
     final totalsMatch = state.totalsMatch;
     final ready =
         proposed.hasChangesFrom(session.original) &&

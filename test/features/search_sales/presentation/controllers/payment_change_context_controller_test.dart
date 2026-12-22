@@ -239,7 +239,9 @@ void main() {
         customerId: 12,
       );
       final methods = PaymentChangeContextFactory.makeReplacementMethods(
-        manualMethodIds: const [67],
+        manualMethods: [
+          PaymentChangeContextFactory.makeReplacementMethod(67, 'Boleto'),
+        ],
       );
       when(() => lookup(newer)).thenAnswer(
         (_) async => PaymentChangeContextFactory.makeEligible(

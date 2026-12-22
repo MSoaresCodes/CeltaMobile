@@ -49,8 +49,14 @@ const eligibleContextJson = {
     'groups': [
       {
         'representation': 'fiscal',
-        'atSightMethodIds': [1, 5],
-        'manualMethodIds': [5, 67],
+        'atSightMethods': [
+          {'id': 1, 'description': 'Cash'},
+          {'id': 5, 'description': 'PIX'},
+        ],
+        'manualMethods': [
+          {'id': 5, 'description': 'PIX'},
+          {'id': 67, 'description': 'Boleto'},
+        ],
       },
     ],
   },
