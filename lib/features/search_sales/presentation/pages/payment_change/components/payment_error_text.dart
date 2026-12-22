@@ -70,9 +70,13 @@ String paymentFeedback(BuildContext context, Object? error) {
     PaymentChangeFailureCode.movementNotFound => l.noSalesFound,
     PaymentChangeFailureCode.staleRevision => l.paymentSaleChanged,
     PaymentChangeFailureCode.invalidMethod ||
+    PaymentChangeBlockReason.noEligibleReplacementMethods ||
     PaymentChangeFailureCode.invalidAllocation => l.paymentCheckMethod,
     PaymentChangeFailureCode.invalidInstallment ||
-    PaymentChangeFailureCode.invalidCondition => l.paymentCheckCondition,
+    PaymentChangeFailureCode.invalidCondition ||
+    PaymentChangeBlockReason.unavailableAtSightCondition ||
+    PaymentChangeBlockReason.missingReadSaleCondition =>
+      l.paymentCheckCondition,
     PaymentChangeFailureCode.invalidTotals => l.paymentCheckTotals,
     PaymentChangeFailureCode.invalidPaymentGroups => l.paymentInvalidGroups,
     PaymentChangeFailureCode.invalidPayment => l.paymentRejected,

@@ -54,7 +54,7 @@ void main() {
         ..['replacementOptions'] = {'unavailableReason': reason.wireValue};
       final model = PaymentChangeContextModel.fromJson(json);
       expect(model.replacementOptions?.unavailableReason, reason);
-      expect(model.replacementOptions?.hasVerifiedConditions, isFalse);
+      expect(model.replacementOptions?.groups, isEmpty);
       expect(model.toJson(), json);
       expect(
         PaymentChangeContextModel.fromEntity(model.toEntity()).toJson(),
@@ -90,12 +90,12 @@ void main() {
     },
   );
 
-  test('options without verified IDs require an unavailable reason', () {
+  test('available options require IDs and group fields in the response', () {
     final json = Map.of(eligibleContextJson)
       ..['replacementOptions'] = {'atSightConditionId': 18};
     expect(
       () => PaymentChangeContextModel.fromJson(json),
-      throwsFormatException,
+      throwsA(isA<TypeError>()),
     );
   });
 
@@ -109,7 +109,7 @@ void main() {
     final options = PaymentChangeContextModel.fromJson(json).replacementOptions;
 
     expect(options?.unavailableReason, PaymentChangeBlockReason.unknown);
-    expect(options?.hasVerifiedConditions, isFalse);
+    expect(options?.atSightConditionId, isNull);
   });
 
   test('ERP-only payments keep the sale blocked', () {

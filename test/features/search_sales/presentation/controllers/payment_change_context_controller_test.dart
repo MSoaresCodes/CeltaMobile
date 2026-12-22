@@ -223,6 +223,50 @@ void main() {
   );
 
   test(
+    'selectCustomer keeps current methods after late options arrive',
+    () async {
+      await open(initial);
+      final started = Completer<void>();
+      final response = Completer<PaymentChangeContextEntity>();
+      when(() => lookup(selected)).thenAnswer((_) {
+        started.complete();
+        return response.future;
+      });
+      final first = controller().selectCustomer(11);
+      await started.future;
+
+      final newer = PaymentChangeOperationFactory.makeCustomerSelection(
+        customerId: 12,
+      );
+      final methods = PaymentChangeContextFactory.makeReplacementMethods(
+        manualMethodIds: const [67],
+      );
+      when(() => lookup(newer)).thenAnswer(
+        (_) async => PaymentChangeContextFactory.makeEligible(
+          customerId: 12,
+          covenantId: null,
+          replacementOptions:
+              PaymentChangeContextFactory.makeReplacementOptions(
+                groups: [methods],
+              ),
+        ),
+      );
+      await controller().selectCustomer(12);
+      response.complete(
+        PaymentChangeContextFactory.makeEligible(
+          customerId: 11,
+          covenantId: null,
+        ),
+      );
+      await first;
+
+      expect(current().selection, newer);
+      expect(current().replacementMethodsFor(methods.representation), methods);
+      expect(current().replacementUnavailableReason, isNull);
+    },
+  );
+
+  test(
     'selectCustomer reloads the original when the sale revision changes',
     () async {
       await open(initial);

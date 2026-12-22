@@ -24,6 +24,16 @@ class PaymentChangeContextState extends Equatable {
       .where((c) => c.isAtSight && !c.internalReadSale)
       .singleOrNull;
 
+  PaymentChangeReplacementMethodsEntity? replacementMethodsFor(
+    PaymentChangeRepresentation representation,
+  ) => context.replacementOptions?.groups
+      .where((group) => group.representation == representation)
+      .singleOrNull;
+
+  PaymentChangeBlockReason? get replacementUnavailableReason => context.eligible
+      ? context.replacementOptions?.unavailableReason
+      : context.reason;
+
   bool get hasNewCovenant =>
       context.covenantId != null &&
       (context.covenantId != original.covenantId ||

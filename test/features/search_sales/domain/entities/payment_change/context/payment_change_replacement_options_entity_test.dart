@@ -34,24 +34,7 @@ void main() {
     );
   });
 
-  test('requires distinct positive IDs and no unavailability reason', () {
-    final valid = PaymentChangeContextFactory.makeReplacementOptions();
-
-    expect(valid.hasVerifiedConditions, isTrue);
-    for (final (atSight, manual) in [
-      (null, 23),
-      (18, null),
-      (0, 23),
-      (18, -1),
-      (18, 18),
-    ]) {
-      final options = PaymentChangeContextFactory.makeReplacementOptions(
-        atSightConditionId: atSight,
-        manualConditionId: manual,
-      );
-      expect(options.hasVerifiedConditions, isFalse);
-    }
-
+  test('preserves the server reason when replacement is unavailable', () {
     const reason = PaymentChangeBlockReason.missingReadSaleCondition;
     final blocked = PaymentChangeContextFactory.makeBlocked(
       reason: reason,
@@ -60,7 +43,6 @@ void main() {
       ),
     );
     expect(blocked.replacementOptions?.unavailableReason, reason);
-    expect(blocked.replacementOptions?.hasVerifiedConditions, isFalse);
   });
 
   test(

@@ -12,21 +12,20 @@ class PaymentChangeReplacementOptionsModel
 
   factory PaymentChangeReplacementOptionsModel.fromJson(Map json) {
     final reason = json['unavailableReason'] as String?;
-    final options = PaymentChangeReplacementOptionsModel._(
-      atSightConditionId: json['atSightConditionId'] as int?,
-      manualConditionId: json['manualConditionId'] as int?,
-      unavailableReason: reason == null
-          ? null
-          : PaymentChangeBlockReason.fromWireValue(reason),
+    if (reason != null) {
+      return PaymentChangeReplacementOptionsModel._(
+        unavailableReason: PaymentChangeBlockReason.fromWireValue(reason),
+        groups: const [],
+      );
+    }
+    return PaymentChangeReplacementOptionsModel._(
+      atSightConditionId: json['atSightConditionId'] as int,
+      manualConditionId: json['manualConditionId'] as int,
       groups: [
-        for (final group in (json['groups'] as List?) ?? const [])
+        for (final group in json['groups'] as List)
           PaymentChangeReplacementMethodsModel.fromJson(group as Map),
       ],
     );
-    if (options.unavailableReason == null && !options.hasVerifiedConditions) {
-      throw const FormatException();
-    }
-    return options;
   }
 
   factory PaymentChangeReplacementOptionsModel.fromEntity(
@@ -56,7 +55,7 @@ class PaymentChangeReplacementOptionsModel
     if (manualConditionId != null) 'manualConditionId': manualConditionId,
     if (unavailableReason != null)
       'unavailableReason': unavailableReason!.wireValue,
-    if (groups.isNotEmpty)
+    if (unavailableReason == null)
       'groups': [
         for (final group in groups)
           (group as PaymentChangeReplacementMethodsModel).toJson(),

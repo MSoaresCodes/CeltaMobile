@@ -45,6 +45,7 @@ class _PaymentChangeFlow extends HookConsumerWidget {
     final editing =
         !session.isLoading &&
         session.asData?.value.context.eligible == true &&
+        session.asData?.value.replacementUnavailableReason == null &&
         index != null;
     final step = !editing
         ? _PaymentStep.customer

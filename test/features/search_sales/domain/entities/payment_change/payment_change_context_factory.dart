@@ -105,6 +105,8 @@ abstract final class PaymentChangeContextFactory {
     installmentPaymentMethods:
         installmentMethods ?? [makeMethod(), makeMethod(action: 'Check')],
     conditions: conditions ?? [makeCondition()],
-    replacementOptions: replacementOptions ?? makeReplacementOptions(),
+    replacementOptions:
+        replacementOptions ??
+        makeReplacementOptions(groups: [makeReplacementMethods()]),
   );
 }

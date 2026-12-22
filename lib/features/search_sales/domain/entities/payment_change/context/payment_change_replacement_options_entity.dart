@@ -14,17 +14,6 @@ class PaymentChangeReplacementOptionsEntity extends Equatable {
     List<PaymentChangeReplacementMethodsEntity> groups = const [],
   }) : groups = List.unmodifiable(groups);
 
-  bool get hasVerifiedConditions {
-    final atSight = atSightConditionId;
-    final manual = manualConditionId;
-    return unavailableReason == null &&
-        atSight != null &&
-        manual != null &&
-        atSight > 0 &&
-        manual > 0 &&
-        atSight != manual;
-  }
-
   @override
   List<Object?> get props => [
     atSightConditionId,

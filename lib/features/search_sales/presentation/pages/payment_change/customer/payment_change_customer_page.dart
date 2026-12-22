@@ -23,6 +23,7 @@ class PaymentChangeCustomerPage extends HookConsumerWidget {
     final current = changeContext.asData?.value.context;
     final l10n = context.l10n;
     final session = changeContext.asData?.value;
+    final replacementUnavailable = session?.replacementUnavailableReason;
     final newCovenant = session?.hasNewCovenant == true;
     final methods = {
       if (newCovenant)
@@ -69,6 +70,12 @@ class PaymentChangeCustomerPage extends HookConsumerWidget {
             if (changeContext.requireValue.selectionFailure
                 case final failure?) ...[
               PaymentErrorText(paymentFeedback(context, failure)),
+              gapH8,
+            ],
+            if (replacementUnavailable != null) ...[
+              PaymentErrorText(
+                paymentFeedback(context, replacementUnavailable),
+              ),
               gapH8,
             ],
             TitleAndSubTitle(
@@ -137,7 +144,9 @@ class PaymentChangeCustomerPage extends HookConsumerWidget {
               gapH16,
               PrimaryButton(
                 text: l10n.next,
-                onPressed: newCovenant && method.value == null
+                onPressed:
+                    replacementUnavailable != null ||
+                        (newCovenant && method.value == null)
                     ? null
                     : () => ref
                           .read(paymentChangeDraftControllerProvider.notifier)

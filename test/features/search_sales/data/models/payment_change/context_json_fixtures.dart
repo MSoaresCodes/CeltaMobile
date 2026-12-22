@@ -43,7 +43,17 @@ const eligibleContextJson = {
     {'id': 1, 'description': 'Payment method', 'action': 'Check'},
   ],
   'conditions': [conditionJson],
-  'replacementOptions': {'atSightConditionId': 18, 'manualConditionId': 23},
+  'replacementOptions': {
+    'atSightConditionId': 18,
+    'manualConditionId': 23,
+    'groups': [
+      {
+        'representation': 'fiscal',
+        'atSightMethodIds': [1, 5],
+        'manualMethodIds': [5, 67],
+      },
+    ],
+  },
 };
 
 const blockedContextJson = {
