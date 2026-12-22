@@ -4,6 +4,7 @@ class PaymentChangeAllocationModel extends PaymentChangeAllocationEntity {
   const PaymentChangeAllocationModel._({
     required super.id,
     required super.methodId,
+    super.methodDescription,
     required super.amountCents,
   });
 
@@ -11,6 +12,7 @@ class PaymentChangeAllocationModel extends PaymentChangeAllocationEntity {
       PaymentChangeAllocationModel._(
         id: json['id'] as int,
         methodId: json['methodId'] as int,
+        methodDescription: json['methodDescription'] as String?,
         amountCents: json['amountCents'] as int,
       );
 
@@ -19,14 +21,21 @@ class PaymentChangeAllocationModel extends PaymentChangeAllocationEntity {
   ) => PaymentChangeAllocationModel._(
     id: entity.id,
     methodId: entity.methodId,
+    methodDescription: entity.methodDescription,
     amountCents: entity.amountCents,
   );
 
   PaymentChangeAllocationEntity toEntity() => PaymentChangeAllocationEntity(
     id: id,
     methodId: methodId,
+    methodDescription: methodDescription,
     amountCents: amountCents,
   );
 
-  Map toJson() => {'id': id, 'methodId': methodId, 'amountCents': amountCents};
+  Map toJson() => {
+    'id': id,
+    'methodId': methodId,
+    if (methodDescription != null) 'methodDescription': methodDescription,
+    'amountCents': amountCents,
+  };
 }

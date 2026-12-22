@@ -24,4 +24,16 @@ void main() {
       throwsA(isA<TypeError>()),
     );
   });
+
+  test('preserves the saved ERP finalizer description from Commerce', () {
+    final json = {
+      ...allocationJson,
+      'methodId': 4,
+      'methodDescription': 'CONVENIO',
+    };
+    final allocation = PaymentChangeAllocationModel.fromJson(json).toEntity();
+
+    expect(allocation.methodDescription, 'CONVENIO');
+    expect(PaymentChangeAllocationModel.fromEntity(allocation).toJson(), json);
+  });
 }

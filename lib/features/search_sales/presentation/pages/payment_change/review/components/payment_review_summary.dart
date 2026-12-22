@@ -80,7 +80,10 @@ class _PaymentReviewSummary extends StatelessWidget {
                     row.remainingCents,
                   ),
                 for (final part in row.allocations)
-                  PaymentMoney(method(part.methodId), part.amountCents),
+                  PaymentMoney(
+                    part.methodDescription ?? method(part.methodId),
+                    part.amountCents,
+                  ),
                 if (row.financialCreditCents > 0)
                   PaymentMoney(l.paymentCredit, row.financialCreditCents),
                 if (row.changeCents > 0)

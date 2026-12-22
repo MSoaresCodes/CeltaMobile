@@ -113,7 +113,9 @@ class _PaymentInstallments extends ConsumerWidget {
                           crossAxisAlignment: .center,
                           children: [
                             PaymentMoney(
-                              names[line.methodId] ?? line.methodId.toString(),
+                              line.methodDescription ??
+                                  names[line.methodId] ??
+                                  line.methodId.toString(),
                               line.amountCents,
                             ),
                             PrimaryTextButton(
