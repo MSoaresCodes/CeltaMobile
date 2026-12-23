@@ -95,7 +95,8 @@ class PaymentReviewPage extends HookConsumerWidget {
           gapH12,
           if (!totalsMatch) PaymentErrorText(l.paymentCheckTotals),
           if (invalidMethods) PaymentErrorText(l.paymentCheckMethod),
-          if (error != null) PaymentErrorText(paymentFeedback(context, error)),
+          if (error != null)
+            PaymentErrorText(context.l10n.paymentFeedback(error)),
           if (challenge)
             BaseTextFormField(
               controller: password,

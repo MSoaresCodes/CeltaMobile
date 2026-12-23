@@ -2,6 +2,7 @@ import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/constants/constants.dart';
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
 import 'package:celta_inventario/features/search_sales/domain/errors/errors.dart';
+import 'package:celta_inventario/localization/localization.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
@@ -59,39 +60,36 @@ class PaymentErrorText extends HookWidget {
   }
 }
 
-String paymentFeedback(BuildContext context, Object? error) {
-  final l = context.l10n;
-  //TODO create an extension instead of calling a method
-  return switch (error) {
+extension PaymentFeedback on AppLocalizations {
+  String paymentFeedback(Object? error) => switch (error) {
     PaymentValidationFailure(:final reason) => reason,
-    PaymentChangeFailureCode.passwordRequired => l.paymentPasswordHint,
-    PaymentChangeFailureCode.invalidPassword => l.paymentWrongPassword,
-    PaymentChangeFailureCode.accessDenied => l.userLacksPermission,
-    PaymentChangeFailureCode.movementNotFound => l.noSalesFound,
-    PaymentChangeFailureCode.staleRevision => l.paymentSaleChanged,
+    PaymentChangeFailureCode.passwordRequired => paymentPasswordHint,
+    PaymentChangeFailureCode.invalidPassword => paymentWrongPassword,
+    PaymentChangeFailureCode.accessDenied => userLacksPermission,
+    PaymentChangeFailureCode.movementNotFound => noSalesFound,
+    PaymentChangeFailureCode.staleRevision => paymentSaleChanged,
     PaymentChangeFailureCode.invalidMethod ||
     PaymentChangeBlockReason.noEligibleReplacementMethods ||
-    PaymentChangeFailureCode.invalidAllocation => l.paymentCheckMethod,
+    PaymentChangeFailureCode.invalidAllocation => paymentCheckMethod,
     PaymentChangeFailureCode.invalidInstallment ||
     PaymentChangeFailureCode.invalidCondition ||
     PaymentChangeBlockReason.unavailableAtSightCondition ||
-    PaymentChangeBlockReason.missingReadSaleCondition =>
-      l.paymentCheckCondition,
-    PaymentChangeFailureCode.invalidTotals => l.paymentCheckTotals,
-    PaymentChangeFailureCode.invalidPaymentGroups => l.paymentInvalidGroups,
-    PaymentChangeFailureCode.invalidPayment => l.paymentRejected,
-    PaymentChangeBlockReason.requiresErpValidation => l.paymentRequiresErp,
+    PaymentChangeBlockReason.missingReadSaleCondition => paymentCheckCondition,
+    PaymentChangeFailureCode.invalidTotals => paymentCheckTotals,
+    PaymentChangeFailureCode.invalidPaymentGroups => paymentInvalidGroups,
+    PaymentChangeFailureCode.invalidPayment => paymentRejected,
+    PaymentChangeBlockReason.requiresErpValidation => paymentRequiresErp,
     PaymentChangeFailureCode.invalidCovenant ||
     PaymentChangeBlockReason.invalidCovenant ||
-    PaymentChangeFailureCode.covenantSaleBlocked => l.paymentCheckLink,
-    PaymentChangeFailureCode.installmentLimit => l.paymentCheckLimit,
-    PaymentChangeFailureCode.insufficientCredit => l.paymentCheckCredit,
-    PaymentChangeFailureCode.invalidAdjustment => l.paymentCheckAdjustments,
-    PaymentChangeFailureCode.unsupportedPrecision => l.paymentPrecision,
+    PaymentChangeFailureCode.covenantSaleBlocked => paymentCheckLink,
+    PaymentChangeFailureCode.installmentLimit => paymentCheckLimit,
+    PaymentChangeFailureCode.insufficientCredit => paymentCheckCredit,
+    PaymentChangeFailureCode.invalidAdjustment => paymentCheckAdjustments,
+    PaymentChangeFailureCode.unsupportedPrecision => paymentPrecision,
     PaymentChangeBlockReason.transferRequiresTitleChange =>
-      l.paymentTransferBlocked,
+      paymentTransferBlocked,
     PaymentChangeBlockReason() ||
-    PaymentChangeFailureCode.paymentChangeBlocked => l.salePaymentsReadOnly,
-    _ => l.paymentFailure,
+    PaymentChangeFailureCode.paymentChangeBlocked => salePaymentsReadOnly,
+    _ => paymentFailure,
   };
 }

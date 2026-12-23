@@ -60,7 +60,7 @@ class PaymentChangePage extends ConsumerWidget {
                 value: ref.watch(details),
                 tryAgain: () => ref.invalidate(details),
                 errorBuilder: (error) =>
-                    PaymentErrorText(paymentFeedback(context, error)),
+                    PaymentErrorText(context.l10n.paymentFeedback(error)),
                 data: (sale) {
                   if (sale == null ||
                       sale.isCancelled == true ||

@@ -42,8 +42,8 @@ class PaymentChangeCustomerPage extends HookConsumerWidget {
         else if (current == null || !current.eligible) ...[
           PaymentErrorText(
             changeContext.hasError
-                ? paymentFeedback(context, changeContext.error)
-                : paymentFeedback(context, current?.reason),
+                ? context.l10n.paymentFeedback(changeContext.error)
+                : context.l10n.paymentFeedback(current?.reason),
           ),
           if (canReload)
             PrimaryTextButton(
@@ -57,11 +57,13 @@ class PaymentChangeCustomerPage extends HookConsumerWidget {
           ],
           if (changeContext.requireValue.selectionFailure
               case final failure?) ...[
-            PaymentErrorText(paymentFeedback(context, failure)),
+            PaymentErrorText(context.l10n.paymentFeedback(failure)),
             gapH8,
           ],
           if (replacementUnavailable != null) ...[
-            PaymentErrorText(paymentFeedback(context, replacementUnavailable)),
+            PaymentErrorText(
+              context.l10n.paymentFeedback(replacementUnavailable),
+            ),
             PrimaryTextButton(
               text: l10n.reload,
               onPressed: () => ref.read(provider.notifier).reload(),

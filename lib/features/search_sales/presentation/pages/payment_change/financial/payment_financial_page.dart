@@ -62,7 +62,7 @@ class PaymentFinancialPage extends ConsumerWidget {
               if (generation.hasError)
                 SliverToBoxAdapter(
                   child: PaymentErrorText(
-                    paymentFeedback(context, generation.error),
+                    context.l10n.paymentFeedback(generation.error),
                   ),
                 ),
               SliverToBoxAdapter(child: BaseText.titleMedium(l.paymentMethods)),
