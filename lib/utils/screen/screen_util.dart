@@ -139,7 +139,7 @@ class ScreenUtil {
   double get horizontalSpace => _isPhoneScreen ? Sizes.p4 : Sizes.p12;
 
   /// View vertical padding
-  double get verticalSpace => _isPhoneScreen ? Sizes.p8 : Sizes.p32;
+  double get verticalSpace => Sizes.p8;
 
   /// View horizontal padding
   EdgeInsets get horizontalPadding =>
