@@ -4,8 +4,14 @@ class PaymentChangeCustomerEntity extends Equatable {
   final int id;
   final String name;
 
-  const PaymentChangeCustomerEntity({required this.id, required this.name});
+  final bool? hasPassword;
+
+  const PaymentChangeCustomerEntity({
+    required this.id,
+    required this.name,
+    this.hasPassword,
+  });
 
   @override
-  List<Object?> get props => [id, name];
+  List<Object?> get props => [id, name, hasPassword];
 }

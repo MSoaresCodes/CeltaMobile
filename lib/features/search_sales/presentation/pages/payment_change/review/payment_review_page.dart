@@ -41,15 +41,17 @@ class PaymentReviewPage extends HookConsumerWidget {
       });
     });
     final l = context.l10n;
-    final hasPassword = useListenableSelector(
+    final passwordEntered = useListenableSelector(
       password,
       () => password.text.isNotEmpty,
     );
     final error = attempted.value ? save.error : null;
+    final proposed = PaymentReview(session.context, state.draft);
     final challenge =
+        (session.context.customer?.hasPassword == true &&
+            proposed.covenantCents > 0) ||
         error == PaymentChangeFailureCode.passwordRequired ||
         error == PaymentChangeFailureCode.invalidPassword;
-    final proposed = PaymentReview(session.context, state.draft);
     final invalidMethods =
         proposed.hasInvalidMethods ||
         state.draft.groups.any(session.hasIneligibleAllocations);
@@ -111,7 +113,8 @@ class PaymentReviewPage extends HookConsumerWidget {
           PrimaryButton(
             text: l.confirm,
             isLoading: save.isLoading,
-            onPressed: ready && !save.isLoading && (!challenge || hasPassword)
+            onPressed:
+                ready && !save.isLoading && (!challenge || passwordEntered)
                 ? submit
                 : null,
           ),
