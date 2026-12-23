@@ -43,6 +43,7 @@ class _PaymentChangeSteps extends StatelessWidget {
                           ),
                         ),
                         const Spacer(),
+                        gapH12,
                         BaseText.bodySmall(
                           '${step.index < current.index ? '✓' : step.index + 1} ${labels[step.index]}',
                           textAlign: TextAlign.center,
@@ -54,7 +55,7 @@ class _PaymentChangeSteps extends StatelessWidget {
                               : colors.onSurfaceVariant,
                         ),
                         const Spacer(),
-                        gapH4,
+                        gapH12,
                       ],
                     ),
                   ),

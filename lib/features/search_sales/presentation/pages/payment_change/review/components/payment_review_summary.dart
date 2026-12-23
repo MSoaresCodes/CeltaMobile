@@ -66,14 +66,31 @@ class _PaymentReviewSummary extends StatelessWidget {
                 l.paymentNetDue,
                 outdated.contains(group.representation) ? null : group.dueCents,
               ),
-              PaymentMoney(l.paymentEntered, group.enteredCents),
+              // PaymentMoney(l.paymentEntered, group.enteredCents),
               for (final (index, row) in group.portions.indexed) ...[
                 if (index > 0) const Divider(),
                 gapH8,
-                PaymentMoney(row.dueDate.formatDate(), row.amountCents),
-                if (originals[group.representation] case final original?)
-                  if (PaymentReview.methodChanged(original, group, index))
-                    BaseText.titleMedium(l.paymentChanged),
+                RichText(
+                  text: TextSpan(
+                    children: [
+                      WidgetSpan(
+                        child: PaymentMoney(
+                          row.dueDate.formatDate(),
+                          row.amountCents,
+                        ),
+                      ),
+                      if (originals[group.representation] case final original?)
+                        if (PaymentReview.methodChanged(original, group, index))
+                          WidgetSpan(
+                            child: BaseText(
+                              '   ${l.paymentChanged}',
+                              fontStyle: .italic,
+                            ),
+                          ),
+                    ],
+                  ),
+                ),
+
                 if (row.remainingCents > 0 && group.defaultMethodId != null)
                   PaymentMoney(
                     method(group.defaultMethodId!),

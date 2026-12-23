@@ -100,7 +100,7 @@ class PaymentChangeCustomerPage extends HookConsumerWidget {
               },
             ),
           if (current.covenants.isNotEmpty) ...[
-            gapH16,
+            gapH8,
             BaseText.titleMedium(l10n.paymentCovenant),
             BaseRadio<int?>(
               name: l10n.paymentNoCovenant,
