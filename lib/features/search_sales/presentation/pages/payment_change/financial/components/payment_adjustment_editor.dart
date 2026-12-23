@@ -14,6 +14,18 @@ class _PaymentAdjustmentEditor extends HookWidget {
       initial?.type == PaymentChangeAdjustmentType.percentage,
     );
     final l10n = context.l10n;
+    void onSubmit() {
+      if (!form.currentState!.validate()) return;
+      context.pop(
+        PaymentChangeAdjustmentEntity(
+          type: percent.value
+              ? PaymentChangeAdjustmentType.percentage
+              : PaymentChangeAdjustmentType.cents,
+          value: value.value!,
+        ),
+      );
+    }
+
     return Form(
       key: form,
       child: SingleChildScrollView(
@@ -31,22 +43,10 @@ class _PaymentAdjustmentEditor extends HookWidget {
               initial: hasAdjustment ? initial?.value : null,
               allowZero: hasAdjustment,
               onChanged: (v) => value.value = v,
+              onSubmit: onSubmit,
             ),
             gapH16,
-            PrimaryButton(
-              text: l10n.paymentApply,
-              onPressed: () {
-                if (!form.currentState!.validate()) return;
-                context.pop(
-                  PaymentChangeAdjustmentEntity(
-                    type: percent.value
-                        ? PaymentChangeAdjustmentType.percentage
-                        : PaymentChangeAdjustmentType.cents,
-                    value: value.value!,
-                  ),
-                );
-              },
-            ),
+            PrimaryButton(text: l10n.paymentApply, onPressed: onSubmit),
             PrimaryTextButton(
               text: l10n.cancel,
               onPressed: () => context.pop(),

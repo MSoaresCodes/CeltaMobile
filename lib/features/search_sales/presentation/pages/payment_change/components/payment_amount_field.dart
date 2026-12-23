@@ -7,10 +7,12 @@ class PaymentAmountField extends HookWidget {
   final int? initial;
   final ValueChanged<int?> onChanged;
   final bool allowZero;
+  final VoidCallback? onSubmit;
   const PaymentAmountField({
     super.key,
     required this.initial,
     required this.onChanged,
+    required this.onSubmit,
     this.allowZero = false,
   });
 
@@ -24,6 +26,7 @@ class PaymentAmountField extends HookWidget {
       controller: field,
       focusNode: focusNode,
       labelText: context.l10n.amount,
+      onFieldSubmitted: (_) => onSubmit?.call(),
       onTap: () {
         if (!focusNode.hasFocus) {
           field.selection = TextSelection(

@@ -39,7 +39,8 @@ class _PaymentCurrentSummary extends ConsumerWidget {
               title: l.paymentTerms,
               subTitle: condition?.description ?? group.conditionId.toString(),
             ),
-            PaymentMoney(l.paymentNetDue, group.dueCents),
+            if (group.portions.length > 1)
+              PaymentMoney(l.paymentNetDue, group.dueCents),
             for (final row in group.portions) ...[
               const Divider(),
               PaymentMoney(row.dueDate.formatDate(), row.amountCents),

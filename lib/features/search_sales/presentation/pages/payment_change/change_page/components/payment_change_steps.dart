@@ -17,11 +17,7 @@ class _PaymentChangeSteps extends StatelessWidget {
         ? () => onPrevious!(step)
         : null;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Sizes.p12,
-        vertical: Sizes.p8,
-      ),
+    return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -29,46 +25,37 @@ class _PaymentChangeSteps extends StatelessWidget {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Sizes.p4),
-                child: Semantics(
-                  selected: step == current,
-                  button: action(step) != null,
-                  onTap: action(step),
-                  label:
-                      '${l.step} ${step.index + 1} / ${labels.length}, ${labels[step.index]}',
-                  excludeSemantics: true,
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      onTap: action(step),
-                      borderRadius: BorderRadius.circular(Sizes.p8),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: Sizes.p48),
-                        child: Column(
-                          children: [
-                            AnimatedContainer(
-                              duration: const Duration(milliseconds: 180),
-                              height: Sizes.p4,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(Sizes.p4),
-                                color: step.index <= current.index
-                                    ? colors.primary
-                                    : colors.surfaceContainerHighest,
-                              ),
-                            ),
-                            gapH8,
-                            BaseText.bodySmall(
-                              '${step.index < current.index ? '✓' : step.index + 1} ${labels[step.index]}',
-                              textAlign: TextAlign.center,
-                              fontWeight: step == current
-                                  ? FontWeight.bold
-                                  : FontWeight.normal,
-                              color: step == current
-                                  ? colors.primary
-                                  : colors.onSurfaceVariant,
-                            ),
-                          ],
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: action(step),
+                    borderRadius: BorderRadius.circular(Sizes.p8),
+                    child: Column(
+                      children: [
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          height: Sizes.p4,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(Sizes.p4),
+                            color: step.index <= current.index
+                                ? colors.primary
+                                : colors.surfaceContainerHighest,
+                          ),
                         ),
-                      ),
+                        const Spacer(),
+                        BaseText.bodySmall(
+                          '${step.index < current.index ? '✓' : step.index + 1} ${labels[step.index]}',
+                          textAlign: TextAlign.center,
+                          fontWeight: step == current
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                          color: step == current
+                              ? colors.primary
+                              : colors.onSurfaceVariant,
+                        ),
+                        const Spacer(),
+                        gapH4,
+                      ],
                     ),
                   ),
                 ),

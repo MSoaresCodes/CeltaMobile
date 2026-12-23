@@ -77,7 +77,6 @@ class PaymentReviewPage extends HookConsumerWidget {
 
     return SingleChildScrollView(
       controller: scroll,
-      padding: const EdgeInsets.all(Sizes.p12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -109,15 +108,17 @@ class PaymentReviewPage extends HookConsumerWidget {
             ),
           gapH12,
           PrimaryButton(
-            text: l.paymentConfirmSave,
+            text: l.confirm,
             isLoading: save.isLoading,
             onPressed: ready && !save.isLoading && (!challenge || hasPassword)
                 ? submit
                 : null,
           ),
+          gapH8,
           PrimaryTextButton(
             text: l.cancel,
-            onPressed: save.isLoading ? null : () => context.pop(),
+            onPressed: save.isLoading ? null : context.pop,
+            color: Colors.red,
           ),
         ],
       ),

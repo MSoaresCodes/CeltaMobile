@@ -27,11 +27,25 @@ class _PaymentAllocationEditor extends HookWidget {
     final amount = useState<int?>(start);
     final excess =
         (amount.value ?? 0) - (remaining + (initial?.amountCents ?? 0));
+
+    void submit(PaymentChangeReplacementMethodEntity method) {
+      if (!form.currentState!.validate()) return;
+      primaryFocus?.unfocus();
+      onSubmit(
+        PaymentChangeAllocationEntity(
+          id: initial?.id ?? 0,
+          methodId: method.id,
+          methodDescription: method.description,
+          amountCents: amount.value!,
+        ),
+      );
+    }
+
     return Form(
       key: form,
       child: Card(
         child: Padding(
-          padding: const EdgeInsets.all(Sizes.p16),
+          padding: const EdgeInsets.all(Sizes.p8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -52,6 +66,9 @@ class _PaymentAllocationEditor extends HookWidget {
                     child: PaymentAmountField(
                       initial: start,
                       onChanged: (v) => amount.value = v,
+                      onSubmit: method == null || excess > 0
+                          ? null
+                          : () => submit(method),
                     ),
                   ),
                   gapW8,
@@ -59,24 +76,17 @@ class _PaymentAllocationEditor extends HookWidget {
                     text: l.confirm,
                     onPressed: method == null || excess > 0
                         ? null
-                        : () {
-                            if (!form.currentState!.validate()) return;
-                            primaryFocus?.unfocus();
-                            onSubmit(
-                              PaymentChangeAllocationEntity(
-                                id: initial?.id ?? 0,
-                                methodId: method.id,
-                                methodDescription: method.description,
-                                amountCents: amount.value!,
-                              ),
-                            );
-                          },
+                        : () => submit(method),
                   ),
                 ],
               ),
               if (excess > 0) PaymentErrorText(l.paymentExcess, cents: excess),
               if (initial != null)
-                PrimaryTextButton(text: l.cancel, onPressed: onCancel),
+                PrimaryTextButton(
+                  text: l.cancel,
+                  onPressed: onCancel,
+                  color: Colors.red,
+                ),
             ],
           ),
         ),

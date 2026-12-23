@@ -55,30 +55,9 @@ class _PaymentInstallments extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (group.portions.length > 1)
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Flexible(
-                        child: PaymentMoney(
-                          '${l.paymentPortion} ${position + 1}',
-                          row.amountCents,
-                        ),
-                      ),
-                      if (group.canRemoveInstallment(row))
-                        IconButton(
-                          tooltip:
-                              '${l.remove} ${l.paymentPortion.toLowerCase()} ${position + 1}',
-                          icon: const Icon(
-                            Icons.delete_outline,
-                            color: Colors.red,
-                          ),
-                          onPressed: () => ref
-                              .read(
-                                paymentChangeDraftControllerProvider.notifier,
-                              )
-                              .removeInstallment(position),
-                        ),
-                    ],
+                  PaymentMoney(
+                    '${l.paymentPortion} ${position + 1}',
+                    row.amountCents,
                   ),
                 TitleAndSubTitle(
                   title: l.salePaymentDueDate,
@@ -95,7 +74,6 @@ class _PaymentInstallments extends ConsumerWidget {
                     onSubmit: submit,
                     onCancel: () => editing.value = null,
                   ),
-                if (lines.isEmpty) Center(child: BaseText(l.noPaymentsAdded)),
                 for (final (lineIndex, line) in lines.indexed)
                   if (lineIndex != index)
                     _PaymentAllocationCard(
@@ -136,12 +114,8 @@ class _PaymentAllocationCard extends StatelessWidget {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(Sizes.p8),
-        child: Wrap(
-          runSpacing: Sizes.p8,
-          spacing: Sizes.p8,
-          alignment: .spaceBetween,
-          runAlignment: .end,
-          crossAxisAlignment: .center,
+        child: Column(
+          crossAxisAlignment: .stretch,
           children: [
             PaymentMoney(
               method?.description ??
@@ -149,13 +123,22 @@ class _PaymentAllocationCard extends StatelessWidget {
                   line.methodId.toString(),
               line.amountCents,
             ),
-            if (method == null) PaymentErrorText(l.paymentCheckMethod),
-            PrimaryTextButton(
-              text: l.remove,
-              onPressed: onRemove,
-              color: Colors.red,
+            Wrap(
+              runSpacing: Sizes.p8,
+              spacing: Sizes.p8,
+              alignment: .spaceBetween,
+              runAlignment: .center,
+              crossAxisAlignment: .center,
+              children: [
+                if (method == null) PaymentErrorText(l.paymentCheckMethod),
+                PrimaryTextButton(
+                  text: l.remove,
+                  onPressed: onRemove,
+                  color: Colors.red,
+                ),
+                PrimaryTextButton(text: l.edit, onPressed: onEdit),
+              ],
             ),
-            PrimaryTextButton(text: l.edit, onPressed: onEdit),
           ],
         ),
       ),

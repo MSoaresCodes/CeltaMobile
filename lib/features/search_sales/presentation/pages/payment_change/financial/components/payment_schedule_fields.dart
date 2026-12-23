@@ -124,7 +124,8 @@ class _PaymentScheduleFields extends HookConsumerWidget {
               ].join(' '),
             ),
           ),
-          if (showInterval)
+          if (showInterval) ...[
+            gapH8,
             BaseTextFormField(
               controller: interval,
               enabled: !generating,
@@ -136,6 +137,7 @@ class _PaymentScheduleFields extends HookConsumerWidget {
               ]),
               maxLength: null,
             ),
+          ],
           gapH8,
           PrimaryButton(
             text: l.paymentGenerateInstallments,

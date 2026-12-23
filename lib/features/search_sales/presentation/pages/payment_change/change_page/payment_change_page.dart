@@ -26,7 +26,6 @@ class PaymentChangePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return BaseScaffold(
       isScrollable: false,
-      usePadding: false,
       resizeToAvoidBottomInset: true,
       appBar: BaseAppBar(
         title: context.l10n.changePayments,

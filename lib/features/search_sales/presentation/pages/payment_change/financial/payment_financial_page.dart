@@ -29,6 +29,7 @@ class PaymentFinancialPage extends ConsumerWidget {
     final l = context.l10n;
     final state = ref.watch(paymentChangeDraftControllerProvider);
     final group = state?.activeGroup;
+    final balance = group?.paymentBalanceCents ?? 0;
     if (state == null || group == null) return const SizedBox.shrink();
     final index = state.activeGroupIndex!;
     final controller = ref.read(paymentChangeDraftControllerProvider.notifier);
@@ -36,10 +37,9 @@ class PaymentFinancialPage extends ConsumerWidget {
     final label = group.representation == PaymentChangeRepresentation.fiscal
         ? l.paymentWithoutRepresentation
         : l.paymentWithRepresentation;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Sizes.p16),
-      child: Column(
-        children: [
+    return Column(
+      children: [
+        if (state.draft.groups.length > 1)
           Row(
             children: [
               Expanded(child: BaseText.titleMedium(l.paymentFinancial)),
@@ -47,82 +47,90 @@ class PaymentFinancialPage extends ConsumerWidget {
                 BaseText('${index + 1}/${state.draft.groups.length}'),
             ],
           ),
-          Expanded(
-            child: CustomScrollView(
-              key: ValueKey(group.representation),
-              slivers: [
-                if (state.draft.groups.length > 1)
-                  SliverToBoxAdapter(child: BaseText.titleMedium(label)),
-                const SliverToBoxAdapter(child: _PaymentCurrentSummary()),
-                gapSliverH12,
+        Expanded(
+          child: CustomScrollView(
+            key: ValueKey(group.representation),
+            slivers: [
+              if (state.draft.groups.length > 1)
+                SliverToBoxAdapter(child: BaseText.titleMedium(label)),
+              const SliverToBoxAdapter(child: _PaymentCurrentSummary()),
+              SliverToBoxAdapter(
+                child: BaseText.titleMedium(l.paymentNewPayments),
+              ),
+              const SliverToBoxAdapter(child: _PaymentScheduleFields()),
+              gapSliverH8,
+              if (generation.hasError)
                 SliverToBoxAdapter(
-                  child: BaseText.titleMedium(l.paymentNewPayments),
+                  child: PaymentErrorText(
+                    paymentFeedback(context, generation.error),
+                  ),
                 ),
-                const SliverToBoxAdapter(child: _PaymentScheduleFields()),
-                if (generation.hasError)
-                  SliverToBoxAdapter(
-                    child: PaymentErrorText(
-                      paymentFeedback(context, generation.error),
-                    ),
-                  ),
-                SliverToBoxAdapter(
-                  child: BaseText.titleMedium(l.paymentMethods),
-                ),
-                const _PaymentInstallments(),
-                if (index > 0)
-                  SliverToBoxAdapter(
-                    child: PrimaryTextButton(
-                      text:
-                          state.draft.groups[index - 1].representation ==
-                              PaymentChangeRepresentation.fiscal
-                          ? l.paymentWithoutRepresentation
-                          : l.paymentWithRepresentation,
-                      onPressed: () => controller.openGroup(index - 1),
-                    ),
-                  ),
-                if (index + 1 < state.draft.groups.length)
-                  SliverToBoxAdapter(
-                    child: PrimaryButton(
-                      text: l.paymentNextGroup,
-                      onPressed:
-                          !generation.isLoading &&
-                              (state.activeDueCents == null || group.fullyPaid)
-                          ? () => controller.openGroup(index + 1)
-                          : null,
-                    ),
-                  )
-                else
-                  SliverToBoxAdapter(
-                    child: PrimaryButton(
-                      text: l.paymentReview,
-                      onPressed:
-                          !generation.isLoading &&
-                              (state.groupsNeedingRecalculation.isNotEmpty ||
-                                  state.draft.groups.every((g) => g.fullyPaid))
-                          ? () async {
-                              final ready = await ref
-                                  .read(
-                                    paymentChangeEditorControllerProvider
-                                        .notifier,
-                                  )
-                                  .prepareReview();
-                              if (context.mounted && ready) onReview();
-                            }
-                          : null,
-                    ),
-                  ),
+              SliverToBoxAdapter(child: BaseText.titleMedium(l.paymentMethods)),
+              const _PaymentInstallments(),
+              if (index > 0)
                 SliverToBoxAdapter(
                   child: PrimaryTextButton(
-                    text: l.cancel,
-                    onPressed: () => context.pop(),
+                    text:
+                        state.draft.groups[index - 1].representation ==
+                            PaymentChangeRepresentation.fiscal
+                        ? l.paymentWithoutRepresentation
+                        : l.paymentWithRepresentation,
+                    onPressed: () => controller.openGroup(index - 1),
                   ),
                 ),
-                gapSliverH12,
-              ],
-            ),
+
+              if (group.portions.length > 2 &&
+                  state.activeDueCents != null &&
+                  balance != 0)
+                SliverToBoxAdapter(
+                  child: PaymentErrorText(
+                    balance > 0 ? l.paymentRemaining : l.paymentExcess,
+                    cents: balance.abs(),
+                  ),
+                ),
+              if (index + 1 < state.draft.groups.length)
+                SliverToBoxAdapter(
+                  child: PrimaryButton(
+                    text: l.paymentNextGroup,
+                    onPressed:
+                        !generation.isLoading &&
+                            (state.activeDueCents == null || group.fullyPaid)
+                        ? () => controller.openGroup(index + 1)
+                        : null,
+                  ),
+                )
+              else
+                SliverToBoxAdapter(
+                  child: PrimaryButton(
+                    text: l.paymentReview,
+                    onPressed:
+                        !generation.isLoading &&
+                            (state.groupsNeedingRecalculation.isNotEmpty ||
+                                state.draft.groups.every((g) => g.fullyPaid))
+                        ? () async {
+                            final ready = await ref
+                                .read(
+                                  paymentChangeEditorControllerProvider
+                                      .notifier,
+                                )
+                                .prepareReview();
+                            if (context.mounted && ready) onReview();
+                          }
+                        : null,
+                  ),
+                ),
+              SliverToBoxAdapter(
+                child: PrimaryTextButton(
+                  color: Colors.red,
+                  text: l.cancel,
+                  onPressed: () => context.pop(),
+                ),
+              ),
+              gapSliverH12,
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
