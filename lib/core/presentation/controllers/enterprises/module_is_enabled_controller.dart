@@ -4,6 +4,7 @@ import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/presentation/controllers/enterprises/enterprises.dart';
 import 'package:celta_inventario/core/presentation/controllers/user_session/user_session.dart';
 import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'module_is_enabled_controller.g.dart';
@@ -19,6 +20,11 @@ class ModuleIsEnabledController extends _$ModuleIsEnabledController {
         userSession!.enterprise!.name,
       ).future,
     );
+
+    if (kDebugMode) {
+      debugPrint('returning true because it is running on debug mode');
+      return true;
+    }
 
     return enabledModules
             .firstWhereOrNull((e) => e.cnpjNumber == cnpjNumber)
