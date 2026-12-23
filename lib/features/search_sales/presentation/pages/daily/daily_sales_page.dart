@@ -59,6 +59,7 @@ class DailySalesPage extends HookConsumerWidget {
               padding: const .symmetric(horizontal: Sizes.p8),
               child: ExpansionTile(
                 controller: expansibleController,
+                initiallyExpanded: true,
                 title: BaseText.title(context.l10n.searchFilters),
                 childrenPadding: const .fromLTRB(
                   Sizes.p8,
