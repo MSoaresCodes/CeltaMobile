@@ -32,50 +32,64 @@ class PaymentChangePage extends ConsumerWidget {
         title: context.l10n.changePayments,
         selectedEnterpriseCode: query?.enterpriseId,
       ),
-      body: Consumer(
-        builder: (_, ref, _) {
-          final query = this.query;
-          if (query == null) {
-            return Center(child: PaymentErrorText(context.l10n.noSalesFound));
-          }
-          final access = ref.watch(
-            canAccessResourceStateControllerProvider(.generic, .changePayments),
-          );
-          if (access.isLoading) return const Center(child: LoadingWidget());
-          if (access.asData?.value != true) {
-            return Center(
-              child: PaymentErrorText(context.l10n.userLacksPermission),
-            );
-          }
-
-          final details = saleMovementDetailsProvider(query);
-          return AsyncValueWidget(
-            value: ref.watch(details),
-            tryAgain: () => ref.invalidate(details),
-            errorBuilder: (error) =>
-                PaymentErrorText(paymentFeedback(context, error)),
-            data: (sale) {
-              if (sale == null ||
-                  sale.isCancelled == true ||
-                  sale.id == null ||
-                  sale.id != query.movementId ||
-                  sale.enterpriseId != query.enterpriseId) {
+      body: Center(
+        child: SizedBox(
+          width: Breakpoint.desktop,
+          child: Consumer(
+            builder: (_, ref, _) {
+              final query = this.query;
+              if (query == null) {
                 return Center(
-                  child: PaymentErrorText(context.l10n.salePaymentsReadOnly),
+                  child: PaymentErrorText(context.l10n.noSalesFound),
                 );
               }
-              final args = (
-                enterpriseId: query.enterpriseId,
-                movementId: sale.id!,
+              final access = ref.watch(
+                canAccessResourceStateControllerProvider(
+                  .generic,
+                  .changePayments,
+                ),
               );
-              return ProviderScope(
-                key: ValueKey(args),
-                overrides: [paymentChangeArgsProvider.overrideWithValue(args)],
-                child: _PaymentChangeFlow(query: query),
+              if (access.isLoading) return const Center(child: LoadingWidget());
+              if (access.asData?.value != true) {
+                return Center(
+                  child: PaymentErrorText(context.l10n.userLacksPermission),
+                );
+              }
+
+              final details = saleMovementDetailsProvider(query);
+              return AsyncValueWidget(
+                value: ref.watch(details),
+                tryAgain: () => ref.invalidate(details),
+                errorBuilder: (error) =>
+                    PaymentErrorText(paymentFeedback(context, error)),
+                data: (sale) {
+                  if (sale == null ||
+                      sale.isCancelled == true ||
+                      sale.id == null ||
+                      sale.id != query.movementId ||
+                      sale.enterpriseId != query.enterpriseId) {
+                    return Center(
+                      child: PaymentErrorText(
+                        context.l10n.salePaymentsReadOnly,
+                      ),
+                    );
+                  }
+                  final args = (
+                    enterpriseId: query.enterpriseId,
+                    movementId: sale.id!,
+                  );
+                  return ProviderScope(
+                    key: ValueKey(args),
+                    overrides: [
+                      paymentChangeArgsProvider.overrideWithValue(args),
+                    ],
+                    child: _PaymentChangeFlow(query: query),
+                  );
+                },
               );
             },
-          );
-        },
+          ),
+        ),
       ),
     );
   }
