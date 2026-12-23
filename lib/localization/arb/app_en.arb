@@ -4,6 +4,8 @@
   "changePayments": "Change payments",
   "changePaymentCustomer": "Change customer",
   "paymentInternalCustomers": "Internal customers",
+  "internalCustomer": "Internal customer",
+  "internalCustomerNotFound": "Internal customer not found.",
   "paymentNoCovenantMethod": "No covenant payment method is available for this customer.",
   "paymentMissingCovenantAmount": "Assign an amount to the covenant or select No covenant.",
   "paymentNoCovenant": "No covenant",

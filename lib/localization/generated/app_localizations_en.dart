@@ -24,6 +24,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentInternalCustomers => 'Internal customers';
 
   @override
+  String get internalCustomer => 'Internal customer';
+
+  @override
+  String get internalCustomerNotFound => 'Internal customer not found.';
+
+  @override
   String get paymentNoCovenantMethod =>
       'No covenant payment method is available for this customer.';
 

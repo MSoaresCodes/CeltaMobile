@@ -24,6 +24,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paymentInternalCustomers => '内部客户';
 
   @override
+  String get internalCustomer => '内部客户';
+
+  @override
+  String get internalCustomerNotFound => '未找到内部客户。';
+
+  @override
   String get paymentNoCovenantMethod => '该客户没有可用的协议付款方式。';
 
   @override

@@ -4,6 +4,8 @@
   "changePayments": "更改付款方式",
   "changePaymentCustomer": "更换客户",
   "paymentInternalCustomers": "内部客户",
+  "internalCustomer": "内部客户",
+  "internalCustomerNotFound": "未找到内部客户。",
   "paymentNoCovenantMethod": "该客户没有可用的协议付款方式。",
   "paymentMissingCovenantAmount": "请分配协议付款金额或选择无协议。",
   "paymentNoCovenant": "无协议",

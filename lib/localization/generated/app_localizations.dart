@@ -132,6 +132,18 @@ abstract class AppLocalizations {
   /// **'Clientes internos'**
   String get paymentInternalCustomers;
 
+  /// No description provided for @internalCustomer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cliente interno'**
+  String get internalCustomer;
+
+  /// No description provided for @internalCustomerNotFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cliente interno não encontrado.'**
+  String get internalCustomerNotFound;
+
   /// No description provided for @paymentNoCovenantMethod.
   ///
   /// In pt, this message translates to:

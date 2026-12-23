@@ -1,53 +1,50 @@
 part of '../payment_change_customer_page.dart';
 
-class _PaymentChangeInternalCustomer extends StatelessWidget {
-  final BSFCustomerEntity customer; //TODO remove this parameter
+class _PaymentChangeInternalCustomer extends ConsumerWidget {
   final void Function(int customerId, int? covenantId) onSelected;
 
-  const _PaymentChangeInternalCustomer({
-    super.key,
-    required this.customer,
-    required this.onSelected,
-  });
+  const _PaymentChangeInternalCustomer({super.key, required this.onSelected});
 
   @override
-  Widget build(BuildContext context) {
-    final id = customer.code;
-    if (id == null || id <= 0) return const SizedBox.shrink();
-    final covenants = (customer.covenants ?? []).where(
-      (covenant) =>
-          (covenant.code ?? 0) > 0 &&
-          covenant.isFired != true &&
-          (covenant.saleBlockade?.allowSale ?? true) &&
-          (covenant.dismissalDate?.isBefore(DateTime(2)) ?? true),
-    );
-    return Card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          BaseListTile(
-            title: BaseText(
-              customer.name ?? customer.nameReduced ?? id.toString(),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = consumerCustomerStateControllerProvider;
+
+    return AsyncValueWidget(
+      value: ref.watch(provider),
+      tryAgain: () => ref.invalidate(provider),
+      data: (internalCustomer) {
+        if (internalCustomer == null) {
+          return Center(
+            child: Column(
+              mainAxisAlignment: .center,
+              children: [
+                BaseText.error(context.l10n.internalCustomerNotFound),
+                gapH12,
+                PrimaryTextButton(
+                  text: context.l10n.tryAgain,
+                  onPressed: () => ref.invalidate(provider),
+                ),
+              ],
             ),
-            subtitle: BaseText(id.toString()),
-            onTap: () => onSelected(id, null),
-          ),
-          if (covenants.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.all(Sizes.p8),
-              child: Wrap(
-                spacing: Sizes.p8,
-                children: [
-                  for (final covenant in covenants)
-                    ActionChip(
-                      label: BaseText(covenant.name),
-                      onPressed: () => onSelected(id, covenant.code),
-                    ),
-                ],
+          );
+        }
+
+        return Card(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              BaseListTile(
+                title: BaseText(
+                  internalCustomer.name ??
+                      internalCustomer.nameReduced ??
+                      context.l10n.internalCustomer,
+                ),
+                onTap: () => onSelected(internalCustomer.code!, null),
               ),
-            ),
-        ],
-      ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

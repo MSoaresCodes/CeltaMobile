@@ -16,27 +16,10 @@ class PaymentChangeCustomersController
     return const [];
   }
 
-  Future<BSFCustomerEntity?> findInternalCustomer(int enterpriseId) async {
-    //TODO use this another controller instead and move it to core folder to share in both features C:\Celta\CBS\Mobile\CeltaMobile\lib\features\sale_request\presentation\controllers\insert_update\customer\consumer_customer_state_controller.dart
-    final params = await ref.read(ecRequestParamsProvider().future);
-    if (!ref.mounted) return null;
-    final customers = await ref
-        .read(ecCustomersRepositoryProvider)
-        .searchForMobileApp(
-          EcGetCustomersParams(
-            params: params,
-            enterpriseCode: enterpriseId,
-            searchValue: '-1',
-            searchByPersonalizedCode: false,
-          ),
-        );
-    return customers.firstOrNull;
-  }
-
   /// Omit [searchValue] to request Commerce's internal customers.
   /// Returns whether a search result or error was published.
   Future<bool> loadCustomers({
-    String? searchValue,
+    required String searchValue,
     bool searchByPersonalizedCode = false,
   }) async {
     final session = ref.read(paymentChangeContextControllerProvider);
@@ -56,9 +39,8 @@ class PaymentChangeCustomersController
             EcGetCustomersParams(
               params: params,
               enterpriseCode: context.enterpriseId,
-              searchValue: searchValue ?? '-1',
-              searchByPersonalizedCode:
-                  searchValue != null && searchByPersonalizedCode,
+              searchValue: searchValue,
+              searchByPersonalizedCode: searchByPersonalizedCode,
             ),
           );
     });

@@ -79,7 +79,7 @@ void main() {
     container
         .read(session.notifier)
         .stopEditing(PaymentChangeFailureCode.accessDenied);
-    await controller.loadCustomers();
+    await controller.loadCustomers(searchValue: 'query');
     verifyZeroInteractions(client);
   });
   test('build starts empty without loading customers', () {
@@ -88,10 +88,9 @@ void main() {
     verifyZeroInteractions(client);
   });
 
-  for (final (description, enterprise, query, personalized, wireValue) in [
-    ('name', 11, 'Silva', false, 'Silva'),
-    ('personalized code', 22, '0012', true, '0012'),
-    ('internal customers', 33, null, false, '-1'),
+  for (final (description, enterprise, query, personalized) in [
+    ('name', 11, 'Silva', false),
+    ('personalized code', 22, '0012', true),
   ]) {
     test(
       'loadCustomers searches by $description for the sale enterprise',
@@ -102,7 +101,7 @@ void main() {
           EntityFactory.makeBSFCustomerEntity(),
         ];
         Future<dynamic> search() =>
-            request(enterprise, wireValue, personalized: personalized);
+            request(enterprise, query, personalized: personalized);
         when(search).thenAnswer(
           (_) async => jsonEncode([
             for (final customer in customers)

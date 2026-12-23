@@ -17,16 +17,7 @@ class _PaymentChangeCustomerSearch extends HookConsumerWidget {
     final provider = paymentChangeCustomersControllerProvider;
     final result = ref.watch(provider);
     final l10n = context.l10n;
-    final internal = useFuture(
-      useMemoized(
-        () => ref.read(provider.notifier).findInternalCustomer(enterpriseId),
-        [enterpriseId],
-      ),
-    );
-    final internalCustomer = internal.data;
-    final customers = (result.asData?.value ?? const <BSFCustomerEntity>[])
-        .where((customer) => customer.code != internalCustomer?.code)
-        .toList();
+    final customers = (result.asData?.value ?? const <BSFCustomerEntity>[]);
 
     Future<void> search() async {
       final text = field.text.trim();
@@ -80,16 +71,9 @@ class _PaymentChangeCustomerSearch extends HookConsumerWidget {
               gapH8,
             ],
           ),
-          if (internalCustomer != null)
-            SliverToBoxAdapter(
-              //TODO use AsyncValueWidget instead
-              child: _PaymentChangeInternalCustomer(
-                customer: internalCustomer,
-                onSelected: onSelected,
-              ),
-            )
-          else if (internal.connectionState == ConnectionState.waiting)
-            const SliverToBoxAdapter(child: Center(child: LoadingWidget())),
+          SliverToBoxAdapter(
+            child: _PaymentChangeInternalCustomer(onSelected: onSelected),
+          ),
           SliverToBoxAdapter(
             child: Column(
               children: [
@@ -108,7 +92,6 @@ class _PaymentChangeCustomerSearch extends HookConsumerWidget {
               itemBuilder: (context, index) {
                 return _PaymentChangeInternalCustomer(
                   key: ValueKey(customers[index].code),
-                  customer: customers[index],
                   onSelected: onSelected,
                 );
               },

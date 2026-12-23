@@ -4,6 +4,8 @@
   "changePayments": "Alterar pagamentos",
   "changePaymentCustomer": "Alterar cliente",
   "paymentInternalCustomers": "Clientes internos",
+  "internalCustomer": "Cliente interno",
+  "internalCustomerNotFound": "Cliente interno não encontrado.",
   "paymentNoCovenantMethod": "Não há forma de pagamento de convênio disponível para este cliente.",
   "paymentMissingCovenantAmount": "Atribua um valor ao convênio ou selecione Sem convênio.",
   "paymentNoCovenant": "Sem convênio",

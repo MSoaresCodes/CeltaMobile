@@ -25,6 +25,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get paymentInternalCustomers => 'Clientes internos';
 
   @override
+  String get internalCustomer => 'Cliente interno';
+
+  @override
+  String get internalCustomerNotFound => 'Cliente interno não encontrado.';
+
+  @override
   String get paymentNoCovenantMethod =>
       'Não há forma de pagamento de convênio disponível para este cliente.';
 
