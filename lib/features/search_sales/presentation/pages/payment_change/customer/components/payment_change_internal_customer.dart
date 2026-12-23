@@ -3,7 +3,7 @@ part of '../payment_change_customer_page.dart';
 class _PaymentChangeInternalCustomer extends ConsumerWidget {
   final void Function(int customerId, int? covenantId) onSelected;
 
-  const _PaymentChangeInternalCustomer({super.key, required this.onSelected});
+  const _PaymentChangeInternalCustomer({required this.onSelected});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

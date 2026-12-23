@@ -90,9 +90,12 @@ class _PaymentChangeCustomerSearch extends HookConsumerWidget {
             SliverList.builder(
               itemCount: customers.length,
               itemBuilder: (context, index) {
-                return _PaymentChangeInternalCustomer(
-                  key: ValueKey(customers[index].code),
+                final customer = customers[index];
+
+                return _PaymentChangeCustomer(
+                  key: ValueKey(customer.code),
                   onSelected: onSelected,
+                  customer: customer,
                 );
               },
             ),

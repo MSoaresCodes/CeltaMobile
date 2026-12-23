@@ -11,6 +11,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+part 'components/payment_change_customer.dart';
 part 'components/payment_change_customer_search.dart';
 part 'components/payment_change_internal_customer.dart';
 
