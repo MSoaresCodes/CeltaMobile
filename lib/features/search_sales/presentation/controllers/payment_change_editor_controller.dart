@@ -52,8 +52,7 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
   }
 
   Future<bool> generateInstallments(
-    PaymentChangeReplacementScheduleEntity
-    schedule, //TODO change this entity name
+    PaymentChangeReplacementScheduleEntity schedule,
   ) async {
     final session = ref.read(paymentChangeContextControllerProvider);
     final selection = session.asData?.value;
