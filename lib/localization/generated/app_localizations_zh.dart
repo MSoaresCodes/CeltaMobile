@@ -120,6 +120,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paymentNextGroup => '下一组';
 
   @override
+  String get paymentsStep => '付款';
+
+  @override
+  String get reviewStep => '核对';
+
+  @override
   String get paymentReview => '核对更改';
 
   @override

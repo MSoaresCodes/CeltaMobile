@@ -36,6 +36,8 @@
   "paymentApply": "应用",
   "paymentUseDefault": "使用默认付款方式",
   "paymentNextGroup": "下一组",
+  "paymentsStep": "付款",
+  "reviewStep": "核对",
   "paymentReview": "核对更改",
   "paymentOriginal": "原销售记录",
   "paymentCurrentPayments": "当前付款",

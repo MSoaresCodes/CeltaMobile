@@ -36,6 +36,8 @@
   "paymentApply": "Apply",
   "paymentUseDefault": "Use the default payment method",
   "paymentNextGroup": "Next group",
+  "paymentsStep": "Payments",
+  "reviewStep": "Review",
   "paymentReview": "Review changes",
   "paymentOriginal": "Original sale",
   "paymentCurrentPayments": "Current payments",

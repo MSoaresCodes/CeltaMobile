@@ -12,8 +12,8 @@ class _PaymentChangeSteps extends StatelessWidget {
     final labels = <PaymentDraftStep, String>{
       .customer: l.customer,
       .installments: l.installments,
-      .payments: l.paymentMethods,
-      .review: l.paymentReview,
+      .payments: l.paymentsStep,
+      .review: l.reviewStep,
     };
     VoidCallback? action(PaymentDraftStep step) =>
         step.index < current.index && onPrevious != null

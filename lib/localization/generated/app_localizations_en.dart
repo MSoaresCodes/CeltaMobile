@@ -128,6 +128,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentNextGroup => 'Next group';
 
   @override
+  String get paymentsStep => 'Payments';
+
+  @override
+  String get reviewStep => 'Review';
+
+  @override
   String get paymentReview => 'Review changes';
 
   @override

@@ -324,6 +324,18 @@ abstract class AppLocalizations {
   /// **'Próximo grupo'**
   String get paymentNextGroup;
 
+  /// No description provided for @paymentsStep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pagamentos'**
+  String get paymentsStep;
+
+  /// No description provided for @reviewStep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Revisão'**
+  String get reviewStep;
+
   /// No description provided for @paymentReview.
   ///
   /// In pt, this message translates to:

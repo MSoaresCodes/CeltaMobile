@@ -36,6 +36,8 @@
   "paymentApply": "Aplicar",
   "paymentUseDefault": "Usar a forma de pagamento padrão",
   "paymentNextGroup": "Próximo grupo",
+  "paymentsStep": "Pagamentos",
+  "reviewStep": "Revisão",
   "paymentReview": "Revisar alterações",
   "paymentOriginal": "Venda original",
   "paymentCurrentPayments": "Pagamentos atuais",

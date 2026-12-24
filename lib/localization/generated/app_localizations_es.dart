@@ -129,6 +129,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get paymentNextGroup => 'Siguiente grupo';
 
   @override
+  String get paymentsStep => 'Pagos';
+
+  @override
+  String get reviewStep => 'Revisión';
+
+  @override
   String get paymentReview => 'Revisar cambios';
 
   @override
