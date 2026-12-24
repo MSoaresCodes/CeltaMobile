@@ -8,7 +8,6 @@ import 'package:celta_inventario/features/search_sales/presentation/pages/paymen
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 part 'components/payment_change_customer.dart';
@@ -16,7 +15,8 @@ part 'components/payment_change_customer_search.dart';
 part 'components/payment_change_internal_customer.dart';
 
 class PaymentChangeCustomerPage extends HookConsumerWidget {
-  const PaymentChangeCustomerPage({super.key});
+  final VoidCallback onCancel;
+  const PaymentChangeCustomerPage({super.key, required this.onCancel});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -139,8 +139,8 @@ class PaymentChangeCustomerPage extends HookConsumerWidget {
         gapH16,
         PrimaryTextButton(
           text: l10n.cancel,
-          onPressed: context.pop,
-          color: Colors.red,
+          onPressed: onCancel,
+          color: context.theme.colorScheme.error,
         ),
       ],
     );

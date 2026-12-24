@@ -31,7 +31,6 @@ class _PaymentScheduleFields extends HookConsumerWidget {
                 .toString()
           : '',
     );
-    final balance = group.paymentBalanceCents;
     final enteredInterval = int.tryParse(useValueListenable(interval).text);
     final edits = ref.read(paymentChangeDraftControllerProvider.notifier);
     final accepted = state.generatedGroups.contains(group.representation);
@@ -44,7 +43,7 @@ class _PaymentScheduleFields extends HookConsumerWidget {
                 group.portions[1].dueDate
                     .difference(group.portions.first.dueDate)
                     .inDays);
-    final busy = ref.watch(editorProvider.select((value) => value.isLoading));
+    // final busy = ref.watch(editorProvider.select((value) => value.isLoading));
     void resume() => edits.openGroup(state.activePosition);
     final inputFormatters = [FilteringTextInputFormatter.digitsOnly];
 
@@ -62,11 +61,15 @@ class _PaymentScheduleFields extends HookConsumerWidget {
     Future<void> generate() async {
       if (form.currentState?.validate() != true) return;
       FocusManager.instance.primaryFocus?.unfocus();
-      final installmentCount = int.parse(count.text);
+      final installmentCount = enteredCount;
+      if (installmentCount == null ||
+          (showInterval && enteredInterval == null)) {
+        return;
+      }
       final schedule = PaymentChangeReplacementScheduleEntity(
         count: installmentCount,
         firstDueDate: firstDueDate.value,
-        intervalDays: installmentCount > 1 ? int.parse(interval.text) : null,
+        intervalDays: showInterval ? enteredInterval : null,
       );
       final session = ref.read(paymentChangeContextControllerProvider);
       if (group.defaultMethodId != null ||
@@ -91,25 +94,7 @@ class _PaymentScheduleFields extends HookConsumerWidget {
       await ref.read(editorProvider.notifier).generateInstallments(schedule);
     }
 
-    if (state.canAllocate) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          PaymentMoney(l.paymentNetDue, group.dueCents),
-          PaymentMoney(l.paymentEntered, group.paidCents),
-          if (balance != 0)
-            PaymentErrorText(
-              balance > 0 ? l.paymentRemaining : l.paymentExcess,
-              cents: balance.abs(),
-            ),
-          PrimaryTextButton(
-            text: l.paymentGenerateInstallments,
-            onPressed: edits.editScheduleInputs,
-          ),
-        ],
-      );
-    }
-    if (busy) return const LoadingWidget();
+    // if (busy) return const LoadingWidget();
     if (state.groupsNeedingRecalculation.isNotEmpty) {
       return PrimaryButton(
         text: l.tryAgain,
@@ -134,6 +119,7 @@ class _PaymentScheduleFields extends HookConsumerWidget {
               title: l.paymentTerms,
               subTitle: l.immediatePayment,
             ),
+          gapH8,
           BaseTextFormField(
             controller: count,
             labelText: l.paymentInstallmentCount,
@@ -172,43 +158,10 @@ class _PaymentScheduleFields extends HookConsumerWidget {
             text: unchanged ? l.continueAction : l.paymentGenerateInstallments,
             onPressed: unchanged ? resume : generate,
           ),
-          if (accepted && !unchanged)
-            PrimaryTextButton(text: l.discardChanges, onPressed: resume),
+          // if (accepted && !unchanged)
+          //   PrimaryTextButton(text: l.discardChanges, onPressed: resume),
         ],
       ),
-    );
-  }
-}
-
-// ignore: unused_element
-class _AdjustmentButton extends ConsumerWidget {
-  const _AdjustmentButton({
-    required this.label,
-    required this.entry,
-    // ignore: unused_element_parameter
-    this.discount = false,
-  });
-  final String label;
-  final PaymentChangeAdjustmentEntity? entry;
-  final bool discount;
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final percent = entry?.type == PaymentChangeAdjustmentType.percentage;
-    final amount = (entry?.value ?? 0).formatHundredths();
-    return PrimaryTextButton(
-      text: (entry?.value ?? 0) == 0
-          ? '+ $label'
-          : '$label  $amount${percent ? '%' : ''}',
-      onPressed: () async {
-        final result = await showModalPage<PaymentChangeAdjustmentEntity>(
-          _PaymentAdjustmentEditor(title: label, initial: entry),
-          context,
-        );
-        if (!context.mounted || result == null) return;
-        final editor = ref.read(paymentChangeEditorControllerProvider.notifier);
-        editor.updateDiscountOrSurcharge(result, discount: discount);
-        await editor.recalculate();
-      },
     );
   }
 }

@@ -11,6 +11,7 @@ class _PaymentChangeSteps extends StatelessWidget {
     final colors = context.theme.colorScheme;
     final labels = <PaymentDraftStep, String>{
       .customer: l.customer,
+      .installments: l.installments,
       .payments: l.paymentMethods,
       .review: l.paymentReview,
     };

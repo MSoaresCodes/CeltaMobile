@@ -8,13 +8,13 @@ import 'package:celta_inventario/features/search_sales/presentation/pages/paymen
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 part 'components/payment_review_summary.dart';
 
 class PaymentReviewPage extends HookConsumerWidget {
-  const PaymentReviewPage({super.key});
+  final VoidCallback onCancel;
+  const PaymentReviewPage({super.key, required this.onCancel});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -108,8 +108,8 @@ class PaymentReviewPage extends HookConsumerWidget {
           gapH8,
           PrimaryTextButton(
             text: l.cancel,
-            onPressed: context.pop,
-            color: Colors.red,
+            onPressed: onCancel,
+            color: context.theme.colorScheme.error,
           ),
         ],
       ),

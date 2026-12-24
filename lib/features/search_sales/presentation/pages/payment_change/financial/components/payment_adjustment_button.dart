@@ -1,5 +1,44 @@
 part of '../payment_financial_page.dart';
 
+// ignore: unused_element
+class _AdjustmentButton extends ConsumerWidget {
+  const _AdjustmentButton({
+    required this.label,
+    required this.entry,
+    required this.enabled,
+    // ignore: unused_element_parameter
+    this.discount = false,
+  });
+  final String label;
+  final PaymentChangeAdjustmentEntity? entry;
+  final bool discount;
+  final bool enabled;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final percent = entry?.type == PaymentChangeAdjustmentType.percentage;
+    final amount = (entry?.value ?? 0).formatHundredths();
+    return PrimaryTextButton(
+      text: (entry?.value ?? 0) == 0
+          ? '+ $label'
+          : '$label  $amount${percent ? '%' : ''}',
+      onPressed: !enabled
+          ? null
+          : () async {
+              final result = await showModalPage<PaymentChangeAdjustmentEntity>(
+                _PaymentAdjustmentEditor(title: label, initial: entry),
+                context,
+              );
+              if (!context.mounted || result == null) return;
+              final editor = ref.read(
+                paymentChangeEditorControllerProvider.notifier,
+              );
+              editor.updateDiscountOrSurcharge(result, discount: discount);
+              await editor.recalculate();
+            },
+    );
+  }
+}
+
 class _PaymentAdjustmentEditor extends HookWidget {
   final String title;
   final PaymentChangeAdjustmentEntity? initial;

@@ -16,7 +16,9 @@ class _PaymentChangeFlow extends ConsumerWidget {
 
     final session = ref.watch(paymentChangeContextControllerProvider);
     final draftStep = ref.watch(
-      paymentChangeDraftControllerProvider.select((s) => s?.step),
+      paymentChangeDraftControllerProvider.select(
+        (s) => s?.step ?? PaymentDraftStep.customer,
+      ),
     );
     ref.listen(paymentChangeSaveControllerProvider, (previous, next) {
       if (next.asData?.value != null) {
@@ -59,13 +61,17 @@ class _PaymentChangeFlow extends ConsumerWidget {
         ? PaymentDraftStep.customer
         : preview.asData?.value != null
         ? PaymentDraftStep.review
-        : PaymentDraftStep.payments;
+        : draftStep;
 
     void goBackTo(PaymentDraftStep target) {
       if (target.index >= step.index) return;
+      primaryFocus?.unfocus();
       ref.invalidate(paymentChangePreviewControllerProvider);
+      final edits = ref.read(paymentChangeDraftControllerProvider.notifier);
       if (target == PaymentDraftStep.customer) {
-        ref.read(paymentChangeDraftControllerProvider.notifier).openGroup(null);
+        edits.openGroup(null);
+      } else if (target == PaymentDraftStep.installments) {
+        edits.editScheduleInputs();
       }
     }
 
@@ -109,10 +115,16 @@ class _PaymentChangeFlow extends ConsumerWidget {
           _PaymentChangeSteps(current: step, onPrevious: goBackTo),
           Expanded(
             child: switch (step) {
-              PaymentDraftStep.customer => const PaymentChangeCustomerPage(),
-              PaymentDraftStep.installments ||
-              PaymentDraftStep.payments => const PaymentFinancialPage(),
-              PaymentDraftStep.review => const PaymentReviewPage(),
+              PaymentDraftStep.customer => PaymentChangeCustomerPage(
+                onCancel: closePage,
+              ),
+              PaymentDraftStep.installments => PaymentInstallmentsPage(
+                onCancel: closePage,
+              ),
+              PaymentDraftStep.payments => PaymentFinancialPage(
+                onCancel: closePage,
+              ),
+              PaymentDraftStep.review => PaymentReviewPage(onCancel: closePage),
             },
           ),
         ],

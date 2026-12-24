@@ -29,37 +29,35 @@ class _PaymentCurrentSummary extends ConsumerWidget {
         method.id: method.description,
     };
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(Sizes.p12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            BaseText.titleMedium(l.paymentCurrentPayments),
-            TitleAndSubTitle(
-              title: l.paymentTerms,
-              subTitle: condition?.description ?? group.conditionId.toString(),
-            ),
-            if (group.portions.length > 1)
-              PaymentMoney(l.paymentNetDue, group.dueCents),
-            for (final row in group.portions) ...[
-              const Divider(),
-              PaymentMoney(row.dueDate.formatDate(), row.amountCents),
-              for (final allocation in row.effectiveAllocations(
-                group.defaultMethodId,
-              ))
-                PaymentMoney(
-                  allocation.methodDescription ??
-                      methodNames[allocation.methodId] ??
-                      allocation.methodId.toString(),
-                  allocation.amountCents,
-                ),
-              if (row.financialCreditCents > 0)
-                PaymentMoney(l.paymentCredit, row.financialCreditCents),
-              if (row.changeCents > 0)
-                PaymentMoney(l.paymentCashChange, row.changeCents),
-            ],
+      child: ExpansionTile(
+        title: BaseText.titleMedium(l.paymentCurrentPayments),
+        childrenPadding: const EdgeInsets.all(Sizes.p12),
+        expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TitleAndSubTitle(
+            title: l.paymentTerms,
+            subTitle: condition?.description ?? group.conditionId.toString(),
+          ),
+          if (group.portions.length > 1)
+            PaymentMoney(l.paymentNetDue, group.dueCents),
+          for (final row in group.portions) ...[
+            const Divider(),
+            PaymentMoney(row.dueDate.formatDate(), row.amountCents),
+            for (final allocation in row.effectiveAllocations(
+              group.defaultMethodId,
+            ))
+              PaymentMoney(
+                allocation.methodDescription ??
+                    methodNames[allocation.methodId] ??
+                    allocation.methodId.toString(),
+                allocation.amountCents,
+              ),
+            if (row.financialCreditCents > 0)
+              PaymentMoney(l.paymentCredit, row.financialCreditCents),
+            if (row.changeCents > 0)
+              PaymentMoney(l.paymentCashChange, row.changeCents),
           ],
-        ),
+        ],
       ),
     );
   }
