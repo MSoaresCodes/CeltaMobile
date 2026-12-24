@@ -27,42 +27,49 @@ class SaleMovementDetailsPage extends ConsumerWidget {
       ),
       body: provider == null
           ? Center(child: BaseText(l10n.noSalesFound))
-          : AsyncValueWidget(
-              value: ref.watch(provider),
-              tryAgain: () => ref.invalidate(provider),
-              data: (sale) {
-                if (sale == null) {
-                  return Center(child: BaseText(l10n.noSalesFound));
-                }
+          : Center(
+              child: SizedBox(
+                width: Breakpoint.tablet,
+                child: AsyncValueWidget(
+                  value: ref.watch(provider),
+                  tryAgain: () => ref.invalidate(provider),
+                  data: (sale) {
+                    if (sale == null) {
+                      return Center(child: BaseText(l10n.noSalesFound));
+                    }
 
-                final paymentCount = sale.paymentFinalizations?.length ?? 0;
-                return CustomScrollView(
-                  slivers: [
-                    SliverToBoxAdapter(child: SaleMovementHeader(sale: sale)),
-                    SliverToBoxAdapter(
-                      child: SaleMovementPaymentHeader(
-                        count: paymentCount,
-                        query:
-                            query != null &&
-                                sale.isCancelled != true &&
-                                query.movementId != null &&
-                                query.movementId == sale.id &&
-                                query.enterpriseId == sale.enterpriseId
-                            ? query
-                            : null,
-                      ),
-                    ),
-                    if (paymentCount > 0) SaleMovementPayments(sale: sale),
-                    if (sale.products?.isNotEmpty ?? false) ...[
-                      gapSliverH12,
-                      SliverToBoxAdapter(
-                        child: BaseText.titleMedium(l10n.products),
-                      ),
-                      SaleMovementProducts(sale: sale),
-                    ],
-                  ],
-                );
-              },
+                    final paymentCount = sale.paymentFinalizations?.length ?? 0;
+                    return CustomScrollView(
+                      slivers: [
+                        SliverToBoxAdapter(
+                          child: SaleMovementHeader(sale: sale),
+                        ),
+                        SliverToBoxAdapter(
+                          child: SaleMovementPaymentHeader(
+                            count: paymentCount,
+                            query:
+                                query != null &&
+                                    sale.isCancelled != true &&
+                                    query.movementId != null &&
+                                    query.movementId == sale.id &&
+                                    query.enterpriseId == sale.enterpriseId
+                                ? query
+                                : null,
+                          ),
+                        ),
+                        if (paymentCount > 0) SaleMovementPayments(sale: sale),
+                        if (sale.products?.isNotEmpty ?? false) ...[
+                          gapSliverH12,
+                          SliverToBoxAdapter(
+                            child: BaseText.titleMedium(l10n.products),
+                          ),
+                          SaleMovementProducts(sale: sale),
+                        ],
+                      ],
+                    );
+                  },
+                ),
+              ),
             ),
     );
   }

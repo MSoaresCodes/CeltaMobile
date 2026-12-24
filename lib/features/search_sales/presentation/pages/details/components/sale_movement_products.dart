@@ -21,8 +21,10 @@ class SaleMovementProducts extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(Sizes.p8),
             child: Column(
+              crossAxisAlignment: .start,
               children: [
                 BaseRichText(
+                  textAlign: .start,
                   texts: [
                     if (product.product?.plu case final plu?)
                       BaseText.title(
