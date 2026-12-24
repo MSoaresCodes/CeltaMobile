@@ -203,6 +203,44 @@ class AppLocalizationsEs extends AppLocalizations {
       'Esta venta incluye un cheque o crédito que requiere validación en el ERP.';
 
   @override
+  String get paymentSaleCancelled => 'La venta fue cancelada.';
+
+  @override
+  String get paymentMissingFinancialRecords =>
+      'Faltan datos financieros de los pagos o las cuotas de esta venta.';
+
+  @override
+  String get paymentUnsupportedCustomer =>
+      'La aplicación no permite modificar los pagos para este tipo de cliente.';
+
+  @override
+  String get paymentInactiveCustomer =>
+      'El cliente está inactivo. Revise su registro en el ERP.';
+
+  @override
+  String get paymentInvalidCustomer => 'No se encontró al cliente en el ERP.';
+
+  @override
+  String get paymentUnsupportedSchedule =>
+      'La aplicación no admite el plan de cuotas actual. Revise las cuotas en el ERP.';
+
+  @override
+  String get paymentMissingReadSaleCondition =>
+      'No se encontró la condición de pago de lectura de ventas en el ERP.';
+
+  @override
+  String get paymentUnavailableAtSightCondition =>
+      'La condición de pago al contado no está disponible.';
+
+  @override
+  String get paymentNoEligibleReplacementMethods =>
+      'No hay formas de pago disponibles para sustituir los pagos de esta venta.';
+
+  @override
+  String get paymentInvalidCovenant =>
+      'El convenio seleccionado no es válido para este cliente.';
+
+  @override
   String get paymentFinancialInstallmentSettled =>
       'No se pueden modificar los pagos de esta venta porque una o más cuotas ya están liquidadas.';
 

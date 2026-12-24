@@ -70,7 +70,9 @@ class PaymentChangePage extends ConsumerWidget {
                       sale.enterpriseId != query.enterpriseId) {
                     return Center(
                       child: PaymentErrorText(
-                        context.l10n.salePaymentsReadOnly,
+                        sale?.isCancelled == true
+                            ? context.l10n.paymentSaleCancelled
+                            : context.l10n.noSalesFound,
                       ),
                     );
                   }

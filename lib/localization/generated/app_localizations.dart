@@ -456,6 +456,66 @@ abstract class AppLocalizations {
   /// **'Esta venda contém cheque ou crédito que exige validação no ERP.'**
   String get paymentRequiresErp;
 
+  /// No description provided for @paymentSaleCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'A venda foi cancelada.'**
+  String get paymentSaleCancelled;
+
+  /// No description provided for @paymentMissingFinancialRecords.
+  ///
+  /// In pt, this message translates to:
+  /// **'Faltam dados financeiros dos pagamentos ou das parcelas desta venda.'**
+  String get paymentMissingFinancialRecords;
+
+  /// No description provided for @paymentUnsupportedCustomer.
+  ///
+  /// In pt, this message translates to:
+  /// **'O tipo de cliente desta venda não permite alterar os pagamentos pelo aplicativo.'**
+  String get paymentUnsupportedCustomer;
+
+  /// No description provided for @paymentInactiveCustomer.
+  ///
+  /// In pt, this message translates to:
+  /// **'O cliente está inativo. Verifique o cadastro no ERP.'**
+  String get paymentInactiveCustomer;
+
+  /// No description provided for @paymentInvalidCustomer.
+  ///
+  /// In pt, this message translates to:
+  /// **'O cliente informado não foi encontrado no ERP.'**
+  String get paymentInvalidCustomer;
+
+  /// No description provided for @paymentUnsupportedSchedule.
+  ///
+  /// In pt, this message translates to:
+  /// **'O aplicativo não permite alterar os pagamentos com a distribuição atual das parcelas. Verifique as parcelas no ERP.'**
+  String get paymentUnsupportedSchedule;
+
+  /// No description provided for @paymentMissingReadSaleCondition.
+  ///
+  /// In pt, this message translates to:
+  /// **'A condição de pagamento “Leitura de vendas” não foi encontrada no ERP.'**
+  String get paymentMissingReadSaleCondition;
+
+  /// No description provided for @paymentUnavailableAtSightCondition.
+  ///
+  /// In pt, this message translates to:
+  /// **'A condição de pagamento à vista não está disponível.'**
+  String get paymentUnavailableAtSightCondition;
+
+  /// No description provided for @paymentNoEligibleReplacementMethods.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não há formas de pagamento disponíveis para substituir os pagamentos desta venda.'**
+  String get paymentNoEligibleReplacementMethods;
+
+  /// No description provided for @paymentInvalidCovenant.
+  ///
+  /// In pt, this message translates to:
+  /// **'O convênio selecionado não é válido para este cliente.'**
+  String get paymentInvalidCovenant;
+
   /// No description provided for @paymentFinancialInstallmentSettled.
   ///
   /// In pt, this message translates to:

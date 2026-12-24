@@ -186,6 +186,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paymentRequiresErp => '此销售包含需要在 ERP 中验证的支票或信用额。';
 
   @override
+  String get paymentSaleCancelled => '此销售已取消。';
+
+  @override
+  String get paymentMissingFinancialRecords => '此销售缺少付款或分期记录。';
+
+  @override
+  String get paymentUnsupportedCustomer => '应用不支持为此类客户更改付款。';
+
+  @override
+  String get paymentInactiveCustomer => '客户已停用。请在 ERP 中检查客户资料。';
+
+  @override
+  String get paymentInvalidCustomer => '在 ERP 中未找到该客户。';
+
+  @override
+  String get paymentUnsupportedSchedule => '应用不支持当前的分期计划。请在 ERP 中检查分期明细。';
+
+  @override
+  String get paymentMissingReadSaleCondition => '在 ERP 中未找到销售读取付款条件。';
+
+  @override
+  String get paymentUnavailableAtSightCondition => '即期付款条件不可用。';
+
+  @override
+  String get paymentNoEligibleReplacementMethods => '没有可用于替换此销售付款的付款方式。';
+
+  @override
+  String get paymentInvalidCovenant => '所选协议不适用于此客户。';
+
+  @override
   String get paymentFinancialInstallmentSettled => '一笔或多笔分期款项已结清，无法更改此销售的付款。';
 
   @override

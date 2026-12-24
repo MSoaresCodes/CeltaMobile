@@ -69,15 +69,40 @@ extension PaymentFeedback on AppLocalizations {
     PaymentChangeFailureCode.movementNotFound => noSalesFound,
     PaymentChangeFailureCode.staleRevision => paymentSaleChanged,
     PaymentChangeFailureCode.invalidMethod ||
-    PaymentChangeBlockReason.noEligibleReplacementMethods ||
     PaymentChangeFailureCode.invalidAllocation => paymentCheckMethod,
     PaymentChangeFailureCode.invalidInstallment ||
-    PaymentChangeFailureCode.invalidCondition ||
-    PaymentChangeBlockReason.unavailableAtSightCondition ||
-    PaymentChangeBlockReason.missingReadSaleCondition => paymentCheckCondition,
+    PaymentChangeFailureCode.invalidCondition => paymentCheckCondition,
     PaymentChangeFailureCode.invalidTotals => paymentCheckTotals,
     PaymentChangeFailureCode.invalidPaymentGroups => paymentInvalidGroups,
     PaymentChangeFailureCode.invalidPayment => paymentRejected,
+    PaymentChangeFailureCode.invalidCovenant ||
+    PaymentChangeFailureCode.covenantSaleBlocked => paymentCheckLink,
+    PaymentChangeFailureCode.installmentLimit => paymentCheckLimit,
+    PaymentChangeFailureCode.insufficientCredit => paymentCheckCredit,
+    PaymentChangeFailureCode.invalidAdjustment => paymentCheckAdjustments,
+    PaymentChangeFailureCode.unsupportedPrecision => paymentPrecision,
+    PaymentChangeBlockReason reason => _blockMessage(reason),
+    PaymentChangeFailureCode.paymentChangeBlocked => salePaymentsReadOnly,
+    _ => paymentFailure,
+  };
+
+  String _blockMessage(PaymentChangeBlockReason reason) => switch (reason) {
+    PaymentChangeBlockReason.saleCancelled => paymentSaleCancelled,
+    PaymentChangeBlockReason.missingFinancialRecords =>
+      paymentMissingFinancialRecords,
+    PaymentChangeBlockReason.unsupportedCustomer => paymentUnsupportedCustomer,
+    PaymentChangeBlockReason.inactiveCustomer => paymentInactiveCustomer,
+    PaymentChangeBlockReason.invalidCustomer => paymentInvalidCustomer,
+    PaymentChangeBlockReason.unsupportedSchedule => paymentUnsupportedSchedule,
+    PaymentChangeBlockReason.missingReadSaleCondition =>
+      paymentMissingReadSaleCondition,
+    PaymentChangeBlockReason.unavailableAtSightCondition =>
+      paymentUnavailableAtSightCondition,
+    PaymentChangeBlockReason.noEligibleReplacementMethods =>
+      paymentNoEligibleReplacementMethods,
+    PaymentChangeBlockReason.invalidCovenant => paymentInvalidCovenant,
+    PaymentChangeBlockReason.transferRequiresTitleChange =>
+      paymentTransferBlocked,
     PaymentChangeBlockReason.requiresErpValidation => paymentRequiresErp,
     PaymentChangeBlockReason.financialInstallmentSettled =>
       paymentFinancialInstallmentSettled,
@@ -95,17 +120,6 @@ extension PaymentFeedback on AppLocalizations {
       paymentFinancialTitleRenegotiated,
     PaymentChangeBlockReason.financialTitleVerificationFailed =>
       paymentFinancialTitleVerificationFailed,
-    PaymentChangeFailureCode.invalidCovenant ||
-    PaymentChangeBlockReason.invalidCovenant ||
-    PaymentChangeFailureCode.covenantSaleBlocked => paymentCheckLink,
-    PaymentChangeFailureCode.installmentLimit => paymentCheckLimit,
-    PaymentChangeFailureCode.insufficientCredit => paymentCheckCredit,
-    PaymentChangeFailureCode.invalidAdjustment => paymentCheckAdjustments,
-    PaymentChangeFailureCode.unsupportedPrecision => paymentPrecision,
-    PaymentChangeBlockReason.transferRequiresTitleChange =>
-      paymentTransferBlocked,
-    PaymentChangeBlockReason() ||
-    PaymentChangeFailureCode.paymentChangeBlocked => salePaymentsReadOnly,
-    _ => paymentFailure,
+    PaymentChangeBlockReason.unknown => salePaymentsReadOnly,
   };
 }

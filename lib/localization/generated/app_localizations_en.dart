@@ -201,6 +201,44 @@ class AppLocalizationsEn extends AppLocalizations {
       'This sale includes a check or credit that requires ERP validation.';
 
   @override
+  String get paymentSaleCancelled => 'The sale was canceled.';
+
+  @override
+  String get paymentMissingFinancialRecords =>
+      'Payment or installment records are missing for this sale.';
+
+  @override
+  String get paymentUnsupportedCustomer =>
+      'The app cannot change payments for this type of customer.';
+
+  @override
+  String get paymentInactiveCustomer =>
+      'The customer is inactive. Check the customer record in the ERP.';
+
+  @override
+  String get paymentInvalidCustomer => 'The customer was not found in the ERP.';
+
+  @override
+  String get paymentUnsupportedSchedule =>
+      'The app cannot change payments with the current installment schedule. Check the installments in the ERP.';
+
+  @override
+  String get paymentMissingReadSaleCondition =>
+      'The sale reading payment condition was not found in the ERP.';
+
+  @override
+  String get paymentUnavailableAtSightCondition =>
+      'The immediate payment condition is unavailable.';
+
+  @override
+  String get paymentNoEligibleReplacementMethods =>
+      'No payment methods are available to replace the payments for this sale.';
+
+  @override
+  String get paymentInvalidCovenant =>
+      'The selected agreement is invalid for this customer.';
+
+  @override
   String get paymentFinancialInstallmentSettled =>
       'Payments for this sale cannot be changed because one or more installments have already been settled.';
 
