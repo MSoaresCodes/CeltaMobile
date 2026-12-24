@@ -183,6 +183,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paymentCheckTotals => '请核对分期金额及各组总额。';
 
   @override
+  String get paymentErpDates => 'ERP 分期预览';
+
+  @override
   String get paymentCheckMethod => '请核对付款方式和分摊金额。';
 
   @override

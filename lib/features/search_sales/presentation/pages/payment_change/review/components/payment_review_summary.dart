@@ -4,13 +4,11 @@ class _PaymentReviewSummary extends StatelessWidget {
   final String title;
   final List<PaymentChangeGroupEntity>? originalGroups;
   final PaymentReview review;
-  final Set<PaymentChangeRepresentation> outdated;
 
   const _PaymentReviewSummary({
     required this.title,
     this.originalGroups,
     required this.review,
-    this.outdated = const {},
   });
 
   @override
@@ -62,14 +60,9 @@ class _PaymentReviewSummary extends StatelessWidget {
                       ? l.paymentWithoutRepresentation
                       : l.paymentWithRepresentation,
                 ),
-              PaymentMoney(
-                l.paymentNetDue,
-                outdated.contains(group.representation) ? null : group.dueCents,
-              ),
-              // PaymentMoney(l.paymentEntered, group.enteredCents),
+              PaymentMoney(l.paymentNetDue, group.dueCents),
               for (final (index, row) in group.portions.indexed) ...[
                 if (index > 0) const Divider(),
-                gapH8,
                 RichText(
                   text: TextSpan(
                     children: [

@@ -199,6 +199,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Check the installment amounts and each group total.';
 
   @override
+  String get paymentErpDates => 'ERP installment preview';
+
+  @override
   String get paymentCheckMethod => 'Check the payment methods and splits.';
 
   @override

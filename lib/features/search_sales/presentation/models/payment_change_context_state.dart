@@ -68,6 +68,16 @@ class PaymentChangeContextState extends Equatable {
     );
   }
 
+  PaymentChangeSaveInputEntity getSaveInput(PaymentChangeDraftEntity draft) =>
+      PaymentChangeSaveInputEntity(
+        enterpriseId: context.enterpriseId,
+        movementId: context.movementId,
+        customerId: context.customer!.id,
+        covenantId: context.covenantId,
+        revision: original.revision!,
+        draft: draft,
+      );
+
   PaymentChangeSelectionEntity get selection {
     final customer = context.customer;
     if (customer == null) {

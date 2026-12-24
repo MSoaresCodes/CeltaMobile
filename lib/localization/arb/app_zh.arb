@@ -57,6 +57,7 @@
   "paymentRejected": "ERP 拒绝了付款。请检查付款方式和销售规则。",
   "paymentRequiresErp": "此销售包含需要在 ERP 中验证的支票或信用额。",
   "paymentCheckTotals": "请核对分期金额及各组总额。",
+  "paymentErpDates": "ERP 分期预览",
   "paymentCheckMethod": "请核对付款方式和分摊金额。",
   "paymentCheckCondition": "请核对付款条件和分期日期。",
   "paymentCheckLink": "请核对客户并选择有效协议。",

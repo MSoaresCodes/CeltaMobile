@@ -201,6 +201,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Revisa los importes de las cuotas y el total de cada grupo.';
 
   @override
+  String get paymentErpDates => 'Cuotas calculadas por el ERP';
+
+  @override
   String get paymentCheckMethod => 'Revisa los métodos de pago y los repartos.';
 
   @override

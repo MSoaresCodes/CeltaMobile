@@ -41,6 +41,25 @@ void main() {
 
   final invalidResponse = throwsA(PaymentChangeFailureCode.invalidResponse);
 
+  test('previewPayments checks the returned payment groups', () async {
+    final save = PaymentChangeOperationFactory.makeSave(fullyAllocated: true);
+    when(() => datasource.previewPayments(params, save)).thenAnswer(
+      (_) async => success(PaymentChangeDraftModel.fromEntity(save.draft)),
+    );
+    expect(await repository.previewPayments(params, save), save.draft);
+    when(() => datasource.previewPayments(params, save)).thenAnswer(
+      (_) async => success(
+        PaymentChangeDraftModel.fromEntity(
+          PaymentChangeEntityFactory.makeDraft(groups: []),
+        ),
+      ),
+    );
+    await expectLater(
+      repository.previewPayments(params, save),
+      invalidResponse,
+    );
+  });
+
   group('getPaymentChangeContext', () {
     Future<PaymentChangeResponse<PaymentChangeContextModel>> request() =>
         datasource.getPaymentChangeContext(params, selection);

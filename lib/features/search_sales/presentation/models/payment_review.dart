@@ -26,7 +26,10 @@ class PaymentReview {
         return true;
       }
       for (var i = 0; i < group.portions.length; i++) {
-        if (methodChanged(before, group, i)) return true;
+        if (before.portions[i].dueDate != group.portions[i].dueDate ||
+            methodChanged(before, group, i)) {
+          return true;
+        }
       }
     }
     return false;

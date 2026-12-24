@@ -14,9 +14,11 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 part 'components/payment_review_summary.dart';
 
 class PaymentReviewPage extends HookConsumerWidget {
+  final PaymentChangeDraftEntity preview;
   final SaleMovementQuery query;
   final TextEditingController password;
   const PaymentReviewPage({
+    required this.preview,
     required this.password,
     super.key,
     required this.query,
@@ -46,20 +48,13 @@ class PaymentReviewPage extends HookConsumerWidget {
       () => password.text.isNotEmpty,
     );
     final error = attempted.value ? save.error : null;
-    final proposed = PaymentReview(session.context, state.draft);
+    final proposed = PaymentReview(session.context, preview);
     final challenge =
         (session.context.customer?.hasPassword == true &&
             proposed.covenantCents > 0) ||
         error == PaymentChangeFailureCode.passwordRequired ||
         error == PaymentChangeFailureCode.invalidPassword;
-    final invalidMethods =
-        proposed.hasInvalidMethods ||
-        state.draft.groups.any(session.hasIneligibleAllocations);
-    final totalsMatch = state.totalsMatch;
-    final ready =
-        proposed.hasChangesFrom(session.original) &&
-        !invalidMethods &&
-        totalsMatch;
+    final ready = proposed.hasChangesFrom(session.original);
 
     void submit() {
       if (save.isLoading || !ready || (challenge && password.text.isEmpty)) {
@@ -89,14 +84,11 @@ class PaymentReviewPage extends HookConsumerWidget {
           ),
 
           _PaymentReviewSummary(
-            title: l.paymentProposed,
+            title: l.paymentErpDates,
             review: proposed,
             originalGroups: session.original.groups,
-            outdated: state.groupsNeedingRecalculation,
           ),
           gapH12,
-          if (!totalsMatch) PaymentErrorText(l.paymentCheckTotals),
-          if (invalidMethods) PaymentErrorText(l.paymentCheckMethod),
           if (error != null)
             PaymentErrorText(context.l10n.paymentFeedback(error)),
           if (challenge)

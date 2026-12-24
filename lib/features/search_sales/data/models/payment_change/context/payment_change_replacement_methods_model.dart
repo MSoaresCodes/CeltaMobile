@@ -26,15 +26,23 @@ class PaymentChangeReplacementMethodsModel
     PaymentChangeReplacementMethodsEntity entity,
   ) => PaymentChangeReplacementMethodsModel._(
     representation: entity.representation,
-    atSightMethods: entity.atSightMethods,
-    manualMethods: entity.manualMethods,
+    atSightMethods: entity.atSightMethods
+        .map(PaymentChangeReplacementMethodModel.fromEntity)
+        .toList(),
+    manualMethods: entity.manualMethods
+        .map(PaymentChangeReplacementMethodModel.fromEntity)
+        .toList(),
   );
 
   PaymentChangeReplacementMethodsEntity toEntity() =>
       PaymentChangeReplacementMethodsEntity(
         representation: representation,
-        atSightMethods: atSightMethods,
-        manualMethods: manualMethods,
+        atSightMethods: atSightMethods
+            .map((e) => (e as PaymentChangeReplacementMethodModel).toEntity())
+            .toList(),
+        manualMethods: manualMethods
+            .map((e) => (e as PaymentChangeReplacementMethodModel).toEntity())
+            .toList(),
       );
 
   Map toJson() => {

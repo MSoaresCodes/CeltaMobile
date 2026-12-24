@@ -201,6 +201,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Confira os valores das parcelas e os totais de cada grupo.';
 
   @override
+  String get paymentErpDates => 'Parcelas calculadas pelo ERP';
+
+  @override
   String get paymentCheckMethod =>
       'Confira as formas de pagamento e os rateios.';
 

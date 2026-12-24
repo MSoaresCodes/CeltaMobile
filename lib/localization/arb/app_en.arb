@@ -57,6 +57,7 @@
   "paymentRejected": "The ERP rejected the payment. Check the payment methods and sale rules.",
   "paymentRequiresErp": "This sale includes a check or credit that requires ERP validation.",
   "paymentCheckTotals": "Check the installment amounts and each group total.",
+  "paymentErpDates": "ERP installment preview",
   "paymentCheckMethod": "Check the payment methods and splits.",
   "paymentCheckCondition": "Check the payment terms and installment dates.",
   "paymentCheckLink": "Check the customer and select an eligible covenant.",

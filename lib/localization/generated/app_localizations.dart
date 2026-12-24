@@ -450,6 +450,12 @@ abstract class AppLocalizations {
   /// **'Confira os valores das parcelas e os totais de cada grupo.'**
   String get paymentCheckTotals;
 
+  /// No description provided for @paymentErpDates.
+  ///
+  /// In pt, this message translates to:
+  /// **'Parcelas calculadas pelo ERP'**
+  String get paymentErpDates;
+
   /// No description provided for @paymentCheckMethod.
   ///
   /// In pt, this message translates to:

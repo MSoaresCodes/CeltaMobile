@@ -32,23 +32,48 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
         );
   }
 
-  Future<bool> prepareReview() async {
+  Future<PaymentChangeDraftEntity?> prepareReview() async {
+    if (state.isLoading) return null;
     await recalculate();
-    if (!ref.mounted) return false;
+    if (!ref.mounted || state.isLoading) return null;
     final draft = ref.read(paymentChangeDraftControllerProvider);
-    if (draft == null ||
+    final session = ref
+        .read(paymentChangeContextControllerProvider)
+        .asData
+        ?.value;
+    if (session == null ||
+        draft == null ||
         draft.activeGroup == null ||
         draft.groupsNeedingRecalculation.isNotEmpty) {
-      return false;
+      return null;
     }
     final mismatch = draft.draft.groups.indexWhere((e) => !e.fullyPaid);
-    if (mismatch < 0) return true;
-    if (mismatch != draft.activeGroupIndex) {
+    if (mismatch >= 0) {
       ref
           .read(paymentChangeDraftControllerProvider.notifier)
           .openGroup(mismatch);
+      return null;
     }
-    return false;
+
+    state = const AsyncLoading();
+    final result = await AsyncValue.guard(() async {
+      final repository = ref.read(ecPaymentChangeRepositoryProvider);
+      final params = await ref.read(ecRequestParamsProvider().future);
+      return repository.previewPayments(
+        params,
+        session.getSaveInput(draft.draft),
+      );
+    });
+    if (!ref.mounted ||
+        !identical(draft, ref.read(paymentChangeDraftControllerProvider)) ||
+        !identical(
+          session,
+          ref.read(paymentChangeContextControllerProvider).asData?.value,
+        )) {
+      return null;
+    }
+    state = result.whenData<void>((_) {});
+    return result.value;
   }
 
   Future<bool> generateInstallments(

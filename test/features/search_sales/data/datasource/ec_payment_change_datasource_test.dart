@@ -376,6 +376,20 @@ void main() {
   };
 
   test(
+    'previewPayments posts the draft without credentials in the body',
+    () async {
+      respond(
+        200,
+        jsonEncode(saveBody['draft']),
+        endpoint: 'https://example.test/api/SaleMovements/PreviewPayments',
+        request: saveBody,
+      );
+      final result = await datasource.previewPayments(params, save);
+      expect(result.model!.groups.length, 2);
+    },
+  );
+
+  test(
     'replacement save propagates the Commerce method rejection without retry',
     () async {
       respond(

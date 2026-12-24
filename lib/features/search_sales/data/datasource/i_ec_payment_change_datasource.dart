@@ -11,6 +11,11 @@ typedef PaymentChangeResponse<T> = ({
 });
 
 abstract interface class IEcPaymentChangeDatasource {
+  Future<PaymentChangeResponse<PaymentChangeDraftModel>> previewPayments(
+    EcRequestParams params,
+    PaymentChangeSaveInputEntity input,
+  );
+
   Future<PaymentChangeResponse<PaymentChangeContextModel>>
   getPaymentChangeContext(
     EcRequestParams params,

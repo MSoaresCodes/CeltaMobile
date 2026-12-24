@@ -59,6 +59,67 @@ void main() {
     (edits() as PaymentChangeDraftTestController).seedProposal(context.groups);
   }
 
+  test(
+    'prepareReview displays ERP dates and keeps the original draft for save',
+    () async {
+      final input = PaymentChangeOperationFactory.makeSave(
+        fullyAllocated: true,
+        allocationId: 0,
+      );
+      await open(
+        PaymentChangeContextFactory.makeEligible(groups: input.draft.groups),
+      );
+      edits().openGroup(0);
+      final preview = PaymentChangeEntityFactory.makeDraft(
+        groups: [
+          for (final group in input.draft.groups)
+            PaymentChangeEntityFactory.makeGroup(
+              representation: group.representation,
+              portions: [
+                PaymentChangeEntityFactory.makePortion(
+                  id: 0,
+                  dueDate: DateTime(2026, 11, 30),
+                  allocations: group.portions.single.allocations,
+                ),
+              ],
+            ),
+        ],
+      );
+      when(
+        () => repository.previewPayments(params, input),
+      ).thenAnswer((_) async => preview);
+
+      expect(await controller().prepareReview(), same(preview));
+      expect(current().draft, input.draft);
+      verify(() => repository.previewPayments(params, input)).called(1);
+      verifyNever(() => repository.changePayments(params, input));
+    },
+  );
+
+  test(
+    'prepareReview stays in the editor when Commerce rejects the draft',
+    () async {
+      final input = PaymentChangeOperationFactory.makeSave(
+        fullyAllocated: true,
+        allocationId: 0,
+      );
+      await open(
+        PaymentChangeContextFactory.makeEligible(groups: input.draft.groups),
+      );
+      edits().openGroup(0);
+      when(
+        () => repository.previewPayments(params, input),
+      ).thenThrow(PaymentChangeFailureCode.invalidAllocation);
+
+      expect(await controller().prepareReview(), isNull);
+      expect(
+        container.read(editor).error,
+        PaymentChangeFailureCode.invalidAllocation,
+      );
+      expect(current().draft, input.draft);
+    },
+  );
+
   for (final (count, day, interval, conditionId) in [
     (1, 18, null, 18),
     (1, 25, null, 23),
@@ -273,7 +334,7 @@ void main() {
         );
         final applying = controller().prepareReview();
         expect(container.read(editor).isLoading, isTrue);
-        expect(await applying, isFalse);
+        expect(await applying, isNull);
         expect(container.read(editor).isLoading, isFalse);
         expect(current().draft.discount, discount);
         expect(current().activeDueCents, 3771);
@@ -298,7 +359,14 @@ void main() {
         );
         expect(current().activeGroup!.fullyPaid, isTrue);
         controller().updateDiscountOrSurcharge(discount, discount: true);
-        expect(await controller().prepareReview(), isTrue);
+        final input = PaymentChangeOperationFactory.makeSave(
+          draft: current().draft,
+        );
+        when(
+          () => repository.previewPayments(params, input),
+        ).thenAnswer((_) async => input.draft);
+        expect(await controller().prepareReview(), input.draft);
+        verify(() => repository.previewPayments(params, input)).called(1);
         verify(
           () => repository.generatePaymentInstallments(params, request),
         ).called(1);
@@ -372,7 +440,7 @@ void main() {
           () => calculate(other),
         ).thenThrow(PaymentChangeFailureCode.invalidAdjustment);
         controller().updateDiscountOrSurcharge(surcharge, discount: false);
-        expect(await controller().prepareReview(), isFalse);
+        expect(await controller().prepareReview(), isNull);
         expect(current().activeDueCents, isNull);
         expect(current().totalsMatch, isFalse);
         expect(
@@ -394,7 +462,7 @@ void main() {
         edits().editSchedule(portions: [edited]);
         edits().openGroup(1);
         expect(container.read(editor).isLoading, isFalse);
-        expect(await controller().prepareReview(), isFalse);
+        expect(await controller().prepareReview(), isNull);
         expect(current().activeGroupIndex, 1);
         expect(current().activeGroup!.fullyPaid, isFalse);
         expect(current().draft.groups.map((g) => g.dueCents), [4440, 4400]);

@@ -50,15 +50,7 @@ class PaymentChangeSaveController extends _$PaymentChangeSaveController {
     ).hasChangesFrom(changeContext.original)) {
       return;
     }
-    final selection = changeContext.selection;
-    final input = PaymentChangeSaveInputEntity(
-      enterpriseId: selection.enterpriseId,
-      movementId: selection.movementId,
-      customerId: selection.customerId!,
-      covenantId: selection.covenantId,
-      revision: changeContext.original.revision!,
-      draft: edited.draft,
-    );
+    final input = changeContext.getSaveInput(edited.draft);
     state = const AsyncLoading();
     final result = await AsyncValue.guard(() async {
       final repository = ref.read(ecPaymentChangeRepositoryProvider);

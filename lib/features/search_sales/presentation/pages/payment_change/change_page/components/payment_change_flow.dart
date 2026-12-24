@@ -7,7 +7,11 @@ class _PaymentChangeFlow extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.observeLoading([paymentChangeEditorControllerProvider]);
-    final reviewing = useState(false);
+    final preview = useState<PaymentChangeDraftEntity?>(null);
+    ref.listen(
+      paymentChangeDraftControllerProvider,
+      (_, _) => preview.value = null,
+    );
     final session = ref.watch(paymentChangeContextControllerProvider);
     final index = ref.watch(
       paymentChangeDraftControllerProvider.select((s) => s?.activeGroupIndex),
@@ -29,7 +33,7 @@ class _PaymentChangeFlow extends HookConsumerWidget {
       if (error
           case PaymentChangeBlockReason() ||
               PaymentChangeFailureCode(reloadsAfterSaveFailure: true)) {
-        reviewing.value = false;
+        preview.value = null;
         showAlertDialog(
           context: context,
           title: context.l10n.changePayments,
@@ -49,7 +53,7 @@ class _PaymentChangeFlow extends HookConsumerWidget {
         index != null;
     final step = !editing
         ? _PaymentStep.customer
-        : reviewing.value
+        : preview.value != null
         ? _PaymentStep.review
         : _PaymentStep.payments;
 
@@ -72,7 +76,7 @@ class _PaymentChangeFlow extends HookConsumerWidget {
         );
         if (!context.mounted || leave != true) return;
       }
-      reviewing.value = false;
+      preview.value = null;
       if (target == _PaymentStep.customer) {
         ref.read(paymentChangeDraftControllerProvider.notifier).openGroup(null);
       }
@@ -119,9 +123,10 @@ class _PaymentChangeFlow extends HookConsumerWidget {
             child: switch (step) {
               _PaymentStep.customer => const PaymentChangeCustomerPage(),
               _PaymentStep.payments => PaymentFinancialPage(
-                onReview: () => reviewing.value = true,
+                onReview: (value) => preview.value = value,
               ),
               _PaymentStep.review => PaymentReviewPage(
+                preview: preview.value!,
                 query: query,
                 password: password,
               ),

@@ -13,6 +13,19 @@ class EcPaymentChangeDatasource implements IEcPaymentChangeDatasource {
   const EcPaymentChangeDatasource(this._httpClient);
 
   @override
+  Future<PaymentChangeResponse<PaymentChangeDraftModel>> previewPayments(
+    EcRequestParams params,
+    PaymentChangeSaveInputEntity input,
+  ) async {
+    final response = await _post(
+      params,
+      'PreviewPayments',
+      PaymentChangeSaveInputModel.fromEntity(input).toJson(),
+    );
+    return _decode(response, PaymentChangeDraftModel.fromJson);
+  }
+
+  @override
   Future<PaymentChangeResponse<PaymentChangeContextModel>>
   getPaymentChangeContext(
     EcRequestParams params,

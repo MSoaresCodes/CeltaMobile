@@ -13,6 +13,37 @@ class EcPaymentChangeRepositoryImpl implements IEcPaymentChangeRepository {
   const EcPaymentChangeRepositoryImpl(this._datasource);
 
   @override
+  Future<PaymentChangeDraftEntity> previewPayments(
+    EcRequestParams params,
+    PaymentChangeSaveInputEntity input,
+  ) async {
+    final preview = _requireModel(
+      await _datasource.previewPayments(params, input),
+    ).toEntity();
+    if (preview.groups.length != input.draft.groups.length ||
+        preview.groups.isEmpty) {
+      throw PaymentChangeFailureCode.invalidResponse;
+    }
+    for (final (index, group) in preview.groups.indexed) {
+      final source = input.draft.groups[index];
+      if (group.representation != source.representation ||
+          group.dueCents != source.dueCents ||
+          group.portions.isEmpty ||
+          group.portions.fold<int>(0, (sum, row) => sum + row.amountCents) !=
+              source.dueCents ||
+          group.portions.any(
+            (row) =>
+                row.amountCents <= 0 ||
+                row.allocations.fold<int>(0, (sum, a) => sum + a.amountCents) !=
+                    row.amountCents,
+          )) {
+        throw PaymentChangeFailureCode.invalidResponse;
+      }
+    }
+    return preview;
+  }
+
+  @override
   Future<PaymentChangeContextEntity> getPaymentChangeContext(
     EcRequestParams params,
     PaymentChangeSelectionEntity selection,

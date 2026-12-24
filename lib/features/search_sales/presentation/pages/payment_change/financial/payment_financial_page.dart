@@ -21,7 +21,7 @@ part 'components/payment_installments.dart';
 part 'components/payment_schedule_fields.dart';
 
 class PaymentFinancialPage extends ConsumerWidget {
-  final VoidCallback onReview;
+  final ValueChanged<PaymentChangeDraftEntity> onReview;
   const PaymentFinancialPage({super.key, required this.onReview});
 
   @override
@@ -108,13 +108,15 @@ class PaymentFinancialPage extends ConsumerWidget {
                             (state.groupsNeedingRecalculation.isNotEmpty ||
                                 state.draft.groups.every((g) => g.fullyPaid))
                         ? () async {
-                            final ready = await ref
+                            final preview = await ref
                                 .read(
                                   paymentChangeEditorControllerProvider
                                       .notifier,
                                 )
                                 .prepareReview();
-                            if (context.mounted && ready) onReview();
+                            if (context.mounted && preview != null) {
+                              onReview(preview);
+                            }
                           }
                         : null,
                   ),

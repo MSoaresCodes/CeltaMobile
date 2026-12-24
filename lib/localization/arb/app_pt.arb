@@ -57,6 +57,7 @@
   "paymentRejected": "O ERP recusou o pagamento. Confira as finalizadoras e as regras da venda.",
   "paymentRequiresErp": "Esta venda contém cheque ou crédito que exige validação no ERP.",
   "paymentCheckTotals": "Confira os valores das parcelas e os totais de cada grupo.",
+  "paymentErpDates": "Parcelas calculadas pelo ERP",
   "paymentCheckMethod": "Confira as formas de pagamento e os rateios.",
   "paymentCheckCondition": "Confira a condição de pagamento e as datas das parcelas.",
   "paymentCheckLink": "Confira o cliente e selecione um convênio válido.",
