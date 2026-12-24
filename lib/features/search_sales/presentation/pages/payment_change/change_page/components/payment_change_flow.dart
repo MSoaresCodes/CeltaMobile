@@ -13,13 +13,6 @@ class _PaymentChangeFlow extends ConsumerWidget {
     ];
     ref.observeLoading(operations);
     final preview = ref.watch(paymentChangePreviewControllerProvider);
-    ref.listen(paymentChangePreviewControllerProvider, (_, next) {
-      if (next.asData?.value != null) {
-        ref
-            .read(paymentChangeDraftControllerProvider.notifier)
-            .updateReviewInput(query: query);
-      }
-    });
 
     final session = ref.watch(paymentChangeContextControllerProvider);
     final index = ref.watch(
@@ -43,7 +36,7 @@ class _PaymentChangeFlow extends ConsumerWidget {
       if (error
           case PaymentChangeBlockReason() ||
               PaymentChangeFailureCode(reloadsAfterSaveFailure: true)) {
-        ref.read(paymentChangePreviewControllerProvider.notifier).clear();
+        ref.invalidate(paymentChangePreviewControllerProvider);
         showAlertDialog(
           context: context,
           title: context.l10n.changePayments,
@@ -69,7 +62,7 @@ class _PaymentChangeFlow extends ConsumerWidget {
 
     void goBackTo(_PaymentStep target) {
       if (target.index >= step.index) return;
-      ref.read(paymentChangePreviewControllerProvider.notifier).clear();
+      ref.invalidate(paymentChangePreviewControllerProvider);
       if (target == _PaymentStep.customer) {
         ref.read(paymentChangeDraftControllerProvider.notifier).openGroup(null);
       }

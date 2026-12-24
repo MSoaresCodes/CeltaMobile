@@ -18,37 +18,37 @@ class PaymentChangeSaveController extends _$PaymentChangeSaveController {
   FutureOr<PaymentChangeSaveSuccess?> build() => null;
 
   /// Call only after the user confirms the current draft.
-  Future<void> save({
+  Future<bool> save({
     required PaymentChangeDraftState reviewedDraft,
     String? customerPassword,
     SaleMovementQuery? detailsQuery,
   }) async {
     if (state.isLoading || state.value != null) {
-      return;
+      return false;
     }
     final context = ref.read(paymentChangeContextControllerProvider);
-    if (context.isLoading) return;
+    if (context.isLoading) return false;
     final changeContext = context.asData?.value;
     final edited = ref.read(paymentChangeDraftControllerProvider);
     if (changeContext == null ||
         !changeContext.context.eligible ||
         edited == null) {
-      return;
+      return false;
     }
 
-    if (!identical(edited, reviewedDraft)) return;
+    if (!identical(edited, reviewedDraft)) return false;
     if (!edited.totalsMatch) {
       state = AsyncError(
         PaymentChangeFailureCode.invalidTotals,
         StackTrace.current,
       );
-      return;
+      return false;
     }
     if (!PaymentReview(
       changeContext.context,
       edited.draft,
     ).hasChangesFrom(changeContext.original)) {
-      return;
+      return false;
     }
     final input = changeContext.getSaveInput(edited.draft);
     state = const AsyncLoading();
@@ -66,7 +66,7 @@ class PaymentChangeSaveController extends _$PaymentChangeSaveController {
         throw PaymentChangeFailureCode.deliveryUnknown;
       }
     });
-    if (!ref.mounted) return;
+    if (!ref.mounted) return false;
     switch (result.error) {
       case PaymentChangeBlockReason() ||
           PaymentChangeFailureCode(reloadsAfterSaveFailure: true):
@@ -98,6 +98,12 @@ class PaymentChangeSaveController extends _$PaymentChangeSaveController {
         detailsQuery.movementId == input.movementId) {
       ref.invalidate(saleMovementDetailsProvider(detailsQuery));
     }
+    if (result.hasValue) {
+      ref
+          .read(paymentChangeDraftControllerProvider.notifier)
+          .updateReviewInput(password: '');
+    }
     state = result;
+    return result.hasValue;
   }
 }

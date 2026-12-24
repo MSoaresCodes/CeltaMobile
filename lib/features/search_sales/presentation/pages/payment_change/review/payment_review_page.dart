@@ -53,23 +53,20 @@ class PaymentReviewPage extends HookConsumerWidget {
         error == PaymentChangeFailureCode.invalidPassword;
     final ready = proposed.hasChangesFrom(session.original);
 
-    void submit() {
+    Future<void> submit() async {
       if (!ready || (challenge && password.text.isEmpty)) {
         return;
       }
       attempted.value = true;
       final secret = challenge ? password.text : null;
-      password.clear();
-      ref
-          .read(paymentChangeDraftControllerProvider.notifier)
-          .updateReviewInput(password: '');
-      ref
+      final saved = await ref
           .read(paymentChangeSaveControllerProvider.notifier)
           .save(
-            reviewedDraft: ref.read(paymentChangeDraftControllerProvider)!,
+            reviewedDraft: state,
             detailsQuery: query,
             customerPassword: secret,
           );
+      if (saved && context.mounted) password.clear();
     }
 
     return SingleChildScrollView(

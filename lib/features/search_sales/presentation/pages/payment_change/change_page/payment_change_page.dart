@@ -81,6 +81,9 @@ class PaymentChangePage extends ConsumerWidget {
                     key: ValueKey(args),
                     overrides: [
                       paymentChangeArgsProvider.overrideWithValue(args),
+                      paymentChangeDraftControllerProvider.overrideWith(
+                        () => PaymentChangeDraftController(detailsQuery: query),
+                      ),
                     ],
                     child: _PaymentChangeFlow(query: query),
                   );

@@ -86,12 +86,12 @@ void main() {
       ],
     ),
   );
-  Future<void> submit({
+  Future<bool> submit({
     String? password,
     SaleMovementQuery? detailsQuery,
   }) async {
     final draft = container.read(draftProvider);
-    if (draft == null) return;
+    if (draft == null) return false;
     final edits = container.read(draftProvider.notifier);
     final active = draft.draft.groups.indexWhere(
       (group) => group.representation == edited.representation,
@@ -103,7 +103,7 @@ void main() {
         edited.portions.single.allocations,
       );
     }
-    await container
+    return container
         .read(saveProvider.notifier)
         .save(
           reviewedDraft: current(),
@@ -136,7 +136,7 @@ void main() {
       edited.portions.single.allocations,
     );
 
-    await container
+    await  container
         .read(saveProvider.notifier)
         .save(reviewedDraft: reviewedDraft);
 
@@ -222,7 +222,11 @@ void main() {
         () =>
             repository.changePayments(params, input, customerPassword: 'test'),
       ).thenThrow(invalid);
-      await submit(password: 'test');
+      container
+          .read(draftProvider.notifier)
+          .updateReviewInput(password: 'test');
+      expect(await submit(password: 'test'), isFalse);
+      expect(current().password, 'test');
       expect(container.read(saveProvider).error, invalid);
       verify(
         () =>
@@ -230,6 +234,12 @@ void main() {
       ).called(1);
       await submit();
       verify(write).called(1);
+      when(
+        () =>
+            repository.changePayments(params, input, customerPassword: 'test'),
+      ).thenAnswer((_) async => null);
+      expect(await submit(password: 'test'), isTrue);
+      expect(current().password, isEmpty);
     },
   );
 

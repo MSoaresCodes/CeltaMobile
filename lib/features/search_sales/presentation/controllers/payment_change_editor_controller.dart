@@ -62,7 +62,7 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
 
     return await ref
         .read(paymentChangePreviewControllerProvider.notifier)
-        .load(session, draft);
+        .load();
   }
 
   Future<bool> generateInstallments(

@@ -9,6 +9,10 @@ part 'payment_change_draft_controller.g.dart';
 
 @Riverpod(dependencies: [PaymentChangeContextController])
 class PaymentChangeDraftController extends _$PaymentChangeDraftController {
+  PaymentChangeDraftController({this.detailsQuery});
+
+  final SaleMovementQuery? detailsQuery;
+
   @override
   PaymentChangeDraftState? build() {
     final original = ref.watch(
@@ -48,6 +52,7 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
     int conditionId,
   ) {
     return PaymentChangeDraftState(
+      detailsQuery: detailsQuery,
       draft: PaymentChangeDraftEntity(
         discount: original.discount,
         surcharge: original.surcharge,
