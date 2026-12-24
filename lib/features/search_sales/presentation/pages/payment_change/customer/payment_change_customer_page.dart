@@ -15,8 +15,7 @@ part 'components/payment_change_customer_search.dart';
 part 'components/payment_change_internal_customer.dart';
 
 class PaymentChangeCustomerPage extends HookConsumerWidget {
-  final VoidCallback onCancel;
-  const PaymentChangeCustomerPage({super.key, required this.onCancel});
+  const PaymentChangeCustomerPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -139,7 +138,7 @@ class PaymentChangeCustomerPage extends HookConsumerWidget {
         gapH16,
         PrimaryTextButton(
           text: l10n.cancel,
-          onPressed: onCancel,
+          onPressed: () => Navigator.maybePop(context),
           color: context.theme.colorScheme.error,
         ),
       ],

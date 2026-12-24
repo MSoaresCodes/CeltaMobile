@@ -13,8 +13,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 part 'components/payment_review_summary.dart';
 
 class PaymentReviewPage extends HookConsumerWidget {
-  final VoidCallback onCancel;
-  const PaymentReviewPage({super.key, required this.onCancel});
+  const PaymentReviewPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -108,7 +107,7 @@ class PaymentReviewPage extends HookConsumerWidget {
           gapH8,
           PrimaryTextButton(
             text: l.cancel,
-            onPressed: onCancel,
+            onPressed: () => Navigator.maybePop(context),
             color: context.theme.colorScheme.error,
           ),
         ],

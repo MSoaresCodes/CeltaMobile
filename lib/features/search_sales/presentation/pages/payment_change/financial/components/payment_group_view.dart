@@ -1,10 +1,9 @@
 part of '../payment_financial_page.dart';
 
 class _PaymentGroupView extends ConsumerWidget {
-  const _PaymentGroupView({required this.slivers, required this.onCancel});
+  const _PaymentGroupView({required this.slivers});
 
   final List<Widget> slivers;
-  final VoidCallback onCancel;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -43,7 +42,7 @@ class _PaymentGroupView extends ConsumerWidget {
           child: PrimaryTextButton(
             color: context.theme.colorScheme.error,
             text: l.cancel,
-            onPressed: onCancel,
+            onPressed: () => Navigator.maybePop(context),
           ),
         ),
         gapSliverH12,

@@ -79,18 +79,12 @@ class _PaymentChangeFlow extends ConsumerWidget {
       if (operations.any((provider) => ref.read(provider).isLoading)) return;
       final selection = ref.read(paymentChangeContextControllerProvider).value;
       final original = selection?.original;
-      final draftChanged =
-          ref.read(paymentChangeDraftControllerProvider)?.hasDraftChanges ==
-          true;
+      final draft = ref.read(paymentChangeDraftControllerProvider);
       final changed =
-          (ref
-                  .read(paymentChangeDraftControllerProvider)
-                  ?.password
-                  .isNotEmpty ??
-              false) ||
+          draft?.hasDraftChanges == true ||
+          draft?.password.isNotEmpty == true ||
           selection?.context.customer?.id != original?.customer?.id ||
-          selection?.context.covenantId != original?.covenantId ||
-          draftChanged;
+          selection?.context.covenantId != original?.covenantId;
       if (changed) {
         final l = context.l10n;
         final leave = await showAlertDialog(
@@ -115,16 +109,10 @@ class _PaymentChangeFlow extends ConsumerWidget {
           _PaymentChangeSteps(current: step, onPrevious: goBackTo),
           Expanded(
             child: switch (step) {
-              PaymentDraftStep.customer => PaymentChangeCustomerPage(
-                onCancel: closePage,
-              ),
-              PaymentDraftStep.installments => PaymentInstallmentsPage(
-                onCancel: closePage,
-              ),
-              PaymentDraftStep.payments => PaymentFinancialPage(
-                onCancel: closePage,
-              ),
-              PaymentDraftStep.review => PaymentReviewPage(onCancel: closePage),
+              PaymentDraftStep.customer => const PaymentChangeCustomerPage(),
+              PaymentDraftStep.installments => const PaymentInstallmentsPage(),
+              PaymentDraftStep.payments => const PaymentFinancialPage(),
+              PaymentDraftStep.review => const PaymentReviewPage(),
             },
           ),
         ],

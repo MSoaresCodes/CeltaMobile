@@ -22,8 +22,7 @@ part 'components/payment_schedule_fields.dart';
 part 'payment_installments_page.dart';
 
 class PaymentFinancialPage extends ConsumerWidget {
-  final VoidCallback onCancel;
-  const PaymentFinancialPage({super.key, required this.onCancel});
+  const PaymentFinancialPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -37,7 +36,6 @@ class PaymentFinancialPage extends ConsumerWidget {
     final editor = ref.watch(paymentChangeEditorControllerProvider);
     final error = preview.error ?? editor.error;
     return _PaymentGroupView(
-      onCancel: onCancel,
       slivers: [
         SliverToBoxAdapter(
           child: Column(

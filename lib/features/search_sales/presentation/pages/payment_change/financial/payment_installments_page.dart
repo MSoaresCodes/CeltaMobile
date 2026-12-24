@@ -1,8 +1,7 @@
 part of 'payment_financial_page.dart';
 
 class PaymentInstallmentsPage extends ConsumerWidget {
-  final VoidCallback onCancel;
-  const PaymentInstallmentsPage({super.key, required this.onCancel});
+  const PaymentInstallmentsPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -13,7 +12,6 @@ class PaymentInstallmentsPage extends ConsumerWidget {
     final generation = ref.watch(paymentChangeEditorControllerProvider);
     // final canAdjust = draft.groups.every((g) => g.portions.length == 1);
     return _PaymentGroupView(
-      onCancel: onCancel,
       slivers: [
         const SliverToBoxAdapter(child: _PaymentCurrentSummary()),
         gapSliverH8,
