@@ -53,7 +53,8 @@ class _PaymentChangeFlow extends ConsumerWidget {
         !session.isLoading &&
         session.asData?.value.context.eligible == true &&
         session.asData?.value.replacementUnavailableReason == null &&
-        draftStep == PaymentDraftStep.payments;
+        (draftStep == PaymentDraftStep.installments ||
+            draftStep == PaymentDraftStep.payments);
     final step = !editing
         ? PaymentDraftStep.customer
         : preview.asData?.value != null

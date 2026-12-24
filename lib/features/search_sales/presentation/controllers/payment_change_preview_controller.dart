@@ -16,7 +16,11 @@ class PaymentChangePreviewController extends _$PaymentChangePreviewController {
   @override
   FutureOr<PaymentChangeDraftEntity?> build() {
     ref.watch(paymentChangeContextControllerProvider);
-    ref.watch(paymentChangeDraftControllerProvider.select((s) => s?.draft));
+    ref.watch(
+      paymentChangeDraftControllerProvider.select(
+        (s) => (s?.draft, s?.schedulesReady),
+      ),
+    );
     return null;
   }
 
@@ -28,7 +32,8 @@ class PaymentChangePreviewController extends _$PaymentChangePreviewController {
         .asData
         ?.value;
     final draft = ref.read(paymentChangeDraftControllerProvider);
-    if (session == null || draft == null) return null;
+    if (session == null || draft == null || !draft.schedulesReady) return null;
+    final request = ref;
     state = const AsyncLoading();
     final result = await AsyncValue.guard(() async {
       final repository = ref.read(ecPaymentChangeRepositoryProvider);
@@ -38,7 +43,7 @@ class PaymentChangePreviewController extends _$PaymentChangePreviewController {
         session.getSaveInput(draft.draft),
       );
     });
-    if (!ref.mounted) return null;
+    if (!request.mounted) return null;
     state = result;
     return result.value;
   }

@@ -10,6 +10,7 @@ class PaymentChangeDraftTestController extends PaymentChangeDraftController {
         surcharge: current.draft.surcharge,
         groups: groups,
       ),
+      generatedGroups: groups.map((g) => g.representation).toSet(),
     );
   }
 }

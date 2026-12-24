@@ -58,6 +58,32 @@ void main() {
   void seedProposal(List<PaymentChangeGroupEntity> groups) =>
       (edits() as PaymentChangeDraftTestController).seedProposal(groups);
 
+  void startGeneratedGroup() {
+    edits().startPayments();
+    expect(edits().applyGeneratedSchedule(current().activeGroup!), isTrue);
+  }
+
+  test('the default row cannot accept allocations before generation', () async {
+    await open(PaymentChangeContextFactory.makeEligible());
+    edits().startPayments();
+    final before = current();
+    expect(before.step, PaymentDraftStep.installments);
+    edits().updateAllocations(before.activeGroup!.portions.single, [
+      PaymentChangeEntityFactory.makeAllocation(id: 0, methodId: 1),
+    ]);
+    edits().editSchedule(defaultMethodId: 1);
+    expect(current(), same(before));
+    expect(current().schedulesReady, isFalse);
+    expect(edits().applyGeneratedSchedule(before.activeGroup!), isTrue);
+    expect(current().canAllocate, isTrue);
+    edits().editScheduleInputs();
+    expect(current().canAllocate, isFalse);
+    expect(current().schedulesReady, isFalse);
+    edits().openGroup(.first);
+    expect(current().canAllocate, isTrue);
+    expect(current().draft, before.draft);
+  });
+
   test(
     'eligible splits track cents independently and cancel restores the empty proposal',
     () async {
@@ -70,7 +96,7 @@ void main() {
         ],
       );
       await open(sale);
-      edits().startPayments();
+      startGeneratedGroup();
       final before = current().draft;
       final row = current().activeGroup!.portions.single;
       final cash = PaymentChangeEntityFactory.makeAllocation(
@@ -109,7 +135,7 @@ void main() {
     'new allocations require an eligible method, zero ID and a valid amount',
     () async {
       await open(PaymentChangeContextFactory.makeEligible());
-      edits().startPayments();
+      startGeneratedGroup();
       final before = current();
       final row = before.activeGroup!.portions.single;
       for (final (id, methodId, amount) in [
@@ -143,7 +169,7 @@ void main() {
               ),
         );
         await open(sale);
-        edits().startPayments();
+        startGeneratedGroup();
         final group = current().activeGroup!;
         final issueDate = group.baseDate;
         final deferredDate = DateTime.utc(
@@ -193,7 +219,7 @@ void main() {
     'removeInstallment does not transfer excess to the surviving row',
     () async {
       await open(PaymentChangeContextFactory.makeEligible());
-      edits().startPayments();
+      startGeneratedGroup();
       final first = current().activeGroup!.portions.single;
       final date = first.dueDate;
       edits().addInstallment(
@@ -218,7 +244,7 @@ void main() {
         ),
       );
       await open(sale);
-      edits().startPayments();
+      startGeneratedGroup();
       final date = current().activeGroup!.baseDate;
       final later = DateTime(date.year, date.month, date.day + 15);
       final initial = current().activeGroup!.portions.single;
@@ -262,7 +288,7 @@ void main() {
     'editInstallment preserves the draft for duplicate dates and amounts below allocations',
     () async {
       await open(PaymentChangeContextFactory.makeEligible());
-      edits().startPayments();
+      startGeneratedGroup();
       final date = current().activeGroup!.baseDate;
       final later = DateTime.utc(date.year, date.month, date.day + 15);
       edits().addInstallment(dueDate: later, amountCents: 1200);
@@ -301,7 +327,7 @@ void main() {
         ),
       );
       await open(sale);
-      edits().startPayments();
+      startGeneratedGroup();
       final before = current().draft;
       final first = before.groups.first.portions.single;
       final date = DateTime.utc(
@@ -330,7 +356,7 @@ void main() {
     'addInstallment rejects duplicate dates and nonpositive amounts',
     () async {
       await open(PaymentChangeContextFactory.makeEligible());
-      edits().startPayments();
+      startGeneratedGroup();
       final before = current();
       final date = before.activeGroup!.baseDate;
       final sameDay = DateTime(date.year, date.month, date.day, 14);
@@ -358,7 +384,7 @@ void main() {
         ),
       ),
     );
-    edits().startPayments();
+    startGeneratedGroup();
     final before = current();
     final date = before.activeGroup!.baseDate;
     expect(
@@ -535,7 +561,7 @@ void main() {
         other,
       ]);
       expect(sale.groups.first.portions, rows);
-      edits().startPayments();
+      startGeneratedGroup();
       expect(current().hasDraftChanges, isFalse);
       final row = current().activeGroup!.portions.single;
       edits().updateAllocations(row, [
@@ -561,7 +587,7 @@ void main() {
     () async {
       final sale = PaymentChangeContextFactory.makeEligible();
       await open(sale);
-      edits().startPayments();
+      startGeneratedGroup();
       final row = current().activeGroup!.portions.single;
       final allocation = PaymentChangeEntityFactory.makeAllocation(
         id: 0,
@@ -614,6 +640,8 @@ void main() {
       expect(session.original, same(sale));
       expect(current().draft, same(proposal));
       expect(session.hasIneligibleAllocations(current().activeGroup!), isTrue);
+      expect(current().generatedGroups, isEmpty);
+      expect(edits().applyGeneratedSchedule(current().activeGroup!), isTrue);
 
       edits().updateAllocations(current().activeGroup!.portions.single, [
         PaymentChangeEntityFactory.makeAllocation(
@@ -853,8 +881,8 @@ void main() {
     test(
       'applyDueAmounts ignores incomplete totals and keeps manual edits',
       () {
-        edits().updateDiscountOrSurcharge(removeDiscount: true);
         edits().editSchedule(defaultMethodId: 4);
+        edits().updateDiscountOrSurcharge(removeDiscount: true);
         final before = current();
         edits().applyDueAmounts({fiscal.representation: 4400});
         expect(current(), same(before));
@@ -903,12 +931,14 @@ void main() {
       );
     });
     test('applyGeneratedSchedule tracks identical schedules per group', () {
+      edits().cancel();
+      edits().startPayments();
       final before = current();
       expect(before.generatedGroups, isEmpty);
-      expect(before.step, PaymentDraftStep.payments);
-      edits().applyGeneratedSchedule(other);
+      expect(before.step, PaymentDraftStep.installments);
+      expect(edits().applyGeneratedSchedule(other), isFalse);
       expect(current(), before);
-      edits().applyGeneratedSchedule(fiscal);
+      expect(edits().applyGeneratedSchedule(before.activeGroup!), isTrue);
       expect(current(), isNot(before));
       expect(current().draft, before.draft);
       expect(current().generatedGroups, {fiscal.representation});
@@ -918,8 +948,12 @@ void main() {
       expect(current().step, PaymentDraftStep.customer);
       edits().openGroup(.second);
       expect(current().generatedGroups, {fiscal.representation});
-      edits().applyGeneratedSchedule(other);
-      expect(current().generatedGroups, {fiscal.representation, other.representation});
+      expect(current().canAllocate, isFalse);
+      expect(edits().applyGeneratedSchedule(current().activeGroup!), isTrue);
+      expect(current().generatedGroups, {
+        fiscal.representation,
+        other.representation,
+      });
     });
 
     test('openGroup selects the schedule in Commerce order', () {

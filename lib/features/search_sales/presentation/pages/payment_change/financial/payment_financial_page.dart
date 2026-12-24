@@ -7,7 +7,6 @@ import 'package:celta_inventario/features/search_sales/presentation/extensions/e
 import 'package:celta_inventario/features/search_sales/presentation/models/models.dart';
 import 'package:celta_inventario/features/search_sales/presentation/pages/payment_change/components/components.dart';
 import 'package:celta_inventario/utils/utils.dart';
-import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -26,11 +25,11 @@ class PaymentFinancialPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final state = ref.watch(paymentChangeDraftControllerProvider);
-    final group = state?.activeGroup;
+    final draftState = ref.watch(paymentChangeDraftControllerProvider);
+    final group = draftState?.activeGroup;
     final balance = group?.paymentBalanceCents ?? 0;
-    if (state == null || group == null) return const SizedBox.shrink();
-    final index = state.activePosition!.code;
+    if (draftState == null || group == null) return const SizedBox.shrink();
+    final index = draftState.activePosition!.code;
     final controller = ref.read(paymentChangeDraftControllerProvider.notifier);
     final generation = ref.watch(paymentChangeEditorControllerProvider);
     final previewError = ref.watch(
@@ -41,25 +40,28 @@ class PaymentFinancialPage extends ConsumerWidget {
         : l.paymentWithRepresentation;
     return Column(
       children: [
-        if (state.draft.groups.length > 1)
+        if (draftState.draft.groups.length > 1)
           Row(
             children: [
               Expanded(child: BaseText.titleMedium(l.paymentFinancial)),
-              if (state.draft.groups.length > 1)
-                BaseText('${index + 1}/${state.draft.groups.length}'),
+              if (draftState.draft.groups.length > 1)
+                BaseText('${index + 1}/${draftState.draft.groups.length}'),
             ],
           ),
         Expanded(
           child: CustomScrollView(
             key: ValueKey(group.representation),
             slivers: [
-              if (state.draft.groups.length > 1)
+              if (draftState.draft.groups.length > 1)
                 SliverToBoxAdapter(child: BaseText.titleMedium(label)),
               const SliverToBoxAdapter(child: _PaymentCurrentSummary()),
               SliverToBoxAdapter(
                 child: BaseText.titleMedium(l.paymentNewPayments),
               ),
-              const SliverToBoxAdapter(child: _PaymentScheduleFields()),
+              SliverToBoxAdapter(
+                key: ValueKey(draftState.step),
+                child: const _PaymentScheduleFields(),
+              ),
               gapSliverH8,
               if (previewError != null || generation.hasError)
                 SliverToBoxAdapter(
@@ -69,13 +71,17 @@ class PaymentFinancialPage extends ConsumerWidget {
                     ),
                   ),
                 ),
-              SliverToBoxAdapter(child: BaseText.titleMedium(l.paymentMethods)),
-              const _PaymentInstallments(),
+              if (draftState.canAllocate) ...[
+                SliverToBoxAdapter(
+                  child: BaseText.titleMedium(l.paymentMethods),
+                ),
+                const _PaymentInstallments(),
+              ],
               if (index > 0)
                 SliverToBoxAdapter(
                   child: PrimaryTextButton(
                     text:
-                        state.draft.groups[index - 1].representation ==
+                        draftState.draft.groups[index - 1].representation ==
                             PaymentChangeRepresentation.fiscal
                         ? l.paymentWithoutRepresentation
                         : l.paymentWithRepresentation,
@@ -83,8 +89,9 @@ class PaymentFinancialPage extends ConsumerWidget {
                   ),
                 ),
 
-              if (group.portions.length > 2 &&
-                  state.activeDueCents != null &&
+              if (draftState.canAllocate &&
+                  group.portions.length > 2 &&
+                  draftState.activeDueCents != null &&
                   balance != 0)
                 SliverToBoxAdapter(
                   child: PaymentErrorText(
@@ -92,22 +99,22 @@ class PaymentFinancialPage extends ConsumerWidget {
                     cents: balance.abs(),
                   ),
                 ),
-              if (index + 1 < state.draft.groups.length)
+              if (draftState.canAllocate &&
+                  index + 1 < draftState.draft.groups.length)
                 SliverToBoxAdapter(
                   child: PrimaryButton(
                     text: l.paymentNextGroup,
-                    onPressed: (state.activeDueCents == null || group.fullyPaid)
+                    onPressed: group.fullyPaid
                         ? () => controller.openGroup(.second)
                         : null,
                   ),
                 )
-              else
+              else if (draftState.canAllocate)
                 SliverToBoxAdapter(
                   child: PrimaryButton(
                     text: l.paymentReview,
                     onPressed:
-                        (state.groupsNeedingRecalculation.isNotEmpty ||
-                            state.draft.groups.every((g) => g.fullyPaid))
+                        draftState.schedulesReady && draftState.totalsMatch
                         ? () async {
                             await ref
                                 .read(

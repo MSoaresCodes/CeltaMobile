@@ -127,6 +127,23 @@ void main() {
     verifyNoMoreInteractions(repository);
   });
 
+  test('pending schedule edits block direct preview and save', () async {
+    await open(context);
+    seedProposal(input.draft.groups);
+    final edits = container.read(draftProvider.notifier)..openGroup(.first);
+    edits.editScheduleInputs();
+    expect(current().totalsMatch, isTrue);
+    expect(current().schedulesReady, isFalse);
+    final preview = paymentChangePreviewControllerProvider;
+    expect(await container.read(preview.notifier).load(), isNull);
+    expect(
+      await container.read(saveProvider.notifier).save(reviewedDraft: current()),
+      isFalse,
+    );
+    verify(() => lookup(original)).called(1);
+    verifyNoMoreInteractions(repository);
+  });
+
   test('save skips a reviewed draft superseded by another edit', () async {
     await open(context);
     final edits = container.read(draftProvider.notifier)..openGroup(.first);

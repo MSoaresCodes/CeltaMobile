@@ -154,6 +154,7 @@ void main() {
               PaymentChangeEntityFactory.makePortion(
                 id: 0,
                 dueDate: DateTime(2026, 11, day + i * (interval ?? 0)),
+                amountCents: 4190 ~/ count,
                 allocations: [],
               ),
           ],
@@ -194,6 +195,35 @@ void main() {
       verifyNoMoreInteractions(repository);
     },
   );
+
+  test('incomplete regeneration preserves the accepted allocations', () async {
+    await open(PaymentChangeContextFactory.makeEligible());
+    edits().openGroup(.first);
+    edits().editScheduleInputs();
+    final before = current();
+    final schedule = PaymentChangeOperationFactory.makeReplacementSchedule();
+    final request = PaymentChangeOperationFactory.makeGeneration(
+      covenantId: 9,
+      conditionId: 23,
+      replacementSchedule: schedule,
+      discount: before.draft.discount,
+    );
+    when(
+      () => repository.generatePaymentInstallments(params, request),
+    ).thenAnswer(
+      (_) async =>
+          PaymentChangeEntityFactory.makeGroup(conditionId: 23, portions: []),
+    );
+    expect(await controller().generateInstallments(schedule), isFalse);
+    expect(
+      container.read(editor).error,
+      PaymentChangeFailureCode.invalidResponse,
+    );
+    expect(current(), same(before));
+    edits().openGroup(.first);
+    expect(current().canAllocate, isTrue);
+    expect(current().draft, same(before.draft));
+  });
 
   test('generation failure preserves the active proposal', () async {
     await open(PaymentChangeContextFactory.makeEligible());
@@ -239,6 +269,7 @@ void main() {
       });
       final pending = controller().generateInstallments(schedule);
       await started.future;
+      expect(await controller().generateInstallments(schedule), isFalse);
       edits().openGroup(null);
       final before = current();
       response.complete(PaymentChangeEntityFactory.makeGroup(conditionId: 23));
@@ -338,6 +369,9 @@ void main() {
         expect(container.read(editor).isLoading, isFalse);
         expect(current().draft.discount, discount);
         expect(current().activeDueCents, 3771);
+        expect(current().generatedGroups, isEmpty);
+        expect(current().canAllocate, isFalse);
+        expect(edits().applyGeneratedSchedule(current().activeGroup!), isTrue);
         expect(
           current().activeGroup!.portions.single.dueDate,
           sale.groups.single.portions.single.dueDate,

@@ -43,6 +43,17 @@ class PaymentChangeDraftState extends Equatable {
     return index == null ? null : draft.groups[index];
   }
 
+  bool get canAllocate =>
+      step == PaymentDraftStep.payments &&
+      generatedGroups.contains(activeGroup?.representation) &&
+      activeDueCents != null;
+
+  bool get schedulesReady =>
+      step != PaymentDraftStep.installments &&
+      draft.groups.isNotEmpty &&
+      groupsNeedingRecalculation.isEmpty &&
+      draft.groups.every((g) => generatedGroups.contains(g.representation));
+
   bool get totalsMatch =>
       groupsNeedingRecalculation.isEmpty &&
       draft.groups.every((group) => group.fullyPaid);

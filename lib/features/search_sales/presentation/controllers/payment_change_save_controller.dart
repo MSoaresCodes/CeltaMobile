@@ -37,7 +37,7 @@ class PaymentChangeSaveController extends _$PaymentChangeSaveController {
     }
 
     if (!identical(edited, reviewedDraft)) return false;
-    if (!edited.totalsMatch) {
+    if (!edited.schedulesReady || !edited.totalsMatch) {
       state = AsyncError(
         PaymentChangeFailureCode.invalidTotals,
         StackTrace.current,

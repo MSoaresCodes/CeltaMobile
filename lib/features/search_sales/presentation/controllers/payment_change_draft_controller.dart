@@ -26,7 +26,15 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
     ref.listen(
       paymentChangeContextControllerProvider.select((s) => s.value?.selection),
       (p, n) {
-        if (n != null && p != n) updateReviewInput(password: '');
+        final current = state;
+        if (current == null || n == null || p == n) return;
+        state = current
+            .withDraft(current.draft, generatedGroups: const {})
+            .withReviewInput(password: '')
+            .withGroup(
+              current.activePosition,
+              step: current.activePosition == null ? .customer : .installments,
+            );
       },
     );
     final options = original?.replacementOptions;
@@ -98,7 +106,7 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
       return;
     }
     final current = state ?? _newDraft(selection.original, conditionId);
-    state = current.withGroup(.first, step: PaymentDraftStep.payments);
+    state = current.withGroup(.first, step: .installments);
   }
 
   void openGroup(PaymentGroupPosition? position) {
@@ -111,8 +119,18 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
       position,
       step: position == null
           ? PaymentDraftStep.customer
-          : PaymentDraftStep.payments,
+          : current.generatedGroups.contains(
+              current.draft.groups[position.code].representation,
+            )
+          ? PaymentDraftStep.payments
+          : PaymentDraftStep.installments,
     );
+  }
+
+  void editScheduleInputs() {
+    final current = _editable;
+    if (current == null || !current.canAllocate) return;
+    state = current.withGroup(current.activePosition, step: .installments);
   }
 
   void cancel() {
@@ -154,10 +172,14 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
         surcharge: surcharge,
         groups: draft.groups,
       ),
+      generatedGroups: const {},
       groupsNeedingRecalculation: draft.groups
           .map((group) => group.representation)
           .toSet(),
     );
+    if (current.activePosition != null) {
+      state = state!.withGroup(current.activePosition, step: .installments);
+    }
     if (discount == original.discount && surcharge == original.surcharge) {
       applyDueAmounts({
         for (final group in original.groups)
@@ -171,7 +193,7 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
     List<PaymentChangeAllocationEntity> lines,
   ) {
     final group = _editable?.activeGroup;
-    if (group == null) return;
+    if (group == null || state?.canAllocate != true) return;
     final position = group.portions.indexWhere(
       (row) => identical(row, installment),
     );
@@ -210,7 +232,7 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
   }) {
     final current = _editable;
     final group = current?.activeGroup;
-    if (current == null || group == null) {
+    if (current == null || !current.canAllocate || group == null) {
       return PaymentChangeFailureCode.paymentChangeUnavailable;
     }
     final date = DateTime.utc(dueDate.year, dueDate.month, dueDate.day);
@@ -253,7 +275,7 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
   }) {
     final current = _editable;
     final group = current?.activeGroup;
-    if (current == null || group == null) {
+    if (current == null || !current.canAllocate || group == null) {
       return PaymentChangeFailureCode.paymentChangeUnavailable;
     }
     final position = group.portions.indexWhere(
@@ -386,6 +408,8 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
   void replaceGroup(int index, PaymentChangeGroupEntity group) {
     final current = _editable;
     if (current == null ||
+        !current.canAllocate ||
+        current.activePosition?.code != index ||
         current.draft.groups[index].representation != group.representation ||
         !current.draft.groups[index].allowsManualEdit(group)) {
       return;
@@ -430,22 +454,29 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
     );
   }
 
-  void applyGeneratedSchedule(PaymentChangeGroupEntity group) {
+  bool applyGeneratedSchedule(PaymentChangeGroupEntity group) {
     final current = _editable;
     final index = current?.activePosition?.code;
     if (current == null ||
         index == null ||
-        current.activeGroup?.representation != group.representation) {
-      return;
+        current.activeGroup?.representation != group.representation ||
+        group.portions.isEmpty ||
+        group.baseDate != current.activeGroup!.baseDate ||
+        group.dueCents != current.activeDueCents ||
+        !group.amountMatches) {
+      return false;
     }
     final draft = current.draft;
     final groups = draft.groups.toList()..[index] = group;
-    state = current.withDraft(
-      _withGroups(draft, groups),
-      generatedGroups: {...current.generatedGroups, group.representation},
-      groupsNeedingRecalculation: {...current.groupsNeedingRecalculation}
-        ..remove(group.representation),
-    );
+    state = current
+        .withDraft(
+          _withGroups(draft, groups),
+          generatedGroups: {...current.generatedGroups, group.representation},
+          groupsNeedingRecalculation: {...current.groupsNeedingRecalculation}
+            ..remove(group.representation),
+        )
+        .withGroup(current.activePosition, step: .payments);
+    return true;
   }
 
   PaymentChangeDraftEntity _withGroups(
@@ -459,6 +490,7 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
 
   void _replaceGroup(int index, PaymentChangeGroupEntity group) {
     final current = state!;
+    if (!current.canAllocate) return;
     final draft = current.draft;
     final groups = draft.groups.toList()..[index] = group;
     state = current.withDraft(_withGroups(draft, groups));

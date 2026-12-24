@@ -49,7 +49,7 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
     if (session == null ||
         draft == null ||
         draft.activeGroup == null ||
-        draft.groupsNeedingRecalculation.isNotEmpty) {
+        !draft.schedulesReady) {
       return null;
     }
     final mismatch = draft.draft.groups.indexWhere((e) => !e.fullyPaid);
@@ -77,7 +77,8 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
         selection == null ||
         !selection.context.eligible ||
         current == null ||
-        group == null) {
+        group == null ||
+        current.groupsNeedingRecalculation.isNotEmpty) {
       return false;
     }
     final revision = selection.original.revision;
@@ -107,12 +108,13 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
         identical(ref.read(paymentChangeContextControllerProvider), session) &&
         identical(ref.read(paymentChangeDraftControllerProvider), current);
 
+    final atSight =
+        schedule.count == 1 && schedule.firstDueDate == group.baseDate;
+    final conditionId = atSight ? atSightId : manualId;
     state = const AsyncLoading();
     final result = await AsyncValue.guard(() async {
       final params = await ref.read(ecRequestParamsProvider().future);
       if (!isCurrent()) return null;
-      final atSight =
-          schedule.count == 1 && schedule.firstDueDate == group.baseDate;
       return ref
           .read(ecPaymentChangeRepositoryProvider)
           .generatePaymentInstallments(
@@ -122,7 +124,7 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
               revision: revision,
               representation: group.representation,
               baseDate: group.baseDate,
-              conditionId: atSight ? atSightId : manualId,
+              conditionId: conditionId,
               replacementSchedule: schedule,
               discount: current.draft.discount,
               surcharge: current.draft.surcharge,
@@ -130,19 +132,25 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
           );
     });
     if (!isCurrent()) return false;
+    if (result.hasError) {
+      state = AsyncError(result.error!, result.stackTrace!);
+      return false;
+    }
+    state = const AsyncData(null);
     final generated = result.value;
-    if (generated != null && generated.representation != group.representation) {
+    if (generated == null) return false;
+    if (generated.conditionId != conditionId ||
+        generated.portions.length != schedule.count ||
+        generated.portions.any((row) => row.amountCents <= 0) ||
+        !ref
+            .read(paymentChangeDraftControllerProvider.notifier)
+            .applyGeneratedSchedule(generated)) {
       state = AsyncError(
         PaymentChangeFailureCode.invalidResponse,
         StackTrace.current,
       );
       return false;
     }
-    state = result.whenData<void>((_) {});
-    if (generated == null) return false;
-    ref
-        .read(paymentChangeDraftControllerProvider.notifier)
-        .applyGeneratedSchedule(generated);
     return true;
   }
 
@@ -196,13 +204,15 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
       ref.invalidate(paymentChangeContextControllerProvider);
       return;
     }
-    state = result.whenData<void>((_) {});
-    if (result.hasValue) {
-      final edits = ref.read(draft.notifier);
-      edits.applyDueAmounts({
-        for (final item in result.requireValue)
-          item.representation: item.dueCents,
-      });
+    if (result.hasError) {
+      state = AsyncError(result.error!, result.stackTrace!);
+      return;
     }
+    state = const AsyncData(null);
+    final edits = ref.read(draft.notifier);
+    edits.applyDueAmounts({
+      for (final item in result.requireValue)
+        item.representation: item.dueCents,
+    });
   }
 }

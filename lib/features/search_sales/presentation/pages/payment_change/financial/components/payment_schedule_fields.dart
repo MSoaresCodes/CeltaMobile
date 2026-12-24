@@ -13,15 +13,13 @@ class _PaymentScheduleFields extends HookConsumerWidget {
         (s) => s.value?.context.replacementOptions?.atSightConditionId,
       ),
     );
-    final editor = paymentChangeEditorControllerProvider;
+    final editorProvider = paymentChangeEditorControllerProvider;
     final form = useMemoized(GlobalKey<FormState>.new);
     final count = useTextEditingController(
       text: group.portions.isEmpty ? '1' : group.portions.length.toString(),
     );
-    final showInterval = useListenableSelector(
-      count,
-      () => (int.tryParse(count.text) ?? 0) > 1,
-    );
+    final enteredCount = int.tryParse(useValueListenable(count).text);
+    final showInterval = (enteredCount ?? 0) > 1;
     final firstDueDate = useState(
       group.portions.firstOrNull?.dueDate ?? group.baseDate,
     );
@@ -34,6 +32,20 @@ class _PaymentScheduleFields extends HookConsumerWidget {
           : '',
     );
     final balance = group.paymentBalanceCents;
+    final enteredInterval = int.tryParse(useValueListenable(interval).text);
+    final edits = ref.read(paymentChangeDraftControllerProvider.notifier);
+    final accepted = state.generatedGroups.contains(group.representation);
+    final unchanged =
+        accepted &&
+        enteredCount == group.portions.length &&
+        firstDueDate.value == group.portions.first.dueDate &&
+        (!showInterval ||
+            enteredInterval ==
+                group.portions[1].dueDate
+                    .difference(group.portions.first.dueDate)
+                    .inDays);
+    final busy = ref.watch(editorProvider.select((value) => value.isLoading));
+    void resume() => edits.openGroup(state.activePosition);
     final inputFormatters = [FilteringTextInputFormatter.digitsOnly];
 
     Future<void> selectFirstDueDate() async {
@@ -56,10 +68,9 @@ class _PaymentScheduleFields extends HookConsumerWidget {
         firstDueDate: firstDueDate.value,
         intervalDays: installmentCount > 1 ? int.parse(interval.text) : null,
       );
-      final initialGroup = state.initialDraft.groups[state.activePosition!.code];
       final session = ref.read(paymentChangeContextControllerProvider);
-      if (!listEquals(group.portions, initialGroup.portions) ||
-          group.defaultMethodId != initialGroup.defaultMethodId) {
+      if (group.defaultMethodId != null ||
+          group.portions.any((row) => row.allocations.isNotEmpty)) {
         final confirmed = await showAlertDialog(
           context: context,
           title: l.paymentGenerateInstallments,
@@ -77,9 +88,34 @@ class _PaymentScheduleFields extends HookConsumerWidget {
           return;
         }
       }
-      await ref.read(editor.notifier).generateInstallments(schedule);
+      await ref.read(editorProvider.notifier).generateInstallments(schedule);
     }
 
+    if (state.canAllocate) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PaymentMoney(l.paymentNetDue, group.dueCents),
+          PaymentMoney(l.paymentEntered, group.paidCents),
+          if (balance != 0)
+            PaymentErrorText(
+              balance > 0 ? l.paymentRemaining : l.paymentExcess,
+              cents: balance.abs(),
+            ),
+          PrimaryTextButton(
+            text: l.paymentGenerateInstallments,
+            onPressed: edits.editScheduleInputs,
+          ),
+        ],
+      );
+    }
+    if (busy) return const LoadingWidget();
+    if (state.groupsNeedingRecalculation.isNotEmpty) {
+      return PrimaryButton(
+        text: l.tryAgain,
+        onPressed: ref.read(editorProvider.notifier).recalculate,
+      );
+    }
     return Form(
       key: form,
       child: Column(
@@ -91,16 +127,12 @@ class _PaymentScheduleFields extends HookConsumerWidget {
                 : l.paymentNetDue,
             group.dueCents,
           ),
-          PaymentMoney(l.paymentEntered, group.paidCents),
-          if (group.portions.length == 1 && atSightId == group.conditionId)
+          if (accepted &&
+              group.portions.length == 1 &&
+              atSightId == group.conditionId)
             TitleAndSubTitle(
               title: l.paymentTerms,
               subTitle: l.immediatePayment,
-            ),
-          if (state.activeDueCents != null && balance != 0)
-            PaymentErrorText(
-              balance > 0 ? l.paymentRemaining : l.paymentExcess,
-              cents: balance.abs(),
             ),
           BaseTextFormField(
             controller: count,
@@ -137,9 +169,11 @@ class _PaymentScheduleFields extends HookConsumerWidget {
           ],
           gapH8,
           PrimaryButton(
-            text: l.paymentGenerateInstallments,
-            onPressed: generate,
+            text: unchanged ? l.continueAction : l.paymentGenerateInstallments,
+            onPressed: unchanged ? resume : generate,
           ),
+          if (accepted && !unchanged)
+            PrimaryTextButton(text: l.discardChanges, onPressed: resume),
         ],
       ),
     );
