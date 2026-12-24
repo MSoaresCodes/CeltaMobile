@@ -4,6 +4,7 @@ import 'package:celta_inventario/core/presentation/controllers/resource/resource
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
 import 'package:celta_inventario/features/search_sales/domain/errors/errors.dart';
 import 'package:celta_inventario/features/search_sales/presentation/controllers/controllers.dart';
+import 'package:celta_inventario/features/search_sales/presentation/models/models.dart';
 import 'package:celta_inventario/features/search_sales/presentation/pages/payment_change/components/components.dart';
 import 'package:celta_inventario/features/search_sales/presentation/pages/payment_change/customer/customer.dart';
 import 'package:celta_inventario/features/search_sales/presentation/pages/payment_change/financial/payment_financial_page.dart';

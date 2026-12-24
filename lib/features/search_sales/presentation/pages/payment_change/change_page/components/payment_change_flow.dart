@@ -15,8 +15,8 @@ class _PaymentChangeFlow extends ConsumerWidget {
     final preview = ref.watch(paymentChangePreviewControllerProvider);
 
     final session = ref.watch(paymentChangeContextControllerProvider);
-    final index = ref.watch(
-      paymentChangeDraftControllerProvider.select((s) => s?.activeGroupIndex),
+    final draftStep = ref.watch(
+      paymentChangeDraftControllerProvider.select((s) => s?.step),
     );
     ref.listen(paymentChangeSaveControllerProvider, (previous, next) {
       if (next.asData?.value != null) {
@@ -53,17 +53,17 @@ class _PaymentChangeFlow extends ConsumerWidget {
         !session.isLoading &&
         session.asData?.value.context.eligible == true &&
         session.asData?.value.replacementUnavailableReason == null &&
-        index != null;
+        draftStep == PaymentDraftStep.payments;
     final step = !editing
-        ? _PaymentStep.customer
+        ? PaymentDraftStep.customer
         : preview.asData?.value != null
-        ? _PaymentStep.review
-        : _PaymentStep.payments;
+        ? PaymentDraftStep.review
+        : PaymentDraftStep.payments;
 
-    void goBackTo(_PaymentStep target) {
+    void goBackTo(PaymentDraftStep target) {
       if (target.index >= step.index) return;
       ref.invalidate(paymentChangePreviewControllerProvider);
-      if (target == _PaymentStep.customer) {
+      if (target == PaymentDraftStep.customer) {
         ref.read(paymentChangeDraftControllerProvider.notifier).openGroup(null);
       }
     }
@@ -108,9 +108,10 @@ class _PaymentChangeFlow extends ConsumerWidget {
           _PaymentChangeSteps(current: step, onPrevious: goBackTo),
           Expanded(
             child: switch (step) {
-              _PaymentStep.customer => const PaymentChangeCustomerPage(),
-              _PaymentStep.payments => const PaymentFinancialPage(),
-              _PaymentStep.review => const PaymentReviewPage(),
+              PaymentDraftStep.customer => const PaymentChangeCustomerPage(),
+              PaymentDraftStep.installments ||
+              PaymentDraftStep.payments => const PaymentFinancialPage(),
+              PaymentDraftStep.review => const PaymentReviewPage(),
             },
           ),
         ],

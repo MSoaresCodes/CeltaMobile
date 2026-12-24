@@ -56,7 +56,7 @@ class _PaymentScheduleFields extends HookConsumerWidget {
         firstDueDate: firstDueDate.value,
         intervalDays: installmentCount > 1 ? int.parse(interval.text) : null,
       );
-      final initialGroup = state.initialDraft.groups[state.activeGroupIndex!];
+      final initialGroup = state.initialDraft.groups[state.activePosition!.code];
       final session = ref.read(paymentChangeContextControllerProvider);
       if (!listEquals(group.portions, initialGroup.portions) ||
           group.defaultMethodId != initialGroup.defaultMethodId) {

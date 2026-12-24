@@ -69,7 +69,7 @@ void main() {
       await open(
         PaymentChangeContextFactory.makeEligible(groups: input.draft.groups),
       );
-      edits().openGroup(0);
+      edits().openGroup(.first);
       final preview = PaymentChangeEntityFactory.makeDraft(
         groups: [
           for (final group in input.draft.groups)
@@ -106,7 +106,7 @@ void main() {
       await open(
         PaymentChangeContextFactory.makeEligible(groups: input.draft.groups),
       );
-      edits().openGroup(0);
+      edits().openGroup(.first);
       when(
         () => repository.previewPayments(params, input),
       ).thenThrow(PaymentChangeFailureCode.invalidAllocation);
@@ -135,7 +135,7 @@ void main() {
           groups: [PaymentChangeEntityFactory.makeGroup(), other],
         );
         await open(sale);
-        edits().openGroup(0);
+        edits().openGroup(.first);
         final schedule = PaymentChangeOperationFactory.makeReplacementSchedule(
           count: count,
           firstDueDate: DateTime(2026, 11, day),
@@ -181,7 +181,7 @@ void main() {
         ),
       );
       await open(sale);
-      edits().openGroup(0);
+      edits().openGroup(.first);
       final before = current();
       final schedule = PaymentChangeOperationFactory.makeReplacementSchedule();
       expect(await controller().generateInstallments(schedule), isFalse);
@@ -197,7 +197,7 @@ void main() {
 
   test('generation failure preserves the active proposal', () async {
     await open(PaymentChangeContextFactory.makeEligible());
-    edits().openGroup(0);
+    edits().openGroup(.first);
     final before = current();
     final schedule = PaymentChangeOperationFactory.makeReplacementSchedule();
     final request = PaymentChangeOperationFactory.makeGeneration(
@@ -221,7 +221,7 @@ void main() {
     'generation ignores a response after leaving the active group',
     () async {
       await open(PaymentChangeContextFactory.makeEligible());
-      edits().openGroup(0);
+      edits().openGroup(.first);
       final schedule = PaymentChangeOperationFactory.makeReplacementSchedule();
       final request = PaymentChangeOperationFactory.makeGeneration(
         covenantId: 9,
@@ -279,7 +279,7 @@ void main() {
         ],
       );
       await open(sale);
-      edits().openGroup(0);
+      edits().openGroup(.first);
       expect(current().activeGroup!.paidCents, 3700);
       edits().applyImmediatePayment();
       verify(() => lookup(original)).called(1);
@@ -308,7 +308,7 @@ void main() {
           discountValue: discountValue,
         );
         await open(sale);
-        edits().openGroup(0);
+        edits().openGroup(.first);
         final discount = PaymentChangeEntityFactory.makeAdjustment(
           value: 1000,
           type: PaymentChangeAdjustmentType.percentage,
@@ -416,7 +416,7 @@ void main() {
     );
     setUp(() async {
       await open(context);
-      edits().openGroup(0);
+      edits().openGroup(.first);
     });
 
     test(
@@ -460,10 +460,10 @@ void main() {
           ),
         );
         edits().editSchedule(portions: [edited]);
-        edits().openGroup(1);
+        edits().openGroup(.second);
         expect(container.read(editor).isLoading, isFalse);
         expect(await controller().prepareReview(), isNull);
-        expect(current().activeGroupIndex, 1);
+        expect(current().activePosition, PaymentGroupPosition.second);
         expect(current().activeGroup!.fullyPaid, isFalse);
         expect(current().draft.groups.map((g) => g.dueCents), [4440, 4400]);
         expect(current().activeDueCents, 4400);

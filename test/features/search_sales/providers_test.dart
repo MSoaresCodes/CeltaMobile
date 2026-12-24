@@ -139,7 +139,7 @@ void main() {
       final first = await open((enterpriseId: 3, movementId: 701));
       final second = await open((enterpriseId: 4, movementId: 702));
       final draft = paymentChangeDraftControllerProvider;
-      first.read(draft.notifier).openGroup(0);
+      first.read(draft.notifier).openGroup(.first);
       first.read(draft.notifier).editSchedule(defaultMethodId: 8);
       expect(first.read(draft)!.activeGroup!.defaultMethodId, 8);
       expect(second.read(draft)!.activeGroup, isNull);

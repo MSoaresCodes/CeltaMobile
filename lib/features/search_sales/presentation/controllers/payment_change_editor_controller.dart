@@ -56,7 +56,7 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
     if (mismatch >= 0) {
       ref
           .read(paymentChangeDraftControllerProvider.notifier)
-          .openGroup(mismatch);
+          .openGroup(PaymentGroupPosition.values[mismatch]);
       return null;
     }
 

@@ -1,18 +1,20 @@
 part of '../payment_change_page.dart';
 
-enum _PaymentStep { customer, payments, review }
-
 class _PaymentChangeSteps extends StatelessWidget {
-  final _PaymentStep current;
-  final ValueChanged<_PaymentStep>? onPrevious;
+  final PaymentDraftStep current;
+  final ValueChanged<PaymentDraftStep>? onPrevious;
   const _PaymentChangeSteps({required this.current, required this.onPrevious});
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final colors = context.theme.colorScheme;
-    final labels = [l.customer, l.paymentMethods, l.paymentReview];
-    VoidCallback? action(_PaymentStep step) =>
+    final labels = <PaymentDraftStep, String>{
+      .customer: l.customer,
+      .payments: l.paymentMethods,
+      .review: l.paymentReview,
+    };
+    VoidCallback? action(PaymentDraftStep step) =>
         step.index < current.index && onPrevious != null
         ? () => onPrevious!(step)
         : null;
@@ -21,7 +23,7 @@ class _PaymentChangeSteps extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final step in _PaymentStep.values)
+          for (final (index, step) in labels.keys.indexed)
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Sizes.p4),
@@ -45,7 +47,7 @@ class _PaymentChangeSteps extends StatelessWidget {
                         const Spacer(),
                         gapH12,
                         BaseText.bodySmall(
-                          '${step.index < current.index ? '✓' : step.index + 1} ${labels[step.index]}',
+                          '${step.index < current.index ? '✓' : index + 1} ${labels[step]}',
                           textAlign: TextAlign.center,
                           fontWeight: step == current
                               ? FontWeight.bold

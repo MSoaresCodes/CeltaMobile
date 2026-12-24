@@ -98,14 +98,21 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
       return;
     }
     final current = state ?? _newDraft(selection.original, conditionId);
-    state = current.withGroup(0);
+    state = current.withGroup(.first, step: PaymentDraftStep.payments);
   }
 
-  void openGroup(int? index) {
+  void openGroup(PaymentGroupPosition? position) {
     final current = _editable;
     if (current == null) return;
-    if (index != null) RangeError.checkValidIndex(index, current.draft.groups);
-    state = current.withGroup(index);
+    if (position != null) {
+      RangeError.checkValidIndex(position.code, current.draft.groups);
+    }
+    state = current.withGroup(
+      position,
+      step: position == null
+          ? PaymentDraftStep.customer
+          : PaymentDraftStep.payments,
+    );
   }
 
   void cancel() {
@@ -225,7 +232,7 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
       )
       ..sort((a, b) => a.dueDate.compareTo(b.dueDate));
     _replaceGroup(
-      current.activeGroupIndex!,
+      current.activePosition!.code,
       PaymentChangeGroupEntity(
         representation: group.representation,
         baseDate: group.baseDate,
@@ -281,7 +288,7 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
       )
       ..sort((a, b) => a.dueDate.compareTo(b.dueDate));
     _replaceGroup(
-      current.activeGroupIndex!,
+      current.activePosition!.code,
       PaymentChangeGroupEntity(
         representation: group.representation,
         baseDate: group.baseDate,
@@ -340,7 +347,7 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
       );
     }
     _replaceGroup(
-      current.activeGroupIndex!,
+      current.activePosition!.code,
       PaymentChangeGroupEntity(
         representation: group.representation,
         baseDate: group.baseDate,
@@ -361,7 +368,7 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
     final group = _editable?.activeGroup;
     if (group == null) return;
     replaceGroup(
-      state!.activeGroupIndex!,
+      state!.activePosition!.code,
       PaymentChangeGroupEntity(
         representation: group.representation,
         baseDate: group.baseDate,
@@ -402,7 +409,7 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
         .immediateCondition;
     if (condition == null) return;
     _replaceGroup(
-      current.activeGroupIndex!,
+      current.activePosition!.code,
       PaymentChangeGroupEntity(
         representation: group.representation,
         baseDate: group.baseDate,
@@ -425,7 +432,7 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
 
   void applyGeneratedSchedule(PaymentChangeGroupEntity group) {
     final current = _editable;
-    final index = current?.activeGroupIndex;
+    final index = current?.activePosition?.code;
     if (current == null ||
         index == null ||
         current.activeGroup?.representation != group.representation) {
@@ -435,6 +442,7 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
     final groups = draft.groups.toList()..[index] = group;
     state = current.withDraft(
       _withGroups(draft, groups),
+      generatedGroups: {...current.generatedGroups, group.representation},
       groupsNeedingRecalculation: {...current.groupsNeedingRecalculation}
         ..remove(group.representation),
     );

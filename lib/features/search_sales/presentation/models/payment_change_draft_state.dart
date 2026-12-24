@@ -2,22 +2,36 @@ import 'package:celta_inventario/features/search_sales/domain/entities/entities.
 import 'package:celta_inventario/features/search_sales/presentation/extensions/extensions.dart';
 import 'package:equatable/equatable.dart';
 
+enum PaymentDraftStep { customer, installments, payments, review }
+
+enum PaymentGroupPosition {
+  first,
+  second;
+
+  int get code => index;
+}
+
 class PaymentChangeDraftState extends Equatable {
+  final PaymentDraftStep step;
+  final Set<PaymentChangeRepresentation> generatedGroups;
   final PaymentChangeDraftEntity draft;
   final PaymentChangeDraftEntity initialDraft;
-  final int? activeGroupIndex;
+  final PaymentGroupPosition? activePosition;
   final String password;
   final SaleMovementQuery? detailsQuery;
   final Set<PaymentChangeRepresentation> groupsNeedingRecalculation;
 
   PaymentChangeDraftState({
     required this.draft,
+    this.step = PaymentDraftStep.customer,
+    Set<PaymentChangeRepresentation> generatedGroups = const {},
     PaymentChangeDraftEntity? initialDraft,
-    this.activeGroupIndex,
+    this.activePosition,
     this.password = '',
     this.detailsQuery,
     Set<PaymentChangeRepresentation> groupsNeedingRecalculation = const {},
   }) : initialDraft = initialDraft ?? draft,
+       generatedGroups = Set.unmodifiable(generatedGroups),
        groupsNeedingRecalculation = Set.unmodifiable(
          groupsNeedingRecalculation,
        );
@@ -25,7 +39,7 @@ class PaymentChangeDraftState extends Equatable {
   bool get hasDraftChanges => draft != initialDraft;
 
   PaymentChangeGroupEntity? get activeGroup {
-    final index = activeGroupIndex;
+    final index = activePosition?.code;
     return index == null ? null : draft.groups[index];
   }
 
@@ -42,24 +56,32 @@ class PaymentChangeDraftState extends Equatable {
     return group.dueCents;
   }
 
-  PaymentChangeDraftState withGroup(int? index) => PaymentChangeDraftState(
+  PaymentChangeDraftState withGroup(
+    PaymentGroupPosition? position, {
+    PaymentDraftStep? step,
+  }) => PaymentChangeDraftState(
+    step: step ?? this.step,
+    generatedGroups: generatedGroups,
     password: password,
     detailsQuery: detailsQuery,
     draft: draft,
     initialDraft: initialDraft,
-    activeGroupIndex: index,
+    activePosition: position,
     groupsNeedingRecalculation: groupsNeedingRecalculation,
   );
 
   PaymentChangeDraftState withDraft(
     PaymentChangeDraftEntity draft, {
+    Set<PaymentChangeRepresentation>? generatedGroups,
     Set<PaymentChangeRepresentation>? groupsNeedingRecalculation,
   }) => PaymentChangeDraftState(
+    step: step,
+    generatedGroups: generatedGroups ?? this.generatedGroups,
     password: password,
     detailsQuery: detailsQuery,
     draft: draft,
     initialDraft: initialDraft,
-    activeGroupIndex: activeGroupIndex,
+    activePosition: activePosition,
     groupsNeedingRecalculation:
         groupsNeedingRecalculation ?? this.groupsNeedingRecalculation,
   );
@@ -68,9 +90,11 @@ class PaymentChangeDraftState extends Equatable {
     String? password,
     SaleMovementQuery? query,
   }) => PaymentChangeDraftState(
+    step: step,
+    generatedGroups: generatedGroups,
     draft: draft,
     initialDraft: initialDraft,
-    activeGroupIndex: activeGroupIndex,
+    activePosition: activePosition,
     groupsNeedingRecalculation: groupsNeedingRecalculation,
     password: password ?? this.password,
     detailsQuery: query ?? detailsQuery,
@@ -81,9 +105,11 @@ class PaymentChangeDraftState extends Equatable {
 
   @override
   List<Object?> get props => [
+    step,
+    generatedGroups,
     draft,
     initialDraft,
-    activeGroupIndex,
+    activePosition,
     password,
     detailsQuery,
     groupsNeedingRecalculation,

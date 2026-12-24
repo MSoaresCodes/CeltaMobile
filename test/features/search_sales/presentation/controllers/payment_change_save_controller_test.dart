@@ -97,7 +97,7 @@ void main() {
       (group) => group.representation == edited.representation,
     );
     if (active >= 0 && draft.draft.groups[active].defaultMethodId != null) {
-      edits.openGroup(active);
+      edits.openGroup(PaymentGroupPosition.values[active]);
       edits.updateAllocations(
         current().activeGroup!.portions.single,
         edited.portions.single.allocations,
@@ -129,7 +129,7 @@ void main() {
 
   test('save skips a reviewed draft superseded by another edit', () async {
     await open(context);
-    final edits = container.read(draftProvider.notifier)..openGroup(0);
+    final edits = container.read(draftProvider.notifier)..openGroup(.first);
     final reviewedDraft = current();
     edits.updateAllocations(
       reviewedDraft.activeGroup!.portions.single,
@@ -152,7 +152,7 @@ void main() {
         PaymentChangeContextFactory.makeEligible(groups: input.draft.groups),
       );
       await submit();
-      final changes = container.read(draftProvider.notifier)..openGroup(0);
+      final changes = container.read(draftProvider.notifier)..openGroup(.first);
       final row = edited.portions.single;
       changes.editSchedule(portions: [row.withAllocations([])]);
       changes.editSchedule(

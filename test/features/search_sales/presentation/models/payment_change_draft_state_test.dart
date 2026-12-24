@@ -13,7 +13,7 @@ void main() {
 
   test('withGroup changes navigation without mutating the draft', () {
     final initial = PaymentChangeDraftState(draft: draft);
-    final active = initial.withGroup(1);
+    final active = initial.withGroup(.second);
     expect(initial.activeGroup, isNull);
     expect(active.activeGroup, same(other));
     expect(active.draft, same(draft));
@@ -28,8 +28,8 @@ void main() {
     );
     stale.clear();
     expect(state.groupsNeedingRecalculation.clear, throwsUnsupportedError);
-    expect(state.withGroup(0).activeDueCents, isNull);
-    expect(state.withGroup(1).activeDueCents, other.dueCents);
+    expect(state.withGroup(.first).activeDueCents, isNull);
+    expect(state.withGroup(.second).activeDueCents, other.dueCents);
   });
 
   test(
@@ -45,7 +45,7 @@ void main() {
             proposed,
             groupsNeedingRecalculation: {other.representation},
           )
-          .withGroup(1);
+          .withGroup(.second);
 
       expect(initial.hasDraftChanges, isFalse);
       expect(edited.initialDraft, same(draft));

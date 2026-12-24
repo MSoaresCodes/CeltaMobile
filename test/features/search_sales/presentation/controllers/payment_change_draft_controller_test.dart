@@ -425,7 +425,7 @@ void main() {
           .groups
           .single;
       seedProposal([originalGroup]);
-      edits().openGroup(0);
+      edits().openGroup(.first);
       edits().updateAllocations(rows[1], [rows[1].allocations.last]);
       expect(current().activeGroup!.portions, hasLength(3));
       expect(current().activeGroup!.portions.first, rows.first);
@@ -674,14 +674,14 @@ void main() {
       ).thenAnswer((_) async => selected);
       await container.read(provider.notifier).selectCovenant(9);
       edits().startPayments();
-      expect(current().activeGroupIndex, 0);
+      expect(current().activePosition, PaymentGroupPosition.first);
       expect(current().activeGroup!.portions.single.allocations, isEmpty);
     },
   );
   Future<void> openSchedule(PaymentChangeGroupEntity group) async {
     await open(PaymentChangeContextFactory.makeEligible(groups: [group]));
     seedProposal([group]);
-    edits().openGroup(0);
+    edits().openGroup(.first);
   }
 
   final fiscal = PaymentChangeEntityFactory.makeGroup(defaultMethodId: 8);
@@ -804,7 +804,7 @@ void main() {
     setUp(() async {
       await open(context);
       seedProposal([fiscal, other]);
-      edits().openGroup(0);
+      edits().openGroup(.first);
     });
 
     test('manual edits cannot add or remove installments', () {
@@ -831,22 +831,22 @@ void main() {
       'openGroup jumps from the second group to customer without losing edits',
       () {
         edits().editSchedule(defaultMethodId: 6);
-        edits().openGroup(1);
+        edits().openGroup(.second);
         edits().editSchedule(defaultMethodId: 7);
         edits().updateDiscountOrSurcharge(
           discount: PaymentChangeEntityFactory.makeAdjustment(value: 123),
         );
         final before = current();
         edits().openGroup(null);
-        expect(current().activeGroupIndex, isNull);
+        expect(current().activePosition, isNull);
         expect(current().draft, same(before.draft));
         expect(
           current().groupsNeedingRecalculation,
           before.groupsNeedingRecalculation,
         );
-        edits().openGroup(0);
+        edits().openGroup(.first);
         expect(current().activeGroup!.defaultMethodId, 6);
-        edits().openGroup(1);
+        edits().openGroup(.second);
         expect(current().activeGroup!.defaultMethodId, 7);
       },
     );
@@ -902,18 +902,38 @@ void main() {
         isEmpty,
       );
     });
+    test('applyGeneratedSchedule tracks identical schedules per group', () {
+      final before = current();
+      expect(before.generatedGroups, isEmpty);
+      expect(before.step, PaymentDraftStep.payments);
+      edits().applyGeneratedSchedule(other);
+      expect(current(), before);
+      edits().applyGeneratedSchedule(fiscal);
+      expect(current(), isNot(before));
+      expect(current().draft, before.draft);
+      expect(current().generatedGroups, {fiscal.representation});
+      expect(() => current().generatedGroups.clear(), throwsUnsupportedError);
+      edits().updateReviewInput(password: '123');
+      edits().openGroup(null);
+      expect(current().step, PaymentDraftStep.customer);
+      edits().openGroup(.second);
+      expect(current().generatedGroups, {fiscal.representation});
+      edits().applyGeneratedSchedule(other);
+      expect(current().generatedGroups, {fiscal.representation, other.representation});
+    });
+
     test('openGroup selects the schedule in Commerce order', () {
       expect(current().activeGroup, same(fiscal));
-      edits().openGroup(1);
+      edits().openGroup(.second);
       expect(current().activeGroup, same(other));
     });
 
     test(
       'openGroup preserves edits when returning to the previous group and customer',
       () {
-        edits().openGroup(1);
+        edits().openGroup(.second);
         edits().editSchedule(defaultMethodId: 7);
-        edits().openGroup(0);
+        edits().openGroup(.first);
         expect(current().activeGroup, same(fiscal));
         edits().openGroup(null);
         expect(current().activeGroup, isNull);
@@ -973,7 +993,7 @@ void main() {
         expect(current().activeDueCents, isNull);
         expect(current().draft.groups, context.groups);
         expect(current().draft.discount?.value, 0);
-        edits().openGroup(1);
+        edits().openGroup(.second);
         expect(current().activeDueCents, isNull);
       },
     );

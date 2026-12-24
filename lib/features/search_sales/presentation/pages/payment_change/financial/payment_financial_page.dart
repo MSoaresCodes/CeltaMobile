@@ -30,7 +30,7 @@ class PaymentFinancialPage extends ConsumerWidget {
     final group = state?.activeGroup;
     final balance = group?.paymentBalanceCents ?? 0;
     if (state == null || group == null) return const SizedBox.shrink();
-    final index = state.activeGroupIndex!;
+    final index = state.activePosition!.code;
     final controller = ref.read(paymentChangeDraftControllerProvider.notifier);
     final generation = ref.watch(paymentChangeEditorControllerProvider);
     final previewError = ref.watch(
@@ -79,7 +79,7 @@ class PaymentFinancialPage extends ConsumerWidget {
                             PaymentChangeRepresentation.fiscal
                         ? l.paymentWithoutRepresentation
                         : l.paymentWithRepresentation,
-                    onPressed: () => controller.openGroup(index - 1),
+                    onPressed: () => controller.openGroup(.first),
                   ),
                 ),
 
@@ -97,7 +97,7 @@ class PaymentFinancialPage extends ConsumerWidget {
                   child: PrimaryButton(
                     text: l.paymentNextGroup,
                     onPressed: (state.activeDueCents == null || group.fullyPaid)
-                        ? () => controller.openGroup(index + 1)
+                        ? () => controller.openGroup(.second)
                         : null,
                   ),
                 )
