@@ -17,15 +17,13 @@ class PaymentChangePreviewController extends _$PaymentChangePreviewController {
   FutureOr<PaymentChangeDraftEntity?> build() {
     ref.watch(paymentChangeContextControllerProvider);
     ref.watch(
-      paymentChangeDraftControllerProvider.select(
-        (s) => (s?.draft, s?.schedulesReady, s?.step, s?.activePosition),
-      ),
+      paymentChangeDraftControllerProvider.select((s) => s?.draft),
     );
     return null;
   }
 
   Future<PaymentChangeDraftEntity?> load() async {
-    if (state.isLoading || state.value != null) return null;
+    if (state.isLoading) return null;
 
     final session = ref
         .read(paymentChangeContextControllerProvider)
@@ -35,16 +33,13 @@ class PaymentChangePreviewController extends _$PaymentChangePreviewController {
     if (session == null || draft == null || !draft.readyForReview(session)) {
       return null;
     }
+    if (state.value != null) return state.value;
     final request = ref;
     bool isCurrent() {
       if (!request.mounted) return false;
-      final current = request.read(paymentChangeDraftControllerProvider);
       final selection = request.read(paymentChangeContextControllerProvider);
       return identical(selection.asData?.value, session) &&
-          identical(current?.draft, draft.draft) &&
-          current?.step == draft.step &&
-          current?.activePosition == draft.activePosition &&
-          current?.schedulesReady == true;
+          identical(request.read(paymentChangeDraftControllerProvider), draft);
     }
 
     state = const AsyncLoading();
@@ -57,7 +52,10 @@ class PaymentChangePreviewController extends _$PaymentChangePreviewController {
         session.getSaveInput(draft.draft),
       );
     });
-    if (!isCurrent()) return null;
+    if (!isCurrent()) {
+      if (request.mounted) state = const AsyncData(null);
+      return null;
+    }
     state = result;
     return result.value;
   }

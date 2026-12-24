@@ -42,7 +42,6 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
     final save = ref.read(paymentChangeSaveControllerProvider);
     if (state.isLoading ||
         preview.isLoading ||
-        preview.value != null ||
         save.isLoading ||
         save.value != null) {
       return false;
@@ -57,7 +56,21 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
 
   Future<PaymentChangeDraftEntity?> prepareReview() async {
     if (!canReview) return null;
-    return ref.read(paymentChangePreviewControllerProvider.notifier).load();
+    final draft = ref.read(paymentChangeDraftControllerProvider)!;
+    final preview = await ref
+        .read(paymentChangePreviewControllerProvider.notifier)
+        .load();
+    if (preview == null ||
+        !ref.mounted ||
+        !identical(
+          ref.read(paymentChangePreviewControllerProvider).value,
+          preview,
+        ) ||
+        !identical(ref.read(paymentChangeDraftControllerProvider), draft)) {
+      return null;
+    }
+    ref.read(paymentChangeDraftControllerProvider.notifier).openReview();
+    return preview;
   }
 
   Future<bool> generateInstallments(

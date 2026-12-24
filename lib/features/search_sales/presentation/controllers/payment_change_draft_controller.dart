@@ -23,20 +23,23 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
         },
       ),
     );
-    ref.listen(
-      paymentChangeContextControllerProvider.select((s) => s.value?.selection),
-      (p, n) {
-        final current = state;
-        if (current == null || n == null || p == n) return;
-        state = current
-            .withDraft(current.draft, generatedGroups: const {})
-            .withReviewInput(password: '')
-            .withGroup(
-              current.activePosition,
-              step: current.activePosition == null ? .customer : .installments,
-            );
-      },
-    );
+    ref.listen(paymentChangeContextControllerProvider, (p, n) {
+      final current = state;
+      if (current == null) return;
+      if (n.value == null || p?.value?.selection == n.value?.selection) {
+        if (current.step == PaymentDraftStep.review) {
+          goBackTo(.payments);
+        }
+        return;
+      }
+      state = current
+          .withDraft(current.draft, generatedGroups: const {})
+          .withReviewInput(password: '')
+          .withGroup(
+            current.activePosition,
+            step: current.activePosition == null ? .customer : .installments,
+          );
+    });
     final options = original?.replacementOptions;
     final conditionId = options?.atSightConditionId;
     if (original == null ||
@@ -127,10 +130,19 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
     );
   }
 
-  void editScheduleInputs() {
+  void openReview() {
     final current = _editable;
     if (current == null || !current.canAllocate) return;
-    state = current.withGroup(current.activePosition, step: .installments);
+    state = current.withGroup(current.activePosition, step: .review);
+  }
+
+  void goBackTo(PaymentDraftStep target) {
+    final current = state;
+    if (current == null || target.index >= current.step.index) return;
+    state = current.withGroup(
+      target == PaymentDraftStep.customer ? null : current.activePosition,
+      step: target,
+    );
   }
 
   void cancel() {

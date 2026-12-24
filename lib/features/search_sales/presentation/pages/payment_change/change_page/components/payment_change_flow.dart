@@ -12,12 +12,13 @@ class _PaymentChangeFlow extends ConsumerWidget {
       paymentChangeSaveControllerProvider,
     ];
     ref.observeLoading(operations);
-    final preview = ref.watch(paymentChangePreviewControllerProvider);
-
     final session = ref.watch(paymentChangeContextControllerProvider);
-    final draftStep = ref.watch(
+    final eligible = session.asData?.value.startConditionId != null;
+    final step = ref.watch(
       paymentChangeDraftControllerProvider.select(
-        (s) => s?.step ?? PaymentDraftStep.customer,
+        (s) => eligible
+            ? s?.step ?? PaymentDraftStep.customer
+            : PaymentDraftStep.customer,
       ),
     );
     ref.listen(paymentChangeSaveControllerProvider, (previous, next) {
@@ -38,6 +39,9 @@ class _PaymentChangeFlow extends ConsumerWidget {
       if (error
           case PaymentChangeBlockReason() ||
               PaymentChangeFailureCode(reloadsAfterSaveFailure: true)) {
+        ref
+            .read(paymentChangeDraftControllerProvider.notifier)
+            .goBackTo(.payments);
         ref.invalidate(paymentChangePreviewControllerProvider);
         showAlertDialog(
           context: context,
@@ -51,29 +55,11 @@ class _PaymentChangeFlow extends ConsumerWidget {
       }
     });
 
-    final editing =
-        !session.isLoading &&
-        session.asData?.value.context.eligible == true &&
-        session.asData?.value.replacementUnavailableReason == null &&
-        (draftStep == PaymentDraftStep.installments ||
-            draftStep == PaymentDraftStep.payments);
-    final step = !editing
-        ? PaymentDraftStep.customer
-        : draftStep == PaymentDraftStep.payments &&
-              preview.asData?.value != null
-        ? PaymentDraftStep.review
-        : draftStep;
-
     void goBackTo(PaymentDraftStep target) {
       if (target.index >= step.index) return;
       primaryFocus?.unfocus();
+      ref.read(paymentChangeDraftControllerProvider.notifier).goBackTo(target);
       ref.invalidate(paymentChangePreviewControllerProvider);
-      final edits = ref.read(paymentChangeDraftControllerProvider.notifier);
-      if (target == PaymentDraftStep.customer) {
-        edits.openGroup(null);
-      } else if (target == PaymentDraftStep.installments) {
-        edits.editScheduleInputs();
-      }
     }
 
     Future<void> closePage() async {

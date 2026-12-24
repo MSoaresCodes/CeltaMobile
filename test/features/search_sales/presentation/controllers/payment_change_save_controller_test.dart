@@ -131,7 +131,7 @@ void main() {
     await open(context);
     seedProposal(input.draft.groups);
     final edits = container.read(draftProvider.notifier)..openGroup(.first);
-    edits.editScheduleInputs();
+    edits.goBackTo(.installments);
     expect(current().totalsMatch, isTrue);
     expect(current().schedulesReady, isFalse);
     final preview = paymentChangePreviewControllerProvider;

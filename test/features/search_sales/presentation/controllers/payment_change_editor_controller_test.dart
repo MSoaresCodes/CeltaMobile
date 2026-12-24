@@ -90,6 +90,20 @@ void main() {
       ).thenAnswer((_) async => preview);
 
       expect(await controller().prepareReview(), same(preview));
+      expect(current().step, PaymentDraftStep.review);
+      edits().goBackTo(.payments);
+      expect(current().step, PaymentDraftStep.payments);
+      edits().openGroup(.second);
+      await container.pump();
+      expect(
+        container.read(paymentChangePreviewControllerProvider).value,
+        same(preview),
+      );
+      expect(await controller().prepareReview(), same(preview));
+      expect(current().step, PaymentDraftStep.review);
+      edits().goBackTo(.installments);
+      expect(current().step, PaymentDraftStep.installments);
+      expect(current().activePosition, PaymentGroupPosition.second);
       expect(current().draft, input.draft);
       verify(() => repository.previewPayments(params, input)).called(1);
       verifyNever(() => repository.changePayments(params, input));
@@ -273,7 +287,7 @@ void main() {
   test('incomplete regeneration preserves the accepted allocations', () async {
     await open(PaymentChangeContextFactory.makeEligible());
     edits().openGroup(.first);
-    edits().editScheduleInputs();
+    edits().goBackTo(.installments);
     final before = current();
     final schedule = PaymentChangeOperationFactory.makeReplacementSchedule();
     final request = PaymentChangeOperationFactory.makeGeneration(

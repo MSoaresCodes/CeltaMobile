@@ -76,7 +76,7 @@ void main() {
     expect(current().schedulesReady, isFalse);
     expect(edits().applyGeneratedSchedule(before.activeGroup!), isTrue);
     expect(current().canAllocate, isTrue);
-    edits().editScheduleInputs();
+    edits().goBackTo(.installments);
     expect(current().canAllocate, isFalse);
     expect(current().schedulesReady, isFalse);
     edits().openGroup(.first);
