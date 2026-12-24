@@ -14,15 +14,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 part 'components/payment_review_summary.dart';
 
 class PaymentReviewPage extends HookConsumerWidget {
-  final PaymentChangeDraftEntity preview;
-  final SaleMovementQuery query;
-  final TextEditingController password;
-  const PaymentReviewPage({
-    required this.preview,
-    required this.password,
-    super.key,
-    required this.query,
-  });
+  const PaymentReviewPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -31,6 +23,11 @@ class PaymentReviewPage extends HookConsumerWidget {
         .requireValue;
     final state = ref.watch(paymentChangeDraftControllerProvider)!;
     final save = ref.watch(paymentChangeSaveControllerProvider);
+    final preview = ref
+        .watch(paymentChangePreviewControllerProvider)
+        .requireValue!;
+    final password = useTextEditingController(text: state.password);
+    final query = state.detailsQuery;
     final attempted = useState(false);
 
     final scroll = useScrollController();
@@ -57,16 +54,19 @@ class PaymentReviewPage extends HookConsumerWidget {
     final ready = proposed.hasChangesFrom(session.original);
 
     void submit() {
-      if (save.isLoading || !ready || (challenge && password.text.isEmpty)) {
+      if (!ready || (challenge && password.text.isEmpty)) {
         return;
       }
       attempted.value = true;
       final secret = challenge ? password.text : null;
       password.clear();
       ref
+          .read(paymentChangeDraftControllerProvider.notifier)
+          .updateReviewInput(password: '');
+      ref
           .read(paymentChangeSaveControllerProvider.notifier)
           .save(
-            reviewedDraft: state,
+            reviewedDraft: ref.read(paymentChangeDraftControllerProvider)!,
             detailsQuery: query,
             customerPassword: secret,
           );
@@ -96,24 +96,22 @@ class PaymentReviewPage extends HookConsumerWidget {
               controller: password,
               labelText: l.paymentPassword,
               obscureText: true,
+              onChanged: (value) => ref
+                  .read(paymentChangeDraftControllerProvider.notifier)
+                  .updateReviewInput(password: value),
               autofocus: true,
               maxLength: null,
               maxLines: 1,
-              enabled: !save.isLoading,
             ),
           gapH12,
           PrimaryButton(
             text: l.confirm,
-            isLoading: save.isLoading,
-            onPressed:
-                ready && !save.isLoading && (!challenge || passwordEntered)
-                ? submit
-                : null,
+            onPressed: ready && (!challenge || passwordEntered) ? submit : null,
           ),
           gapH8,
           PrimaryTextButton(
             text: l.cancel,
-            onPressed: save.isLoading ? null : context.pop,
+            onPressed: context.pop,
             color: Colors.red,
           ),
         ],

@@ -9,13 +9,18 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'payment_change_editor_controller.g.dart';
 
 @Riverpod(
-  dependencies: [PaymentChangeContextController, PaymentChangeDraftController],
+  dependencies: [
+    PaymentChangeContextController,
+    PaymentChangeDraftController,
+    PaymentChangePreviewController,
+  ],
 )
 class PaymentChangeEditorController extends _$PaymentChangeEditorController {
   @override
   FutureOr<void> build() {
     ref.watch(paymentChangeContextControllerProvider);
     ref.watch(paymentChangeDraftControllerProvider);
+    ref.watch(paymentChangePreviewControllerProvider.notifier);
   }
 
   void updateDiscountOrSurcharge(
@@ -55,25 +60,9 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
       return null;
     }
 
-    state = const AsyncLoading();
-    final result = await AsyncValue.guard(() async {
-      final repository = ref.read(ecPaymentChangeRepositoryProvider);
-      final params = await ref.read(ecRequestParamsProvider().future);
-      return repository.previewPayments(
-        params,
-        session.getSaveInput(draft.draft),
-      );
-    });
-    if (!ref.mounted ||
-        !identical(draft, ref.read(paymentChangeDraftControllerProvider)) ||
-        !identical(
-          session,
-          ref.read(paymentChangeContextControllerProvider).asData?.value,
-        )) {
-      return null;
-    }
-    state = result.whenData<void>((_) {});
-    return result.value;
+    return await ref
+        .read(paymentChangePreviewControllerProvider.notifier)
+        .load(session, draft);
   }
 
   Future<bool> generateInstallments(

@@ -113,7 +113,7 @@ void main() {
 
       expect(await controller().prepareReview(), isNull);
       expect(
-        container.read(editor).error,
+        container.read(paymentChangePreviewControllerProvider).error,
         PaymentChangeFailureCode.invalidAllocation,
       );
       expect(current().draft, input.draft);

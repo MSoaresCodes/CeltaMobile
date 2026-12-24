@@ -1,31 +1,41 @@
 part of '../payment_change_page.dart';
 
-class _PaymentChangeFlow extends HookConsumerWidget {
-  final SaleMovementQuery query;
+class _PaymentChangeFlow extends ConsumerWidget {
   const _PaymentChangeFlow({required this.query});
+  final SaleMovementQuery query;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.observeLoading([paymentChangeEditorControllerProvider]);
-    final preview = useState<PaymentChangeDraftEntity?>(null);
-    ref.listen(
-      paymentChangeDraftControllerProvider,
-      (_, _) => preview.value = null,
-    );
+    final operations = <ProviderListenable<AsyncValue<dynamic>>>[
+      paymentChangeEditorControllerProvider,
+      paymentChangePreviewControllerProvider,
+      paymentChangeSaveControllerProvider,
+    ];
+    ref.observeLoading(operations);
+    final preview = ref.watch(paymentChangePreviewControllerProvider);
+    ref.listen(paymentChangePreviewControllerProvider, (_, next) {
+      if (next.asData?.value != null) {
+        ref
+            .read(paymentChangeDraftControllerProvider.notifier)
+            .updateReviewInput(query: query);
+      }
+    });
+
     final session = ref.watch(paymentChangeContextControllerProvider);
     final index = ref.watch(
       paymentChangeDraftControllerProvider.select((s) => s?.activeGroupIndex),
     );
-    final saving = ref.watch(
-      paymentChangeSaveControllerProvider.select((s) => s.isLoading),
-    );
-    ref.listen(paymentChangeSaveControllerProvider, (_, next) {
-      if (next.isLoading) return;
+    ref.listen(paymentChangeSaveControllerProvider, (previous, next) {
       if (next.asData?.value != null) {
-        showToastMessage(context.l10n.paymentSaved);
-        context.pop();
+        next.showToastOnSuccess(
+          context,
+          previous: previous,
+          message: context.l10n.paymentSaved,
+        );
+        next.doOnSuccess(previous, context.pop);
         return;
       }
+      if (next.isLoading) return;
       final error = next.error;
       if (error == PaymentChangeFailureCode.movementNotFound) {
         ref.invalidate(saleMovementDetailsProvider(query));
@@ -33,7 +43,7 @@ class _PaymentChangeFlow extends HookConsumerWidget {
       if (error
           case PaymentChangeBlockReason() ||
               PaymentChangeFailureCode(reloadsAfterSaveFailure: true)) {
-        preview.value = null;
+        ref.read(paymentChangePreviewControllerProvider.notifier).clear();
         showAlertDialog(
           context: context,
           title: context.l10n.changePayments,
@@ -53,44 +63,31 @@ class _PaymentChangeFlow extends HookConsumerWidget {
         index != null;
     final step = !editing
         ? _PaymentStep.customer
-        : preview.value != null
+        : preview.asData?.value != null
         ? _PaymentStep.review
         : _PaymentStep.payments;
 
-    final password = useTextEditingController(keys: [step]);
-    final generating =
-        step == _PaymentStep.payments &&
-        ref.watch(
-          paymentChangeEditorControllerProvider.select((s) => s.isLoading),
-        );
-
-    Future<void> goBackTo(_PaymentStep target) async {
-      if (target.index >= step.index || saving || generating) return;
-      if (password.text.isNotEmpty) {
-        final leave = await showAlertDialog(
-          context: context,
-          title: context.l10n.paymentLeaveReview,
-          content: context.l10n.paymentPasswordDiscard,
-          cancelActionText: context.l10n.cancel,
-          defaultActionText: context.l10n.continueAction,
-        );
-        if (!context.mounted || leave != true) return;
-      }
-      preview.value = null;
+    void goBackTo(_PaymentStep target) {
+      if (target.index >= step.index) return;
+      ref.read(paymentChangePreviewControllerProvider.notifier).clear();
       if (target == _PaymentStep.customer) {
         ref.read(paymentChangeDraftControllerProvider.notifier).openGroup(null);
       }
     }
 
     Future<void> closePage() async {
-      if (ref.read(paymentChangeSaveControllerProvider).isLoading) return;
+      if (operations.any((provider) => ref.read(provider).isLoading)) return;
       final selection = ref.read(paymentChangeContextControllerProvider).value;
       final original = selection?.original;
       final draftChanged =
           ref.read(paymentChangeDraftControllerProvider)?.hasDraftChanges ==
           true;
       final changed =
-          password.text.isNotEmpty ||
+          (ref
+                  .read(paymentChangeDraftControllerProvider)
+                  ?.password
+                  .isNotEmpty ??
+              false) ||
           selection?.context.customer?.id != original?.customer?.id ||
           selection?.context.covenantId != original?.covenantId ||
           draftChanged;
@@ -115,21 +112,12 @@ class _PaymentChangeFlow extends HookConsumerWidget {
       },
       child: Column(
         children: [
-          _PaymentChangeSteps(
-            current: step,
-            onPrevious: saving || generating ? null : goBackTo,
-          ),
+          _PaymentChangeSteps(current: step, onPrevious: goBackTo),
           Expanded(
             child: switch (step) {
               _PaymentStep.customer => const PaymentChangeCustomerPage(),
-              _PaymentStep.payments => PaymentFinancialPage(
-                onReview: (value) => preview.value = value,
-              ),
-              _PaymentStep.review => PaymentReviewPage(
-                preview: preview.value!,
-                query: query,
-                password: password,
-              ),
+              _PaymentStep.payments => const PaymentFinancialPage(),
+              _PaymentStep.review => const PaymentReviewPage(),
             },
           ),
         ],

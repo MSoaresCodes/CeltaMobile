@@ -14,7 +14,6 @@ class _PaymentScheduleFields extends HookConsumerWidget {
       ),
     );
     final editor = paymentChangeEditorControllerProvider;
-    final generating = ref.watch(editor.select((s) => s.isLoading));
     final form = useMemoized(GlobalKey<FormState>.new);
     final count = useTextEditingController(
       text: group.portions.isEmpty ? '1' : group.portions.length.toString(),
@@ -105,7 +104,6 @@ class _PaymentScheduleFields extends HookConsumerWidget {
             ),
           BaseTextFormField(
             controller: count,
-            enabled: !generating,
             labelText: l.paymentInstallmentCount,
             keyboardType: TextInputType.number,
             inputFormatters: inputFormatters,
@@ -116,7 +114,7 @@ class _PaymentScheduleFields extends HookConsumerWidget {
           ),
           gapH8,
           OutlinedButton(
-            onPressed: generating ? null : selectFirstDueDate,
+            onPressed: selectFirstDueDate,
             child: BaseText(
               [
                 l.paymentFirstDueDate,
@@ -128,7 +126,6 @@ class _PaymentScheduleFields extends HookConsumerWidget {
             gapH8,
             BaseTextFormField(
               controller: interval,
-              enabled: !generating,
               labelText: l.paymentIntervalDays,
               keyboardType: TextInputType.number,
               inputFormatters: inputFormatters,
@@ -141,7 +138,7 @@ class _PaymentScheduleFields extends HookConsumerWidget {
           gapH8,
           PrimaryButton(
             text: l.paymentGenerateInstallments,
-            onPressed: generating ? null : generate,
+            onPressed: generate,
           ),
         ],
       ),
@@ -168,20 +165,16 @@ class _AdjustmentButton extends ConsumerWidget {
       text: (entry?.value ?? 0) == 0
           ? '+ $label'
           : '$label  $amount${percent ? '%' : ''}',
-      onPressed: ref.watch(paymentChangeEditorControllerProvider).isLoading
-          ? null
-          : () async {
-              final result = await showModalPage<PaymentChangeAdjustmentEntity>(
-                _PaymentAdjustmentEditor(title: label, initial: entry),
-                context,
-              );
-              if (!context.mounted || result == null) return;
-              final editor = ref.read(
-                paymentChangeEditorControllerProvider.notifier,
-              );
-              editor.updateDiscountOrSurcharge(result, discount: discount);
-              await editor.recalculate();
-            },
+      onPressed: () async {
+        final result = await showModalPage<PaymentChangeAdjustmentEntity>(
+          _PaymentAdjustmentEditor(title: label, initial: entry),
+          context,
+        );
+        if (!context.mounted || result == null) return;
+        final editor = ref.read(paymentChangeEditorControllerProvider.notifier);
+        editor.updateDiscountOrSurcharge(result, discount: discount);
+        await editor.recalculate();
+      },
     );
   }
 }

@@ -7,3 +7,4 @@ export 'payment_change_draft_controller.dart';
 export 'payment_change_editor_controller.dart';
 export 'payment_change_save_controller.dart';
 export 'sale_movement_details_controller.dart';
+export 'payment_change_preview_controller.dart';

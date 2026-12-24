@@ -21,8 +21,7 @@ part 'components/payment_installments.dart';
 part 'components/payment_schedule_fields.dart';
 
 class PaymentFinancialPage extends ConsumerWidget {
-  final ValueChanged<PaymentChangeDraftEntity> onReview;
-  const PaymentFinancialPage({super.key, required this.onReview});
+  const PaymentFinancialPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,6 +33,9 @@ class PaymentFinancialPage extends ConsumerWidget {
     final index = state.activeGroupIndex!;
     final controller = ref.read(paymentChangeDraftControllerProvider.notifier);
     final generation = ref.watch(paymentChangeEditorControllerProvider);
+    final previewError = ref.watch(
+      paymentChangePreviewControllerProvider.select((s) => s.error),
+    );
     final label = group.representation == PaymentChangeRepresentation.fiscal
         ? l.paymentWithoutRepresentation
         : l.paymentWithRepresentation;
@@ -59,10 +61,12 @@ class PaymentFinancialPage extends ConsumerWidget {
               ),
               const SliverToBoxAdapter(child: _PaymentScheduleFields()),
               gapSliverH8,
-              if (generation.hasError)
+              if (previewError != null || generation.hasError)
                 SliverToBoxAdapter(
                   child: PaymentErrorText(
-                    context.l10n.paymentFeedback(generation.error),
+                    context.l10n.paymentFeedback(
+                      previewError ?? generation.error,
+                    ),
                   ),
                 ),
               SliverToBoxAdapter(child: BaseText.titleMedium(l.paymentMethods)),
@@ -92,9 +96,7 @@ class PaymentFinancialPage extends ConsumerWidget {
                 SliverToBoxAdapter(
                   child: PrimaryButton(
                     text: l.paymentNextGroup,
-                    onPressed:
-                        !generation.isLoading &&
-                            (state.activeDueCents == null || group.fullyPaid)
+                    onPressed: (state.activeDueCents == null || group.fullyPaid)
                         ? () => controller.openGroup(index + 1)
                         : null,
                   ),
@@ -104,19 +106,15 @@ class PaymentFinancialPage extends ConsumerWidget {
                   child: PrimaryButton(
                     text: l.paymentReview,
                     onPressed:
-                        !generation.isLoading &&
-                            (state.groupsNeedingRecalculation.isNotEmpty ||
-                                state.draft.groups.every((g) => g.fullyPaid))
+                        (state.groupsNeedingRecalculation.isNotEmpty ||
+                            state.draft.groups.every((g) => g.fullyPaid))
                         ? () async {
-                            final preview = await ref
+                            await ref
                                 .read(
                                   paymentChangeEditorControllerProvider
                                       .notifier,
                                 )
                                 .prepareReview();
-                            if (context.mounted && preview != null) {
-                              onReview(preview);
-                            }
                           }
                         : null,
                   ),

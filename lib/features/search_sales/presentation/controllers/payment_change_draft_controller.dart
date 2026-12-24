@@ -19,6 +19,12 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
         },
       ),
     );
+    ref.listen(
+      paymentChangeContextControllerProvider.select((s) => s.value?.selection),
+      (p, n) {
+        if (n != null && p != n) updateReviewInput(password: '');
+      },
+    );
     final options = original?.replacementOptions;
     final conditionId = options?.atSightConditionId;
     if (original == null ||
@@ -28,6 +34,13 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
       return null;
     }
     return _newDraft(original, conditionId);
+  }
+
+  void updateReviewInput({String? password, SaleMovementQuery? query}) {
+    final current = state;
+    if (current != null) {
+      state = current.withReviewInput(password: password, query: query);
+    }
   }
 
   PaymentChangeDraftState _newDraft(
