@@ -47,7 +47,9 @@ extension PaymentGroupTotals on PaymentChangeGroupEntity {
 
   int get paymentBalanceCents => dueCents - paidCents;
 
-  bool get fullyPaid => amountMatches && paymentBalanceCents == 0;
+  bool get fullyPaid =>
+      amountMatches &&
+      portions.every((row) => row.allocationBalanceCents(defaultMethodId) == 0);
 
   int get enteredCents =>
       portions.fold<int>(0, (sum, item) => sum + item.amountCents);

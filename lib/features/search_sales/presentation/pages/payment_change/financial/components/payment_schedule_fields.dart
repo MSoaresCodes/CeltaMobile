@@ -43,7 +43,7 @@ class _PaymentScheduleFields extends HookConsumerWidget {
                 group.portions[1].dueDate
                     .difference(group.portions.first.dueDate)
                     .inDays);
-    // final busy = ref.watch(editorProvider.select((value) => value.isLoading));
+    final busy = ref.watch(editorProvider.select((value) => value.isLoading));
     void resume() => edits.openGroup(state.activePosition);
     final inputFormatters = [FilteringTextInputFormatter.digitsOnly];
 
@@ -94,11 +94,17 @@ class _PaymentScheduleFields extends HookConsumerWidget {
       await ref.read(editorProvider.notifier).generateInstallments(schedule);
     }
 
-    // if (busy) return const LoadingWidget();
     if (state.groupsNeedingRecalculation.isNotEmpty) {
-      return PrimaryButton(
-        text: l.tryAgain,
-        onPressed: ref.read(editorProvider.notifier).recalculate,
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PaymentMoney(l.paymentNetDue, state.activeDueCents),
+          PrimaryButton(
+            text: l.tryAgain,
+            isLoading: busy,
+            onPressed: ref.read(editorProvider.notifier).recalculate,
+          ),
+        ],
       );
     }
     return Form(

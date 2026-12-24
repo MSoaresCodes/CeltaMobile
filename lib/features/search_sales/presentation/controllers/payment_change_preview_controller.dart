@@ -18,32 +18,46 @@ class PaymentChangePreviewController extends _$PaymentChangePreviewController {
     ref.watch(paymentChangeContextControllerProvider);
     ref.watch(
       paymentChangeDraftControllerProvider.select(
-        (s) => (s?.draft, s?.schedulesReady),
+        (s) => (s?.draft, s?.schedulesReady, s?.step, s?.activePosition),
       ),
     );
     return null;
   }
 
   Future<PaymentChangeDraftEntity?> load() async {
-    if (state.isLoading) return null;
+    if (state.isLoading || state.value != null) return null;
 
     final session = ref
         .read(paymentChangeContextControllerProvider)
         .asData
         ?.value;
     final draft = ref.read(paymentChangeDraftControllerProvider);
-    if (session == null || draft == null || !draft.schedulesReady) return null;
+    if (session == null || draft == null || !draft.readyForReview(session)) {
+      return null;
+    }
     final request = ref;
+    bool isCurrent() {
+      if (!request.mounted) return false;
+      final current = request.read(paymentChangeDraftControllerProvider);
+      final selection = request.read(paymentChangeContextControllerProvider);
+      return identical(selection.asData?.value, session) &&
+          identical(current?.draft, draft.draft) &&
+          current?.step == draft.step &&
+          current?.activePosition == draft.activePosition &&
+          current?.schedulesReady == true;
+    }
+
     state = const AsyncLoading();
     final result = await AsyncValue.guard(() async {
       final repository = ref.read(ecPaymentChangeRepositoryProvider);
       final params = await ref.read(ecRequestParamsProvider().future);
+      if (!isCurrent()) return null;
       return repository.previewPayments(
         params,
         session.getSaveInput(draft.draft),
       );
     });
-    if (!request.mounted) return null;
+    if (!isCurrent()) return null;
     state = result;
     return result.value;
   }

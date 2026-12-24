@@ -18,6 +18,7 @@ part 'components/payment_allocation_editor.dart';
 part 'components/payment_current_summary.dart';
 part 'components/payment_group_view.dart';
 part 'components/payment_installments.dart';
+part 'components/payment_review_action.dart';
 part 'components/payment_schedule_fields.dart';
 part 'payment_installments_page.dart';
 
@@ -32,9 +33,6 @@ class PaymentFinancialPage extends ConsumerWidget {
     final group = state.activeGroup!;
     final balance = group.paymentBalanceCents;
     final hasNext = state.activePosition!.code + 1 < state.draft.groups.length;
-    final preview = ref.watch(paymentChangePreviewControllerProvider);
-    final editor = ref.watch(paymentChangeEditorControllerProvider);
-    final error = preview.error ?? editor.error;
     return _PaymentGroupView(
       slivers: [
         SliverToBoxAdapter(
@@ -54,8 +52,6 @@ class PaymentFinancialPage extends ConsumerWidget {
           ),
         ),
         const _PaymentInstallments(),
-        if (error != null)
-          SliverToBoxAdapter(child: PaymentErrorText(l.paymentFeedback(error))),
         SliverToBoxAdapter(
           child: hasNext
               ? PrimaryButton(
@@ -66,20 +62,7 @@ class PaymentFinancialPage extends ConsumerWidget {
                             .openGroup(.second)
                       : null,
                 )
-              : PrimaryButton(
-                  text: l.paymentReview,
-                  onPressed:
-                      state.schedulesReady &&
-                          state.totalsMatch &&
-                          !preview.isLoading &&
-                          !editor.isLoading
-                      ? ref
-                            .read(
-                              paymentChangeEditorControllerProvider.notifier,
-                            )
-                            .prepareReview
-                      : null,
-                ),
+              : const _PaymentReviewAction(),
         ),
       ],
     );

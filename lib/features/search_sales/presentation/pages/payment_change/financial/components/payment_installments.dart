@@ -65,6 +65,8 @@ class _PaymentInstallments extends ConsumerWidget {
                 ),
                 if (row.changeCents > 0)
                   PaymentMoney(l.paymentCashChange, row.changeCents),
+                if (remaining < 0)
+                  PaymentErrorText(l.paymentExcess, cents: -remaining),
                 if (remaining > 0 || index != null)
                   _PaymentAllocationEditor(
                     key: ValueKey(index),

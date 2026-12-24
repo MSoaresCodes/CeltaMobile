@@ -117,6 +117,80 @@ void main() {
         PaymentChangeFailureCode.invalidAllocation,
       );
       expect(current().draft, input.draft);
+      when(
+        () => repository.previewPayments(params, input),
+      ).thenAnswer((_) async => input.draft);
+      expect(controller().canReview, isTrue);
+      expect(await controller().prepareReview(), input.draft);
+      expect(
+        container.read(paymentChangePreviewControllerProvider).hasError,
+        isFalse,
+      );
+      verify(() => repository.previewPayments(params, input)).called(2);
+    },
+  );
+
+  for (final navigate in [true, false]) {
+    test(
+      'Review ignores duplicate taps and late previews after ${navigate ? "navigation" : "edits"}',
+      () async {
+        final input = PaymentChangeOperationFactory.makeSave(
+          fullyAllocated: true,
+          allocationId: 0,
+        );
+        await open(
+          PaymentChangeContextFactory.makeEligible(groups: input.draft.groups),
+        );
+        edits().openGroup(.first);
+        final started = Completer<void>();
+        final response = Completer<PaymentChangeDraftEntity>();
+        when(() => repository.previewPayments(params, input)).thenAnswer((_) {
+          started.complete();
+          return response.future;
+        });
+        expect(controller().canReview, isTrue);
+        final pending = controller().prepareReview();
+        await started.future;
+        expect(controller().canReview, isFalse);
+        expect(await controller().prepareReview(), isNull);
+        if (navigate) {
+          edits().openGroup(null);
+        } else {
+          edits().updateAllocations(current().activeGroup!.portions.single, []);
+        }
+        response.complete(input.draft);
+        expect(await pending, isNull);
+        expect(
+          container.read(paymentChangePreviewControllerProvider).requireValue,
+          isNull,
+        );
+        verify(() => repository.previewPayments(params, input)).called(1);
+      },
+    );
+  }
+
+  test(
+    'Review blocks offsetting installment balances even when the group balances',
+    () async {
+      final group = PaymentChangeEntityFactory.makeGroup(
+        dueCents: 4000,
+        portions: [
+          for (final amount in [1900, 2100])
+            PaymentChangeEntityFactory.makePortion(
+              amountCents: 2000,
+              allocations: [
+                PaymentChangeEntityFactory.makeAllocation(amountCents: amount),
+              ],
+            ),
+        ],
+      );
+      await open(PaymentChangeContextFactory.makeEligible(groups: [group]));
+      edits().openGroup(.first);
+      expect(group.paymentBalanceCents, 0);
+      expect(controller().canReview, isFalse);
+      expect(await controller().prepareReview(), isNull);
+      verify(() => lookup(original)).called(1);
+      verifyNoMoreInteractions(repository);
     },
   );
 
@@ -333,7 +407,7 @@ void main() {
 
   for (final discountValue in [null, 0, 250]) {
     test(
-      'Review applies a deferred 10% discount to a manual sale with initial discount $discountValue without replacing its schedule',
+      'Recalculation applies a 10% discount with initial discount $discountValue before Review',
       () async {
         final sale = PaymentChangeContextFactory.makeEligible(
           discountValue: discountValue,
@@ -363,9 +437,14 @@ void main() {
         verifyNever(
           () => repository.generatePaymentInstallments(params, request),
         );
-        final applying = controller().prepareReview();
+        expect(controller().canReview, isFalse);
+        expect(await controller().prepareReview(), isNull);
+        verifyNever(
+          () => repository.generatePaymentInstallments(params, request),
+        );
+        final applying = controller().recalculate();
         expect(container.read(editor).isLoading, isTrue);
-        expect(await applying, isNull);
+        await applying;
         expect(container.read(editor).isLoading, isFalse);
         expect(current().draft.discount, discount);
         expect(current().activeDueCents, 3771);
@@ -454,7 +533,7 @@ void main() {
     });
 
     test(
-      'Review keeps both groups pending on failure and retries the surcharge together',
+      'Recalculation keeps both groups pending on failure and retries the surcharge together',
       () async {
         final surcharge = PaymentChangeEntityFactory.makeAdjustment(value: 500);
         Future<PaymentChangeGroupEntity> calculate(
@@ -474,7 +553,7 @@ void main() {
           () => calculate(other),
         ).thenThrow(PaymentChangeFailureCode.invalidAdjustment);
         controller().updateDiscountOrSurcharge(surcharge, discount: false);
-        expect(await controller().prepareReview(), isNull);
+        await controller().recalculate();
         expect(current().activeDueCents, isNull);
         expect(current().totalsMatch, isFalse);
         expect(
@@ -496,7 +575,7 @@ void main() {
         edits().editSchedule(portions: [edited]);
         edits().openGroup(.second);
         expect(container.read(editor).isLoading, isFalse);
-        expect(await controller().prepareReview(), isNull);
+        await controller().recalculate();
         expect(current().activePosition, PaymentGroupPosition.second);
         expect(current().activeGroup!.fullyPaid, isFalse);
         expect(current().draft.groups.map((g) => g.dueCents), [4440, 4400]);

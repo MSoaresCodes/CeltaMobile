@@ -2,7 +2,6 @@ import 'package:celta_inventario/core/providers/ec_request_params/ec_request_par
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
 import 'package:celta_inventario/features/search_sales/domain/errors/errors.dart';
 import 'package:celta_inventario/features/search_sales/presentation/controllers/controllers.dart';
-import 'package:celta_inventario/features/search_sales/presentation/models/models.dart';
 import 'package:celta_inventario/features/search_sales/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -13,6 +12,7 @@ part 'payment_change_editor_controller.g.dart';
     PaymentChangeContextController,
     PaymentChangeDraftController,
     PaymentChangePreviewController,
+    PaymentChangeSaveController,
   ],
 )
 class PaymentChangeEditorController extends _$PaymentChangeEditorController {
@@ -37,32 +37,27 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
         );
   }
 
-  Future<PaymentChangeDraftEntity?> prepareReview() async {
-    if (state.isLoading) return null;
-    await recalculate();
-    if (!ref.mounted || state.isLoading) return null;
+  bool get canReview {
+    final preview = ref.read(paymentChangePreviewControllerProvider);
+    final save = ref.read(paymentChangeSaveControllerProvider);
+    if (state.isLoading ||
+        preview.isLoading ||
+        preview.value != null ||
+        save.isLoading ||
+        save.value != null) {
+      return false;
+    }
     final draft = ref.read(paymentChangeDraftControllerProvider);
     final session = ref
         .read(paymentChangeContextControllerProvider)
         .asData
         ?.value;
-    if (session == null ||
-        draft == null ||
-        draft.activeGroup == null ||
-        !draft.schedulesReady) {
-      return null;
-    }
-    final mismatch = draft.draft.groups.indexWhere((e) => !e.fullyPaid);
-    if (mismatch >= 0) {
-      ref
-          .read(paymentChangeDraftControllerProvider.notifier)
-          .openGroup(PaymentGroupPosition.values[mismatch]);
-      return null;
-    }
+    return draft?.readyForReview(session) == true;
+  }
 
-    return await ref
-        .read(paymentChangePreviewControllerProvider.notifier)
-        .load();
+  Future<PaymentChangeDraftEntity?> prepareReview() async {
+    if (!canReview) return null;
+    return ref.read(paymentChangePreviewControllerProvider.notifier).load();
   }
 
   Future<bool> generateInstallments(

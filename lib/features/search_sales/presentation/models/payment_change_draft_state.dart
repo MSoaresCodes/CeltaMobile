@@ -1,5 +1,5 @@
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
-import 'package:celta_inventario/features/search_sales/presentation/extensions/extensions.dart';
+import 'package:celta_inventario/features/search_sales/presentation/models/models.dart';
 import 'package:equatable/equatable.dart';
 
 enum PaymentDraftStep { customer, installments, payments, review }
@@ -57,6 +57,19 @@ class PaymentChangeDraftState extends Equatable {
   bool get totalsMatch =>
       groupsNeedingRecalculation.isEmpty &&
       draft.groups.every((group) => group.fullyPaid);
+
+  bool readyForReview(PaymentChangeContextState? session) =>
+      session != null &&
+      session.startConditionId != null &&
+      session.context.customer != null &&
+      session.original.revision != null &&
+      canAllocate &&
+      schedulesReady &&
+      totalsMatch &&
+      draft.groups.length == session.original.groups.length &&
+      session.original.groups.every(
+        (group) => generatedGroups.contains(group.representation),
+      );
 
   int? get activeDueCents {
     final group = activeGroup;

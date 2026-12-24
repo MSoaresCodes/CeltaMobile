@@ -59,7 +59,8 @@ class _PaymentChangeFlow extends ConsumerWidget {
             draftStep == PaymentDraftStep.payments);
     final step = !editing
         ? PaymentDraftStep.customer
-        : preview.asData?.value != null
+        : draftStep == PaymentDraftStep.payments &&
+              preview.asData?.value != null
         ? PaymentDraftStep.review
         : draftStep;
 
