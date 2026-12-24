@@ -203,6 +203,38 @@ class AppLocalizationsPt extends AppLocalizations {
       'Esta venda contém cheque ou crédito que exige validação no ERP.';
 
   @override
+  String get paymentFinancialInstallmentSettled =>
+      'Não é possível alterar os pagamentos desta venda porque uma ou mais parcelas já foram liquidadas no financeiro.';
+
+  @override
+  String get paymentFinancialInstallmentBlocked =>
+      'Não é possível alterar os pagamentos desta venda porque uma ou mais parcelas estão bloqueadas no financeiro.';
+
+  @override
+  String get paymentFinancialBankDocument =>
+      'Não é possível alterar os pagamentos desta venda porque há um documento bancário vinculado a uma parcela.';
+
+  @override
+  String get paymentFinancialBankRemittance =>
+      'Não é possível alterar os pagamentos desta venda porque há uma remessa bancária pendente para uma parcela.';
+
+  @override
+  String get paymentFinancialCovenantAssessment =>
+      'Não é possível alterar os pagamentos desta venda porque o título já foi incluído em uma apuração de convênio.';
+
+  @override
+  String get paymentFinancialCovenantClosing =>
+      'Não é possível alterar os pagamentos desta venda porque o título está vinculado a um fechamento de convênio.';
+
+  @override
+  String get paymentFinancialTitleRenegotiated =>
+      'Não é possível alterar os pagamentos desta venda porque o título financeiro já foi renegociado.';
+
+  @override
+  String get paymentFinancialTitleVerificationFailed =>
+      'Não foi possível verificar se os títulos financeiros desta venda permitem alterar os pagamentos. Recarregue os dados e tente novamente.';
+
+  @override
   String get paymentCheckTotals =>
       'Confira os valores das parcelas e os totais de cada grupo.';
 

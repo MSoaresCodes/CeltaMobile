@@ -203,6 +203,38 @@ class AppLocalizationsEs extends AppLocalizations {
       'Esta venta incluye un cheque o crédito que requiere validación en el ERP.';
 
   @override
+  String get paymentFinancialInstallmentSettled =>
+      'No se pueden modificar los pagos de esta venta porque una o más cuotas ya están liquidadas.';
+
+  @override
+  String get paymentFinancialInstallmentBlocked =>
+      'No se pueden modificar los pagos de esta venta porque una o más cuotas están bloqueadas.';
+
+  @override
+  String get paymentFinancialBankDocument =>
+      'No se pueden modificar los pagos de esta venta porque una cuota está vinculada a un documento bancario.';
+
+  @override
+  String get paymentFinancialBankRemittance =>
+      'No se pueden modificar los pagos de esta venta porque una cuota tiene una remesa bancaria pendiente.';
+
+  @override
+  String get paymentFinancialCovenantAssessment =>
+      'No se pueden modificar los pagos de esta venta porque el título ya se incluyó en el cálculo de un convenio.';
+
+  @override
+  String get paymentFinancialCovenantClosing =>
+      'No se pueden modificar los pagos de esta venta porque el título está vinculado al cierre de un convenio.';
+
+  @override
+  String get paymentFinancialTitleRenegotiated =>
+      'No se pueden modificar los pagos de esta venta porque el título financiero ya se renegoció.';
+
+  @override
+  String get paymentFinancialTitleVerificationFailed =>
+      'No se pudo verificar si los títulos financieros de esta venta permiten modificar los pagos. Vuelva a cargar los datos e inténtelo de nuevo.';
+
+  @override
   String get paymentCheckTotals =>
       'Revisa los importes de las cuotas y el total de cada grupo.';
 

@@ -79,6 +79,22 @@ extension PaymentFeedback on AppLocalizations {
     PaymentChangeFailureCode.invalidPaymentGroups => paymentInvalidGroups,
     PaymentChangeFailureCode.invalidPayment => paymentRejected,
     PaymentChangeBlockReason.requiresErpValidation => paymentRequiresErp,
+    PaymentChangeBlockReason.financialInstallmentSettled =>
+      paymentFinancialInstallmentSettled,
+    PaymentChangeBlockReason.financialInstallmentBlocked =>
+      paymentFinancialInstallmentBlocked,
+    PaymentChangeBlockReason.financialBankDocument =>
+      paymentFinancialBankDocument,
+    PaymentChangeBlockReason.financialBankRemittance =>
+      paymentFinancialBankRemittance,
+    PaymentChangeBlockReason.financialCovenantAssessment =>
+      paymentFinancialCovenantAssessment,
+    PaymentChangeBlockReason.financialCovenantClosing =>
+      paymentFinancialCovenantClosing,
+    PaymentChangeBlockReason.financialTitleRenegotiated =>
+      paymentFinancialTitleRenegotiated,
+    PaymentChangeBlockReason.financialTitleVerificationFailed =>
+      paymentFinancialTitleVerificationFailed,
     PaymentChangeFailureCode.invalidCovenant ||
     PaymentChangeBlockReason.invalidCovenant ||
     PaymentChangeFailureCode.covenantSaleBlocked => paymentCheckLink,

@@ -122,6 +122,32 @@ void main() {
     expect(options?.atSightConditionId, isNull);
   });
 
+  test('financial title restrictions preserve the Commerce block reason', () {
+    const reasons = {
+      'FinancialInstallmentSettled':
+          PaymentChangeBlockReason.financialInstallmentSettled,
+      'FinancialInstallmentBlocked':
+          PaymentChangeBlockReason.financialInstallmentBlocked,
+      'FinancialBankDocument': PaymentChangeBlockReason.financialBankDocument,
+      'FinancialBankRemittance':
+          PaymentChangeBlockReason.financialBankRemittance,
+      'FinancialCovenantAssessment':
+          PaymentChangeBlockReason.financialCovenantAssessment,
+      'FinancialCovenantClosing':
+          PaymentChangeBlockReason.financialCovenantClosing,
+      'FinancialTitleRenegotiated':
+          PaymentChangeBlockReason.financialTitleRenegotiated,
+      'FinancialTitleVerificationFailed':
+          PaymentChangeBlockReason.financialTitleVerificationFailed,
+    };
+    for (final entry in reasons.entries) {
+      final json = Map.of(blockedContextJson)..['reason'] = entry.key;
+      final context = PaymentChangeContextModel.fromJson(json).toEntity();
+      expect(context.eligible, isFalse);
+      expect(context.reason, entry.value);
+    }
+  });
+
   test('ERP-only payments keep the sale blocked', () {
     final json = Map.of(blockedContextJson)
       ..['reason'] = 'RequiresErpValidation';

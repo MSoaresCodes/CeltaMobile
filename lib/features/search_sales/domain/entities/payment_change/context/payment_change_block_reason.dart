@@ -11,6 +11,14 @@ enum PaymentChangeBlockReason implements Exception {
   noEligibleReplacementMethods('NoEligibleReplacementMethods'),
   unsupportedSchedule('UnsupportedSchedule'),
   requiresErpValidation('RequiresErpValidation'),
+  financialInstallmentSettled('FinancialInstallmentSettled'),
+  financialInstallmentBlocked('FinancialInstallmentBlocked'),
+  financialBankDocument('FinancialBankDocument'),
+  financialBankRemittance('FinancialBankRemittance'),
+  financialCovenantAssessment('FinancialCovenantAssessment'),
+  financialCovenantClosing('FinancialCovenantClosing'),
+  financialTitleRenegotiated('FinancialTitleRenegotiated'),
+  financialTitleVerificationFailed('FinancialTitleVerificationFailed'),
   unknown('Unknown');
 
   const PaymentChangeBlockReason(this.wireValue);

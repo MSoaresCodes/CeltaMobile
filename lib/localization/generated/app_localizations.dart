@@ -456,6 +456,54 @@ abstract class AppLocalizations {
   /// **'Esta venda contém cheque ou crédito que exige validação no ERP.'**
   String get paymentRequiresErp;
 
+  /// No description provided for @paymentFinancialInstallmentSettled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não é possível alterar os pagamentos desta venda porque uma ou mais parcelas já foram liquidadas no financeiro.'**
+  String get paymentFinancialInstallmentSettled;
+
+  /// No description provided for @paymentFinancialInstallmentBlocked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não é possível alterar os pagamentos desta venda porque uma ou mais parcelas estão bloqueadas no financeiro.'**
+  String get paymentFinancialInstallmentBlocked;
+
+  /// No description provided for @paymentFinancialBankDocument.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não é possível alterar os pagamentos desta venda porque há um documento bancário vinculado a uma parcela.'**
+  String get paymentFinancialBankDocument;
+
+  /// No description provided for @paymentFinancialBankRemittance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não é possível alterar os pagamentos desta venda porque há uma remessa bancária pendente para uma parcela.'**
+  String get paymentFinancialBankRemittance;
+
+  /// No description provided for @paymentFinancialCovenantAssessment.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não é possível alterar os pagamentos desta venda porque o título já foi incluído em uma apuração de convênio.'**
+  String get paymentFinancialCovenantAssessment;
+
+  /// No description provided for @paymentFinancialCovenantClosing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não é possível alterar os pagamentos desta venda porque o título está vinculado a um fechamento de convênio.'**
+  String get paymentFinancialCovenantClosing;
+
+  /// No description provided for @paymentFinancialTitleRenegotiated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não é possível alterar os pagamentos desta venda porque o título financeiro já foi renegociado.'**
+  String get paymentFinancialTitleRenegotiated;
+
+  /// No description provided for @paymentFinancialTitleVerificationFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível verificar se os títulos financeiros desta venda permitem alterar os pagamentos. Recarregue os dados e tente novamente.'**
+  String get paymentFinancialTitleVerificationFailed;
+
   /// No description provided for @paymentCheckTotals.
   ///
   /// In pt, this message translates to:

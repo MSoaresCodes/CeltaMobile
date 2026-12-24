@@ -201,6 +201,38 @@ class AppLocalizationsEn extends AppLocalizations {
       'This sale includes a check or credit that requires ERP validation.';
 
   @override
+  String get paymentFinancialInstallmentSettled =>
+      'Payments for this sale cannot be changed because one or more installments have already been settled.';
+
+  @override
+  String get paymentFinancialInstallmentBlocked =>
+      'Payments for this sale cannot be changed because one or more installments are blocked.';
+
+  @override
+  String get paymentFinancialBankDocument =>
+      'Payments for this sale cannot be changed because an installment is linked to a bank document.';
+
+  @override
+  String get paymentFinancialBankRemittance =>
+      'Payments for this sale cannot be changed because an installment has a pending bank remittance.';
+
+  @override
+  String get paymentFinancialCovenantAssessment =>
+      'Payments for this sale cannot be changed because the receivable was included in a covenant assessment.';
+
+  @override
+  String get paymentFinancialCovenantClosing =>
+      'Payments for this sale cannot be changed because the receivable is linked to a covenant closing.';
+
+  @override
+  String get paymentFinancialTitleRenegotiated =>
+      'Payments for this sale cannot be changed because the receivable has already been renegotiated.';
+
+  @override
+  String get paymentFinancialTitleVerificationFailed =>
+      'We couldn’t verify whether this sale’s receivables allow payment changes. Reload the sale and try again.';
+
+  @override
   String get paymentCheckTotals =>
       'Check the installment amounts and each group total.';
 

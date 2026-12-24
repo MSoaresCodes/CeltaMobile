@@ -186,6 +186,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paymentRequiresErp => '此销售包含需要在 ERP 中验证的支票或信用额。';
 
   @override
+  String get paymentFinancialInstallmentSettled => '一笔或多笔分期款项已结清，无法更改此销售的付款。';
+
+  @override
+  String get paymentFinancialInstallmentBlocked => '一笔或多笔分期款项已锁定，无法更改此销售的付款。';
+
+  @override
+  String get paymentFinancialBankDocument => '分期款项已关联银行单据，无法更改此销售的付款。';
+
+  @override
+  String get paymentFinancialBankRemittance => '分期款项有待处理的银行汇款，无法更改此销售的付款。';
+
+  @override
+  String get paymentFinancialCovenantAssessment => '应收款已纳入协议核算，无法更改此销售的付款。';
+
+  @override
+  String get paymentFinancialCovenantClosing => '应收款已关联协议结算，无法更改此销售的付款。';
+
+  @override
+  String get paymentFinancialTitleRenegotiated => '应收款已重新协商，无法更改此销售的付款。';
+
+  @override
+  String get paymentFinancialTitleVerificationFailed =>
+      '无法确认此销售的应收款是否允许更改付款。请重新加载后重试。';
+
+  @override
   String get paymentCheckTotals => '请核对分期金额及各组总额。';
 
   @override
