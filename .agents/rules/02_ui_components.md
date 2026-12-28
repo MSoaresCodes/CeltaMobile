@@ -8,7 +8,7 @@ description: Activate this rule whenever the user asks to create, modify, style,
 - Always import barrel files, not individual files.
 
 ## Reusable Widgets (check `lib/commom_widgets` first)
-- **Buttons**: `PrimaryButton`, `PrimaryTextButton`, `ActionTextButton`, `DefaultPaginationButtons`
+- **Buttons**: `PrimaryButton`, `SecondaryButton`, `PrimaryTextButton`, `PrimaryIconButton`, `ActionTextButton`, `DefaultPaginationButtons`
 - **Inputs**: `DefaultDropDown`, `DefaultSimpleDropDown`, `DefaultCheckBox`, `DefaultSwitch`, `DefaultChoiceChip`, `DefaultSegmentedButtons`
 - **Layout**: `ResponsiveCenter`, `ResponsiveListFlow`, `ResponsiveScrollableWidget`
 - **Label+Value rows**: always use `TitleAndSubtitle` — never create custom `SummaryRow` or `KeyValueRow` widgets.
