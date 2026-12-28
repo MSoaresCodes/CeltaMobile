@@ -54,7 +54,7 @@ class Stocks extends ConsumerWidget {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    IconButton(
+                    PrimaryIconButton(
                       onPressed: () {
                         ref
                             .read(tryAccessModuleControllerProvider.notifier)

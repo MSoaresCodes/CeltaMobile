@@ -19,7 +19,7 @@ class _AppbarActions extends ConsumerWidget {
     return Row(
       children: [
         if (showProblemReportAction)
-          IconButton(
+          PrimaryIconButton(
             key: const Key('report-print-label-problem'),
             tooltip: context.l10n.reportIssue,
             onPressed: () {
@@ -51,7 +51,7 @@ class _AppbarActions extends ConsumerWidget {
           builder: (_, ref, _) {
             final isSaving = ref.watch(saveProvider.select((s) => s.isLoading));
 
-            return IconButton(
+            return PrimaryIconButton(
               key: const Key('save-print-label-layout'),
               tooltip: context.l10n.save,
               onPressed: isSaving

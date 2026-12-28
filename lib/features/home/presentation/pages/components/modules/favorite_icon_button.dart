@@ -23,7 +23,7 @@ class FavoriteIconButton extends ConsumerWidget {
       top: 0,
       right: 0,
       child: RepaintBoundary(
-        child: IconButton(
+        child: PrimaryIconButton(
           padding: EdgeInsets.zero,
           visualDensity: .compact,
           onPressed: () => ref

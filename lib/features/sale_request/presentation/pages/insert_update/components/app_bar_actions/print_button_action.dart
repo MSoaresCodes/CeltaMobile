@@ -46,14 +46,14 @@ class PrintAndGeneratePdfActions extends ConsumerWidget {
 
     return Row(
       children: [
-        IconButton(
+        PrimaryIconButton(
           onPressed: onTap,
           icon: const PlatformIcon(
             cupertinoIcon: CupertinoIcons.printer,
             materialIcon: Icons.print,
           ),
         ),
-        IconButton(
+        PrimaryIconButton(
           onPressed: onTap,
           icon: const PlatformIcon(
             cupertinoIcon: Icons.picture_as_pdf_rounded,
@@ -105,7 +105,7 @@ class __TodaySaleRequestsState extends ConsumerState<_TodaySaleRequests> {
                 ),
               ),
               gapW12,
-              IconButton(
+              PrimaryIconButton(
                 icon: const PlatformIcon(
                   cupertinoIcon: CupertinoIcons.refresh,
                   materialIcon: Icons.refresh,

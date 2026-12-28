@@ -73,7 +73,7 @@ class _ReloadIconButtonState extends ConsumerState<ReloadIconButton>
       }
     });
 
-    return IconButton(
+    return PrimaryIconButton(
       onPressed: isLoading ? null : widget.onRefresh,
       icon: SizedBox(
         width: 24,

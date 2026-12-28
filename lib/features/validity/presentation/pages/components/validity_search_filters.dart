@@ -111,7 +111,7 @@ class ValiditySearchFilters extends HookConsumerWidget {
                 cupertinoIcon: CupertinoIcons.search,
               ),
               if (product.value != null)
-                IconButton(
+                PrimaryIconButton(
                   onPressed: () => product.value = null,
                   icon: const PlatformIcon(
                     cupertinoIcon: CupertinoIcons.xmark,

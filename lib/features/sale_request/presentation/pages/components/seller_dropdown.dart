@@ -52,7 +52,7 @@ class SellerDropdown extends ConsumerWidget {
             ),
             if (selectedSeller != null) ...[
               gapW8,
-              IconButton(
+              PrimaryIconButton(
                 icon: const PlatformIcon(
                   materialIcon: Icons.close,
                   cupertinoIcon: CupertinoIcons.clear,

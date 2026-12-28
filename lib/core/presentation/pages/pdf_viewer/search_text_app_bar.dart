@@ -28,7 +28,7 @@ class _SearchTextAppBarState extends State<SearchTextAppBar> {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      leading: IconButton(
+      leading: PrimaryIconButton(
         icon: const PlatformIcon(
           cupertinoIcon: CupertinoIcons.xmark,
           materialIcon: Icons.close,
@@ -45,7 +45,7 @@ class _SearchTextAppBarState extends State<SearchTextAppBar> {
         onSubmitted: (_) => widget.performSearch(),
       ),
       actions: [
-        IconButton(
+        PrimaryIconButton(
           icon: const PlatformIcon(
             cupertinoIcon: CupertinoIcons.search,
             materialIcon: Icons.search,
@@ -53,7 +53,7 @@ class _SearchTextAppBarState extends State<SearchTextAppBar> {
           onPressed: widget.performSearch,
           tooltip: context.l10n.search,
         ),
-        IconButton(
+        PrimaryIconButton(
           icon: const PlatformIcon(
             cupertinoIcon: CupertinoIcons.arrow_up,
             materialIcon: Icons.keyboard_arrow_up,
@@ -65,7 +65,7 @@ class _SearchTextAppBarState extends State<SearchTextAppBar> {
           },
           tooltip: context.l10n.previous,
         ),
-        IconButton(
+        PrimaryIconButton(
           icon: const PlatformIcon(
             cupertinoIcon: CupertinoIcons.arrow_down,
             materialIcon: Icons.keyboard_arrow_down,

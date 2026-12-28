@@ -106,7 +106,7 @@ class _SupplierItemsState extends ConsumerState<SupplierSearcher> {
                   NonEmptyValidator(translations: context.l10n),
                 ]),
                 onFieldSubmitted: (_) => onSubmit(),
-                prefixIcon: IconButton(
+                prefixIcon: PrimaryIconButton(
                   onPressed: supplierController.clear,
                   icon: const PlatformIcon(
                     cupertinoIcon: CupertinoIcons.delete,
@@ -119,7 +119,7 @@ class _SupplierItemsState extends ConsumerState<SupplierSearcher> {
                     widget.enterpriseCode,
                   ).select((s) => s.isLoading),
                 ),
-                suffixIcon: IconButton(
+                suffixIcon: PrimaryIconButton(
                   onPressed: onSubmit,
                   icon: const PlatformIcon(
                     cupertinoIcon: CupertinoIcons.search,

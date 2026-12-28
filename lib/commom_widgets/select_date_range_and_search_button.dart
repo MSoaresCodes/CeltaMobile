@@ -66,7 +66,7 @@ class _SelectDateRangeAndSearchButtonState
             onPressed: widget.isLoading ? null : _selectFinalDate,
           ),
         ),
-        IconButton(
+        PrimaryIconButton(
           icon: const PlatformIcon(
             materialIcon: Icons.search,
             cupertinoIcon: CupertinoIcons.search,

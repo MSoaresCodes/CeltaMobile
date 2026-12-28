@@ -23,7 +23,7 @@ class DefaultIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     if (width < 220 && !showWhenIsSmallPage) return const SizedBox.shrink();
-    return IconButton(
+    return PrimaryIconButton(
       visualDensity: VisualDensity.compact,
       onPressed: onPress,
       icon: isLoading

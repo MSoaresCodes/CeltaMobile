@@ -51,7 +51,7 @@ class ModuleGroupRow extends StatelessWidget {
                 child: Semantics(header: true, child: BaseText.title(title)),
               ),
               gapW12,
-              IconButton(
+              PrimaryIconButton(
                 tooltip: isFavorite
                     ? context.l10n.homeUnfavoriteGroup(title)
                     : context.l10n.homeFavoriteGroup(title),

@@ -11,7 +11,7 @@ class LogoutButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return IconButton(
+    return PrimaryIconButton(
       onPressed: () async {
         final confirmed = await showAlertDialog(
           context: context,

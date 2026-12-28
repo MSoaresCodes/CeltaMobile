@@ -57,7 +57,7 @@ class _EmailItem extends StatelessWidget {
         child: Row(
           children: [
             Expanded(child: BaseText(email)),
-            IconButton(
+            PrimaryIconButton(
               onPressed: () async {
                 final confirmed = await showAlertDialog(
                   context: context,

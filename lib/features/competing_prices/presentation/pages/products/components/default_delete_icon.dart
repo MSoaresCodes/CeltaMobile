@@ -9,7 +9,7 @@ class DefaultDeleteIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
+    return PrimaryIconButton(
       focusNode: FocusNode(skipTraversal: true),
       onPressed: () {
         controller.clear();

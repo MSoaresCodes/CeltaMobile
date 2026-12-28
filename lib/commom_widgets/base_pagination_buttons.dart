@@ -158,7 +158,7 @@ class _PageActionIcon extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isLoading = ref.watch(provider.select((s) => s.isLoading));
 
-    return IconButton(
+    return PrimaryIconButton(
       onPressed: isLoading ? null : onPressed,
 
       visualDensity: VisualDensity.compact,

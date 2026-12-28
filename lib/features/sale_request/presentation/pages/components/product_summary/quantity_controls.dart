@@ -25,7 +25,7 @@ class QuantityControlButton extends ConsumerWidget {
     final currentQuantity = item.quantity ?? 0;
     final isRemoving = !isAdding && currentQuantity <= 1;
 
-    return IconButton(
+    return PrimaryIconButton(
       onPressed: () async {
         final notifier = ref.read(insertUpdateStateControllerProvider.notifier);
 

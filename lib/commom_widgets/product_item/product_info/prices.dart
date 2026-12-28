@@ -39,7 +39,7 @@ class Prices extends ConsumerWidget {
             children: [
               Flexible(child: BaseText.headline(context.l10n.prices)),
               gapW12,
-              IconButton(
+              PrimaryIconButton(
                 onPressed: () {
                   ref
                       .read(tryAccessModuleControllerProvider.notifier)

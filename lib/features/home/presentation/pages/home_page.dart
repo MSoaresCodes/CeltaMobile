@@ -16,7 +16,7 @@ class HomePage extends ConsumerWidget {
       drawer: const CompleteDrawer(),
       appBar: BaseAppBar(
         leading: Builder(
-          builder: (context) => IconButton(
+          builder: (context) => PrimaryIconButton(
             onPressed: () => Scaffold.of(context).openDrawer(),
             icon: const PlatformIcon(
               materialIcon: Icons.menu,

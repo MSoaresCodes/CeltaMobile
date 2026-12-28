@@ -33,7 +33,7 @@ class Discounts extends ConsumerWidget {
           children: [
             Expanded(child: Text(discount.formatDescription(context.l10n))),
             ExcludeFocus(
-              child: IconButton(
+              child: PrimaryIconButton(
                 onPressed: () => removeDiscount(index),
                 icon: const PlatformIcon(
                   cupertinoIcon: CupertinoIcons.delete,

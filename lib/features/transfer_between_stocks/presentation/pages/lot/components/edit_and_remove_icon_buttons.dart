@@ -26,7 +26,7 @@ class EditAndRemoveIconButtons extends ConsumerWidget {
 
     return Row(
       children: [
-        IconButton(
+        PrimaryIconButton(
           onPressed: () async {
             final confirmed = await showAlertDialog(
               context: context,

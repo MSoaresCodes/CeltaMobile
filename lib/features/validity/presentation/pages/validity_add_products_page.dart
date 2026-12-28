@@ -71,7 +71,7 @@ class ValidityAddProductsPage extends HookConsumerWidget {
         title: l10n.addValidityRecords,
         selectedEnterpriseCode: enterpriseCode,
         actions: [
-          IconButton(
+          PrimaryIconButton(
             onPressed: save,
             icon: const PlatformIcon(
               cupertinoIcon: CupertinoIcons.check_mark,

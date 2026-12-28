@@ -36,7 +36,7 @@ class BirthDateField extends ConsumerWidget {
         mainAxisAlignment: MainAxisAlignment.end,
         mainAxisSize: MainAxisSize.min,
         children: [
-          IconButton(
+          PrimaryIconButton(
             onPressed: () async {
               final newDate = await GetNewDate.get(
                 minimumDate: minimumDate,

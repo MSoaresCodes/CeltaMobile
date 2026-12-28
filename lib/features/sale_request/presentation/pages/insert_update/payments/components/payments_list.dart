@@ -97,7 +97,7 @@ class PaymentsList extends ConsumerWidget {
                                       .addBrazilianCoin() ??
                                   '',
                             ),
-                            trailing: IconButton(
+                            trailing: PrimaryIconButton(
                               icon: const PlatformIcon(
                                 cupertinoIcon: CupertinoIcons.delete,
                                 materialIcon: Icons.delete,

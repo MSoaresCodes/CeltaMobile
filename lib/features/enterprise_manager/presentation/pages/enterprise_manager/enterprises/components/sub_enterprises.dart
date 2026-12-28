@@ -96,7 +96,7 @@ class SubEnterprises extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    IconButton(
+                    PrimaryIconButton(
                       onPressed: () => onTap(subEnterprise),
                       icon: PlatformIcon(
                         cupertinoIcon: CupertinoIcons.pencil,

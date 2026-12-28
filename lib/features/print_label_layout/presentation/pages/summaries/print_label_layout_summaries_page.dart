@@ -27,7 +27,7 @@ class PrintLabelLayoutSummariesPage extends ConsumerWidget {
         title: context.l10n.labelLayouts,
         actions: [
           if (kDebugMode)
-            IconButton(
+            PrimaryIconButton(
               tooltip: context.l10n.reportedIssues,
               onPressed: () => context.goNamed(
                 Routes.reportedPrintLabelProblems.name,
@@ -38,7 +38,7 @@ class PrintLabelLayoutSummariesPage extends ConsumerWidget {
                 materialIcon: Icons.bug_report_outlined,
               ),
             ),
-          IconButton(
+          PrimaryIconButton(
             onPressed: () => context.goNamed(
               Routes.printLabelLayoutDetails.name,
               pathParameters: {

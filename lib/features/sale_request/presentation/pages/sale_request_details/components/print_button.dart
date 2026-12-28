@@ -45,7 +45,7 @@ class PrintButton extends ConsumerWidget {
       provider.select((s) => s.value != null && !s.isLoading),
     );
 
-    return IconButton(
+    return PrimaryIconButton(
       icon: const PlatformIcon(
         cupertinoIcon: CupertinoIcons.printer,
         materialIcon: Icons.print,

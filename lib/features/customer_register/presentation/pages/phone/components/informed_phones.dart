@@ -67,7 +67,7 @@ class _TelephoneItem extends StatelessWidget {
                   '(${telephone.AreaCode}) ${telephone.PhoneNumber}',
                 ),
               ),
-              IconButton(
+              PrimaryIconButton(
                 onPressed: () async {
                   final confirmed = await showAlertDialog(
                     context: context,

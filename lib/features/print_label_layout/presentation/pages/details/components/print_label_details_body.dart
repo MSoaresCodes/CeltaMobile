@@ -77,7 +77,7 @@ class _PrintLabelDetailsBody extends ConsumerWidget {
                   trailing: Row(
                     mainAxisSize: .min,
                     children: [
-                      IconButton(
+                      PrimaryIconButton(
                         onPressed: () =>
                             controller.toggleFieldVisibility(index),
                         tooltip: field.isVisible
@@ -93,7 +93,7 @@ class _PrintLabelDetailsBody extends ConsumerWidget {
                         ),
                       ),
 
-                      IconButton(
+                      PrimaryIconButton(
                         onPressed: () async {
                           FocusManager.instance.primaryFocus?.unfocus();
                           final confirmed = await showAlertDialog(

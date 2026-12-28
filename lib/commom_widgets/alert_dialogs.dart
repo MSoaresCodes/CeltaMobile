@@ -1,11 +1,10 @@
+import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/exceptions/exceptions.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
-import 'commom_widgets.dart';
 
 const kDialogDefaultKey = Key('dialog-default-key');
 
@@ -37,7 +36,7 @@ Future<bool?> showAlertDialog({
             ),
           ),
           if (kDebugMode && (content?.isNotEmpty ?? false))
-            IconButton(
+            PrimaryIconButton(
               onPressed: () => Clipboard.setData(ClipboardData(text: content!)),
               icon: const PlatformIcon(
                 cupertinoIcon: CupertinoIcons.doc_on_clipboard,

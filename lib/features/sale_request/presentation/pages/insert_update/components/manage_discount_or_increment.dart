@@ -169,7 +169,7 @@ class _ItemState extends ConsumerState<ManageDiscountOrIncrement> {
                   ),
 
                   if (atLeastOneValueBiggerThanZero)
-                    IconButton(
+                    PrimaryIconButton(
                       onPressed: () {
                         widget.onRemove();
                         setState(() {
@@ -183,7 +183,7 @@ class _ItemState extends ConsumerState<ManageDiscountOrIncrement> {
                       ),
                     ),
                   if (widget.allowUpdate)
-                    IconButton(
+                    PrimaryIconButton(
                       onPressed: () {
                         if (_isEditing) {
                           setState(() {
@@ -262,7 +262,7 @@ class _ItemState extends ConsumerState<ManageDiscountOrIncrement> {
                       ),
                     ),
                     gapW4,
-                    IconButton(
+                    PrimaryIconButton(
                       onPressed: _confirmChanges,
                       icon: const PlatformIcon(
                         cupertinoIcon: CupertinoIcons.check_mark,

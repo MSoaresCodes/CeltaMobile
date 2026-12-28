@@ -68,7 +68,7 @@ class _AddressItem extends StatelessWidget {
                     subTitle: address.Zip,
                   ),
                 ),
-                IconButton(
+                PrimaryIconButton(
                   onPressed: () async {
                     final confirmed = await showAlertDialog(
                       context: context,

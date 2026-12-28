@@ -13,7 +13,7 @@ class DeleteSummaryButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return IconButton(
+    return PrimaryIconButton(
       onPressed: () => ref
           .read(insertUpdateStateControllerProvider.notifier)
           .removeItem(item),

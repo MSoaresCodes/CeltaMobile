@@ -29,7 +29,7 @@ class ZipField extends ConsumerWidget {
       maxLength: 8,
       labelText: context.l10n.postalCode,
       hintText: context.l10n.postalCode,
-      prefixIcon: IconButton(
+      prefixIcon: PrimaryIconButton(
         onPressed: () {
           changeShowAllFields(false);
           zipController.clear();

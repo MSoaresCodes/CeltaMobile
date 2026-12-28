@@ -14,7 +14,7 @@ class SelectDateIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
+    return PrimaryIconButton(
       onPressed: () async {
         final date = await GetNewDate.get(
           minimumDate: minimumDate,

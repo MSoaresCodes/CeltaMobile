@@ -18,7 +18,7 @@ class EditButton extends ConsumerWidget {
       ).select((value) => value.hasValue && !value.isLoading),
     );
 
-    return IconButton(
+    return PrimaryIconButton(
       onPressed: saleRequestLoadedCorrectly
           ? () {
               final args = ref.read(saleRequestArgsProvider);

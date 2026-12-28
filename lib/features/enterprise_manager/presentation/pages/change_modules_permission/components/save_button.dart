@@ -33,7 +33,7 @@ class SaveButton extends ConsumerWidget {
       updatePermissionsControllerProvider.select((value) => value.isLoading),
     );
 
-    return IconButton(
+    return PrimaryIconButton(
       onPressed: isLoading
           ? null
           : () {

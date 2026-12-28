@@ -55,7 +55,7 @@ class _PasswordFieldState extends ConsumerState<PasswordField> {
             : Icons.lock_outline,
         color: isLoading ? context.theme.disabledColor : null,
       ),
-      suffixIcon: IconButton(
+      suffixIcon: PrimaryIconButton(
         tooltip: showPassword
             ? context.l10n.hidePassword
             : context.l10n.showPassword,

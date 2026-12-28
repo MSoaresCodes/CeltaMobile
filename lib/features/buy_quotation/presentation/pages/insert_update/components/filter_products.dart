@@ -103,7 +103,7 @@ class _FilterProductsState extends ConsumerState<FilterProducts> {
               focusNode: widget.filterProductsFocusNode,
               hintText: context.l10n.pluOrName,
               labelText: context.l10n.filterProducts,
-              suffixIcon: IconButton(
+              suffixIcon: PrimaryIconButton(
                 onPressed: widget.filterProductsController.clear,
                 icon: const PlatformIcon(
                   cupertinoIcon: CupertinoIcons.delete,

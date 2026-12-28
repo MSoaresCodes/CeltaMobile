@@ -126,7 +126,7 @@ class _GetDateItem extends StatelessWidget {
                 Flexible(
                   child: TitleWidget(title: title, enabled: enabled),
                 ),
-                IconButton(
+                PrimaryIconButton(
                   onPressed: !enabled ? null : updateDate,
                   icon: PlatformIcon(
                     cupertinoIcon: CupertinoIcons.calendar_badge_plus,
@@ -151,7 +151,7 @@ class _GetDateItem extends StatelessWidget {
                   ),
                 ),
                 if (isEndDate && currentSelectedDate != null)
-                  IconButton(
+                  PrimaryIconButton(
                     onPressed: () => onDateChanged(null),
                     icon: const PlatformIcon(
                       cupertinoIcon: CupertinoIcons.clear,

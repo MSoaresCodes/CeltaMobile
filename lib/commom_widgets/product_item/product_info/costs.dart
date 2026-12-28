@@ -28,7 +28,7 @@ class Costs extends ConsumerWidget {
                 ),
               ),
               gapW12,
-              IconButton(
+              PrimaryIconButton(
                 onPressed: () {
                   ref
                       .read(tryAccessModuleControllerProvider.notifier)

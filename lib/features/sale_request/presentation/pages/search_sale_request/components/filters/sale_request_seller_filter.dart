@@ -55,7 +55,7 @@ class SaleRequestSellerFilter extends ConsumerWidget {
             ),
             if (sellerCode != null) ...[
               gapW8,
-              IconButton(
+              PrimaryIconButton(
                 icon: const Icon(Icons.clear),
                 tooltip: context.l10n.removeSalesperson,
                 onPressed: () => onChanged(null),

@@ -79,7 +79,7 @@ class _CovenantItem extends ConsumerWidget {
             Positioned(
               bottom: 0,
               right: 0,
-              child: IconButton(
+              child: PrimaryIconButton(
                 onPressed: () async {
                   final confirmed = await showAlertDialog(
                     context: context,

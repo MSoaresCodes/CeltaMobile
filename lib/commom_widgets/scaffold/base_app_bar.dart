@@ -77,7 +77,7 @@ class BaseAppBar extends StatelessWidget implements PreferredSizeWidget {
     if (showLeading) {
       leadingWidget =
           leading ??
-          IconButton(
+          PrimaryIconButton(
             onPressed: () => Navigator.maybePop(
               context,
             ), //!only method that queries the widget tree for active

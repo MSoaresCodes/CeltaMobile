@@ -1,3 +1,4 @@
+import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -44,9 +45,7 @@ class _BarcodeScannerWidgetState extends State<_BarcodeScannerWidget> {
   @override
   void initState() {
     super.initState();
-    _controller = MobileScannerController(
-      
-    );
+    _controller = MobileScannerController();
   }
 
   @override
@@ -92,11 +91,11 @@ class _BarcodeScannerWidgetState extends State<_BarcodeScannerWidget> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                IconButton(
+                PrimaryIconButton(
                   icon: const Icon(Icons.flash_on, color: Colors.white),
                   onPressed: () => _controller.toggleTorch(),
                 ),
-                IconButton(
+                PrimaryIconButton(
                   icon: const Icon(Icons.close, color: Colors.white, size: 30),
                   onPressed: context.pop,
                 ),

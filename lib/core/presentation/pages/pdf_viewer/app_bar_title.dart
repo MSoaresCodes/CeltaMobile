@@ -31,7 +31,7 @@ class AppBarWithTitle extends ConsumerWidget implements PreferredSizeWidget {
     });
 
     return AppBar(
-      leading: IconButton(
+      leading: PrimaryIconButton(
         icon: const PlatformIcon(
           cupertinoIcon: Icons.arrow_back_ios,
           materialIcon: Icons.arrow_back,
@@ -41,7 +41,7 @@ class AppBarWithTitle extends ConsumerWidget implements PreferredSizeWidget {
       title: FittedBox(child: Text(fileName)),
       actions: [
         if (isWindows || kIsWeb)
-          IconButton(
+          PrimaryIconButton(
             onPressed: () async {
               await ref
                   .read(shareDownloadControllerProvider.notifier)
@@ -60,7 +60,7 @@ class AppBarWithTitle extends ConsumerWidget implements PreferredSizeWidget {
             ),
           )
         else
-          IconButton(
+          PrimaryIconButton(
             icon: const PlatformIcon(
               cupertinoIcon: CupertinoIcons.share,
               materialIcon: Icons.share,
@@ -78,7 +78,7 @@ class AppBarWithTitle extends ConsumerWidget implements PreferredSizeWidget {
             },
             tooltip: context.l10n.share,
           ),
-        IconButton(
+        PrimaryIconButton(
           icon: const PlatformIcon(
             cupertinoIcon: CupertinoIcons.search,
             materialIcon: Icons.search,

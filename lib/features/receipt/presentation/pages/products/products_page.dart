@@ -127,7 +127,7 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
       appBar: BaseAppBar(
         titleWidget: AppBarTitle(receipt: receiptState),
         actions: [
-          IconButton(
+          PrimaryIconButton(
             onPressed: () {
               context.goNamed(
                 Routes.receiptProductsNotFound.name,

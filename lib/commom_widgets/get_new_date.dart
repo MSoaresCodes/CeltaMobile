@@ -146,7 +146,7 @@ class GetNewDate {
               title: Row(
                 children: [
                   Expanded(child: Text(labels.datePickerHelpText)),
-                  IconButton(
+                  PrimaryIconButton(
                     tooltip: isTextEntry
                         ? labels.calendarModeButtonLabel
                         : labels.inputDateModeButtonLabel,

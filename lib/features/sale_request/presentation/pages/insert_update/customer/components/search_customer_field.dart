@@ -63,7 +63,7 @@ class _SearchCustomerFieldState extends ConsumerState<SearchCustomerField> {
               MinLengthValidator(3, translations: context.l10n),
             ]),
             onFieldSubmitted: (_) => onSubmit(),
-            suffixIcon: IconButton(
+            suffixIcon: PrimaryIconButton(
               icon: const PlatformIcon(
                 materialIcon: Icons.search,
                 cupertinoIcon: CupertinoIcons.search,

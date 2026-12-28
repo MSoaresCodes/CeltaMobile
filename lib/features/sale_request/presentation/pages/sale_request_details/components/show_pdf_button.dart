@@ -26,7 +26,7 @@ class _ShowPdfButtonState extends ConsumerState<ShowPdfButton> {
       ).select((s) => (s.hasValue && !s.isLoading, s.value?.personalizedCode)),
     );
 
-    return IconButton(
+    return PrimaryIconButton(
       onPressed: isLoading || !loadedCorrectly
           ? null
           : () async {

@@ -63,7 +63,7 @@ class _EmailFieldState extends ConsumerState<EmailField> {
             labelText: context.l10n.email,
             keyboardType: TextInputType.emailAddress,
             onFieldSubmitted: (_) => insertEmail(),
-            suffixIcon: IconButton(
+            suffixIcon: PrimaryIconButton(
               onPressed: emailController.clear,
               icon: const PlatformIcon(
                 cupertinoIcon: CupertinoIcons.delete,

@@ -29,7 +29,7 @@ class SaveIconButton extends ConsumerWidget {
       ).select((s) => s.value != null),
     );
     return RepaintBoundary(
-      child: IconButton(
+      child: PrimaryIconButton(
         onPressed: loadedComplete
             ? () async {
                 if (observationsFocusNode.hasFocus) {

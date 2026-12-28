@@ -86,7 +86,7 @@ class SynchronizerProductErrorItem extends ConsumerWidget {
                     child: BaseText.error(item.errorMessage, textAlign: .start),
                   ),
                   if (item.moreInfo.isNotEmpty)
-                    IconButton(
+                    PrimaryIconButton(
                       onPressed: () {
                         showAlertDialog(
                           context: context,

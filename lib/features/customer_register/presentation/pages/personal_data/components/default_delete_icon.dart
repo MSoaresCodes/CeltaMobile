@@ -8,7 +8,7 @@ class DefaultDeleteIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
+    return PrimaryIconButton(
       onPressed: controller.clear,
       icon: const PlatformIcon(
         cupertinoIcon: CupertinoIcons.delete,

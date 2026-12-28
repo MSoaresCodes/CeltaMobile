@@ -10,7 +10,7 @@ class DeleteItemButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FittedBox(
-      child: IconButton(
+      child: PrimaryIconButton(
         onPressed: onDelete == null
             ? null
             : () async {

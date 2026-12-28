@@ -34,7 +34,7 @@ void showToastMessage(
     style: ToastificationStyle.flat,
     closeButton: ToastCloseButton(
       buttonBuilder: (context, onClose) {
-        return IconButton(
+        return PrimaryIconButton(
           icon: type == ToastType.success
               ? const PlatformIcon(
                   cupertinoIcon: CupertinoIcons.check_mark,
