@@ -1,1 +1,1 @@
-enum ReceiptDocument { unknown, bankReceipt, terminalReceipt }
+enum ReceiptDocument { unknown, bankReceipt, terminalReceipt, other }

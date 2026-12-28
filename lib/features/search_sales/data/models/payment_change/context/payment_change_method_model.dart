@@ -5,6 +5,7 @@ class PaymentChangeMethodModel extends PaymentChangeMethodEntity {
     required super.id,
     required super.description,
     required super.action,
+    super.formType,
   });
 
   factory PaymentChangeMethodModel.fromJson(Map json) =>
@@ -12,6 +13,7 @@ class PaymentChangeMethodModel extends PaymentChangeMethodEntity {
         id: json['id'] as int,
         description: json['description'] as String,
         action: json['action'] as String,
+        formType: json['formType'] as String?,
       );
 
   factory PaymentChangeMethodModel.fromEntity(
@@ -20,13 +22,20 @@ class PaymentChangeMethodModel extends PaymentChangeMethodEntity {
     id: entity.id,
     description: entity.description,
     action: entity.action,
+    formType: entity.formType,
   );
 
   PaymentChangeMethodEntity toEntity() => PaymentChangeMethodEntity(
     id: id,
     description: description,
     action: action,
+    formType: formType,
   );
 
-  Map toJson() => {'id': id, 'description': description, 'action': action};
+  Map toJson() => {
+    'id': id,
+    'description': description,
+    'action': action,
+    'formType': ?formType,
+  };
 }

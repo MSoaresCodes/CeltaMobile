@@ -1,0 +1,17 @@
+enum ReceiptResolution {
+  unavailable,
+  staleContext,
+  unsupportedDocument,
+  uncertainExtraction,
+  invalidStatus,
+  wrongCurrency,
+  excessiveAmount,
+  recipientMismatch,
+  manualSchedule,
+  manualAllocation,
+  restricted,
+  noMatch,
+  selectMethod,
+  partial,
+  readyForPreview,
+}

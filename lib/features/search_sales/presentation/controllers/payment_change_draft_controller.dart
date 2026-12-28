@@ -1,3 +1,4 @@
+import 'package:celta_inventario/core/presentation/controllers/enterprises/enterprises.dart';
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
 import 'package:celta_inventario/features/search_sales/domain/errors/errors.dart';
 import 'package:celta_inventario/features/search_sales/presentation/controllers/controllers.dart';
@@ -198,6 +199,100 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
           group.representation: group.dueCents,
       });
     }
+  }
+
+  ReceiptSuggestion applyReceipt(
+    ReceiptReadingEntity receipt, {
+    required PaymentChangeContextEntity original,
+  }) {
+    final session = ref
+        .read(paymentChangeContextControllerProvider)
+        .asData
+        ?.value;
+    final current = _editable;
+    if (session == null ||
+        current == null ||
+        session.validationFailure != null) {
+      return const ReceiptSuggestion(.unavailable);
+    }
+    if (!identical(original, session.original) ||
+        !identical(original, session.context)) {
+      return const ReceiptSuggestion(.staleContext);
+    }
+    final cnpj = ref
+        .read(enterprisesStateControllerProvider())
+        .asData
+        ?.value
+        .where((enterprise) => enterprise.Code == original.enterpriseId)
+        .singleOrNull
+        ?.CnpjNumber;
+
+    final rejected = receipt.rejectionFor(
+      original,
+      DateTime.now(),
+      enterpriseCnpj: cnpj,
+    );
+    if (rejected != null) return ReceiptSuggestion(rejected);
+    final options = original.replacementOptions!;
+    final ids = receipt.matchingMethodIds(original);
+    final restrictedIds = options.restrictedMethods.map((m) => m.id).toSet();
+    final hasRestriction = ids.any(restrictedIds.contains);
+    ids.removeAll(restrictedIds);
+    final group = current.activeGroup;
+    final candidates = group == null
+        ? <PaymentChangeReplacementMethodEntity>[]
+        : session
+              .eligibleMethodsFor(group)
+              .where((m) => ids.contains(m.id))
+              .toList();
+
+    ReceiptSuggestion result(ReceiptResolution resolution, {int? remaining}) =>
+        ReceiptSuggestion(
+          resolution,
+          candidates: List.unmodifiable(candidates),
+          restrictionDescription: !hasRestriction
+              ? null
+              : options.restrictionDescription,
+          recipientUnverified: !receipt.canCompareRecipient(cnpj),
+          remainingCents: remaining,
+        );
+
+    if (!current.canAllocate || !current.schedulesReady || group == null) {
+      return result(.manualSchedule);
+    }
+    if (current.draft.groups.length != 1 ||
+        group.portions.length != 1 ||
+        current.draft.discount != original.discount ||
+        current.draft.surcharge != original.surcharge) {
+      return result(.manualAllocation);
+    }
+    if (candidates.isEmpty) {
+      return result(hasRestriction ? .restricted : .noMatch);
+    }
+    if (candidates.length > 1) return result(.selectMethod);
+    final row = group.portions.single;
+    final amount = receipt.amountCents!;
+    if (group.defaultMethodId != null ||
+        row.allocations.isNotEmpty ||
+        row.remainingCents != original.netAmountInCents) {
+      return result(.manualAllocation);
+    }
+    final method = candidates.single;
+    updateAllocations(row, [
+      PaymentChangeAllocationEntity(
+        methodId: method.id,
+        methodDescription: method.description,
+        amountCents: amount,
+      ),
+    ]);
+    final updated = state;
+    if (updated == null || identical(updated, current)) {
+      return result(.manualAllocation);
+    }
+    return result(
+      updated.readyForReview(session) ? .readyForPreview : .partial,
+      remaining: updated.activeGroup!.portions.single.remainingCents,
+    );
   }
 
   void updateAllocations(

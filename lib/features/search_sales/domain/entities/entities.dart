@@ -1,8 +1,10 @@
 export 'payment_change/payment_change.dart';
+export 'receipt_checks.dart';
 export 'receipt_document.dart';
 export 'receipt_method.dart';
 export 'receipt_parser.dart';
 export 'receipt_reading_entity.dart';
+export 'receipt_resolution.dart';
 export 'receipt_status.dart';
 export 'sale_movement_customer_entity.dart';
 export 'sale_movement_entity.dart';

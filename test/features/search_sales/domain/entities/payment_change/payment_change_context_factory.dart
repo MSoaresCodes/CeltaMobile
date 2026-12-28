@@ -27,8 +27,11 @@ abstract final class PaymentChangeContextFactory {
     int? atSightConditionId = 18,
     int? manualConditionId = 23,
     PaymentChangeBlockReason? unavailableReason,
+    List<PaymentChangeReplacementMethodEntity> restricted = const [],
     List<PaymentChangeReplacementMethodsEntity> groups = const [],
   }) => PaymentChangeReplacementOptionsEntity(
+    restrictedMethods: restricted,
+    restrictionDescription: restricted.isEmpty ? null : "Blocked by ERP",
     atSightConditionId: atSightConditionId,
     manualConditionId: manualConditionId,
     unavailableReason: unavailableReason,
@@ -53,10 +56,12 @@ abstract final class PaymentChangeContextFactory {
   static PaymentChangeMethodEntity makeMethod({
     int id = 1,
     String action = 'Cash',
+    String? formType,
   }) => PaymentChangeMethodEntity(
     id: id,
     description: 'Payment method',
     action: action,
+    formType: formType,
   );
 
   static PaymentChangeConditionEntity makeCondition({

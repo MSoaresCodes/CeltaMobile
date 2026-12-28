@@ -1,3 +1,4 @@
+import 'package:celta_inventario/core/presentation/controllers/enterprises/enterprises.dart';
 import 'package:celta_inventario/core/providers/ec_request_params/ec_request_params.dart';
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
 import 'package:celta_inventario/features/search_sales/domain/errors/errors.dart';
@@ -9,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../mocks/mocks.dart';
 import '../../data/sale_movement_test_factory.dart';
 import '../../domain/entities/payment_change/payment_change_context_factory.dart';
 import '../../domain/entities/payment_change/payment_change_entity_factory.dart';
@@ -37,6 +39,16 @@ void main() {
     container = ProviderContainer.test(
       retry: (_, _) => null,
       overrides: [
+        enterprisesStateControllerProvider().overrideWith(
+          () => FakeEnterprisesStateController([
+            EntityFactory.makeEnterpriseEntity(
+              code: 9,
+            ).copyWith(CnpjNumber: '11111111111111'),
+            EntityFactory.makeEnterpriseEntity(
+              code: 3,
+            ).copyWith(CnpjNumber: '12.345.678/0001-90'),
+          ]),
+        ),
         draftProvider.overrideWith(PaymentChangeDraftTestController.new),
         paymentChangeArgsProvider.overrideWithValue((
           enterpriseId: original.enterpriseId,
@@ -62,6 +74,144 @@ void main() {
     edits().startPayments();
     expect(edits().applyGeneratedSchedule(current().activeGroup!), isTrue);
   }
+
+  group('applyReceipt', () {
+    const pix = r'Comprovante PIX realizado R$ 41,90 01/12/2020';
+    ReceiptReadingEntity read(String text) => const ReceiptParser().parse(text);
+    PaymentChangeContextEntity sale({
+      bool ambiguous = false,
+      bool restricted = false,
+    }) => PaymentChangeContextFactory.makeEligible(
+      installmentMethods: [
+        PaymentChangeContextFactory.makeMethod(id: 5, action: 'Pix'),
+        if (ambiguous) PaymentChangeContextFactory.makeMethod(action: 'Pix'),
+      ],
+      replacementOptions: PaymentChangeContextFactory.makeReplacementOptions(
+        groups: [PaymentChangeContextFactory.makeReplacementMethods()],
+        restricted: [
+          if (restricted)
+            PaymentChangeContextFactory.makeReplacementMethod(5, 'Restricted'),
+        ],
+      ),
+    );
+
+    test('waits for generation and replaces original only once', () async {
+      final context = sale();
+      await open(context);
+      final receipt = read('$pix CNPJ do pagador: 11.111.111/1111-11');
+      ReceiptSuggestion apply() =>
+          edits().applyReceipt(receipt, original: context);
+      expect(apply().resolution, ReceiptResolution.manualSchedule);
+      startGeneratedGroup();
+      final result = apply();
+      expect(result.resolution, ReceiptResolution.readyForPreview);
+      expect(result.recipientUnverified, isTrue);
+      expect(result.duplicateCheckUnavailable, isTrue);
+      expect(result.remainingCents, 0);
+      expect(apply().resolution, ReceiptResolution.manualAllocation);
+      final row = current().activeGroup!.portions.single;
+      expect(row.allocations.single.methodId, 5);
+      expect(current().draft.discount, context.discount);
+      expect(current().step, PaymentDraftStep.payments);
+      expect(container.read(provider).requireValue.context, same(context));
+      verify(() => lookup(original)).called(1);
+      verifyNoMoreInteractions(repository);
+    });
+
+    test(
+      'partial leaves a balance and preserves manual changes on retry',
+      () async {
+        final context = sale();
+        await open(context);
+        startGeneratedGroup();
+        final receipt = read(pix.replaceFirst('41,90', '10,00'));
+        final result = edits().applyReceipt(receipt, original: context);
+        expect(result.resolution, ReceiptResolution.partial);
+        expect(result.remainingCents, 3190);
+        edits().updateAllocations(current().activeGroup!.portions.single, [
+          PaymentChangeEntityFactory.makeAllocation(
+            id: 0,
+            methodId: 1,
+            amountCents: 500,
+          ),
+        ]);
+        expect(
+          edits().applyReceipt(receipt, original: context).resolution,
+          ReceiptResolution.manualAllocation,
+        );
+        expect(
+          current().activeGroup!.portions.single.allocations.single.amountCents,
+          500,
+        );
+      },
+    );
+
+    test(
+      'rejects stale, invalid and mismatched receipts without edits',
+      () async {
+        final context = sale();
+        await container.read(enterprisesStateControllerProvider().future);
+        await open(context);
+        startGeneratedGroup();
+        final before = current();
+        expect(
+          edits().applyReceipt(read(pix), original: sale()).resolution,
+          ReceiptResolution.staleContext,
+        );
+        for (final entry in {
+          '$pix agendado': ReceiptResolution.invalidStatus,
+          '$pix CNPJ do recebedor: 11.111.111/1111-11':
+              ReceiptResolution.recipientMismatch,
+          pix.replaceFirst('41,90', '41,91'): ReceiptResolution.excessiveAmount,
+          'ilegível': ReceiptResolution.uncertainExtraction,
+        }.entries) {
+          expect(
+            edits().applyReceipt(read(entry.key), original: context).resolution,
+            entry.value,
+          );
+        }
+        expect(current(), same(before));
+      },
+    );
+
+    test(
+      'uses the cached ERP code and warns when the cache is absent',
+      () async {
+        final context = sale();
+        await open(context);
+        final receipt = read('$pix CNPJ do recebedor: 12.345.678/0001-90');
+        expect(
+          edits().applyReceipt(receipt, original: context).recipientUnverified,
+          isTrue,
+        );
+        expect(container.exists(enterprisesStateControllerProvider()), isFalse);
+        await container.read(enterprisesStateControllerProvider().future);
+        startGeneratedGroup();
+        final result = edits().applyReceipt(receipt, original: context);
+        expect(result.recipientUnverified, isFalse);
+        expect(result.resolution, ReceiptResolution.readyForPreview);
+      },
+    );
+    test('presents multiple candidates without allocating', () async {
+      final context = sale(ambiguous: true);
+      await open(context);
+      startGeneratedGroup();
+      final result = edits().applyReceipt(read(pix), original: context);
+      expect(result.resolution, ReceiptResolution.selectMethod);
+      expect(result.candidates.length, 2);
+      expect(current().activeGroup!.portions.single.allocations, isEmpty);
+    });
+
+    test('restriction takes precedence over an eligible entry', () async {
+      final context = sale(restricted: true);
+      await open(context);
+      startGeneratedGroup();
+      final result = edits().applyReceipt(read(pix), original: context);
+      expect(result.resolution, ReceiptResolution.restricted);
+      expect(result.restrictionDescription, 'Blocked by ERP');
+      expect(current().activeGroup!.portions.single.allocations, isEmpty);
+    });
+  });
 
   test('the default row cannot accept allocations before generation', () async {
     await open(PaymentChangeContextFactory.makeEligible());

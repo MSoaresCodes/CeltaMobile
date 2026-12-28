@@ -6,6 +6,21 @@ import '../../../../domain/entities/payment_change/payment_change_context_factor
 import '../context_json_fixtures.dart';
 
 void main() {
+  test('context round trips card form', () {
+    final context = PaymentChangeContextFactory.makeEligible(
+      replacementOptions: PaymentChangeContextFactory.makeReplacementOptions(
+        groups: [PaymentChangeContextFactory.makeReplacementMethods()],
+      ),
+      installmentMethods: [
+        PaymentChangeContextFactory.makeMethod(
+          action: 'CreditCard',
+          formType: 'DebitCard',
+        ),
+      ],
+    );
+    final json = PaymentChangeContextModel.fromEntity(context).toJson();
+    expect(PaymentChangeContextModel.fromJson(json).toEntity(), context);
+  });
   test('restricted boleto stays separate from both eligible method lists', () {
     final json = {
       'atSightConditionId': 18,
