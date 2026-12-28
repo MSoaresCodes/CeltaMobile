@@ -6,6 +6,39 @@ import '../../../../domain/entities/payment_change/payment_change_context_factor
 import '../context_json_fixtures.dart';
 
 void main() {
+  test('restricted boleto stays separate from both eligible method lists', () {
+    final json = {
+      'atSightConditionId': 18,
+      'manualConditionId': 23,
+      'restrictionDescription': 'BLOQUEIO POR ATRASO',
+      'restrictedMethods': [
+        {'id': 5, 'description': 'BOLETO'},
+      ],
+      'groups': [
+        {
+          'representation': 'fiscal',
+          'atSightMethods': [
+            {'id': 1, 'description': 'Cash'},
+          ],
+          'manualMethods': [
+            {'id': 1, 'description': 'Cash'},
+          ],
+        },
+      ],
+    };
+    final options = PaymentChangeReplacementOptionsModel.fromJson(
+      json,
+    ).toEntity();
+    expect(options.restrictedMethods.single.id, 5);
+    expect(options.restrictionDescription, 'BLOQUEIO POR ATRASO');
+    expect(options.groups.single.atSightMethods.single.id, 1);
+    expect(options.groups.single.manualMethods.single.id, 1);
+    expect(
+      PaymentChangeReplacementOptionsModel.fromEntity(options).toJson(),
+      json,
+    );
+  });
+
   test('replacement options round-trip with separate representation lists', () {
     final options = PaymentChangeContextFactory.makeReplacementOptions(
       groups: [

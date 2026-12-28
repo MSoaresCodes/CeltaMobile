@@ -58,6 +58,15 @@
   "paymentInvalidGroups": "Confira os grupos fiscais e não fiscais da venda.",
   "paymentRejected": "O ERP recusou o pagamento. Confira as finalizadoras e as regras da venda.",
   "paymentRequiresErp": "Esta venda contém cheque ou crédito que exige validação no ERP.",
+  "paymentMethodUnavailable": "Forma de pagamento indisponível",
+  "paymentMethodRestricted": "O bloqueio deste cliente impede o uso de {method}.",
+  "@paymentMethodRestricted": {
+    "placeholders": { "method": { "type": "String" } }
+  },
+  "paymentMethodRestrictedReason": "O bloqueio deste cliente impede o uso de {method}. Motivo: {reason}",
+  "@paymentMethodRestrictedReason": {
+    "placeholders": { "method": { "type": "String" }, "reason": { "type": "String" } }
+  },
   "paymentCustomerSaleBlocked": "Não é possível alterar os pagamentos para este cliente porque há um bloqueio de venda.",
   "paymentCustomerSaleBlockedReason": "Não é possível alterar os pagamentos para este cliente porque há um bloqueio de venda. Motivo: {description}",
   "@paymentCustomerSaleBlockedReason": {

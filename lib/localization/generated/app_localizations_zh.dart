@@ -186,6 +186,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paymentRequiresErp => '此销售包含需要在 ERP 中验证的支票或信用额。';
 
   @override
+  String get paymentMethodUnavailable => '付款方式不可用';
+
+  @override
+  String paymentMethodRestricted(String method) {
+    return '此客户受限，无法使用$method。';
+  }
+
+  @override
+  String paymentMethodRestrictedReason(String method, String reason) {
+    return '此客户受限，无法使用$method。 原因: $reason';
+  }
+
+  @override
   String get paymentCustomerSaleBlocked => '该客户已被禁止销售，无法更改付款。';
 
   @override

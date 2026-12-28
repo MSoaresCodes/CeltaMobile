@@ -58,6 +58,15 @@
   "paymentInvalidGroups": "Check the fiscal and non-fiscal payment groups.",
   "paymentRejected": "The ERP rejected the payment. Check the payment methods and sale rules.",
   "paymentRequiresErp": "This sale includes a check or credit that requires ERP validation.",
+  "paymentMethodUnavailable": "Payment method unavailable",
+  "paymentMethodRestricted": "A restriction on this customer prevents payment by {method}.",
+  "@paymentMethodRestricted": {
+    "placeholders": { "method": { "type": "String" } }
+  },
+  "paymentMethodRestrictedReason": "A restriction on this customer prevents payment by {method}. Reason: {reason}",
+  "@paymentMethodRestrictedReason": {
+    "placeholders": { "method": { "type": "String" }, "reason": { "type": "String" } }
+  },
   "paymentCustomerSaleBlocked": "Payments cannot be changed for this customer because sales are blocked.",
   "paymentCustomerSaleBlockedReason": "Payments cannot be changed for this customer because sales are blocked. Reason: {description}",
   "@paymentCustomerSaleBlockedReason": {

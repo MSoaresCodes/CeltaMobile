@@ -201,6 +201,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'This sale includes a check or credit that requires ERP validation.';
 
   @override
+  String get paymentMethodUnavailable => 'Payment method unavailable';
+
+  @override
+  String paymentMethodRestricted(String method) {
+    return 'A restriction on this customer prevents payment by $method.';
+  }
+
+  @override
+  String paymentMethodRestrictedReason(String method, String reason) {
+    return 'A restriction on this customer prevents payment by $method. Reason: $reason';
+  }
+
+  @override
   String get paymentCustomerSaleBlocked =>
       'Payments cannot be changed for this customer because sales are blocked.';
 

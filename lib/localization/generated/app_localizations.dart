@@ -456,6 +456,24 @@ abstract class AppLocalizations {
   /// **'Esta venda contém cheque ou crédito que exige validação no ERP.'**
   String get paymentRequiresErp;
 
+  /// No description provided for @paymentMethodUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Forma de pagamento indisponível'**
+  String get paymentMethodUnavailable;
+
+  /// No description provided for @paymentMethodRestricted.
+  ///
+  /// In pt, this message translates to:
+  /// **'O bloqueio deste cliente impede o uso de {method}.'**
+  String paymentMethodRestricted(String method);
+
+  /// No description provided for @paymentMethodRestrictedReason.
+  ///
+  /// In pt, this message translates to:
+  /// **'O bloqueio deste cliente impede o uso de {method}. Motivo: {reason}'**
+  String paymentMethodRestrictedReason(String method, String reason);
+
   /// No description provided for @paymentCustomerSaleBlocked.
   ///
   /// In pt, this message translates to:

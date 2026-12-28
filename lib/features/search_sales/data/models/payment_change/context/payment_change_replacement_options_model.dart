@@ -8,7 +8,9 @@ class PaymentChangeReplacementOptionsModel
     super.manualConditionId,
     super.unavailableReason,
     required List<PaymentChangeReplacementMethodsModel> groups,
-  }) : super(groups: groups);
+    List<PaymentChangeReplacementMethodModel> restrictedMethods = const [],
+    super.restrictionDescription,
+  }) : super(groups: groups, restrictedMethods: restrictedMethods);
 
   factory PaymentChangeReplacementOptionsModel.fromJson(Map json) {
     final reason = json['unavailableReason'] as String?;
@@ -21,6 +23,12 @@ class PaymentChangeReplacementOptionsModel
     return PaymentChangeReplacementOptionsModel._(
       atSightConditionId: json['atSightConditionId'] as int,
       manualConditionId: json['manualConditionId'] as int,
+      restrictionDescription: (json['restrictionDescription'] as String?)
+          ?.trim(),
+      restrictedMethods: [
+        for (final method in json['restrictedMethods'] as List? ?? const [])
+          PaymentChangeReplacementMethodModel.fromJson(method as Map),
+      ],
       groups: [
         for (final group in json['groups'] as List)
           PaymentChangeReplacementMethodsModel.fromJson(group as Map),
@@ -34,6 +42,10 @@ class PaymentChangeReplacementOptionsModel
     atSightConditionId: entity.atSightConditionId,
     manualConditionId: entity.manualConditionId,
     unavailableReason: entity.unavailableReason,
+    restrictionDescription: entity.restrictionDescription,
+    restrictedMethods: entity.restrictedMethods
+        .map(PaymentChangeReplacementMethodModel.fromEntity)
+        .toList(),
     groups: entity.groups
         .map(PaymentChangeReplacementMethodsModel.fromEntity)
         .toList(),
@@ -44,6 +56,11 @@ class PaymentChangeReplacementOptionsModel
         atSightConditionId: atSightConditionId,
         manualConditionId: manualConditionId,
         unavailableReason: unavailableReason,
+        restrictionDescription: restrictionDescription,
+        restrictedMethods: [
+          for (final method in restrictedMethods)
+            (method as PaymentChangeReplacementMethodModel).toEntity(),
+        ],
         groups: [
           for (final group in groups)
             (group as PaymentChangeReplacementMethodsModel).toEntity(),
@@ -55,6 +72,12 @@ class PaymentChangeReplacementOptionsModel
     if (manualConditionId != null) 'manualConditionId': manualConditionId,
     if (unavailableReason != null)
       'unavailableReason': unavailableReason!.wireValue,
+    'restrictionDescription': ?restrictionDescription,
+    if (restrictedMethods.isNotEmpty)
+      'restrictedMethods': [
+        for (final method in restrictedMethods)
+          (method as PaymentChangeReplacementMethodModel).toJson(),
+      ],
     if (unavailableReason == null)
       'groups': [
         for (final group in groups)

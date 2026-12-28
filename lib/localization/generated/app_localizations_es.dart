@@ -203,6 +203,19 @@ class AppLocalizationsEs extends AppLocalizations {
       'Esta venta incluye un cheque o crédito que requiere validación en el ERP.';
 
   @override
+  String get paymentMethodUnavailable => 'Forma de pago no disponible';
+
+  @override
+  String paymentMethodRestricted(String method) {
+    return 'Una restricción de este cliente impide el uso de $method.';
+  }
+
+  @override
+  String paymentMethodRestrictedReason(String method, String reason) {
+    return 'Una restricción de este cliente impide el uso de $method. Motivo: $reason';
+  }
+
+  @override
   String get paymentCustomerSaleBlocked =>
       'No se pueden modificar los pagos de este cliente porque las ventas están bloqueadas.';
 

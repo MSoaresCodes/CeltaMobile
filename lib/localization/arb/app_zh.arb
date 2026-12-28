@@ -58,6 +58,15 @@
   "paymentInvalidGroups": "请检查销售的税务和非税务付款组。",
   "paymentRejected": "ERP 拒绝了付款。请检查付款方式和销售规则。",
   "paymentRequiresErp": "此销售包含需要在 ERP 中验证的支票或信用额。",
+  "paymentMethodUnavailable": "付款方式不可用",
+  "paymentMethodRestricted": "此客户受限，无法使用{method}。",
+  "@paymentMethodRestricted": {
+    "placeholders": { "method": { "type": "String" } }
+  },
+  "paymentMethodRestrictedReason": "此客户受限，无法使用{method}。 原因: {reason}",
+  "@paymentMethodRestrictedReason": {
+    "placeholders": { "method": { "type": "String" }, "reason": { "type": "String" } }
+  },
   "paymentCustomerSaleBlocked": "该客户已被禁止销售，无法更改付款。",
   "paymentCustomerSaleBlockedReason": "该客户已被禁止销售，无法更改付款。 原因: {description}",
   "@paymentCustomerSaleBlockedReason": {
