@@ -1,4 +1,4 @@
-"NSCameraUsageDescription" = "Allow camera access to scan barcodes";
+"NSCameraUsageDescription" = "Allow camera access to scan barcodes and photograph payment receipts";
 "NSLocalNetworkUsageDescription" = "Allow local network access to print sales orders";
 "NSPhotoLibraryUsageDescription" = "Allow access to your photo library";
 "NSLocationWhenInUseUsageDescription" = "One or more app components require this permission to work correctly.";

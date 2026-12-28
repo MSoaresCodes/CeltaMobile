@@ -114,6 +114,222 @@ abstract class AppLocalizations {
   /// **'Não foi possível carregar a página de vendas solicitada.'**
   String get salesPageMismatch;
 
+  /// No description provided for @receiptIssueUnknownDocument.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível identificar o tipo de comprovante.'**
+  String get receiptIssueUnknownDocument;
+
+  /// No description provided for @receiptIssueUnsupportedDocument.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este documento não é um comprovante aceito.'**
+  String get receiptIssueUnsupportedDocument;
+
+  /// No description provided for @receiptIssueUnknownMethod.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível identificar a forma de pagamento.'**
+  String get receiptIssueUnknownMethod;
+
+  /// No description provided for @receiptIssueMissingAmount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível identificar um único valor de pagamento em reais.'**
+  String get receiptIssueMissingAmount;
+
+  /// No description provided for @receiptIssueMissingDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível identificar a data do pagamento.'**
+  String get receiptIssueMissingDate;
+
+  /// No description provided for @receiptIssueUnknownStatus.
+  ///
+  /// In pt, this message translates to:
+  /// **'O comprovante não indica claramente se o pagamento foi concluído.'**
+  String get receiptIssueUnknownStatus;
+
+  /// No description provided for @receiptIssueScheduled.
+  ///
+  /// In pt, this message translates to:
+  /// **'O pagamento está agendado.'**
+  String get receiptIssueScheduled;
+
+  /// No description provided for @receiptIssuePending.
+  ///
+  /// In pt, this message translates to:
+  /// **'O pagamento está pendente.'**
+  String get receiptIssuePending;
+
+  /// No description provided for @receiptIssueCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'O pagamento foi cancelado ou recusado.'**
+  String get receiptIssueCancelled;
+
+  /// No description provided for @receiptIssueReversed.
+  ///
+  /// In pt, this message translates to:
+  /// **'O pagamento foi estornado.'**
+  String get receiptIssueReversed;
+
+  /// No description provided for @receiptIssueFutureDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'A data do pagamento é futura.'**
+  String get receiptIssueFutureDate;
+
+  /// No description provided for @receiptIssueDifferentDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'A data do pagamento difere da data da venda.'**
+  String get receiptIssueDifferentDate;
+
+  /// No description provided for @receiptIssuePartialPayment.
+  ///
+  /// In pt, this message translates to:
+  /// **'O valor é menor que o total da venda. O saldo ficará em aberto.'**
+  String get receiptIssuePartialPayment;
+
+  /// No description provided for @receiptScan.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ler comprovante com IA'**
+  String get receiptScan;
+
+  /// No description provided for @receiptChoose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher imagem'**
+  String get receiptChoose;
+
+  /// No description provided for @receiptReplace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Substituir imagem'**
+  String get receiptReplace;
+
+  /// No description provided for @receiptRemove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover imagem'**
+  String get receiptRemove;
+
+  /// No description provided for @receiptPreview.
+  ///
+  /// In pt, this message translates to:
+  /// **'Visualizar comprovante'**
+  String get receiptPreview;
+
+  /// No description provided for @receiptRead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ler comprovante'**
+  String get receiptRead;
+
+  /// No description provided for @receiptReading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lendo comprovante no dispositivo…'**
+  String get receiptReading;
+
+  /// No description provided for @receiptPrivacy.
+  ///
+  /// In pt, this message translates to:
+  /// **'A imagem é processada neste dispositivo. Confira os dados antes de confirmar.'**
+  String get receiptPrivacy;
+
+  /// No description provided for @receiptInvalidImage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use uma imagem JPG ou PNG de até 10 MB e 16 megapixels.'**
+  String get receiptInvalidImage;
+
+  /// No description provided for @receiptFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível ler a imagem. Verifique as permissões ou escolha outra imagem.'**
+  String get receiptFailed;
+
+  /// No description provided for @receiptManual.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar manualmente'**
+  String get receiptManual;
+
+  /// No description provided for @receiptRetry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar outra imagem'**
+  String get receiptRetry;
+
+  /// No description provided for @receiptUnclear.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível identificar os dados do pagamento.'**
+  String get receiptUnclear;
+
+  /// No description provided for @receiptInvalidStatus.
+  ///
+  /// In pt, this message translates to:
+  /// **'O comprovante não indica um pagamento concluído até hoje.'**
+  String get receiptInvalidStatus;
+
+  /// No description provided for @receiptWrongRecipient.
+  ///
+  /// In pt, this message translates to:
+  /// **'O CNPJ do recebedor não corresponde ao da empresa.'**
+  String get receiptWrongRecipient;
+
+  /// No description provided for @receiptWrongCurrency.
+  ///
+  /// In pt, this message translates to:
+  /// **'O pagamento deve ser em reais.'**
+  String get receiptWrongCurrency;
+
+  /// No description provided for @receiptExcess.
+  ///
+  /// In pt, this message translates to:
+  /// **'O valor do comprovante supera o total da venda.'**
+  String get receiptExcess;
+
+  /// No description provided for @receiptUnverified.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível verificar o recebedor.'**
+  String get receiptUnverified;
+
+  /// No description provided for @receiptDuplicateWarning.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira se o pagamento já foi usado. A leitura não confirma a liquidação.'**
+  String get receiptDuplicateWarning;
+
+  /// No description provided for @receiptAmount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor do comprovante'**
+  String get receiptAmount;
+
+  /// No description provided for @receiptEditSuggestion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar sugestão'**
+  String get receiptEditSuggestion;
+
+  /// No description provided for @receiptSuggestedPayment.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pagamento sugerido'**
+  String get receiptSuggestedPayment;
+
+  /// No description provided for @receiptChooseMethod.
+  ///
+  /// In pt, this message translates to:
+  /// **'Selecione a forma de pagamento manualmente.'**
+  String get receiptChooseMethod;
+
   /// No description provided for @changePayments.
   ///
   /// In pt, this message translates to:

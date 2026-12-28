@@ -3,6 +3,17 @@ import 'package:celta_inventario/features/search_sales/domain/entities/entities.
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('pick refuses unsupported desktop capture', () async {
+    await expectLater(
+      const ReceiptOcrDatasource().pick(),
+      throwsUnsupportedError,
+    );
+  });
+
+  test('release ignores files on unsupported platforms', () async {
+    await const ReceiptOcrDatasource().release('unused');
+  });
+
   const parser = ReceiptParser();
   const pix = r'Comprovante Pix realizado R$ 1.234,56 01/12/2026';
   test('read refuses unsupported desktop OCR', () async {

@@ -16,6 +16,130 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível carregar a página de vendas solicitada.';
 
   @override
+  String get receiptIssueUnknownDocument =>
+      'Não foi possível identificar o tipo de comprovante.';
+
+  @override
+  String get receiptIssueUnsupportedDocument =>
+      'Este documento não é um comprovante aceito.';
+
+  @override
+  String get receiptIssueUnknownMethod =>
+      'Não foi possível identificar a forma de pagamento.';
+
+  @override
+  String get receiptIssueMissingAmount =>
+      'Não foi possível identificar um único valor de pagamento em reais.';
+
+  @override
+  String get receiptIssueMissingDate =>
+      'Não foi possível identificar a data do pagamento.';
+
+  @override
+  String get receiptIssueUnknownStatus =>
+      'O comprovante não indica claramente se o pagamento foi concluído.';
+
+  @override
+  String get receiptIssueScheduled => 'O pagamento está agendado.';
+
+  @override
+  String get receiptIssuePending => 'O pagamento está pendente.';
+
+  @override
+  String get receiptIssueCancelled => 'O pagamento foi cancelado ou recusado.';
+
+  @override
+  String get receiptIssueReversed => 'O pagamento foi estornado.';
+
+  @override
+  String get receiptIssueFutureDate => 'A data do pagamento é futura.';
+
+  @override
+  String get receiptIssueDifferentDate =>
+      'A data do pagamento difere da data da venda.';
+
+  @override
+  String get receiptIssuePartialPayment =>
+      'O valor é menor que o total da venda. O saldo ficará em aberto.';
+
+  @override
+  String get receiptScan => 'Ler comprovante com IA';
+
+  @override
+  String get receiptChoose => 'Escolher imagem';
+
+  @override
+  String get receiptReplace => 'Substituir imagem';
+
+  @override
+  String get receiptRemove => 'Remover imagem';
+
+  @override
+  String get receiptPreview => 'Visualizar comprovante';
+
+  @override
+  String get receiptRead => 'Ler comprovante';
+
+  @override
+  String get receiptReading => 'Lendo comprovante no dispositivo…';
+
+  @override
+  String get receiptPrivacy =>
+      'A imagem é processada neste dispositivo. Confira os dados antes de confirmar.';
+
+  @override
+  String get receiptInvalidImage =>
+      'Use uma imagem JPG ou PNG de até 10 MB e 16 megapixels.';
+
+  @override
+  String get receiptFailed =>
+      'Não foi possível ler a imagem. Verifique as permissões ou escolha outra imagem.';
+
+  @override
+  String get receiptManual => 'Editar manualmente';
+
+  @override
+  String get receiptRetry => 'Usar outra imagem';
+
+  @override
+  String get receiptUnclear =>
+      'Não foi possível identificar os dados do pagamento.';
+
+  @override
+  String get receiptInvalidStatus =>
+      'O comprovante não indica um pagamento concluído até hoje.';
+
+  @override
+  String get receiptWrongRecipient =>
+      'O CNPJ do recebedor não corresponde ao da empresa.';
+
+  @override
+  String get receiptWrongCurrency => 'O pagamento deve ser em reais.';
+
+  @override
+  String get receiptExcess => 'O valor do comprovante supera o total da venda.';
+
+  @override
+  String get receiptUnverified => 'Não foi possível verificar o recebedor.';
+
+  @override
+  String get receiptDuplicateWarning =>
+      'Confira se o pagamento já foi usado. A leitura não confirma a liquidação.';
+
+  @override
+  String get receiptAmount => 'Valor do comprovante';
+
+  @override
+  String get receiptEditSuggestion => 'Editar sugestão';
+
+  @override
+  String get receiptSuggestedPayment => 'Pagamento sugerido';
+
+  @override
+  String get receiptChooseMethod =>
+      'Selecione a forma de pagamento manualmente.';
+
+  @override
   String get changePayments => 'Alterar pagamentos';
 
   @override

@@ -174,24 +174,20 @@ void main() {
       },
     );
 
-    test(
-      'uses the cached ERP code and warns when the cache is absent',
-      () async {
-        final context = sale();
-        await open(context);
-        final receipt = read('$pix CNPJ do recebedor: 12.345.678/0001-90');
-        expect(
-          edits().applyReceipt(receipt, original: context).recipientUnverified,
-          isTrue,
-        );
-        expect(container.exists(enterprisesStateControllerProvider()), isFalse);
-        await container.read(enterprisesStateControllerProvider().future);
-        startGeneratedGroup();
-        final result = edits().applyReceipt(receipt, original: context);
-        expect(result.recipientUnverified, isFalse);
-        expect(result.resolution, ReceiptResolution.readyForPreview);
-      },
-    );
+    test('uses the enterprise ERP code once loaded', () async {
+      final context = sale();
+      await open(context);
+      final receipt = read('$pix CNPJ do recebedor: 12.345.678/0001-90');
+      expect(
+        edits().applyReceipt(receipt, original: context).recipientUnverified,
+        isTrue,
+      );
+      await container.read(enterprisesStateControllerProvider().future);
+      startGeneratedGroup();
+      final result = edits().applyReceipt(receipt, original: context);
+      expect(result.recipientUnverified, isFalse);
+      expect(result.resolution, ReceiptResolution.readyForPreview);
+    });
     test('presents multiple candidates without allocating', () async {
       final context = sale(ambiguous: true);
       await open(context);

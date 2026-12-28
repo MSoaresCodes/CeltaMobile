@@ -15,6 +15,127 @@ class AppLocalizationsEn extends AppLocalizations {
   String get salesPageMismatch => 'Could not load the requested sales page.';
 
   @override
+  String get receiptIssueUnknownDocument =>
+      'Could not identify the receipt type.';
+
+  @override
+  String get receiptIssueUnsupportedDocument =>
+      'This document is not a supported receipt.';
+
+  @override
+  String get receiptIssueUnknownMethod =>
+      'Could not identify the payment method.';
+
+  @override
+  String get receiptIssueMissingAmount =>
+      'Could not identify a single payment amount in BRL.';
+
+  @override
+  String get receiptIssueMissingDate => 'Could not identify the payment date.';
+
+  @override
+  String get receiptIssueUnknownStatus =>
+      'Could not determine whether the payment was completed.';
+
+  @override
+  String get receiptIssueScheduled => 'The payment is scheduled.';
+
+  @override
+  String get receiptIssuePending => 'The payment is pending.';
+
+  @override
+  String get receiptIssueCancelled => 'The payment was cancelled or declined.';
+
+  @override
+  String get receiptIssueReversed => 'The payment was reversed.';
+
+  @override
+  String get receiptIssueFutureDate => 'The payment date is in the future.';
+
+  @override
+  String get receiptIssueDifferentDate =>
+      'The payment date differs from the sale date.';
+
+  @override
+  String get receiptIssuePartialPayment =>
+      'The amount is below the sale total. The balance will remain open.';
+
+  @override
+  String get receiptScan => 'Read receipt with AI';
+
+  @override
+  String get receiptChoose => 'Choose image';
+
+  @override
+  String get receiptReplace => 'Replace image';
+
+  @override
+  String get receiptRemove => 'Remove image';
+
+  @override
+  String get receiptPreview => 'Preview receipt';
+
+  @override
+  String get receiptRead => 'Read receipt';
+
+  @override
+  String get receiptReading => 'Reading receipt on this device…';
+
+  @override
+  String get receiptPrivacy =>
+      'The image stays on this device. Check the details before confirming.';
+
+  @override
+  String get receiptInvalidImage =>
+      'Use a JPG or PNG up to 10 MB and 16 megapixels.';
+
+  @override
+  String get receiptFailed =>
+      'Couldn’t read the image. Check permissions or choose another image.';
+
+  @override
+  String get receiptManual => 'Edit manually';
+
+  @override
+  String get receiptRetry => 'Use another image';
+
+  @override
+  String get receiptUnclear => 'Couldn’t identify the payment details.';
+
+  @override
+  String get receiptInvalidStatus =>
+      'The receipt does not show a completed payment as of today.';
+
+  @override
+  String get receiptWrongRecipient =>
+      'The recipient CNPJ does not match the enterprise.';
+
+  @override
+  String get receiptWrongCurrency => 'Payment must be in BRL.';
+
+  @override
+  String get receiptExcess => 'The receipt amount exceeds the sale total.';
+
+  @override
+  String get receiptUnverified => 'The recipient could not be verified.';
+
+  @override
+  String get receiptDuplicateWarning =>
+      'Check for duplicate payments. Reading a receipt cannot verify settlement.';
+
+  @override
+  String get receiptAmount => 'Receipt amount';
+
+  @override
+  String get receiptEditSuggestion => 'Edit suggestion';
+
+  @override
+  String get receiptSuggestedPayment => 'Suggested payment';
+
+  @override
+  String get receiptChooseMethod => 'Select the payment method manually.';
+
+  @override
   String get changePayments => 'Change payments';
 
   @override

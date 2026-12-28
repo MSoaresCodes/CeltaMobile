@@ -19,37 +19,58 @@ extension ReceiptChecks on ReceiptReadingEntity {
     if (!sale.eligible || sale.netAmountInCents == null) {
       return ReceiptResolution.unavailable;
     }
-    if (documentType == ReceiptDocument.other) {
-      return ReceiptResolution.unsupportedDocument;
-    }
-    if (documentType == ReceiptDocument.unknown ||
-        transactionStatus == ReceiptStatus.unknown) {
-      return ReceiptResolution.uncertainExtraction;
-    }
-    if (transactionStatus != ReceiptStatus.completed) {
-      return ReceiptResolution.invalidStatus;
-    }
+    return issuesFor(
+      today: today,
+      enterpriseCnpj: enterpriseCnpj,
+      netCents: sale.netAmountInCents,
+    ).map((issue) => issue.rejection).nonNulls.firstOrNull;
+  }
+
+  List<ReceiptIssue> issuesFor({
+    required DateTime today,
+    required int? netCents,
+    DateTime? saleDate,
+    String? enterpriseCnpj,
+  }) {
     final date = DateTime.tryParse(paymentDate ?? '');
-    if (date == null ||
-        date.toIso8601String().split('T').first != paymentDate ||
-        paymentType == ReceiptMethod.unknown ||
-        (amountCents ?? 0) <= 0 ||
-        currency == null ||
-        currency!.isEmpty) {
-      return ReceiptResolution.uncertainExtraction;
-    }
-    if (date.isAfter(DateTime(today.year, today.month, today.day))) {
-      return ReceiptResolution.invalidStatus;
-    }
-    if (canCompareRecipient(enterpriseCnpj) &&
-        _cnpj(enterpriseCnpj) != _cnpj(recipientCnpj)) {
-      return ReceiptResolution.recipientMismatch;
-    }
-    if (currency != 'BRL') return ReceiptResolution.wrongCurrency;
-    if (amountCents! > sale.netAmountInCents!) {
-      return ReceiptResolution.excessiveAmount;
-    }
-    return null;
+    final statusIssue = switch (transactionStatus) {
+      ReceiptStatus.completed => null,
+      ReceiptStatus.unknown => ReceiptIssue.unknownStatus,
+      ReceiptStatus.scheduled => ReceiptIssue.scheduled,
+      ReceiptStatus.pending => ReceiptIssue.pending,
+      ReceiptStatus.cancelled => ReceiptIssue.cancelled,
+      ReceiptStatus.reversed => ReceiptIssue.reversed,
+    };
+    return [
+      if (canCompareRecipient(enterpriseCnpj) &&
+          _cnpj(enterpriseCnpj) != _cnpj(recipientCnpj))
+        ReceiptIssue.recipientMismatch,
+      if (documentType == ReceiptDocument.other)
+        ReceiptIssue.unsupportedDocument,
+      if (documentType == ReceiptDocument.unknown) ReceiptIssue.unknownDocument,
+      if (paymentType == ReceiptMethod.unknown) ReceiptIssue.unknownMethod,
+      ?statusIssue,
+      if (date == null ||
+          date.toIso8601String().split('T').first != paymentDate)
+        ReceiptIssue.missingDate
+      else ...[
+        if (date.isAfter(DateTime(today.year, today.month, today.day)))
+          ReceiptIssue.futureDate,
+        if (saleDate != null &&
+            date != DateTime(saleDate.year, saleDate.month, saleDate.day))
+          ReceiptIssue.differentDate,
+      ],
+      if ((amountCents ?? 0) <= 0 || currency == null || currency!.isEmpty)
+        ReceiptIssue.missingAmount
+      else if (currency != 'BRL')
+        ReceiptIssue.wrongCurrency
+      else if (netCents != null && amountCents! > netCents)
+        ReceiptIssue.excessiveAmount
+      else if (netCents != null && amountCents! < netCents)
+        ReceiptIssue.partialPayment,
+      if (!canCompareRecipient(enterpriseCnpj))
+        ReceiptIssue.recipientUnverified,
+    ];
   }
 
   Set<int> matchingMethodIds(PaymentChangeContextEntity sale) => {

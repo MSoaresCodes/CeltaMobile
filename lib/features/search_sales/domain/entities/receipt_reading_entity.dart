@@ -9,6 +9,7 @@ class ReceiptReadingEntity extends Equatable {
     this.amountCents,
     this.currency,
     this.paymentDate,
+    this.invalidPaymentDate,
     this.recipientCnpj,
     this.installmentCount,
     this.transactionReference,
@@ -20,9 +21,22 @@ class ReceiptReadingEntity extends Equatable {
   final int? amountCents;
   final String? currency;
   final String? paymentDate;
+  final String? invalidPaymentDate;
   final String? recipientCnpj;
   final int? installmentCount;
   final String? transactionReference;
+
+  ReceiptReadingEntity withPaymentDate(DateTime date) => ReceiptReadingEntity(
+    paymentType: paymentType,
+    documentType: documentType,
+    transactionStatus: transactionStatus,
+    amountCents: amountCents,
+    currency: currency,
+    paymentDate: date.toIso8601String().split('T').first,
+    recipientCnpj: recipientCnpj,
+    installmentCount: installmentCount,
+    transactionReference: transactionReference,
+  );
 
   @override
   List<Object?> get props => [
@@ -32,6 +46,7 @@ class ReceiptReadingEntity extends Equatable {
     amountCents,
     currency,
     paymentDate,
+    invalidPaymentDate,
     recipientCnpj,
     installmentCount,
     transactionReference,

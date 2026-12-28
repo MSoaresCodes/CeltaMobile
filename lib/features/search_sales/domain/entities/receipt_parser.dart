@@ -10,7 +10,8 @@ class ReceiptParser {
         .replaceAll(RegExp('[éê]'), 'e')
         .replaceAll('í', 'i')
         .replaceAll(RegExp('[óôõ]'), 'o')
-        .replaceAll('ç', 'c');
+        .replaceAll('ç', 'c')
+        .replaceAll(RegExp(r'\s+'), ' ');
     bool has(String pattern) => RegExp(pattern).hasMatch(text);
     String? unique(String pattern, [String? source]) => RegExp(
       pattern,
@@ -28,35 +29,55 @@ class ReceiptParser {
         ].singleOrNull ??
         ReceiptMethod.unknown;
 
+    final card =
+        method == ReceiptMethod.creditCard || method == ReceiptMethod.debitCard;
+    final printedCopy = has(r'\bvia (?:do )?(?:cliente|estabelecimento)\b');
+    final cardSlip = card && printedCopy;
     final status = switch (text) {
       _ when has(r'estorn|devolvid|revertid') => ReceiptStatus.reversed,
       _
           when has(
-            r'cancelad|recusad|negad|nao (?:foi )?(?:realiz|efetu|aprov|conclu)|falh',
+            r'cancelad|cancelamento|recusad|negad|declinad|nao (?:foi )?(?:autoriz|realiz|efetu|aprov|conclu|confirm|pag|envi|liquid|process)|falh',
           ) =>
         ReceiptStatus.cancelled,
       _ when has(r'agendad|agendamento|programad') => ReceiptStatus.scheduled,
       _ when has(r'pendente|processando|em processamento|aguardando') =>
         ReceiptStatus.pending,
-      _ when has(r'\b(?:realizad|efetuad|concluid|aprovad|confirmad)[ao]\b') =>
+      _ when cardSlip => ReceiptStatus.completed,
+      _
+          when has(
+            r'\b(?:realizad|efetuad|concluid|aprovad|confirmad|liquidad)[ao]\b|\b(?:pix|transferencia|pagamento) (?:enviad|pag)[ao]\b|status\s*:?\s*pag[ao]\b|\b(?:pix|pagamento|transferencia) com sucesso\b',
+          ) =>
         ReceiptStatus.completed,
       _ => ReceiptStatus.unknown,
     };
-    final amount = unique(
-      r'r\$\s*((?:[0-9]{1,3}(?:\.[0-9]{3})+|[0-9]+),[0-9]{2})(?![0-9])',
-    );
+    const number = r'((?:\d{1,3}(?:\.\d{3})+|\d+)\s*[,.]\s*\d{2})(?!\d|[.,]\d)';
+    const reais = r'\b(?:r\s*[$s]|brl)\s*';
+    final amount =
+        unique(
+          r'\bvalor (?:pago|transferido|enviado|do pix|da transferencia|do pagamento)\s*:?\s*' +
+              reais +
+              number,
+        ) ??
+        unique(reais + number);
     final cents = amount == null
         ? null
-        : int.tryParse(amount.replaceAll(RegExp('[.,]'), ''));
-    final date = unique(r'\b(\d{2}/\d{2}/\d{4})\b');
-    final recipient = unique(
-      r'cnpj (?:do )?(?:recebedor|destinatario|favorecido)\s*:?\s*(\d{2}\.?\d{3}\.?\d{3}/?\d{4}-?\d{2})\b',
+        : int.tryParse(amount.replaceAll(RegExp(r'\D'), ''));
+    const cnpj =
+        r'(\d{2}\s*\.?\s*\d{3}\s*\.?\s*\d{3}\s*/?\s*\d{4}\s*-?\s*\d{2})\b';
+    final labelledRecipient = unique(
+      r'(?:cnpj (?:do )?(?:recebedor|destinatario|favorecido)|(?:recebedor|destinatario|favorecido)\s*:?\s*(?:(?!pagador|origem|remetente|cnpj|cpf).){0,100}\bcnpj)\s*:?\s*' +
+          cnpj,
     );
-    final card =
-        method == ReceiptMethod.creditCard || method == ReceiptMethod.debitCard;
+    final recipient =
+        labelledRecipient ??
+        (cardSlip && !has(r'\b(?:pagador|remetente|origem)\b')
+            ? unique(r'\bcnpj\s*:?\s*' + cnpj)
+            : null);
+    final date = _paymentDate(text);
     return ReceiptReadingEntity(
       paymentType: method,
-      documentType: !has(r'comprovante|via (?:do )?(?:cliente|estabelecimento)')
+      documentType: !printedCopy && !has(r'comprovante')
           ? ReceiptDocument.unknown
           : card
           ? ReceiptDocument.terminalReceipt
@@ -66,7 +87,8 @@ class ReceiptParser {
           ? cents
           : null,
       currency: amount == null ? null : 'BRL',
-      paymentDate: _date(date),
+      paymentDate: date.valid,
+      invalidPaymentDate: date.invalid,
       recipientCnpj: recipient?.replaceAll(RegExp(r'\D'), ''),
       installmentCount: int.tryParse(unique(r'\b([1-9]\d?)\s*x\b') ?? ''),
       transactionReference: unique(
@@ -76,10 +98,63 @@ class ReceiptParser {
     );
   }
 
-  String? _date(String? value) {
-    if (value == null) return null;
-    final parts = value.split('/').reversed.join('-');
-    final parsed = DateTime.tryParse(parts);
-    return parsed?.toIso8601String().startsWith(parts) == true ? parts : null;
+  ({String? valid, String? invalid}) _paymentDate(String text) {
+    // Terminal OCR can join the date to the clock or read a zero as O.
+    final normalized = text.replaceAllMapped(
+      RegExp(
+        r'\b([\do]{1,2}\s*/\s*[\do]{1,2}\s*/\s*[\do]{4})'
+        r'\s*(?=(?:[01]\d|2[0-3])\s*[h:]\s*[0-5]\d\b)',
+      ),
+      (match) => "${match[1]!.replaceAll('o', '0')} ",
+    );
+    const months = [
+      'jan',
+      'fev',
+      'mar',
+      'abr',
+      'mai',
+      'jun',
+      'jul',
+      'ago',
+      'set',
+      'out',
+      'nov',
+      'dez',
+    ];
+    const pattern =
+        r'\b(?<day>\d{1,2})(?:'
+        r'\s*(?<separator>[/.-])\s*(?<numericMonth>\d{1,2})\s*\k<separator>\s*'
+        r'|(?:\s*[/.-]\s*| (?:de )?)'
+        r'(?<namedMonth>jan(?:eiro)?|fev(?:ereiro)?|mar(?:co)?|abr(?:il)?|maio?|jun(?:ho)?|jul(?:ho)?|ago(?:sto)?|set(?:embro)?|out(?:ubro)?|nov(?:embro)?|dez(?:embro)?)'
+        r'(?:\s*[/.-]\s*| (?:de )?))(?<year>\d{4})\b';
+    final labelled = RegExp(
+      r'\bdata (?:e hora )?(?:do pagamento|da transferencia|do pix|da transacao)\s*:?\s*' +
+          pattern,
+    ).allMatches(normalized);
+    final matches = labelled.isEmpty
+        ? RegExp(pattern).allMatches(normalized)
+        : labelled;
+    final dates = <String>{};
+    final invalidDates = <String>{};
+    for (final match in matches) {
+      final numericMonth = match.namedGroup('numericMonth');
+      final number = numericMonth != null
+          ? int.parse(numericMonth)
+          : months.indexOf(match.namedGroup('namedMonth')!.substring(0, 3)) + 1;
+      final iso = [
+        match.namedGroup('year')!,
+        number.toString().padLeft(2, '0'),
+        match.namedGroup('day')!.padLeft(2, '0'),
+      ].join('-');
+      if (DateTime.tryParse(iso)?.toIso8601String().startsWith(iso) == true) {
+        dates.add(iso);
+      } else {
+        invalidDates.add(iso.split('-').reversed.join('/'));
+      }
+    }
+    return (
+      valid: dates.singleOrNull,
+      invalid: dates.isEmpty ? invalidDates.singleOrNull : null,
+    );
   }
 }

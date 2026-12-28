@@ -1,10 +1,12 @@
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/constants/constants.dart';
+import 'package:celta_inventario/core/presentation/controllers/enterprises/enterprises.dart';
 import 'package:celta_inventario/core/presentation/controllers/resource/resource.dart';
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
 import 'package:celta_inventario/features/search_sales/domain/errors/errors.dart';
 import 'package:celta_inventario/features/search_sales/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/search_sales/presentation/models/models.dart';
+import 'package:celta_inventario/features/search_sales/presentation/pages/details/components/components.dart';
 import 'package:celta_inventario/features/search_sales/presentation/pages/payment_change/components/components.dart';
 import 'package:celta_inventario/features/search_sales/presentation/pages/payment_change/customer/customer.dart';
 import 'package:celta_inventario/features/search_sales/presentation/pages/payment_change/financial/payment_financial_page.dart';
@@ -12,16 +14,19 @@ import 'package:celta_inventario/features/search_sales/presentation/pages/paymen
 import 'package:celta_inventario/features/search_sales/providers.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 part 'components/payment_change_flow.dart';
 part 'components/payment_change_steps.dart';
+part 'components/payment_receipt_panel.dart';
 
 class PaymentChangePage extends ConsumerWidget {
   final SaleMovementQuery? query;
-  const PaymentChangePage({super.key, required this.query});
+  final PaymentReceiptInput? receipt;
+  const PaymentChangePage({super.key, required this.query, this.receipt});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -88,7 +93,7 @@ class PaymentChangePage extends ConsumerWidget {
                         () => PaymentChangeDraftController(detailsQuery: query),
                       ),
                     ],
-                    child: _PaymentChangeFlow(query: query),
+                    child: _PaymentChangeFlow(query: query, receipt: receipt),
                   );
                 },
               );

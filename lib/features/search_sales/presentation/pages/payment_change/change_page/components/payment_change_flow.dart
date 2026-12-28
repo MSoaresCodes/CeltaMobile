@@ -1,7 +1,8 @@
 part of '../payment_change_page.dart';
 
 class _PaymentChangeFlow extends ConsumerWidget {
-  const _PaymentChangeFlow({required this.query});
+  const _PaymentChangeFlow({required this.query, required this.receipt});
+  final PaymentReceiptInput? receipt;
   final SaleMovementQuery query;
 
   @override
@@ -94,6 +95,12 @@ class _PaymentChangeFlow extends ConsumerWidget {
       child: Column(
         children: [
           _PaymentChangeSteps(current: step, onPrevious: goBackTo),
+          if (eligible && receipt != null)
+            _PaymentReceiptPanel(
+              input: receipt!,
+              session: session.requireValue,
+              step: step,
+            ),
           Expanded(
             child: switch (step) {
               PaymentDraftStep.customer => const PaymentChangeCustomerPage(),

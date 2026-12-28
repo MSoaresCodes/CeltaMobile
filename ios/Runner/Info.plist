@@ -34,7 +34,7 @@
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Libere o acesso da câmera para ler código de barras</string>
+	<string>Permita o acesso à câmera para ler códigos de barras e fotografar comprovantes</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Libere o acesso para conseguir imprimir pedidos de vendas</string>
 	<key>NSPhotoLibraryUsageDescription</key>

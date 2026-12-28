@@ -17,12 +17,24 @@ import 'data/sale_movement_test_factory.dart';
 import 'domain/entities/payment_change/payment_change_context_factory.dart';
 import 'domain/entities/payment_change/payment_change_operation_factory.dart';
 
+class _ReceiptOcrMock extends Mock implements IReceiptOcrDatasource {}
+
 class _HttpClientMock extends Mock implements HttpClient {}
 
 class _PaymentChangeDatasourceMock extends Mock
     implements IEcPaymentChangeDatasource {}
 
 void main() {
+  test('receipt repository uses the provided OCR datasource', () async {
+    final source = _ReceiptOcrMock();
+    final container = ProviderContainer.test(
+      overrides: [receiptOcrDatasourceProvider.overrideWithValue(source)],
+    );
+    when(() => source.release('temp.jpg')).thenAnswer((_) async {});
+    await container.read(receiptRepositoryProvider).release('temp.jpg');
+    verify(() => source.release('temp.jpg')).called(1);
+  });
+
   final params = SaleMovementTestFactory.makeRequestParams(
     crossIdentity: 'test-cross',
   );

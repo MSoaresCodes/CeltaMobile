@@ -6,6 +6,145 @@ import 'payment_change_context_factory.dart';
 void main() {
   const parser = ReceiptParser();
   const make = PaymentChangeContextFactory.makeMethod;
+
+  test('keeps a misread month for correction before comparing the sale', () {
+    final reading = parser.parse(
+      'CREDITO A VISTA\n19/18/2026 17H32\nRS122,67\nVIA CLIENTE (L)',
+    );
+    expect(reading.paymentDate, isNull);
+    expect(reading.invalidPaymentDate, '19/18/2026');
+    final corrected = reading.withPaymentDate(DateTime(2026, 10, 19));
+    expect(corrected.invalidPaymentDate, isNull);
+    expect(corrected.paymentDate, '2026-10-19');
+    expect(corrected.amountCents, 12267);
+    expect(
+      corrected.issuesFor(
+        today: DateTime(2027),
+        saleDate: DateTime(2026, 10, 20),
+        netCents: 12267,
+      ),
+      unorderedEquals([
+        ReceiptIssue.differentDate,
+        ReceiptIssue.recipientUnverified,
+      ]),
+    );
+  });
+
+  test('reads the date beside the terminal clock despite OCR spacing', () {
+    for (final timestamp in [
+      '19/10/2026 17H52',
+      '19/10/202617H52',
+      '19/1O/2O26 17 H 52',
+    ]) {
+      expect(
+        parser.parse(timestamp).paymentDate,
+        '2026-10-19',
+        reason: timestamp,
+      );
+    }
+    expect(parser.parse('31/02/202617H52').paymentDate, isNull);
+    expect(parser.parse('19/10/2026123456').paymentDate, isNull);
+  });
+
+  test('printed card copy needs no approval text or authorization code', () {
+    const slip =
+        'VIA CLIENTE (L)\n19/10/2026 17H32\nREF 17.10 2026\n'
+        'CRÉDITO À VISTA R\$122,67\nVISA CREDITO\nCNPJ:12.345.678/0001-90';
+    final reading = parser.parse(slip);
+    expect(reading.amountCents, 12267);
+    expect(reading.paymentDate, '2026-10-19');
+    expect(reading.recipientCnpj, '12345678000190');
+    expect(reading.transactionStatus, ReceiptStatus.completed);
+    expect(
+      reading.issuesFor(
+        today: DateTime(2027),
+        saleDate: DateTime(2026, 10, 20),
+        netCents: 10000,
+        enterpriseCnpj: '11111111111111',
+      ),
+      unorderedEquals([
+        ReceiptIssue.recipientMismatch,
+        ReceiptIssue.differentDate,
+        ReceiptIssue.excessiveAmount,
+      ]),
+    );
+    expect(
+      parser.parse('$slip AUTO:123456 CANCELAMENTO').transactionStatus,
+      ReceiptStatus.cancelled,
+    );
+    expect(
+      parser.parse('VIA CLIENTE DÉBITO').transactionStatus,
+      ReceiptStatus.completed,
+    );
+    expect(
+      parser.parse('Comprovante PIX').transactionStatus,
+      ReceiptStatus.unknown,
+    );
+    expect(parser.parse('$slip CNPJ:11.111.111/1111-11').recipientCnpj, isNull);
+  });
+
+  test('reports every mismatch, even when the status is unknown', () {
+    final reading = parser.parse(
+      r'Comprovante PIX R$ 62,50 05/02/2025 CNPJ do recebedor: 12.345.678/0001-90',
+    );
+    expect(
+      reading.issuesFor(
+        today: DateTime(2026),
+        saleDate: DateTime(2025, 2),
+        netCents: 4190,
+        enterpriseCnpj: '98765432000100',
+      ),
+      unorderedEquals([
+        ReceiptIssue.recipientMismatch,
+        ReceiptIssue.unknownStatus,
+        ReceiptIssue.differentDate,
+        ReceiptIssue.excessiveAmount,
+      ]),
+    );
+  });
+
+  test('partial payment and different date are warnings', () {
+    final reading = parser.parse(r'Comprovante PIX enviado R$ 10,00 5-2-2025');
+    final issues = reading.issuesFor(
+      today: DateTime(2026),
+      saleDate: DateTime(2025, 2, 6),
+      netCents: 4190,
+    );
+    expect(
+      issues,
+      containsAll([ReceiptIssue.partialPayment, ReceiptIssue.differentDate]),
+    );
+    expect(issues.every((issue) => issue.rejection == null), isTrue);
+  });
+
+  test('reads labelled payment data, ignoring the balance and payer', () {
+    final reading = parser.parse(
+      'Comprovante Pix enviado\nValor transferido: R \$ 1.234, 56\n'
+      'Saldo R\$ 100,00\nData do pagamento: 5 de março de 2025\n'
+      'Emissão: 06/03/2025\nRecebedor\nLoja Exemplo\nCNPJ: 12.345.678/0001-90\n'
+      'Pagador\nCNPJ: 11.111.111/1111-11',
+    );
+    expect(reading.amountCents, 123456);
+    expect(reading.paymentDate, '2025-03-05');
+    expect(reading.transactionStatus, ReceiptStatus.completed);
+    expect(reading.recipientCnpj, '12345678000190');
+  });
+
+  test('does not infer completion from a field label or an ambiguous date', () {
+    final reading = parser.parse(
+      r'Comprovante Pix Valor pago: R$ 42,00 01/12/2025 02/12/2025',
+    );
+    expect(reading.transactionStatus, ReceiptStatus.unknown);
+    expect(reading.paymentDate, isNull);
+    expect(
+      parser.parse('Pix enviado agendado').transactionStatus,
+      ReceiptStatus.scheduled,
+    );
+    expect(
+      parser.parse('Pix não enviado').transactionStatus,
+      ReceiptStatus.cancelled,
+    );
+  });
   test('PIX matches all PIX actions regardless of receiving bank', () {
     final context = PaymentChangeContextFactory.makeEligible(
       installmentMethods: [

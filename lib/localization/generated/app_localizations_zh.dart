@@ -15,6 +15,114 @@ class AppLocalizationsZh extends AppLocalizations {
   String get salesPageMismatch => '无法加载请求的销售页面。';
 
   @override
+  String get receiptIssueUnknownDocument => '无法识别凭证类型。';
+
+  @override
+  String get receiptIssueUnsupportedDocument => '不支持此凭证类型。';
+
+  @override
+  String get receiptIssueUnknownMethod => '无法识别付款方式。';
+
+  @override
+  String get receiptIssueMissingAmount => '无法确定唯一的雷亚尔付款金额。';
+
+  @override
+  String get receiptIssueMissingDate => '无法识别付款日期。';
+
+  @override
+  String get receiptIssueUnknownStatus => '无法确认付款是否完成。';
+
+  @override
+  String get receiptIssueScheduled => '付款已预约。';
+
+  @override
+  String get receiptIssuePending => '付款尚在处理中。';
+
+  @override
+  String get receiptIssueCancelled => '付款已取消或被拒绝。';
+
+  @override
+  String get receiptIssueReversed => '付款已撤销。';
+
+  @override
+  String get receiptIssueFutureDate => '付款日期在未来。';
+
+  @override
+  String get receiptIssueDifferentDate => '付款日期与销售日期不同。';
+
+  @override
+  String get receiptIssuePartialPayment => '付款金额低于销售总额，剩余款项将待付。';
+
+  @override
+  String get receiptScan => '使用 AI 识别付款凭证';
+
+  @override
+  String get receiptChoose => '选择图片';
+
+  @override
+  String get receiptReplace => '更换图片';
+
+  @override
+  String get receiptRemove => '移除图片';
+
+  @override
+  String get receiptPreview => '预览付款凭证';
+
+  @override
+  String get receiptRead => '识别付款凭证';
+
+  @override
+  String get receiptReading => '正在本机识别付款凭证…';
+
+  @override
+  String get receiptPrivacy => '图片仅在本机处理。请在确认前核对信息。';
+
+  @override
+  String get receiptInvalidImage => '请选择不超过 10 MB 和 1600 万像素的 JPG 或 PNG 图片。';
+
+  @override
+  String get receiptFailed => '无法读取图片。请检查权限或选择其他图片。';
+
+  @override
+  String get receiptManual => '手动编辑';
+
+  @override
+  String get receiptRetry => '使用其他图片';
+
+  @override
+  String get receiptUnclear => '无法识别付款信息。';
+
+  @override
+  String get receiptInvalidStatus => '凭证未显示截至今天已完成的付款。';
+
+  @override
+  String get receiptWrongRecipient => '收款方的 CNPJ 与企业不符。';
+
+  @override
+  String get receiptWrongCurrency => '付款币种必须为巴西雷亚尔。';
+
+  @override
+  String get receiptExcess => '凭证金额超过销售总额。';
+
+  @override
+  String get receiptUnverified => '无法核实收款方。';
+
+  @override
+  String get receiptDuplicateWarning => '请检查是否重复付款。识别凭证无法确认款项已结算。';
+
+  @override
+  String get receiptAmount => '凭证金额';
+
+  @override
+  String get receiptEditSuggestion => '编辑建议';
+
+  @override
+  String get receiptSuggestedPayment => '建议付款方式';
+
+  @override
+  String get receiptChooseMethod => '请手动选择付款方式。';
+
+  @override
   String get changePayments => '更改付款方式';
 
   @override
