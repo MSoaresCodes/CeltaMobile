@@ -82,7 +82,7 @@ class DailySalesFilters extends HookConsumerWidget {
                     },
                   ),
                   SizedBox(
-                    width: 205,
+                    width: 150,
                     child: BaseCheckBox(
                       name: context.l10n.salesCancelledFilter,
                       enabled: cancelled.value,
