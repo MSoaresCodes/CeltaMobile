@@ -31,7 +31,7 @@ class DailySalesTable extends StatelessWidget {
           ? MediaQuery.textScalerOf(context).scale(Sizes.p64)
           : Sizes.p40,
       onTapRow: onSaleSelected,
-      refreshProvider: refreshProvider, //TODO test refreshing on a cell phone
+      refreshProvider: refreshProvider,
       columns: [
         ScrollableTableColumnSpec(
           headerTitle: context.l10n.document,
