@@ -9,6 +9,8 @@ class SecondaryButton extends StatelessWidget {
     this.isLoading = false,
     this.icon,
     this.iconAlignment,
+    this.style,
+    this.unfocusOnPressed = false,
   });
 
   final String text;
@@ -16,6 +18,8 @@ class SecondaryButton extends StatelessWidget {
   final bool isLoading;
   final PlatformIcon? icon;
   final IconAlignment? iconAlignment;
+  final ButtonStyle? style;
+  final bool unfocusOnPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -24,10 +28,13 @@ class SecondaryButton extends StatelessWidget {
     const minimumWidthForIcon = 150;
     return LayoutBuilder(
       builder: (context, constraints) => OutlinedButton.icon(
+        style: style,
         onPressed: callback == null || isLoading
             ? null
             : () {
-                FocusManager.instance.primaryFocus?.unfocus();
+                if (unfocusOnPressed) {
+                  FocusManager.instance.primaryFocus?.unfocus();
+                }
                 callback();
               },
         icon: constraints.maxWidth > minimumWidthForIcon ? icon : null,

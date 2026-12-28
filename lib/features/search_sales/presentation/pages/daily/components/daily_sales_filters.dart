@@ -59,13 +59,12 @@ class DailySalesFilters extends HookConsumerWidget {
                 spacing: Sizes.p8,
                 runSpacing: Sizes.p8,
                 children: [
-                  OutlinedButton.icon(
-                    //TODO create a new BaseOutlinedButton and use it here
+                  SecondaryButton(
                     icon: const PlatformIcon(
                       materialIcon: Icons.calendar_today,
                       cupertinoIcon: CupertinoIcons.calendar,
                     ),
-                    label: BaseText(day.value.formatDate()),
+                    text: day.value.formatDate(),
                     onPressed: () async {
                       final selected = await GetNewDate.get(
                         context: context,

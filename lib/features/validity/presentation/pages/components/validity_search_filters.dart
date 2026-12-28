@@ -68,29 +68,22 @@ class ValiditySearchFilters extends HookConsumerWidget {
             crossAxisAlignment: .stretch,
             children: [
               Expanded(
-                child: OutlinedButton(
-                  //TODO create secondary button
+                child: SecondaryButton(
                   onPressed: () => selectDate(isStart: true),
-                  child: BaseText(
-                    [
-                      l10n.startDate2,
-                      if (startDate.value case final date?) date.formatDate(),
-                    ].join(' '),
-                    textAlign: .center,
-                  ),
+                  text: [
+                    l10n.startDate2,
+                    if (startDate.value case final date?) date.formatDate(),
+                  ].join(' '),
                 ),
               ),
               gapW8,
               Expanded(
-                child: OutlinedButton(
+                child: SecondaryButton(
                   onPressed: () => selectDate(isStart: false),
-                  child: BaseText(
-                    [
-                      l10n.endDate2,
-                      if (endDate.value case final date?) date.formatDate(),
-                    ].join(' '),
-                    textAlign: .center,
-                  ),
+                  text: [
+                    l10n.endDate2,
+                    if (endDate.value case final date?) date.formatDate(),
+                  ].join(' '),
                 ),
               ),
             ],

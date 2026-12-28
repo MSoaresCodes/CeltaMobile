@@ -147,14 +147,12 @@ class _PaymentScheduleFields extends HookConsumerWidget {
             maxLength: null,
           ),
           gapH8,
-          OutlinedButton(
+          SecondaryButton(
             onPressed: selectFirstDueDate,
-            child: BaseText(
-              [
-                l.paymentFirstDueDate,
-                firstDueDate.value.formatDate(),
-              ].join(' '),
-            ),
+            text: [
+              l.paymentFirstDueDate,
+              firstDueDate.value.formatDate(),
+            ].join(' '),
           ),
           if (showInterval) ...[
             gapH8,

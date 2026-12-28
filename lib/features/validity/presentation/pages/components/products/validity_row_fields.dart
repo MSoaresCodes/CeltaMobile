@@ -55,13 +55,12 @@ class ValidityRowFields extends HookConsumerWidget {
             Expanded(
               child: Column(
                 children: [
-                  OutlinedButton(
+                  SecondaryButton(
                     style: const ButtonStyle(
                       maximumSize: WidgetStatePropertyAll(
                         Size(double.infinity, double.infinity),
                       ),
                     ),
-                    //TODO create SecondaryButton or BaseButton.secondary
                     onPressed: () async {
                       final lastDate = DateTime(currentDate.year + 100, 12, 31);
                       final selected = await GetNewDate.get(
@@ -88,13 +87,10 @@ class ValidityRowFields extends HookConsumerWidget {
                       }
                       quantityFocus.requestFocus();
                     },
-                    child: BaseText(
-                      [
-                        l10n.expiration,
-                        if (date != null) date.formatDate(),
-                      ].join(' '),
-                      textAlign: .center,
-                    ),
+                    text: [
+                      l10n.expiration,
+                      if (date != null) date.formatDate(),
+                    ].join(' '),
                   ),
                   if (validate && !draft.hasValidDate(today))
                     BaseText.error(l10n.invalidDate),
