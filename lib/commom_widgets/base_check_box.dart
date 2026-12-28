@@ -107,9 +107,7 @@ class BaseCheckBox extends StatelessWidget {
               : Material(
                   color: Colors.transparent,
                   child: CheckboxListTile(
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: Sizes.p12,
-                    ),
+                    contentPadding: const EdgeInsets.only(left: Sizes.p12),
                     title: BaseText(name),
                     subtitle: subtitle,
                     value: enabled,
