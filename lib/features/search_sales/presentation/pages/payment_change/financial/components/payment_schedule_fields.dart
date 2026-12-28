@@ -161,6 +161,7 @@ class _PaymentScheduleFields extends HookConsumerWidget {
             BaseTextFormField(
               controller: interval,
               labelText: l.paymentIntervalDays,
+              onFieldSubmitted: (_) => generate(),
               keyboardType: TextInputType.number,
               inputFormatters: inputFormatters,
               validator: FormValidators.compose([

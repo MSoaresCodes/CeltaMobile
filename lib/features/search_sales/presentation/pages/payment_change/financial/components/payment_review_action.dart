@@ -42,7 +42,6 @@ class _PaymentReviewAction extends HookConsumerWidget {
           PaymentErrorText(l.paymentCheckTotals),
         PrimaryButton(
           text: error == null ? l.paymentReview : l.tryAgain,
-          isLoading: preview.isLoading,
           onPressed: ready ? editor.prepareReview : null,
         ),
       ],
