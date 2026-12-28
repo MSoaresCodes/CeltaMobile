@@ -4,7 +4,6 @@ import 'package:celta_inventario/core/presentation/controllers/resource/resource
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
 import 'package:celta_inventario/routing/routing.dart';
 import 'package:celta_inventario/utils/utils.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -24,7 +23,6 @@ class SaleMovementPaymentHeader extends ConsumerWidget {
     // Keep production read-only until payment reconciliation passes.
     final query = this.query;
     final allowed =
-        kDebugMode &&
         query != null &&
         ref.watch(
           canAccessResourceStateControllerProvider(
