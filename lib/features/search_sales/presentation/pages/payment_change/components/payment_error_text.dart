@@ -61,6 +61,16 @@ class PaymentErrorText extends HookWidget {
 }
 
 extension PaymentFeedback on AppLocalizations {
+  String paymentContextFeedback(PaymentChangeContextEntity? context) {
+    final description = context?.saleBlockDescription;
+    if (context?.reason == PaymentChangeBlockReason.customerSaleBlocked &&
+        description != null &&
+        description.isNotEmpty) {
+      return paymentCustomerSaleBlockedReason(description);
+    }
+    return paymentFeedback(context?.reason);
+  }
+
   String paymentFeedback(Object? error) => switch (error) {
     PaymentValidationFailure(:final reason) => reason,
     PaymentChangeFailureCode.passwordRequired => paymentPasswordHint,
@@ -120,6 +130,7 @@ extension PaymentFeedback on AppLocalizations {
       paymentFinancialTitleRenegotiated,
     PaymentChangeBlockReason.financialTitleVerificationFailed =>
       paymentFinancialTitleVerificationFailed,
+    PaymentChangeBlockReason.customerSaleBlocked => paymentCustomerSaleBlocked,
     PaymentChangeBlockReason.unknown => salePaymentsReadOnly,
   };
 }

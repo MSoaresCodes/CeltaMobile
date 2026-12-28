@@ -58,6 +58,13 @@
   "paymentInvalidGroups": "Check the fiscal and non-fiscal payment groups.",
   "paymentRejected": "The ERP rejected the payment. Check the payment methods and sale rules.",
   "paymentRequiresErp": "This sale includes a check or credit that requires ERP validation.",
+  "paymentCustomerSaleBlocked": "Payments cannot be changed for this customer because sales are blocked.",
+  "paymentCustomerSaleBlockedReason": "Payments cannot be changed for this customer because sales are blocked. Reason: {description}",
+  "@paymentCustomerSaleBlockedReason": {
+    "placeholders": {
+      "description": { "type": "String" }
+    }
+  },
   "paymentSaleCancelled": "The sale was canceled.",
   "paymentMissingFinancialRecords": "Payment or installment records are missing for this sale.",
   "paymentUnsupportedCustomer": "The app cannot change payments for this type of customer.",

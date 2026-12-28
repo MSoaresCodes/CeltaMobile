@@ -5,6 +5,29 @@ import 'package:celta_inventario/localization/localization.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('customer block shows the ERP description when provided', () {
+    final json = {
+      'enterpriseId': 3,
+      'movementId': 701,
+      'eligible': false,
+      'reason': 'CustomerSaleBlocked',
+    };
+    final blocked = PaymentChangeContextModel.fromJson(json).toEntity();
+    expect(
+      defaultLocalizations.paymentContextFeedback(blocked),
+      defaultLocalizations.paymentCustomerSaleBlocked,
+    );
+    final detailed = PaymentChangeContextModel.fromJson({
+      ...json,
+      'saleBlockDescription': ' BLOQUEIO POR ATRASO ',
+    }).toEntity();
+    expect(
+      defaultLocalizations.paymentContextFeedback(detailed),
+      defaultLocalizations.paymentCustomerSaleBlockedReason(
+        'BLOQUEIO POR ATRASO',
+      ),
+    );
+  });
   for (final locale in AppLocalizations.supportedLocales) {
     test('blocked payments explain each known reason in $locale', () {
       final l10n = lookupAppLocalizations(locale);

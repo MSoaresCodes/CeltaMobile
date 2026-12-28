@@ -19,6 +19,7 @@ enum PaymentChangeBlockReason implements Exception {
   financialCovenantClosing('FinancialCovenantClosing'),
   financialTitleRenegotiated('FinancialTitleRenegotiated'),
   financialTitleVerificationFailed('FinancialTitleVerificationFailed'),
+  customerSaleBlocked('CustomerSaleBlocked'),
   unknown('Unknown');
 
   const PaymentChangeBlockReason(this.wireValue);

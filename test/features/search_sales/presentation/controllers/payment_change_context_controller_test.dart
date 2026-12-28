@@ -201,6 +201,46 @@ void main() {
     },
   );
 
+  final blocked = PaymentChangeContextFactory.makeBlocked(
+    reason: PaymentChangeBlockReason.customerSaleBlocked,
+    saleBlockDescription: 'BLOQUEIO POR ATRASO',
+  );
+
+  test('a blocked original customer cannot start a payment change', () async {
+    await open(blocked);
+    expect(current().startConditionId, isNull);
+    expect(container.read(draftProvider), isNull);
+  });
+
+  test('a blocked replacement keeps the customer and draft', () async {
+    await open(initial);
+    container.listen(draftProvider, (_, _) {});
+    final draft = container.read(draftProvider)!;
+    when(() => lookup(selected)).thenAnswer((_) async => blocked);
+
+    await controller().selectCustomer(11);
+
+    expect(current().context, same(initial));
+    expect(current().rejectedSelection, same(blocked));
+    expect(container.read(draftProvider), same(draft));
+  });
+
+  test(
+    'reload stops editing when the current customer becomes blocked',
+    () async {
+      await open(initial);
+      when(() => lookup(selected)).thenAnswer((_) async => changed);
+      await controller().selectCustomer(11);
+      when(() => lookup(selected)).thenAnswer((_) async => blocked);
+
+      await controller().reload();
+
+      expect(current().context, same(blocked));
+      expect(current().startConditionId, isNull);
+      expect(container.read(draftProvider), isNull);
+    },
+  );
+
   test(
     'selectCustomer keeps the last valid selection after a rejected covenant',
     () async {

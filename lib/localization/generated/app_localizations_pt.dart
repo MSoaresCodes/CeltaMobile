@@ -203,6 +203,15 @@ class AppLocalizationsPt extends AppLocalizations {
       'Esta venda contém cheque ou crédito que exige validação no ERP.';
 
   @override
+  String get paymentCustomerSaleBlocked =>
+      'Não é possível alterar os pagamentos para este cliente porque há um bloqueio de venda.';
+
+  @override
+  String paymentCustomerSaleBlockedReason(String description) {
+    return 'Não é possível alterar os pagamentos para este cliente porque há um bloqueio de venda. Motivo: $description';
+  }
+
+  @override
   String get paymentSaleCancelled => 'A venda foi cancelada.';
 
   @override

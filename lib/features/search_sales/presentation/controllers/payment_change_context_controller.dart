@@ -91,11 +91,13 @@ class PaymentChangeContextController extends _$PaymentChangeContextController {
       );
       if (!isCurrent()) return current;
       if (!context.eligible &&
-          context.reason == PaymentChangeBlockReason.invalidCovenant) {
+          (context.reason == PaymentChangeBlockReason.invalidCovenant ||
+              (context.reason == PaymentChangeBlockReason.customerSaleBlocked &&
+                  customerId != current.context.customer?.id))) {
         return PaymentChangeContextState.refreshed(
           current.original,
           current.context,
-          selectionFailure: PaymentChangeBlockReason.invalidCovenant,
+          rejectedSelection: context,
         );
       }
       if (!context.eligible) return PaymentChangeContextState.initial(context);

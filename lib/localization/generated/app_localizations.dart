@@ -456,6 +456,18 @@ abstract class AppLocalizations {
   /// **'Esta venda contém cheque ou crédito que exige validação no ERP.'**
   String get paymentRequiresErp;
 
+  /// No description provided for @paymentCustomerSaleBlocked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não é possível alterar os pagamentos para este cliente porque há um bloqueio de venda.'**
+  String get paymentCustomerSaleBlocked;
+
+  /// No description provided for @paymentCustomerSaleBlockedReason.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não é possível alterar os pagamentos para este cliente porque há um bloqueio de venda. Motivo: {description}'**
+  String paymentCustomerSaleBlockedReason(String description);
+
   /// No description provided for @paymentSaleCancelled.
   ///
   /// In pt, this message translates to:

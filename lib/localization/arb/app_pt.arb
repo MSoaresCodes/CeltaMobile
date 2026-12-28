@@ -58,6 +58,13 @@
   "paymentInvalidGroups": "Confira os grupos fiscais e não fiscais da venda.",
   "paymentRejected": "O ERP recusou o pagamento. Confira as finalizadoras e as regras da venda.",
   "paymentRequiresErp": "Esta venda contém cheque ou crédito que exige validação no ERP.",
+  "paymentCustomerSaleBlocked": "Não é possível alterar os pagamentos para este cliente porque há um bloqueio de venda.",
+  "paymentCustomerSaleBlockedReason": "Não é possível alterar os pagamentos para este cliente porque há um bloqueio de venda. Motivo: {description}",
+  "@paymentCustomerSaleBlockedReason": {
+    "placeholders": {
+      "description": { "type": "String" }
+    }
+  },
   "paymentSaleCancelled": "A venda foi cancelada.",
   "paymentMissingFinancialRecords": "Faltam dados financeiros dos pagamentos ou das parcelas desta venda.",
   "paymentUnsupportedCustomer": "O tipo de cliente desta venda não permite alterar os pagamentos pelo aplicativo.",

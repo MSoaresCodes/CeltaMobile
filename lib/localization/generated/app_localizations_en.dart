@@ -201,6 +201,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'This sale includes a check or credit that requires ERP validation.';
 
   @override
+  String get paymentCustomerSaleBlocked =>
+      'Payments cannot be changed for this customer because sales are blocked.';
+
+  @override
+  String paymentCustomerSaleBlockedReason(String description) {
+    return 'Payments cannot be changed for this customer because sales are blocked. Reason: $description';
+  }
+
+  @override
   String get paymentSaleCancelled => 'The sale was canceled.';
 
   @override

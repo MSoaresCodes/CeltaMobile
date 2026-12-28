@@ -6,6 +6,7 @@ class PaymentChangeContextModel extends PaymentChangeContextEntity {
     required super.enterpriseId,
     required super.movementId,
     required super.reason,
+    super.saleBlockDescription,
     super.replacementOptions,
   }) : super.blocked();
 
@@ -52,6 +53,7 @@ class PaymentChangeContextModel extends PaymentChangeContextEntity {
       return PaymentChangeContextModel._blocked(
         enterpriseId: enterpriseId,
         movementId: movementId,
+        saleBlockDescription: (json['saleBlockDescription'] as String?)?.trim(),
         reason: PaymentChangeBlockReason.fromWireValue(
           json['reason'] as String,
         ),
@@ -105,6 +107,7 @@ class PaymentChangeContextModel extends PaymentChangeContextEntity {
         enterpriseId: entity.enterpriseId,
         movementId: entity.movementId,
         reason: entity.reason!,
+        saleBlockDescription: entity.saleBlockDescription,
         replacementOptions: replacementOptions,
       );
     }
@@ -149,6 +152,7 @@ class PaymentChangeContextModel extends PaymentChangeContextEntity {
         enterpriseId: enterpriseId,
         movementId: movementId,
         reason: reason!,
+        saleBlockDescription: saleBlockDescription,
         replacementOptions: replacementOptions,
       );
     }
@@ -217,5 +221,7 @@ class PaymentChangeContextModel extends PaymentChangeContextEntity {
           .toList(),
     } else
       'reason': reason!.wireValue,
+    if (saleBlockDescription != null)
+      'saleBlockDescription': saleBlockDescription,
   };
 }

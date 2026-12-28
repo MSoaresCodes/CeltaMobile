@@ -186,6 +186,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paymentRequiresErp => '此销售包含需要在 ERP 中验证的支票或信用额。';
 
   @override
+  String get paymentCustomerSaleBlocked => '该客户已被禁止销售，无法更改付款。';
+
+  @override
+  String paymentCustomerSaleBlockedReason(String description) {
+    return '该客户已被禁止销售，无法更改付款。 原因: $description';
+  }
+
+  @override
   String get paymentSaleCancelled => '此销售已取消。';
 
   @override

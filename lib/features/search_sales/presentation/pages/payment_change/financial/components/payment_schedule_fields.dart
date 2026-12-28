@@ -15,10 +15,11 @@ class _PaymentScheduleFields extends HookConsumerWidget {
     );
     final editorProvider = paymentChangeEditorControllerProvider;
     final form = useMemoized(GlobalKey<FormState>.new);
-    final count = useTextEditingController(
+    final countController = useTextEditingController(
       text: group.portions.isEmpty ? '1' : group.portions.length.toString(),
     );
-    final enteredCount = int.tryParse(useValueListenable(count).text);
+    final countFocusNode = useFocusNode();
+    final enteredCount = int.tryParse(useValueListenable(countController).text);
     final showInterval = (enteredCount ?? 0) > 1;
     final firstDueDate = useState(
       group.portions.firstOrNull?.dueDate ?? group.baseDate,
@@ -30,7 +31,7 @@ class _PaymentScheduleFields extends HookConsumerWidget {
                 .inDays
                 .toString()
           : '',
-    );
+    ); //boleto is not being shown anymore
     final enteredInterval = int.tryParse(useValueListenable(interval).text);
     final edits = ref.read(paymentChangeDraftControllerProvider.notifier);
     final accepted = state.generatedGroups.contains(group.representation);
@@ -127,10 +128,19 @@ class _PaymentScheduleFields extends HookConsumerWidget {
             ),
           gapH8,
           BaseTextFormField(
-            controller: count,
+            controller: countController,
+            focusNode: countFocusNode,
             labelText: l.paymentInstallmentCount,
             keyboardType: TextInputType.number,
             inputFormatters: inputFormatters,
+            onTap: () {
+              if (!countFocusNode.hasFocus) {
+                countController.selection = TextSelection(
+                  baseOffset: 0,
+                  extentOffset: countController.text.length,
+                );
+              }
+            },
             validator: FormValidators.compose([
               NumberValidator(allowDecimal: false),
             ]),

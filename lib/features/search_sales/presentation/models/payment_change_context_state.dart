@@ -7,18 +7,19 @@ class PaymentChangeContextState extends Equatable {
   final PaymentChangeContextEntity original;
   final PaymentChangeContextEntity context;
   final PaymentChangeFailureCode? validationFailure;
-  final PaymentChangeBlockReason? selectionFailure;
+  final PaymentChangeContextEntity? rejectedSelection;
+  PaymentChangeBlockReason? get selectionFailure => rejectedSelection?.reason;
 
   const PaymentChangeContextState.initial(
     this.original, {
     this.validationFailure,
   }) : context = original,
-       selectionFailure = null;
+       rejectedSelection = null;
 
   const PaymentChangeContextState.refreshed(
     this.original,
     this.context, {
-    this.selectionFailure,
+    this.rejectedSelection,
   }) : validationFailure = null;
 
   PaymentChangeConditionEntity? get immediateCondition => context.conditions
@@ -99,6 +100,6 @@ class PaymentChangeContextState extends Equatable {
     original,
     context,
     validationFailure,
-    selectionFailure,
+    rejectedSelection,
   ];
 }

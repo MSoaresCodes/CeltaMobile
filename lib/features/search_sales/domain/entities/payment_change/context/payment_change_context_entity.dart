@@ -6,6 +6,7 @@ class PaymentChangeContextEntity extends Equatable {
   final int movementId;
   final bool eligible;
   final PaymentChangeBlockReason? reason;
+  final String? saleBlockDescription;
   final String? revision;
   final PaymentChangeCustomerEntity? customer;
   final bool? canChangeCustomer;
@@ -25,6 +26,7 @@ class PaymentChangeContextEntity extends Equatable {
     required this.enterpriseId,
     required this.movementId,
     required PaymentChangeBlockReason this.reason,
+    this.saleBlockDescription,
     this.replacementOptions,
   }) : eligible = false,
        revision = null,
@@ -60,6 +62,7 @@ class PaymentChangeContextEntity extends Equatable {
     required PaymentChangeReplacementOptionsEntity this.replacementOptions,
   }) : eligible = true,
        reason = null,
+       saleBlockDescription = null,
        covenants = List.unmodifiable(covenants),
        groups = List.unmodifiable(groups),
        defaultPaymentMethods = List.unmodifiable(defaultPaymentMethods),
@@ -72,6 +75,7 @@ class PaymentChangeContextEntity extends Equatable {
     movementId,
     eligible,
     reason,
+    saleBlockDescription,
     revision,
     customer,
     canChangeCustomer,

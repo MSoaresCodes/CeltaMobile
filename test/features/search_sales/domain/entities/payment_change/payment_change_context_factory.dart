@@ -74,11 +74,13 @@ abstract final class PaymentChangeContextFactory {
     int enterpriseId = 3,
     int movementId = 701,
     PaymentChangeBlockReason reason = PaymentChangeBlockReason.saleCancelled,
+    String? saleBlockDescription,
     PaymentChangeReplacementOptionsEntity? replacementOptions,
   }) => PaymentChangeContextEntity.blocked(
     enterpriseId: enterpriseId,
     movementId: movementId,
     reason: reason,
+    saleBlockDescription: saleBlockDescription,
     replacementOptions: replacementOptions,
   );
 

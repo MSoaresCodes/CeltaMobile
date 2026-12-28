@@ -43,7 +43,7 @@ class PaymentChangeCustomerPage extends HookConsumerWidget {
           PaymentErrorText(
             changeContext.hasError
                 ? context.l10n.paymentFeedback(changeContext.error)
-                : context.l10n.paymentFeedback(current?.reason),
+                : l10n.paymentContextFeedback(current),
           ),
           if (canReload)
             PrimaryTextButton(
@@ -55,9 +55,9 @@ class PaymentChangeCustomerPage extends HookConsumerWidget {
             PaymentErrorText(l10n.paymentSaleChanged),
             gapH8,
           ],
-          if (changeContext.requireValue.selectionFailure
+          if (changeContext.requireValue.rejectedSelection
               case final failure?) ...[
-            PaymentErrorText(context.l10n.paymentFeedback(failure)),
+            PaymentErrorText(l10n.paymentContextFeedback(failure)),
             gapH8,
           ],
           if (replacementUnavailable != null) ...[
@@ -135,12 +135,6 @@ class PaymentChangeCustomerPage extends HookConsumerWidget {
             ),
           ],
         ],
-        gapH16,
-        PrimaryTextButton(
-          text: l10n.cancel,
-          onPressed: () => Navigator.maybePop(context),
-          color: context.theme.colorScheme.error,
-        ),
       ],
     );
   }
