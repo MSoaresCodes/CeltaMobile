@@ -147,9 +147,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changePayments => 'Change payments';
 
   @override
-  String get changePaymentsManually => 'Change payments manually';
-
-  @override
   String get changePaymentCustomer => 'Change customer';
 
   @override

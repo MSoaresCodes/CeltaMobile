@@ -37,7 +37,6 @@
   "receiptChooseMethod": "Selecione a forma de pagamento manualmente.",
   "receiptNoMatch": "Nenhuma opção disponível para esta venda corresponde ao pagamento indicado no comprovante ({method, select, pix{Pix} debitCard{cartão de débito} creditCard{cartão de crédito} bankTransfer{transferência bancária} other{forma de pagamento desconhecida}}).",
   "changePayments": "Alterar pagamentos",
-  "changePaymentsManually": "Alterar pagamentos manualmente",
   "changePaymentCustomer": "Alterar cliente",
   "paymentInternalCustomers": "Clientes internos",
   "internalCustomer": "Cliente interno",

@@ -136,9 +136,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get changePayments => '更改付款方式';
 
   @override
-  String get changePaymentsManually => '手动更改付款方式';
-
-  @override
   String get changePaymentCustomer => '更换客户';
 
   @override

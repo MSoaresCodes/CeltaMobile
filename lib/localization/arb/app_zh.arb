@@ -37,7 +37,6 @@
   "receiptChooseMethod": "请手动选择付款方式。",
   "receiptNoMatch": "此销售没有与凭证所示付款方式（{method, select, pix{Pix} debitCard{借记卡} creditCard{信用卡} bankTransfer{银行转账} other{未知付款方式}}）匹配的可用选项。",
   "changePayments": "更改付款方式",
-  "changePaymentsManually": "手动更改付款方式",
   "changePaymentCustomer": "更换客户",
   "paymentInternalCustomers": "内部客户",
   "internalCustomer": "内部客户",

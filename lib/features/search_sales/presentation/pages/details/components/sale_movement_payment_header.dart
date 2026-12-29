@@ -77,7 +77,7 @@ class SaleMovementPaymentHeader extends ConsumerWidget {
           BaseText.titleMedium(context.l10n.payments(count)),
           if (allowed) ...[
             PrimaryTextButton(
-              text: context.l10n.changePaymentsManually,
+              text: context.l10n.changePayments,
               isSmall: true,
               onPressed: () => open(),
             ),
