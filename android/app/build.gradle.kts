@@ -60,6 +60,7 @@ android {
             // to reduce APK size and improve runtime performance.
             isMinifyEnabled = true
             isShrinkResources = true
+            proguardFile("proguard-rules.pro")
             signingConfig = signingConfigs.getByName("release")
         }
         
