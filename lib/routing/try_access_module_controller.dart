@@ -56,7 +56,7 @@ class TryAccessModuleController extends _$TryAccessModuleController {
       Routes.customerRegister => DateTime(2026, 8, 27),
       Routes.printLabelLayoutSummaries => DateTime(2026, 9, 9),
       Routes.validity => DateTime(2026, 12, 10),
-      Routes.searchSales => DateTime(2026, 12, 28),
+      Routes.searchSales => DateTime(2026, 12, 29),
       _ => null,
     };
 
