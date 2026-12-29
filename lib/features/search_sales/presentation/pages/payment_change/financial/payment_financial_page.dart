@@ -3,7 +3,6 @@ import 'package:celta_inventario/constants/constants.dart';
 import 'package:celta_inventario/core/validators/validators.dart';
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
 import 'package:celta_inventario/features/search_sales/presentation/controllers/controllers.dart';
-import 'package:celta_inventario/features/search_sales/presentation/models/models.dart';
 import 'package:celta_inventario/features/search_sales/presentation/pages/payment_change/components/components.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/material.dart';

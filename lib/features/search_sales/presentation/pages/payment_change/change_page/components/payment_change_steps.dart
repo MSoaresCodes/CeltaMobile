@@ -16,6 +16,7 @@ class _PaymentChangeSteps extends StatelessWidget {
       .review: l.reviewStep,
     };
 
+    final actions = {for (final step in labels.keys) step: action(step)};
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -27,7 +28,7 @@ class _PaymentChangeSteps extends StatelessWidget {
                 child: Material(
                   color: Colors.transparent,
                   child: InkWell(
-                    onTap: action(step),
+                    onTap: actions[step],
                     borderRadius: BorderRadius.circular(Sizes.p8),
                     child: Column(
                       children: [
@@ -51,7 +52,7 @@ class _PaymentChangeSteps extends StatelessWidget {
                               : FontWeight.normal,
                           color: step == current
                               ? colors.primary
-                              : action(step) == null
+                              : actions[step] == null
                               ? context.theme.disabledColor
                               : colors.onSurfaceVariant,
                         ),

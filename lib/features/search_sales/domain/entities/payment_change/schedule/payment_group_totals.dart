@@ -1,5 +1,4 @@
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
-import 'package:celta_inventario/features/search_sales/presentation/extensions/extensions.dart';
 
 extension PaymentGroupTotals on PaymentChangeGroupEntity {
   bool canRemoveInstallment(PaymentChangePortionEntity row) =>
@@ -10,7 +9,8 @@ extension PaymentGroupTotals on PaymentChangeGroupEntity {
   bool allowsManualEdit(PaymentChangeGroupEntity next) {
     if (identical(this, next)) return true;
     final rows = next.portions;
-    if (rows.length != portions.length ||
+    if (next.representation != representation ||
+        rows.length != portions.length ||
         next.baseDate != baseDate ||
         next.conditionId != conditionId ||
         next.composition != composition ||

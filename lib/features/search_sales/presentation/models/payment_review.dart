@@ -1,5 +1,4 @@
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
-import 'package:celta_inventario/features/search_sales/presentation/extensions/extensions.dart';
 import 'package:flutter/foundation.dart' show mapEquals;
 
 class PaymentReview {

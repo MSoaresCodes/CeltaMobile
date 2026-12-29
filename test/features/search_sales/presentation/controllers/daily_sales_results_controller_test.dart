@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:celta_inventario/core/domain/errors/errors.dart';
+import 'package:celta_inventario/exceptions/exceptions.dart';
 import 'package:celta_inventario/features/search_sales/data/models/models.dart';
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
 import 'package:celta_inventario/features/search_sales/presentation/controllers/controllers.dart';
@@ -20,6 +22,27 @@ SaleMovementEntity makePage(int page) => SaleMovementModel.fromJson({
 }).toEntity();
 
 void main() {
+  test('rejects a nonempty first response from a different page', () async {
+    final query = SaleMovementQuery.daily(
+      enterpriseId: 42,
+      billingDay: DateTime(2026, 12, 14),
+    );
+    final container = ProviderContainer.test(
+      retry: (_, _) => null,
+      overrides: [dailySalesProvider(query).overrideWith((ref) => makePage(2))],
+    );
+    await expectLater(
+      container.read(dailySalesResultsControllerProvider(query).future),
+      throwsA(
+        isA<AppException>().having(
+          (error) => error.failure,
+          'failure',
+          CoreFailure.salesPageMismatch,
+        ),
+      ),
+    );
+  });
+
   test('refresh discards an additional page that completes late', () async {
     final day = DateTime(2026, 12, 14);
     final query = SaleMovementQuery.daily(enterpriseId: 42, billingDay: day);

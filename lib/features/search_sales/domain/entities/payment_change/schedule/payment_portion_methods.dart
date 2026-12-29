@@ -1,6 +1,11 @@
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
 
 extension PaymentPortionMethods on PaymentChangePortionEntity {
+  bool get hasValidPreviewAllocations =>
+      amountCents > 0 &&
+      allocations.every((line) => line.methodId > 0 && line.amountCents > 0) &&
+      allocatedCents == amountCents;
+
   List<PaymentChangeAllocationEntity> effectiveAllocations(int? fallback) => [
     ...allocations,
     if (fallback != null && remainingCents > 0)

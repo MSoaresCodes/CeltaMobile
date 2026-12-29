@@ -32,9 +32,15 @@ class DailySalesScrollableResults extends ConsumerWidget {
                   notification.scrollDelta! > 0 &&
                   metrics.axis == Axis.vertical &&
                   metrics.extentAfter <= Sizes.p120 &&
+                  !result.isLoadingMore &&
+                  result.actualPage < result.totalPages &&
                   !result.loadMoreFailed) {
                 WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (context.mounted) ref.read(provider.notifier).loadMore();
+                  if (!context.mounted ||
+                      !identical(ref.read(provider).asData?.value, result)) {
+                    return;
+                  }
+                  ref.read(provider.notifier).loadMore();
                 });
                 WidgetsBinding.instance.ensureVisualUpdate();
               }
@@ -44,7 +50,7 @@ class DailySalesScrollableResults extends ConsumerWidget {
               items: result.items,
               actualPage: result.actualPage,
               totalPages: result.totalPages,
-              refreshProvider: provider,
+              refreshProvider: dailySalesProvider(query),
               onSaleSelected: (sale) {
                 final movementId = sale.id;
                 final document = sale.documentNumber;

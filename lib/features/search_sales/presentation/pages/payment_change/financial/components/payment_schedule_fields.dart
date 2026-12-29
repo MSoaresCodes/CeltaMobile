@@ -25,26 +25,23 @@ class _PaymentScheduleFields extends HookConsumerWidget {
     final firstDueDate = useState(
       group.portions.firstOrNull?.dueDate ?? group.baseDate,
     );
+    final originalInterval = group.portions.length > 1
+        ? group.portions[1].dueDate
+              .difference(group.portions.first.dueDate)
+              .inDays
+        : null;
     final interval = useTextEditingController(
-      text: group.portions.length > 1
-          ? group.portions[1].dueDate
-                .difference(group.portions.first.dueDate)
-                .inDays
-                .toString()
-          : '',
-    ); //boleto is not being shown anymore
+      text: originalInterval?.toString() ?? '',
+    );
     final enteredInterval = int.tryParse(useValueListenable(interval).text);
     final edits = ref.read(paymentChangeDraftControllerProvider.notifier);
     final accepted = state.generatedGroups.contains(group.representation);
     final unchanged =
         accepted &&
+        group.portions.isNotEmpty &&
         enteredCount == group.portions.length &&
-        firstDueDate.value == group.portions.first.dueDate &&
-        (!showInterval ||
-            enteredInterval ==
-                group.portions[1].dueDate
-                    .difference(group.portions.first.dueDate)
-                    .inDays);
+        DateUtils.isSameDay(firstDueDate.value, group.portions.first.dueDate) &&
+        (!showInterval || enteredInterval == originalInterval);
     final busy = ref.watch(editorProvider.select((value) => value.isLoading));
     void resume() => edits.openGroup(state.activePosition);
     final inputFormatters = [FilteringTextInputFormatter.digitsOnly];
@@ -175,7 +172,7 @@ class _PaymentScheduleFields extends HookConsumerWidget {
             BaseTextFormField(
               controller: interval,
               labelText: l.paymentIntervalDays,
-              onFieldSubmitted: (_) => generate(),
+              onFieldSubmitted: busy ? null : (_) => submit(),
               keyboardType: TextInputType.number,
               inputFormatters: inputFormatters,
               validator: FormValidators.compose([
@@ -189,8 +186,6 @@ class _PaymentScheduleFields extends HookConsumerWidget {
             text: unchanged ? l.continueAction : l.paymentGenerateInstallments,
             onPressed: busy ? null : submit,
           ),
-          // if (accepted && !unchanged)
-          //   PrimaryTextButton(text: l.discardChanges, onPressed: resume),
         ],
       ),
     );

@@ -9,7 +9,13 @@ part 'daily_sales_state_controller.g.dart';
 @riverpod
 Future<SaleMovementEntity> dailySales(Ref ref, SaleMovementQuery query) async {
   final repository = ref.watch(ecSaleMovementRepositoryProvider);
-  ref.cache();
-  final params = await ref.watch(ecRequestParamsProvider().future);
-  return repository.search(params, query);
+  // Subsequent pages are already retained by DailySalesResultsController.
+  if (query.page == 1) ref.cache();
+  final pendingPage = query.page == 1 ? null : ref.keepAlive();
+  try {
+    final params = await ref.watch(ecRequestParamsProvider().future);
+    return await repository.search(params, query);
+  } finally {
+    pendingPage?.close();
+  }
 }

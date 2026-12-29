@@ -32,6 +32,9 @@ extension ReceiptChecks on ReceiptReadingEntity {
     DateTime? saleDate,
     String? enterpriseCnpj,
   }) {
+    final expected = _cnpj(enterpriseCnpj);
+    final recipient = _cnpj(recipientCnpj);
+    final verified = expected != null && recipient != null;
     final date = DateTime.tryParse(paymentDate ?? '');
     final statusIssue = switch (transactionStatus) {
       ReceiptStatus.completed => null,
@@ -42,9 +45,7 @@ extension ReceiptChecks on ReceiptReadingEntity {
       ReceiptStatus.reversed => ReceiptIssue.reversed,
     };
     return [
-      if (canCompareRecipient(enterpriseCnpj) &&
-          _cnpj(enterpriseCnpj) != _cnpj(recipientCnpj))
-        ReceiptIssue.recipientMismatch,
+      if (verified && expected != recipient) ReceiptIssue.recipientMismatch,
       if (documentType == ReceiptDocument.other)
         ReceiptIssue.unsupportedDocument,
       if (documentType == ReceiptDocument.unknown) ReceiptIssue.unknownDocument,
@@ -68,8 +69,7 @@ extension ReceiptChecks on ReceiptReadingEntity {
         ReceiptIssue.excessiveAmount
       else if (netCents != null && amountCents! < netCents)
         ReceiptIssue.partialPayment,
-      if (!canCompareRecipient(enterpriseCnpj))
-        ReceiptIssue.recipientUnverified,
+      if (!verified) ReceiptIssue.recipientUnverified,
     ];
   }
 

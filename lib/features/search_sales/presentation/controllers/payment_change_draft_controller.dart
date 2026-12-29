@@ -233,28 +233,12 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
       enterpriseCnpj: cnpj,
     );
     if (rejected != null) return ReceiptSuggestion(rejected);
-    final options = original.replacementOptions!;
-    final ids = receipt.matchingMethodIds(original);
-    final restrictedIds = options.restrictedMethods.map((m) => m.id).toSet();
-    final hasRestriction = ids.any(restrictedIds.contains);
-    ids.removeAll(restrictedIds);
     final group = current.activeGroup;
-    final eligible = group == null
-        ? <PaymentChangeReplacementMethodEntity>[]
-        : session
-              .eligibleMethodsFor(group)
-              .where((m) => ids.contains(m.id))
-              .toList();
-    // A brand in a display name can narrow suggestions, never authorize an allocation.
-    final brand = receipt.cardBrand;
-    final candidates = brand == null
-        ? eligible
-        : eligible
-              .where(
-                (method) =>
-                    ReceiptCardBrand.detect(method.description) == brand,
-              )
-              .toList();
+    final match = ReceiptMethodMatchEntity.resolve(
+      receipt,
+      original,
+      group == null ? const [] : session.eligibleMethodsFor(group),
+    );
 
     ReceiptSuggestion result(ReceiptResolution resolution, {int? remaining}) =>
         ReceiptSuggestion(
@@ -262,10 +246,10 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
           target: resolution == ReceiptResolution.selectMethod
               ? group?.portions.singleOrNull
               : null,
-          candidates: List.unmodifiable(candidates),
-          restrictionDescription: !hasRestriction
+          candidates: match.candidates,
+          restrictionDescription: !match.hasRestriction
               ? null
-              : options.restrictionDescription,
+              : original.replacementOptions?.restrictionDescription,
           recipientUnverified: !receipt.canCompareRecipient(cnpj),
           remainingCents: remaining,
         );
@@ -279,8 +263,8 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
         current.draft.surcharge != original.surcharge) {
       return result(.manualAllocation);
     }
-    if (candidates.isEmpty) {
-      return result(hasRestriction ? .restricted : .noMatch);
+    if (match.candidates.isEmpty) {
+      return result(match.hasRestriction ? .restricted : .noMatch);
     }
     final row = group.portions.single;
     final amount = receipt.amountCents!;
@@ -289,21 +273,9 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
         row.remainingCents != original.netAmountInCents) {
       return result(.manualAllocation);
     }
-    final PaymentChangeReplacementMethodEntity method;
-    final acquirer = receipt.acquirer;
-    if (acquirer != null) {
-      final matches = candidates
-          .where((method) => acquirer.matchesMethod(method.description))
-          .toList();
-      if (matches.isEmpty) return result(.noMatch);
-      if (matches.length > 1 || brand == null || brand.isAcquirer) {
-        return result(.selectMethod);
-      }
-      method = matches.single;
-    } else {
-      if (eligible.length > 1) return result(.selectMethod);
-      method = candidates.single;
-    }
+    if (match.acquirerMismatch) return result(.noMatch);
+    final method = match.automaticMethod;
+    if (method == null) return result(.selectMethod);
     updateAllocations(row, [
       PaymentChangeAllocationEntity(
         methodId: method.id,

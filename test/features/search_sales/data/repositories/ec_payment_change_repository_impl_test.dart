@@ -41,6 +41,43 @@ void main() {
 
   final invalidResponse = throwsA(PaymentChangeFailureCode.invalidResponse);
 
+  for (final (methodId, amount) in [(0, 100), (8, -100), (8, 0)]) {
+    test(
+      'previewPayments rejects balanced lines with method $methodId and amount $amount',
+      () async {
+        final save = PaymentChangeOperationFactory.makeSave(
+          fullyAllocated: true,
+        );
+        final row = PaymentChangeEntityFactory.makePortion(
+          allocations: [
+            PaymentChangeEntityFactory.makeAllocation(
+              methodId: methodId,
+              amountCents: amount,
+            ),
+            PaymentChangeEntityFactory.makeAllocation(
+              id: 42,
+              methodId: 9,
+              amountCents: 4190 - amount,
+            ),
+          ],
+        );
+        final preview = PaymentChangeEntityFactory.makeDraft(
+          groups: [
+            PaymentChangeEntityFactory.makeGroup(portions: [row]),
+            save.draft.groups.last,
+          ],
+        );
+        when(() => datasource.previewPayments(params, save)).thenAnswer(
+          (_) async => success(PaymentChangeDraftModel.fromEntity(preview)),
+        );
+        await expectLater(
+          repository.previewPayments(params, save),
+          invalidResponse,
+        );
+      },
+    );
+  }
+
   test('previewPayments checks the returned payment groups', () async {
     final save = PaymentChangeOperationFactory.makeSave(fullyAllocated: true);
     when(() => datasource.previewPayments(params, save)).thenAnswer(

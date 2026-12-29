@@ -33,24 +33,7 @@ class ReceiptParser {
         method == ReceiptMethod.creditCard || method == ReceiptMethod.debitCard;
     final printedCopy = has(r'\bvia (?:do )?(?:cliente|estabelecimento)\b');
     final cardSlip = card && printedCopy;
-    final status = switch (text) {
-      _ when has(r'estorn|devolvid|revertid') => ReceiptStatus.reversed,
-      _
-          when has(
-            r'cancelad|cancelamento|recusad|negad|declinad|nao (?:foi )?(?:autoriz|realiz|efetu|aprov|conclu|confirm|pag|envi|liquid|process)|falh',
-          ) =>
-        ReceiptStatus.cancelled,
-      _ when has(r'agendad|agendamento|programad') => ReceiptStatus.scheduled,
-      _ when has(r'pendente|processando|em processamento|aguardando') =>
-        ReceiptStatus.pending,
-      _ when cardSlip => ReceiptStatus.completed,
-      _
-          when has(
-            r'\b(?:realizad|efetuad|concluid|aprovad|confirmad|liquidad)[ao]\b|\b(?:pix|transferencia|pagamento) (?:enviad|pag)[ao]\b|status\s*:?\s*pag[ao]\b|\b(?:pix|pagamento|transferencia) com sucesso\b',
-          ) =>
-        ReceiptStatus.completed,
-      _ => ReceiptStatus.unknown,
-    };
+    final status = _status(text, cardSlip);
     const number = r'((?:\d{1,3}(?:\.\d{3})+|\d+)\s*[,.]\s*\d{2})(?!\d|[.,]\d)';
     const reais = r'\b(?:r\s*[$s]|brl)\s*';
     final amount =
@@ -101,6 +84,28 @@ class ReceiptParser {
         raw,
       ),
     );
+  }
+
+  ReceiptStatus _status(String text, bool cardSlip) {
+    bool has(String pattern) => RegExp(pattern).hasMatch(text);
+    return switch (text) {
+      _ when has(r'estorn|devolvid|revertid') => ReceiptStatus.reversed,
+      _
+          when has(
+            r'cancelad|cancelamento|recusad|negad|declinad|nao (?:foi )?(?:autoriz|realiz|efetu|aprov|conclu|confirm|pag|envi|liquid|process)|falh',
+          ) =>
+        ReceiptStatus.cancelled,
+      _ when has(r'agendad|agendamento|programad') => ReceiptStatus.scheduled,
+      _ when has(r'pendente|processando|em processamento|aguardando') =>
+        ReceiptStatus.pending,
+      _ when cardSlip => ReceiptStatus.completed,
+      _
+          when has(
+            r'\b(?:realizad|efetuad|concluid|aprovad|confirmad|liquidad)[ao]\b|\b(?:pix|transferencia|pagamento) (?:enviad|pag)[ao]\b|status\s*:?\s*pag[ao]\b|\b(?:pix|pagamento|transferencia) com sucesso\b',
+          ) =>
+        ReceiptStatus.completed,
+      _ => ReceiptStatus.unknown,
+    };
   }
 
   ({String? valid, String? invalid}) _paymentDate(String text) {

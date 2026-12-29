@@ -12,6 +12,9 @@ class DailySalesResultsController extends _$DailySalesResultsController {
   @override
   Future<DailySalesResultsState> build(SaleMovementQuery query) async {
     final page = await ref.watch(dailySalesProvider(query).future);
+    if (page.collection.isNotEmpty && page.actualPage != query.page) {
+      throw AppException.localized(CoreFailure.salesPageMismatch);
+    }
     return DailySalesResultsState(
       items: List.unmodifiable(page.collection),
       actualPage: page.actualPage,

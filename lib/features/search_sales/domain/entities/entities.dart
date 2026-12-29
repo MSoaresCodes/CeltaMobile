@@ -5,6 +5,7 @@ export 'receipt_checks.dart';
 export 'receipt_document.dart';
 export 'receipt_issue.dart';
 export 'receipt_method.dart';
+export 'receipt_method_match_entity.dart';
 export 'receipt_parser.dart';
 export 'receipt_reading_entity.dart';
 export 'receipt_resolution.dart';

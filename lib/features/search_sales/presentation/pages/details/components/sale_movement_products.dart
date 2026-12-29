@@ -3,20 +3,30 @@ import 'package:celta_inventario/constants/constants.dart';
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
 import 'package:celta_inventario/utils/extensions/extensions.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 
-class SaleMovementProducts extends StatelessWidget {
+class SaleMovementProducts extends HookWidget {
   const SaleMovementProducts({super.key, required this.sale});
   final SaleMovementItemEntity sale;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    sale.products?.sort((a, b) => a.product!.name!.compareTo(b.product!.name!));
+    final products = useMemoized(() {
+      final rows = [...?sale.products];
+      rows.sort(
+        (a, b) => (a.product?.name ?? '').compareTo(b.product?.name ?? ''),
+      );
+      return rows;
+    }, [sale.products]);
 
     return SliverList.builder(
-      itemCount: sale.products?.length,
+      itemCount: products.length,
       itemBuilder: (context, index) {
-        final product = sale.products![index];
+        final product = products[index];
+        final details = product.product;
+        final packing = details?.packingAbbreviation;
+        final quantity = details?.packingQuantity;
         return Card(
           child: Padding(
             padding: const EdgeInsets.all(Sizes.p8),
@@ -26,18 +36,17 @@ class SaleMovementProducts extends StatelessWidget {
                 BaseRichText(
                   textAlign: .start,
                   texts: [
-                    if (product.product?.plu case final plu?)
+                    if (details?.plu case final plu?)
                       BaseText.title(
                         '[$plu] ',
                         color: context.theme.primaryColor,
                       ),
-                    if (product.product?.name case final name?)
-                      BaseText.title('$name '),
-                    if ((product.product?.packingAbbreviation?.isNotEmpty ??
-                            false) &&
-                        product.product?.packingQuantity != null)
+                    BaseText.title(details?.name ?? '—'),
+                    if (packing != null &&
+                        packing.isNotEmpty &&
+                        quantity != null)
                       BaseText.title(
-                        '(${product.product!.packingAbbreviation} ${product.product!.packingQuantity.toString().toBrl(3, true)})',
+                        ' ($packing ${quantity.toString().toBrl(3, true)})',
                         color: context.theme.colorScheme.secondary,
                       ),
                   ],
@@ -48,12 +57,12 @@ class SaleMovementProducts extends StatelessWidget {
                     _ProductInfoLine(
                       title: l10n.quantityShort,
                       columnCrossAlignment: .start,
-                      value: product.quantity.toString().toBrl(3, true),
+                      value: product.quantity?.toString().toBrl(3, true) ?? '—',
                     ),
                     _ProductInfoLine(
                       title: l10n.price,
                       columnCrossAlignment: .center,
-                      value: product.unitValue.toString().toBrl(),
+                      value: product.unitValue?.toString().toBrl() ?? '—',
                       isPrice: true,
                     ),
                     if ((product.totalDiscounts ?? 0) > 0)
@@ -66,7 +75,7 @@ class SaleMovementProducts extends StatelessWidget {
                     _ProductInfoLine(
                       columnCrossAlignment: .end,
                       title: l10n.total,
-                      value: product.totalLiquid.toString().toBrl(),
+                      value: product.totalLiquid?.toString().toBrl() ?? '—',
                       isPrice: true,
                     ),
                   ],

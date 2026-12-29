@@ -11,10 +11,11 @@ class SaleMovementPayments extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final payments = sale.paymentFinalizations ?? const [];
     return SliverList.builder(
-      itemCount: sale.paymentFinalizations?.length,
+      itemCount: payments.length,
       itemBuilder: (context, index) {
-        final payment = sale.paymentFinalizations![index];
+        final payment = payments[index];
         return Card(
           child: Padding(
             padding: const EdgeInsets.all(Sizes.p8),

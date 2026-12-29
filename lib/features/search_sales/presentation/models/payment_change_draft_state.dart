@@ -58,17 +58,10 @@ class PaymentChangeDraftState extends Equatable {
     return position;
   }
 
-  bool canResumeReview(PaymentChangeContextState? session) {
-    final position = resumablePosition;
-    if (position == null) return false;
-    return withGroup(
-      position,
-      step: PaymentDraftStep.payments,
-    ).readyForReview(session);
-  }
-
   bool get schedulesReady =>
-      step != PaymentDraftStep.installments &&
+      step != PaymentDraftStep.installments && _allGroupsGenerated;
+
+  bool get _allGroupsGenerated =>
       draft.groups.isNotEmpty &&
       groupsNeedingRecalculation.isEmpty &&
       draft.groups.every((g) => generatedGroups.contains(g.representation));
@@ -78,12 +71,14 @@ class PaymentChangeDraftState extends Equatable {
       draft.groups.every((group) => group.fullyPaid);
 
   bool readyForReview(PaymentChangeContextState? session) =>
+      canAllocate && canResumeReview(session);
+
+  bool canResumeReview(PaymentChangeContextState? session) =>
       session != null &&
       session.startConditionId != null &&
       session.context.customer != null &&
       session.original.revision != null &&
-      canAllocate &&
-      schedulesReady &&
+      _allGroupsGenerated &&
       totalsMatch &&
       draft.groups.length == session.original.groups.length &&
       session.original.groups.every(

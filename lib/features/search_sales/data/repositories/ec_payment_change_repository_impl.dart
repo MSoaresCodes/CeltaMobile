@@ -28,15 +28,8 @@ class EcPaymentChangeRepositoryImpl implements IEcPaymentChangeRepository {
       final source = input.draft.groups[index];
       if (group.representation != source.representation ||
           group.dueCents != source.dueCents ||
-          group.portions.isEmpty ||
-          group.portions.fold<int>(0, (sum, row) => sum + row.amountCents) !=
-              source.dueCents ||
-          group.portions.any(
-            (row) =>
-                row.amountCents <= 0 ||
-                row.allocations.fold<int>(0, (sum, a) => sum + a.amountCents) !=
-                    row.amountCents,
-          )) {
+          !group.amountMatches ||
+          group.portions.any((row) => !row.hasValidPreviewAllocations)) {
         throw PaymentChangeFailureCode.invalidResponse;
       }
     }
