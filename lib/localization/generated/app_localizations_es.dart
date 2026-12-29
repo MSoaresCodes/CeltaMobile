@@ -63,6 +63,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'El importe es inferior al total de la venta. El saldo quedará pendiente.';
 
   @override
+  String get receiptCheckPayer =>
+      'Verifique el pagador en el comprobante. La venta conserva el cliente original.';
+
+  @override
   String get receiptScan => 'Leer comprobante con IA';
 
   @override

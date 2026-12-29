@@ -54,7 +54,9 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
     return draft?.readyForReview(session) == true;
   }
 
-  Future<PaymentChangeDraftEntity?> prepareReview() async {
+  Future<PaymentChangeDraftEntity?> prepareReview({
+    bool Function()? isActive,
+  }) async {
     if (!canReview) return null;
     final draft = ref.read(paymentChangeDraftControllerProvider)!;
     final preview = await ref
@@ -62,6 +64,7 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
         .load();
     if (preview == null ||
         !ref.mounted ||
+        isActive?.call() == false ||
         !identical(
           ref.read(paymentChangePreviewControllerProvider).value,
           preview,
@@ -74,8 +77,9 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
   }
 
   Future<bool> generateInstallments(
-    PaymentChangeReplacementScheduleEntity schedule,
-  ) async {
+    PaymentChangeReplacementScheduleEntity schedule, {
+    bool Function()? isActive,
+  }) async {
     final session = ref.read(paymentChangeContextControllerProvider);
     final selection = session.asData?.value;
     final current = ref.read(paymentChangeDraftControllerProvider);
@@ -122,7 +126,7 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
     state = const AsyncLoading();
     final result = await AsyncValue.guard(() async {
       final params = await ref.read(ecRequestParamsProvider().future);
-      if (!isCurrent()) return null;
+      if (!isCurrent() || isActive?.call() == false) return null;
       return ref
           .read(ecPaymentChangeRepositoryProvider)
           .generatePaymentInstallments(
@@ -140,6 +144,10 @@ class PaymentChangeEditorController extends _$PaymentChangeEditorController {
           );
     });
     if (!isCurrent()) return false;
+    if (isActive?.call() == false) {
+      state = const AsyncData(null);
+      return false;
+    }
     if (result.hasError) {
       state = AsyncError(result.error!, result.stackTrace!);
       return false;

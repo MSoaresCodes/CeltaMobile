@@ -1,20 +1,33 @@
 part of '../payment_change_page.dart';
 
-class _PaymentChangeFlow extends ConsumerWidget {
+class _PaymentChangeFlow extends HookConsumerWidget {
   const _PaymentChangeFlow({required this.query, required this.receipt});
   final PaymentReceiptInput? receipt;
   final SaleMovementQuery query;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final dismissed = useState(false);
+    final session = ref.watch(paymentChangeContextControllerProvider);
+    final eligible = session.asData?.value.startConditionId != null;
+    final input = receipt;
+    final automation = input == null || dismissed.value || !eligible
+        ? null
+        : receiptSuggestionControllerProvider(input);
+    final suggestion = automation == null ? null : ref.watch(automation);
+    if (automation != null) {
+      ref.listen(paymentChangeContextControllerProvider, (p, n) {
+        if (p?.asData != null && !identical(p, n)) {
+          dismissed.value = true;
+        }
+      });
+    }
     final operations = <ProviderListenable<AsyncValue<dynamic>>>[
       paymentChangeEditorControllerProvider,
       paymentChangePreviewControllerProvider,
       paymentChangeSaveControllerProvider,
     ];
     ref.observeLoading(operations);
-    final session = ref.watch(paymentChangeContextControllerProvider);
-    final eligible = session.asData?.value.startConditionId != null;
     final step = ref.watch(
       paymentChangeDraftControllerProvider.select(
         (s) => eligible
@@ -58,6 +71,7 @@ class _PaymentChangeFlow extends ConsumerWidget {
 
     void goBackTo(PaymentDraftStep target) {
       if (target.index >= step.index) return;
+      if (target == PaymentDraftStep.customer) dismissed.value = true;
       primaryFocus?.unfocus();
       ref.read(paymentChangeDraftControllerProvider.notifier).goBackTo(target);
       ref.invalidate(paymentChangePreviewControllerProvider);
@@ -95,9 +109,18 @@ class _PaymentChangeFlow extends ConsumerWidget {
       child: Column(
         children: [
           _PaymentChangeSteps(current: step, onPrevious: goBackTo),
-          if (eligible && receipt != null)
+          if (eligible &&
+              automation != null &&
+              suggestion != null &&
+              (suggestion.hasError || suggestion.value != null))
             _PaymentReceiptPanel(
-              input: receipt!,
+              input: input!,
+              result: suggestion,
+              retry: () => ref.invalidate(automation),
+              edit: () {
+                dismissed.value = true;
+                if (step == PaymentDraftStep.review) goBackTo(.payments);
+              },
               session: session.requireValue,
               step: step,
             ),

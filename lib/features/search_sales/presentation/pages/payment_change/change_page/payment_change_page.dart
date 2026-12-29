@@ -86,7 +86,7 @@ class PaymentChangePage extends ConsumerWidget {
                     movementId: sale.id!,
                   );
                   return ProviderScope(
-                    key: ValueKey(args),
+                    key: ValueKey((args, receipt)),
                     overrides: [
                       paymentChangeArgsProvider.overrideWithValue(args),
                       paymentChangeDraftControllerProvider.overrideWith(

@@ -192,6 +192,12 @@ abstract class AppLocalizations {
   /// **'O valor é menor que o total da venda. O saldo ficará em aberto.'**
   String get receiptIssuePartialPayment;
 
+  /// No description provided for @receiptCheckPayer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o pagador no comprovante. A venda mantém o cliente original.'**
+  String get receiptCheckPayer;
+
   /// No description provided for @receiptScan.
   ///
   /// In pt, this message translates to:

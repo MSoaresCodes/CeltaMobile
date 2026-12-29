@@ -89,8 +89,11 @@ class ReceiptParser {
       currency: amount == null ? null : 'BRL',
       paymentDate: date.valid,
       invalidPaymentDate: date.invalid,
+      hasPayerDetails: has(r'\b(?:pagador|remetente|quem pagou)\b'),
       recipientCnpj: recipient?.replaceAll(RegExp(r'\D'), ''),
-      installmentCount: int.tryParse(unique(r'\b([1-9]\d?)\s*x\b') ?? ''),
+      installmentCount: card && has(r'\ba vista\b') && !has(r'\b\d+\s*x\b')
+          ? 1
+          : int.tryParse(unique(r'\b([1-9]\d?)\s*x\b') ?? ''),
       transactionReference: unique(
         r'(?:endtoend|id da transação|nsu)\s*:?\s*([a-z0-9-]{4,64})\b',
         raw,

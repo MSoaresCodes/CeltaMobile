@@ -5,21 +5,23 @@ class _PaymentReceiptPanel extends HookConsumerWidget {
     required this.input,
     required this.session,
     required this.step,
+    required this.result,
+    required this.retry,
+    required this.edit,
   });
   final PaymentReceiptInput input;
   final PaymentChangeContextState session;
   final PaymentDraftStep step;
+  final AsyncValue<ReceiptSuggestion?> result;
+  final VoidCallback retry;
+  final VoidCallback edit;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final original = useMemoized(() => session.original, [input]);
-    final hidden = useState(false);
-    final suggestion = useState<ReceiptSuggestion?>(null);
-    if (hidden.value || !identical(original, session.context)) {
-      return const SizedBox.shrink();
-    }
-
+    final original = session.original;
+    final manual = useState<ReceiptSuggestion?>(null);
+    final suggestion = manual.value ?? result.asData?.value;
     final cnpj = ref.watch(
       enterprisesStateControllerProvider().select(
         (state) => state.asData?.value
@@ -34,18 +36,21 @@ class _PaymentReceiptPanel extends HookConsumerWidget {
       DateTime.now(),
       enterpriseCnpj: cnpj,
     );
-    final reason = rejection ?? suggestion.value?.resolution;
+    final reason = rejection ?? suggestion?.resolution;
     final warning = switch (reason) {
       ReceiptResolution.invalidStatus => l.receiptInvalidStatus,
       ReceiptResolution.recipientMismatch => l.receiptWrongRecipient,
       ReceiptResolution.excessiveAmount => l.receiptExcess,
       ReceiptResolution.wrongCurrency => l.receiptWrongCurrency,
       ReceiptResolution.restricted =>
-        suggestion.value?.restrictionDescription ?? l.receiptChooseMethod,
+        suggestion?.restrictionDescription ?? l.receiptChooseMethod,
       ReceiptResolution.noMatch ||
       ReceiptResolution.selectMethod ||
-      ReceiptResolution.manualAllocation ||
-      ReceiptResolution.manualSchedule => l.receiptChooseMethod,
+      ReceiptResolution.manualAllocation => l.receiptChooseMethod,
+      ReceiptResolution.manualSchedule =>
+        step == PaymentDraftStep.installments
+            ? l.paymentGenerateInstallments
+            : null,
       null ||
       ReceiptResolution.partial ||
       ReceiptResolution.readyForPreview => null,
@@ -84,7 +89,17 @@ class _PaymentReceiptPanel extends HookConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (warning != null) PaymentErrorText(warning),
+        if (result.hasError)
+          PaymentErrorText(l.paymentFeedback(result.error!))
+        else if (warning != null)
+          PaymentErrorText(warning),
+        if (reason == ReceiptResolution.selectMethod)
+          BaseText(suggestion!.candidates.map((m) => m.description).join(', ')),
+        if (step == PaymentDraftStep.review) ...[
+          if (reading.hasPayerDetails) BaseText(l.receiptCheckPayer),
+          if (!reading.canCompareRecipient(cnpj)) BaseText(l.receiptUnverified),
+          BaseText(l.receiptDuplicateWarning),
+        ],
         Wrap(
           alignment: WrapAlignment.center,
           children: [
@@ -93,24 +108,29 @@ class _PaymentReceiptPanel extends HookConsumerWidget {
               isSmall: true,
               onPressed: preview,
             ),
-            if (rejection == null &&
-                step == PaymentDraftStep.payments &&
-                suggestion.value == null)
+            if (result.hasError && step == PaymentDraftStep.customer)
+              PrimaryTextButton(
+                text: l.tryAgain,
+                isSmall: true,
+                onPressed: retry,
+              ),
+            if (reason == ReceiptResolution.manualSchedule &&
+                step == PaymentDraftStep.payments)
               PrimaryTextButton(
                 text: l.receiptSuggestedPayment,
                 isSmall: true,
                 onPressed: () {
-                  suggestion.value = ref
+                  manual.value = ref
                       .read(paymentChangeDraftControllerProvider.notifier)
                       .applyReceipt(reading, original: original);
                 },
               ),
             PrimaryTextButton(
-              text: suggestion.value?.remainingCents != null
+              text: suggestion?.remainingCents != null
                   ? l.receiptEditSuggestion
                   : l.receiptManual,
               isSmall: true,
-              onPressed: () => hidden.value = true,
+              onPressed: edit,
             ),
           ],
         ),

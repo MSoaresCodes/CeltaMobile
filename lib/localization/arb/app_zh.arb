@@ -14,6 +14,7 @@
   "receiptIssueFutureDate": "付款日期在未来。",
   "receiptIssueDifferentDate": "付款日期与销售日期不同。",
   "receiptIssuePartialPayment": "付款金额低于销售总额，剩余款项将待付。",
+  "receiptCheckPayer": "请核对凭证上的付款人。销售单保留原客户。",
   "receiptScan": "使用 AI 识别付款凭证",
   "receiptChoose": "选择图片",
   "receiptReplace": "更换图片",

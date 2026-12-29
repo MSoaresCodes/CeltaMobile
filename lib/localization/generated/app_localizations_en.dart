@@ -61,6 +61,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The amount is below the sale total. The balance will remain open.';
 
   @override
+  String get receiptCheckPayer =>
+      'Check the payer on the receipt. The sale keeps its original customer.';
+
+  @override
   String get receiptScan => 'Read receipt with AI';
 
   @override

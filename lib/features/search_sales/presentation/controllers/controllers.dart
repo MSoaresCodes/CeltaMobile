@@ -9,4 +9,5 @@ export 'payment_change_preview_controller.dart';
 export 'payment_change_save_controller.dart';
 export 'receipt_camera_controller.dart';
 export 'receipt_capture_controller.dart';
+export 'receipt_suggestion_controller.dart';
 export 'sale_movement_details_controller.dart';

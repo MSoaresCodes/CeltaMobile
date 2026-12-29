@@ -20,10 +20,12 @@ abstract final class PaymentChangeEntityFactory {
   static PaymentChangeAllocationEntity makeAllocation({
     int id = 41,
     int methodId = 8,
+    String? methodDescription,
     int amountCents = 2190,
   }) => PaymentChangeAllocationEntity(
     id: id,
     methodId: methodId,
+    methodDescription: methodDescription,
     amountCents: amountCents,
   );
 

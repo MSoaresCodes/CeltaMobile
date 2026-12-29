@@ -63,6 +63,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O valor é menor que o total da venda. O saldo ficará em aberto.';
 
   @override
+  String get receiptCheckPayer =>
+      'Confira o pagador no comprovante. A venda mantém o cliente original.';
+
+  @override
   String get receiptScan => 'Ler comprovante com IA';
 
   @override

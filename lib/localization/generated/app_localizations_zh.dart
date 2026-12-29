@@ -54,6 +54,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get receiptIssuePartialPayment => '付款金额低于销售总额，剩余款项将待付。';
 
   @override
+  String get receiptCheckPayer => '请核对凭证上的付款人。销售单保留原客户。';
+
+  @override
   String get receiptScan => '使用 AI 识别付款凭证';
 
   @override
