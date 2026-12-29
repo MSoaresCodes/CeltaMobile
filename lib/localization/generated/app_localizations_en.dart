@@ -57,10 +57,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The payment date differs from the sale date.';
 
   @override
-  String get receiptIssuePartialPayment =>
-      'The amount is below the sale total. The balance will remain open.';
-
-  @override
   String get receiptCheckPayer =>
       'Check the payer on the receipt. The sale keeps its original customer.';
 

@@ -59,10 +59,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'A data do pagamento difere da data da venda.';
 
   @override
-  String get receiptIssuePartialPayment =>
-      'O valor é menor que o total da venda. O saldo ficará em aberto.';
-
-  @override
   String get receiptCheckPayer =>
       'Confira o pagador no comprovante. A venda mantém o cliente original.';
 

@@ -275,7 +275,20 @@ PLABEL: DEBITO''';
     );
   });
 
-  test('partial payment and different date are warnings', () {
+  test('a partial payment proceeds without a warning', () {
+    final reading = parser.parse(merchantCopy);
+    expect(
+      reading.issuesFor(
+        today: DateTime(2026, 12, 28),
+        saleDate: DateTime(2026, 12, 28),
+        netCents: 1121849,
+        enterpriseCnpj: '12345678000195',
+      ),
+      isEmpty,
+    );
+  });
+
+  test('a partial payment still reports other warnings', () {
     final reading = parser.parse(r'Comprovante PIX enviado R$ 10,00 5-2-2025');
     final issues = reading.issuesFor(
       today: DateTime(2026),
@@ -284,7 +297,10 @@ PLABEL: DEBITO''';
     );
     expect(
       issues,
-      containsAll([ReceiptIssue.partialPayment, ReceiptIssue.differentDate]),
+      unorderedEquals([
+        ReceiptIssue.differentDate,
+        ReceiptIssue.recipientUnverified,
+      ]),
     );
     expect(issues.every((issue) => issue.rejection == null), isTrue);
   });

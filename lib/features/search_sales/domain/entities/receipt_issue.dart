@@ -16,7 +16,6 @@ enum ReceiptIssue {
   recipientMismatch(ReceiptResolution.recipientMismatch),
   excessiveAmount(ReceiptResolution.excessiveAmount),
   differentDate(null),
-  partialPayment(null),
   recipientUnverified(null);
 
   const ReceiptIssue(this.rejection);

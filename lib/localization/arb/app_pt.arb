@@ -13,7 +13,6 @@
   "receiptIssueReversed": "O pagamento foi estornado.",
   "receiptIssueFutureDate": "A data do pagamento é futura.",
   "receiptIssueDifferentDate": "A data do pagamento difere da data da venda.",
-  "receiptIssuePartialPayment": "O valor é menor que o total da venda. O saldo ficará em aberto.",
   "receiptCheckPayer": "Confira o pagador no comprovante. A venda mantém o cliente original.",
   "receiptScan": "Alterar pagamento com IA",
   "receiptChoose": "Escolher imagem",

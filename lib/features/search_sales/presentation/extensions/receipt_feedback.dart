@@ -23,7 +23,6 @@ extension ReceiptFeedback on AppLocalizations {
     ReceiptIssue.reversed => receiptIssueReversed,
     ReceiptIssue.futureDate => receiptIssueFutureDate,
     ReceiptIssue.differentDate => receiptIssueDifferentDate,
-    ReceiptIssue.partialPayment => receiptIssuePartialPayment,
     ReceiptIssue.excessiveAmount => receiptExcess,
     ReceiptIssue.wrongCurrency => receiptWrongCurrency,
     ReceiptIssue.recipientMismatch => receiptWrongRecipient,

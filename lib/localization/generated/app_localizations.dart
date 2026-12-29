@@ -186,12 +186,6 @@ abstract class AppLocalizations {
   /// **'A data do pagamento difere da data da venda.'**
   String get receiptIssueDifferentDate;
 
-  /// No description provided for @receiptIssuePartialPayment.
-  ///
-  /// In pt, this message translates to:
-  /// **'O valor é menor que o total da venda. O saldo ficará em aberto.'**
-  String get receiptIssuePartialPayment;
-
   /// No description provided for @receiptCheckPayer.
   ///
   /// In pt, this message translates to:

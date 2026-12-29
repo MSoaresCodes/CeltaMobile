@@ -51,9 +51,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get receiptIssueDifferentDate => '付款日期与销售日期不同。';
 
   @override
-  String get receiptIssuePartialPayment => '付款金额低于销售总额，剩余款项将待付。';
-
-  @override
   String get receiptCheckPayer => '请核对凭证上的付款人。销售单保留原客户。';
 
   @override

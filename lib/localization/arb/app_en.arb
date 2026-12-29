@@ -13,7 +13,6 @@
   "receiptIssueReversed": "The payment was reversed.",
   "receiptIssueFutureDate": "The payment date is in the future.",
   "receiptIssueDifferentDate": "The payment date differs from the sale date.",
-  "receiptIssuePartialPayment": "The amount is below the sale total. The balance will remain open.",
   "receiptCheckPayer": "Check the payer on the receipt. The sale keeps its original customer.",
   "receiptScan": "Change payment with AI",
   "receiptChoose": "Choose image",

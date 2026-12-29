@@ -66,9 +66,7 @@ extension ReceiptChecks on ReceiptReadingEntity {
       else if (currency != 'BRL')
         ReceiptIssue.wrongCurrency
       else if (netCents != null && amountCents! > netCents)
-        ReceiptIssue.excessiveAmount
-      else if (netCents != null && amountCents! < netCents)
-        ReceiptIssue.partialPayment,
+        ReceiptIssue.excessiveAmount,
       if (!verified) ReceiptIssue.recipientUnverified,
     ];
   }

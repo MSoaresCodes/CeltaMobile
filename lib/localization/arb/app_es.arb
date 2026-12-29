@@ -13,7 +13,6 @@
   "receiptIssueReversed": "El pago fue revertido.",
   "receiptIssueFutureDate": "La fecha de pago es futura.",
   "receiptIssueDifferentDate": "La fecha de pago difiere de la fecha de venta.",
-  "receiptIssuePartialPayment": "El importe es inferior al total de la venta. El saldo quedará pendiente.",
   "receiptCheckPayer": "Verifique el pagador en el comprobante. La venta conserva el cliente original.",
   "receiptScan": "Cambiar pago con IA",
   "receiptChoose": "Elegir imagen",
