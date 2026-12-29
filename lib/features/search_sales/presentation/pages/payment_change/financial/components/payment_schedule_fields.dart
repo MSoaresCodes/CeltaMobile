@@ -1,7 +1,8 @@
 part of '../payment_financial_page.dart';
 
 class _PaymentScheduleFields extends HookConsumerWidget {
-  const _PaymentScheduleFields();
+  const _PaymentScheduleFields({required this.action});
+  final ValueNotifier<PaymentScheduleAction?> action;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -95,6 +96,21 @@ class _PaymentScheduleFields extends HookConsumerWidget {
       await ref.read(editorProvider.notifier).generateInstallments(schedule);
     }
 
+    final VoidCallback submit = unchanged ? resume : generate;
+    useEffect(
+      () {
+        var active = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!active) return;
+          action.value = busy || state.groupsNeedingRecalculation.isNotEmpty
+              ? null
+              : (unchanged: unchanged, submit: submit);
+        });
+        return () => active = false;
+      },
+      [action, state, busy, enteredCount, enteredInterval, firstDueDate.value],
+    );
+
     if (state.groupsNeedingRecalculation.isNotEmpty) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -171,7 +187,7 @@ class _PaymentScheduleFields extends HookConsumerWidget {
           gapH8,
           PrimaryButton(
             text: unchanged ? l.continueAction : l.paymentGenerateInstallments,
-            onPressed: unchanged ? resume : generate,
+            onPressed: busy ? null : submit,
           ),
           // if (accepted && !unchanged)
           //   PrimaryTextButton(text: l.discardChanges, onPressed: resume),

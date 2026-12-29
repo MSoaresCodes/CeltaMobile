@@ -308,6 +308,7 @@ void main() {
 
   test('the default row cannot accept allocations before generation', () async {
     await open(PaymentChangeContextFactory.makeEligible());
+    expect(current().resumablePosition, isNull);
     edits().startPayments();
     final before = current();
     expect(before.step, PaymentDraftStep.installments);

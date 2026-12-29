@@ -1,7 +1,10 @@
 part of 'payment_financial_page.dart';
 
+typedef PaymentScheduleAction = ({bool unchanged, VoidCallback submit});
+
 class PaymentInstallmentsPage extends ConsumerWidget {
-  const PaymentInstallmentsPage({super.key});
+  const PaymentInstallmentsPage({super.key, required this.action});
+  final ValueNotifier<PaymentScheduleAction?> action;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -37,7 +40,7 @@ class PaymentInstallmentsPage extends ConsumerWidget {
               //       ),
               //   ],
               // ),
-              const _PaymentScheduleFields(),
+              _PaymentScheduleFields(action: action),
               if (generation.hasError)
                 PaymentErrorText(l.paymentFeedback(generation.error)),
             ],

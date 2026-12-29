@@ -59,6 +59,32 @@ void main() {
     (edits() as PaymentChangeDraftTestController).seedProposal(context.groups);
   }
 
+  test('unchanged payments can be reviewed again from customer', () async {
+    final input = PaymentChangeOperationFactory.makeSave(
+      fullyAllocated: true,
+      allocationId: 0,
+    );
+    await open(
+      PaymentChangeContextFactory.makeEligible(groups: input.draft.groups),
+    );
+    final session = container.read(provider).requireValue;
+    edits().openGroup(.first);
+    edits().goBackTo(.customer);
+    edits().startPayments();
+    expect(current().step, PaymentDraftStep.installments);
+    expect(current().canResumeReview(session), isTrue);
+    edits().goBackTo(.customer);
+    expect(current().resumablePosition, PaymentGroupPosition.first);
+    expect(current().canResumeReview(session), isTrue);
+    edits().openGroup(current().resumablePosition!);
+    expect(current().step, PaymentDraftStep.payments);
+    when(
+      () => repository.previewPayments(params, input),
+    ).thenAnswer((_) async => input.draft);
+    expect(await controller().prepareReview(), same(input.draft));
+    expect(current().step, PaymentDraftStep.review);
+  });
+
   test(
     'prepareReview displays ERP dates and keeps the original draft for save',
     () async {

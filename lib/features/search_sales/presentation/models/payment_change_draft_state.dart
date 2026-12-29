@@ -48,6 +48,25 @@ class PaymentChangeDraftState extends Equatable {
       generatedGroups.contains(activeGroup?.representation) &&
       activeDueCents != null;
 
+  PaymentGroupPosition? get resumablePosition {
+    if (groupsNeedingRecalculation.isNotEmpty) return null;
+    final position = activePosition ?? PaymentGroupPosition.first;
+    if (position.code >= draft.groups.length ||
+        !generatedGroups.contains(draft.groups[position.code].representation)) {
+      return null;
+    }
+    return position;
+  }
+
+  bool canResumeReview(PaymentChangeContextState? session) {
+    final position = resumablePosition;
+    if (position == null) return false;
+    return withGroup(
+      position,
+      step: PaymentDraftStep.payments,
+    ).readyForReview(session);
+  }
+
   bool get schedulesReady =>
       step != PaymentDraftStep.installments &&
       draft.groups.isNotEmpty &&

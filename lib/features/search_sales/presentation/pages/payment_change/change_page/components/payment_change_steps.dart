@@ -2,8 +2,8 @@ part of '../payment_change_page.dart';
 
 class _PaymentChangeSteps extends StatelessWidget {
   final PaymentDraftStep current;
-  final ValueChanged<PaymentDraftStep>? onPrevious;
-  const _PaymentChangeSteps({required this.current, required this.onPrevious});
+  final VoidCallback? Function(PaymentDraftStep) action;
+  const _PaymentChangeSteps({required this.current, required this.action});
 
   @override
   Widget build(BuildContext context) {
@@ -15,10 +15,6 @@ class _PaymentChangeSteps extends StatelessWidget {
       .payments: l.paymentsStep,
       .review: l.reviewStep,
     };
-    VoidCallback? action(PaymentDraftStep step) =>
-        step.index < current.index && onPrevious != null
-        ? () => onPrevious!(step)
-        : null;
 
     return IntrinsicHeight(
       child: Row(
@@ -55,6 +51,8 @@ class _PaymentChangeSteps extends StatelessWidget {
                               : FontWeight.normal,
                           color: step == current
                               ? colors.primary
+                              : action(step) == null
+                              ? context.theme.disabledColor
                               : colors.onSurfaceVariant,
                         ),
                         const Spacer(),

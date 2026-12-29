@@ -28,13 +28,19 @@ class _PaymentChangeFlow extends HookConsumerWidget {
       paymentChangeSaveControllerProvider,
     ];
     ref.observeLoading(operations);
-    final step = ref.watch(
+    final navigation = ref.watch(
       paymentChangeDraftControllerProvider.select(
-        (s) => eligible
-            ? s?.step ?? PaymentDraftStep.customer
-            : PaymentDraftStep.customer,
+        (s) => (
+          step: eligible
+              ? s?.step ?? PaymentDraftStep.customer
+              : PaymentDraftStep.customer,
+          position: s?.resumablePosition,
+          review: s?.canResumeReview(session.asData?.value) ?? false,
+        ),
       ),
     );
+    final step = navigation.step;
+    final schedule = useValueNotifier<PaymentScheduleAction?>(null, [step]);
     ref.listen(paymentChangeSaveControllerProvider, (previous, next) {
       if (next.asData?.value != null) {
         next.showToastOnSuccess(
@@ -69,12 +75,43 @@ class _PaymentChangeFlow extends HookConsumerWidget {
       }
     });
 
-    void goBackTo(PaymentDraftStep target) {
-      if (target.index >= step.index) return;
-      if (target == PaymentDraftStep.customer) dismissed.value = true;
-      primaryFocus?.unfocus();
-      ref.read(paymentChangeDraftControllerProvider.notifier).goBackTo(target);
-      ref.invalidate(paymentChangePreviewControllerProvider);
+    VoidCallback? action(PaymentDraftStep target, PaymentScheduleAction? form) {
+      if (!eligible || target == step || suggestion?.isLoading == true) {
+        return null;
+      }
+      final edits = ref.read(paymentChangeDraftControllerProvider.notifier);
+      if (target.index < step.index) {
+        return () {
+          if (target == PaymentDraftStep.customer) dismissed.value = true;
+          primaryFocus?.unfocus();
+          edits.goBackTo(target);
+          ref.invalidate(paymentChangePreviewControllerProvider);
+        };
+      }
+      final position = navigation.position;
+      switch (target) {
+        case PaymentDraftStep.customer:
+          return null;
+        case PaymentDraftStep.installments:
+          return edits.startPayments;
+        case PaymentDraftStep.payments:
+          if (step == PaymentDraftStep.installments) return form?.submit;
+          return position == null ? null : () => edits.openGroup(position);
+        case PaymentDraftStep.review:
+          if (position == null ||
+              !navigation.review ||
+              (step == PaymentDraftStep.installments &&
+                  form?.unchanged != true)) {
+            return null;
+          }
+          return () async {
+            primaryFocus?.unfocus();
+            if (step != PaymentDraftStep.payments) edits.openGroup(position);
+            await ref
+                .read(paymentChangeEditorControllerProvider.notifier)
+                .prepareReview();
+          };
+      }
     }
 
     Future<void> closePage() async {
@@ -108,7 +145,13 @@ class _PaymentChangeFlow extends HookConsumerWidget {
       },
       child: Column(
         children: [
-          _PaymentChangeSteps(current: step, onPrevious: goBackTo),
+          ValueListenableBuilder(
+            valueListenable: schedule,
+            builder: (_, form, _) => _PaymentChangeSteps(
+              current: step,
+              action: (target) => action(target, form),
+            ),
+          ),
           if (eligible &&
               automation != null &&
               suggestion != null &&
@@ -123,7 +166,9 @@ class _PaymentChangeFlow extends HookConsumerWidget {
           Expanded(
             child: switch (step) {
               PaymentDraftStep.customer => const PaymentChangeCustomerPage(),
-              PaymentDraftStep.installments => const PaymentInstallmentsPage(),
+              PaymentDraftStep.installments => PaymentInstallmentsPage(
+                action: schedule,
+              ),
               PaymentDraftStep.payments => const PaymentFinancialPage(),
               PaymentDraftStep.review => const PaymentReviewPage(),
             },
