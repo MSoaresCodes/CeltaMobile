@@ -186,6 +186,35 @@ ARQC:ABCDEF1234567890''';
     expect(parser.parse('$pagBank\nPIX').paymentType, ReceiptMethod.unknown);
   });
 
+  test('reads a PagBank debit slip with Bs in place of the reais sign', () {
+    const slip = '''(O PagBank
+28/DEZ/2026 18:43
+CNPJ: 12.345.678/0001-95
+VIA ESTABELECIMENTO
+AUTO:123456
+VENDA DEBIT0 VISA
+AUTORIZADO COM SENHA
+LABEL :VISA DEBITO
+AID:A0000000031010
+Bs1.546,78
+NSU: 123456789012''';
+    final reading = parser.parse(slip);
+    expect(reading.amountCents, 154678);
+    expect(reading.currency, 'BRL');
+    expect(reading.paymentType, ReceiptMethod.debitCard);
+    expect(reading.cardBrand, ReceiptCardBrand.visa);
+    expect(
+      parser.parse('VENDA DEBIT0 VISA').paymentType,
+      ReceiptMethod.debitCard,
+    );
+    expect(parser.parse('$slip\nR\$10,00').amountCents, isNull);
+    expect(parser.parse(slip.replaceFirst('CNPJ', 'REF')).amountCents, isNull);
+    expect(
+      parser.parse('Comprovante PIX enviado\nBs1.546,78').amountCents,
+      isNull,
+    );
+  });
+
   test('never guesses amounts from unrelated fields or bank text', () {
     for (final field in [
       'NSU: R1.546,78',

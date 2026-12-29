@@ -11,8 +11,8 @@ class ReceiptParser {
     '${_spaced("cliente")}|${_spaced("estabelecimento").replaceFirst("m", "[mh]")}'
     r')\b',
   );
-  static final _debit = RegExp(r'\b' + _spaced('debito') + r'\b');
-  static final _credit = RegExp(r'\b' + _spaced('credito') + r'\b');
+  static final _debit = RegExp(r'\b' + _spaced('debit') + r' ?[o0]\b');
+  static final _credit = RegExp(r'\b' + _spaced('credit') + r' ?[o0]\b');
   static final _cnpjLabel = RegExp(r'\bc ?n ?p ?j(?=\b|\d)');
 
   ReceiptReadingEntity parse(String raw) {
@@ -54,7 +54,8 @@ class ReceiptParser {
                 _approval.hasMatch(text) &&
                 _terminalId.hasMatch(text));
     final status = _status(text, cardSlip);
-    final cents = _amountCents(text, raw, cardSlip);
+    final recipient = _recipient(text, cardSlip);
+    final cents = _amountCents(text, raw, cardSlip, recipient);
     final date = _paymentDate(text);
     return ReceiptReadingEntity(
       paymentType: method,
@@ -71,7 +72,7 @@ class ReceiptParser {
       paymentDate: date.valid,
       invalidPaymentDate: date.invalid,
       hasPayerDetails: has(r'\b(?:pagador|remetente|quem pagou)\b'),
-      recipientCnpj: _recipient(text, cardSlip),
+      recipientCnpj: recipient,
       installmentCount: _installmentCount(text, card),
       transactionReference: unique(
         r'(?:endtoend|id da transação|nsu)\s*:?\s*([a-z0-9-]{4,64})\b',
@@ -108,22 +109,28 @@ class ReceiptParser {
         _reais,
   );
   // A lone R, S or $ is only meaningful on a terminal amount line.
-  static final _fadedMoney = RegExp(
-    r'^[ \t]*(?:(?:valor(?: total)?|total)[ \t]*:?[ \t]*)?[rs$][ \t]*(?:\r?\n[ \t]*)?' +
+  static RegExp _terminalMoney(String prefix) => RegExp(
+    r'^[ \t]*(?:(?:valor(?: total)?|total)[ \t]*:?[ \t]*)?' +
+        prefix +
+        r'[ \t]*(?:\r?\n[ \t]*)?' +
         _number +
         r'[ \t]*\r?$',
     multiLine: true,
     caseSensitive: false,
   );
+  static final _fadedMoney = _terminalMoney(r'[rs$]');
+  // OCR can read R$ as Bs. Require a merchant CNPJ for this ambiguous prefix.
+  static final _merchantMoney = _terminalMoney(r'(?:[rs$]|b[ \t]*[s$])');
   static final _nonDigit = RegExp(r'\D');
 
-  int? _amountCents(String text, String raw, bool cardSlip) {
+  int? _amountCents(String text, String raw, bool cardSlip, String? recipient) {
+    final terminal = recipient == null ? _fadedMoney : _merchantMoney;
     final labelled = cardSlip
         ? const <RegExpMatch>[]
         : _bankPayment.allMatches(text);
     final candidates = [
       if (labelled.isNotEmpty) ...labelled else ..._money.allMatches(text),
-      if (cardSlip) ..._fadedMoney.allMatches(raw.replaceAll('\u00a0', ' ')),
+      if (cardSlip) ...terminal.allMatches(raw.replaceAll('\u00a0', ' ')),
     ];
     // Compare cents so repeated totals with different punctuation agree.
     final cents = candidates
