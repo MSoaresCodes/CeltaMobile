@@ -19,7 +19,6 @@
   "receiptReplace": "Replace image",
   "receiptRemove": "Remove image",
   "receiptPreview": "Preview receipt",
-  "receiptRead": "Read receipt",
   "receiptReading": "Reading receipt on this device…",
   "receiptPrivacy": "The image stays on this device. Check the details before confirming.",
   "receiptInvalidImage": "Use a JPG or PNG up to 10 MB and 16 megapixels.",

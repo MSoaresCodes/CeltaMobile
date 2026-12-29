@@ -69,9 +69,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get receiptPreview => '预览付款凭证';
 
   @override
-  String get receiptRead => '识别付款凭证';
-
-  @override
   String get receiptReading => '正在本机识别付款凭证…';
 
   @override

@@ -78,9 +78,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get receiptPreview => 'Ver comprobante';
 
   @override
-  String get receiptRead => 'Leer comprobante';
-
-  @override
   String get receiptReading => 'Leyendo el comprobante en el dispositivo…';
 
   @override

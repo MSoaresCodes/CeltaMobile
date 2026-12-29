@@ -76,9 +76,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiptPreview => 'Preview receipt';
 
   @override
-  String get receiptRead => 'Read receipt';
-
-  @override
   String get receiptReading => 'Reading receipt on this device…';
 
   @override

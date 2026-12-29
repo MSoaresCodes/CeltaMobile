@@ -19,7 +19,6 @@
   "receiptReplace": "Reemplazar imagen",
   "receiptRemove": "Eliminar imagen",
   "receiptPreview": "Ver comprobante",
-  "receiptRead": "Leer comprobante",
   "receiptReading": "Leyendo el comprobante en el dispositivo…",
   "receiptPrivacy": "La imagen se procesa en este dispositivo. Verifique los datos antes de confirmar.",
   "receiptInvalidImage": "Use una imagen JPG o PNG de hasta 10 MB y 16 megapíxeles.",

@@ -222,12 +222,6 @@ abstract class AppLocalizations {
   /// **'Visualizar comprovante'**
   String get receiptPreview;
 
-  /// No description provided for @receiptRead.
-  ///
-  /// In pt, this message translates to:
-  /// **'Ler comprovante'**
-  String get receiptRead;
-
   /// No description provided for @receiptReading.
   ///
   /// In pt, this message translates to:

@@ -25,7 +25,6 @@ class ReceiptCapture extends HookConsumerWidget {
     final releaseImage = captureController.releaseImage;
     final l = context.l10n;
     final path = useState<String?>(null);
-    final fromCamera = useState(false);
     final busy = operation != ReceiptCaptureOperation.idle;
     final error = useState<String?>(null);
     final transferred = useRef(false);
@@ -121,9 +120,8 @@ class ReceiptCapture extends HookConsumerWidget {
         await releaseImage(next);
         return;
       }
-      fromCamera.value = camera;
       path.value = next;
-      if (camera) await read(next);
+      await read(next);
     });
 
     return Padding(
@@ -171,11 +169,6 @@ class ReceiptCapture extends HookConsumerWidget {
                   ),
               ],
             ),
-            if (selected != null && !fromCamera.value)
-              PrimaryButton(
-                text: l.receiptRead,
-                onPressed: () => run(() => read(selected)),
-              ),
           ],
           PrimaryTextButton(
             text: l.cancel,
