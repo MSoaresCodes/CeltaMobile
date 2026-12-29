@@ -1,0 +1,15 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Forward local Commerce to Android",
+            "type": "process",
+            "command": "adb",
+            "windows": {
+                "command": "${env:LOCALAPPDATA}\\Android\\Sdk\\platform-tools\\adb.exe"
+            },
+            "args": ["-d", "reverse", "tcp:58915", "tcp:58915"],
+            "problemMatcher": []
+        }
+    ]
+}
