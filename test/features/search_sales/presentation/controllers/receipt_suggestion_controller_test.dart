@@ -337,4 +337,70 @@ void main() {
       verifyNever(() => repository.previewPayments(params, preview));
     },
   );
+
+  for (final entry in {
+    'scheduled': ('$pix agendado', ReceiptResolution.invalidStatus),
+    'pending': ('$pix pendente', ReceiptResolution.invalidStatus),
+    'cancelled': ('$pix cancelado', ReceiptResolution.invalidStatus),
+    'reversed': ('$pix estornado', ReceiptResolution.invalidStatus),
+    'unreadable': ('ilegível', ReceiptResolution.uncertainExtraction),
+    'missing amount': (
+      'Comprovante PIX realizado 01/12/2020',
+      ReceiptResolution.uncertainExtraction,
+    ),
+    'excess': (
+      pix.replaceFirst('41,90', '41,91'),
+      ReceiptResolution.excessiveAmount,
+    ),
+    'unsupported currency': (
+      pix.replaceFirst(r'R$', 'USD'),
+      ReceiptResolution.uncertainExtraction,
+    ),
+  }.entries) {
+    test('stops ${entry.key} before installment generation', () async {
+      final (text, reason) = entry.value;
+      final provider = receiptSuggestionControllerProvider(input(text));
+      container.listen(provider, (_, _) {});
+      expect((await container.read(provider.future))?.resolution, reason);
+      expect(container.read(draft)!.step, PaymentDraftStep.customer);
+      expect(container.read(draft)!.hasDraftChanges, isFalse);
+      verify(
+        () => repository.getPaymentChangeContext(params, original),
+      ).called(1);
+      verifyNoMoreInteractions(repository);
+    });
+  }
+
+  test(
+    'transfer requires a manual choice and leaves all money unallocated',
+    () async {
+      final provider = receiptSuggestionControllerProvider(
+        input(pix.replaceFirst('PIX', 'TED')),
+      );
+      container.listen(provider, (_, _) {});
+      final result = await container.read(provider.future);
+      expect(result?.resolution, ReceiptResolution.noMatch);
+      expect(result?.duplicateCheckUnavailable, isTrue);
+      final state = container.read(draft)!;
+      expect(state.step, PaymentDraftStep.payments);
+      expect(state.activeGroup!.portions.single.allocations, isEmpty);
+      verifyNever(() => repository.previewPayments(params, preview));
+    },
+  );
+
+  test('another movement cannot reuse a receipt', () async {
+    final provider = receiptSuggestionControllerProvider(
+      PaymentReceiptInput(
+        SaleMovementTestFactory.makeDetailsQuery(movementId: 702),
+        'other.jpg',
+        input(pix).reading,
+      ),
+    );
+    container.listen(provider, (_, _) {});
+    expect(await container.read(provider.future), isNull);
+    expect(container.read(draft)!.hasDraftChanges, isFalse);
+    verifyNever(
+      () => repository.generatePaymentInstallments(params, generation),
+    );
+  });
 }
