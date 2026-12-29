@@ -89,11 +89,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String receiptPreselectedMethod(Object method) {
-    return '凭证显示付款方式为 $method。请核对所选选项后再确认。';
-  }
-
-  @override
   String receiptPossibleMethod(Object method) {
     return '凭证显示付款方式为 $method。请在下方选择正确的付款方式。';
   }
@@ -124,9 +119,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get receiptAmount => '凭证金额';
-
-  @override
-  String get receiptEditSuggestion => '编辑建议';
 
   @override
   String get receiptSuggestedPayment => '建议付款方式';

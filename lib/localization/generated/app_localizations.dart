@@ -258,12 +258,6 @@ abstract class AppLocalizations {
   /// **'Identificamos mais de uma forma de pagamento possível ({methods}). Selecione a opção correta abaixo.'**
   String receiptPossibleMethods(Object methods);
 
-  /// No description provided for @receiptPreselectedMethod.
-  ///
-  /// In pt, this message translates to:
-  /// **'O comprovante indica {method}. Confira a opção selecionada antes de confirmar.'**
-  String receiptPreselectedMethod(Object method);
-
   /// No description provided for @receiptPossibleMethod.
   ///
   /// In pt, this message translates to:
@@ -323,12 +317,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Valor do comprovante'**
   String get receiptAmount;
-
-  /// No description provided for @receiptEditSuggestion.
-  ///
-  /// In pt, this message translates to:
-  /// **'Editar sugestão'**
-  String get receiptEditSuggestion;
 
   /// No description provided for @receiptSuggestedPayment.
   ///

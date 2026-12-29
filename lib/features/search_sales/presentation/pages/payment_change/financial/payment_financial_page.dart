@@ -22,8 +22,7 @@ part 'components/payment_schedule_fields.dart';
 part 'payment_installments_page.dart';
 
 class PaymentFinancialPage extends ConsumerWidget {
-  const PaymentFinancialPage({super.key, this.suggestion});
-  final ReceiptSuggestion? suggestion;
+  const PaymentFinancialPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -51,7 +50,7 @@ class PaymentFinancialPage extends ConsumerWidget {
             ],
           ),
         ),
-        _PaymentInstallments(suggestion: suggestion),
+        const _PaymentInstallments(),
         SliverToBoxAdapter(
           child: hasNext
               ? PrimaryButton(

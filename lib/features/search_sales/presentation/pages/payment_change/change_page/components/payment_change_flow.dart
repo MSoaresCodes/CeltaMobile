@@ -117,10 +117,6 @@ class _PaymentChangeFlow extends HookConsumerWidget {
               input: input!,
               result: suggestion,
               retry: () => ref.invalidate(automation),
-              edit: () {
-                dismissed.value = true;
-                if (step == PaymentDraftStep.review) goBackTo(.payments);
-              },
               session: session.requireValue,
               step: step,
             ),
@@ -128,9 +124,7 @@ class _PaymentChangeFlow extends HookConsumerWidget {
             child: switch (step) {
               PaymentDraftStep.customer => const PaymentChangeCustomerPage(),
               PaymentDraftStep.installments => const PaymentInstallmentsPage(),
-              PaymentDraftStep.payments => PaymentFinancialPage(
-                suggestion: suggestion?.asData?.value,
-              ),
+              PaymentDraftStep.payments => const PaymentFinancialPage(),
               PaymentDraftStep.review => const PaymentReviewPage(),
             },
           ),

@@ -7,14 +7,12 @@ class _PaymentReceiptPanel extends HookConsumerWidget {
     required this.step,
     required this.result,
     required this.retry,
-    required this.edit,
   });
   final PaymentReceiptInput input;
   final PaymentChangeContextState session;
   final PaymentDraftStep step;
   final AsyncValue<ReceiptSuggestion?> result;
   final VoidCallback retry;
-  final VoidCallback edit;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -71,10 +69,6 @@ class _PaymentReceiptPanel extends HookConsumerWidget {
           ),
         );
     String selectionMessage(ReceiptSuggestion suggestion) {
-      final method = suggestion.preselection?.methodDescription;
-      if (method != null && manual.value == null) {
-        return l.receiptPreselectedMethod(method);
-      }
       final names = suggestion.candidates.map((m) => m.description).toSet();
       return names.length == 1
           ? l.receiptPossibleMethod(names.single)
@@ -142,17 +136,17 @@ class _PaymentReceiptPanel extends HookConsumerWidget {
               PrimaryTextButton(
                 text: l.receiptSuggestedPayment,
                 isSmall: true,
-                onPressed: () {
+                onPressed: () async {
                   manual.value = ref
                       .read(paymentChangeDraftControllerProvider.notifier)
                       .applyReceipt(reading, original: original);
+                  if (manual.value?.resolution ==
+                      ReceiptResolution.readyForPreview) {
+                    await ref
+                        .read(paymentChangeEditorControllerProvider.notifier)
+                        .prepareReview();
+                  }
                 },
-              ),
-            if (step == PaymentDraftStep.review)
-              PrimaryTextButton(
-                text: l.receiptEditSuggestion,
-                isSmall: true,
-                onPressed: edit,
               ),
           ],
         ),

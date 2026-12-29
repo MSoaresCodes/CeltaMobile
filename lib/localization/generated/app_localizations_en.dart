@@ -100,11 +100,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String receiptPreselectedMethod(Object method) {
-    return 'The receipt suggests $method. Check the selection before confirming.';
-  }
-
-  @override
   String receiptPossibleMethod(Object method) {
     return 'The receipt suggests $method. Select the correct payment method below.';
   }
@@ -138,9 +133,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get receiptAmount => 'Receipt amount';
-
-  @override
-  String get receiptEditSuggestion => 'Edit suggestion';
 
   @override
   String get receiptSuggestedPayment => 'Suggested payment';

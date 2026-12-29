@@ -256,23 +256,19 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
               )
               .toList();
 
-    ReceiptSuggestion result(
-      ReceiptResolution resolution, {
-      int? remaining,
-      PaymentChangeAllocationEntity? preselection,
-    }) => ReceiptSuggestion(
-      resolution,
-      target: resolution == ReceiptResolution.selectMethod
-          ? group?.portions.singleOrNull
-          : null,
-      preselection: preselection,
-      candidates: List.unmodifiable(candidates),
-      restrictionDescription: !hasRestriction
-          ? null
-          : options.restrictionDescription,
-      recipientUnverified: !receipt.canCompareRecipient(cnpj),
-      remainingCents: remaining,
-    );
+    ReceiptSuggestion result(ReceiptResolution resolution, {int? remaining}) =>
+        ReceiptSuggestion(
+          resolution,
+          target: resolution == ReceiptResolution.selectMethod
+              ? group?.portions.singleOrNull
+              : null,
+          candidates: List.unmodifiable(candidates),
+          restrictionDescription: !hasRestriction
+              ? null
+              : options.restrictionDescription,
+          recipientUnverified: !receipt.canCompareRecipient(cnpj),
+          remainingCents: remaining,
+        );
 
     if (!current.canAllocate || !current.schedulesReady || group == null) {
       return result(.manualSchedule);
@@ -293,13 +289,7 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
         row.remainingCents != original.netAmountInCents) {
       return result(.manualAllocation);
     }
-    PaymentChangeAllocationEntity allocation(
-      PaymentChangeReplacementMethodEntity method,
-    ) => PaymentChangeAllocationEntity(
-      methodId: method.id,
-      methodDescription: method.description,
-      amountCents: amount,
-    );
+    final PaymentChangeReplacementMethodEntity method;
     final acquirer = receipt.acquirer;
     if (acquirer != null) {
       final matches = candidates
@@ -309,12 +299,18 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
       if (matches.length > 1 || brand == null || brand.isAcquirer) {
         return result(.selectMethod);
       }
-      if (eligible.length > 1) {
-        return result(.selectMethod, preselection: allocation(matches.single));
-      }
+      method = matches.single;
+    } else {
+      if (eligible.length > 1) return result(.selectMethod);
+      method = candidates.single;
     }
-    if (eligible.length > 1) return result(.selectMethod);
-    updateAllocations(row, [allocation(candidates.single)]);
+    updateAllocations(row, [
+      PaymentChangeAllocationEntity(
+        methodId: method.id,
+        methodDescription: method.description,
+        amountCents: amount,
+      ),
+    ]);
     final updated = state;
     if (updated == null || identical(updated, current)) {
       return result(.manualAllocation);

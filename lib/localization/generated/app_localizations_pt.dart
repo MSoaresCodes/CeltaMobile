@@ -102,11 +102,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String receiptPreselectedMethod(Object method) {
-    return 'O comprovante indica $method. Confira a opção selecionada antes de confirmar.';
-  }
-
-  @override
   String receiptPossibleMethod(Object method) {
     return 'O comprovante indica $method. Selecione a forma de pagamento correta abaixo.';
   }
@@ -141,9 +136,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get receiptAmount => 'Valor do comprovante';
-
-  @override
-  String get receiptEditSuggestion => 'Editar sugestão';
 
   @override
   String get receiptSuggestedPayment => 'Pagamento sugerido';

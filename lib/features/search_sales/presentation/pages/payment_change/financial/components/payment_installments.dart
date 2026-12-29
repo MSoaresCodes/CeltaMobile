@@ -1,8 +1,7 @@
 part of '../payment_financial_page.dart';
 
 class _PaymentInstallments extends ConsumerWidget {
-  const _PaymentInstallments({this.suggestion});
-  final ReceiptSuggestion? suggestion;
+  const _PaymentInstallments();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -70,13 +69,9 @@ class _PaymentInstallments extends ConsumerWidget {
                   PaymentErrorText(l.paymentExcess, cents: -remaining),
                 if (remaining > 0 || index != null)
                   _PaymentAllocationEditor(
-                    key: ValueKey((index, suggestion?.preselection)),
+                    key: ValueKey(index),
                     methods: methods,
                     initial: index == null ? null : lines[index],
-                    preselection:
-                        lines.isEmpty && identical(suggestion?.target, row)
-                        ? suggestion?.preselection
-                        : null,
                     remaining: remaining,
                     onSubmit: submit,
                     onCancel: () => editing.value = null,
