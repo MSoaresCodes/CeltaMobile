@@ -57,7 +57,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get receiptCheckPayer => '请核对凭证上的付款人。销售单保留原客户。';
 
   @override
-  String get receiptScan => '使用 AI 识别付款凭证';
+  String get receiptScan => '使用 AI 修改付款';
 
   @override
   String get receiptChoose => '选择图片';
@@ -75,7 +75,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get receiptReading => '正在本机识别付款凭证…';
 
   @override
-  String get receiptPrivacy => '图片仅在本机处理。请在确认前核对信息。';
+  String get receiptAttachPhoto => '请附上付款凭证的照片';
 
   @override
   String get receiptInvalidImage => '请选择不超过 10 MB 和 1600 万像素的 JPG 或 PNG 图片。';

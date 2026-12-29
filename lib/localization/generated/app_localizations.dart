@@ -201,7 +201,7 @@ abstract class AppLocalizations {
   /// No description provided for @receiptScan.
   ///
   /// In pt, this message translates to:
-  /// **'Ler comprovante com IA'**
+  /// **'Alterar pagamento com IA'**
   String get receiptScan;
 
   /// No description provided for @receiptChoose.
@@ -234,11 +234,11 @@ abstract class AppLocalizations {
   /// **'Lendo comprovante no dispositivo…'**
   String get receiptReading;
 
-  /// No description provided for @receiptPrivacy.
+  /// No description provided for @receiptAttachPhoto.
   ///
   /// In pt, this message translates to:
-  /// **'A imagem é processada neste dispositivo. Confira os dados antes de confirmar.'**
-  String get receiptPrivacy;
+  /// **'Anexe a foto do comprovante de pagamento'**
+  String get receiptAttachPhoto;
 
   /// No description provided for @receiptInvalidImage.
   ///

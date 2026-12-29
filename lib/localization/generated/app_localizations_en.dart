@@ -65,7 +65,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Check the payer on the receipt. The sale keeps its original customer.';
 
   @override
-  String get receiptScan => 'Read receipt with AI';
+  String get receiptScan => 'Change payment with AI';
 
   @override
   String get receiptChoose => 'Choose image';
@@ -83,8 +83,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiptReading => 'Reading receipt on this device…';
 
   @override
-  String get receiptPrivacy =>
-      'The image stays on this device. Check the details before confirming.';
+  String get receiptAttachPhoto => 'Attach a photo of the payment receipt';
 
   @override
   String get receiptInvalidImage =>

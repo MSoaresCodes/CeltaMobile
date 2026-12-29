@@ -67,7 +67,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Confira o pagador no comprovante. A venda mantém o cliente original.';
 
   @override
-  String get receiptScan => 'Ler comprovante com IA';
+  String get receiptScan => 'Alterar pagamento com IA';
 
   @override
   String get receiptChoose => 'Escolher imagem';
@@ -85,8 +85,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get receiptReading => 'Lendo comprovante no dispositivo…';
 
   @override
-  String get receiptPrivacy =>
-      'A imagem é processada neste dispositivo. Confira os dados antes de confirmar.';
+  String get receiptAttachPhoto => 'Anexe a foto do comprovante de pagamento';
 
   @override
   String get receiptInvalidImage =>

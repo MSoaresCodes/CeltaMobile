@@ -128,13 +128,13 @@ class ReceiptCapture extends HookConsumerWidget {
       padding: const EdgeInsets.all(Sizes.p16),
       child: Column(
         children: [
-          BaseText.titleMedium(l.receiptScan),
+          BaseText.titleLarge(l.receiptScan, textAlign: TextAlign.center),
           gapH12,
           Expanded(
             child: selected == null
                 ? Center(
                     child: BaseText(
-                      l.receiptPrivacy,
+                      l.receiptAttachPhoto,
                       textAlign: TextAlign.center,
                     ),
                   )
