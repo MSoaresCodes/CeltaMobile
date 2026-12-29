@@ -306,12 +306,6 @@ abstract class AppLocalizations {
   /// **'Não foi possível verificar o recebedor.'**
   String get receiptUnverified;
 
-  /// No description provided for @receiptDuplicateWarning.
-  ///
-  /// In pt, this message translates to:
-  /// **'Confira se o pagamento já foi usado. A leitura não confirma a liquidação.'**
-  String get receiptDuplicateWarning;
-
   /// No description provided for @receiptAmount.
   ///
   /// In pt, this message translates to:

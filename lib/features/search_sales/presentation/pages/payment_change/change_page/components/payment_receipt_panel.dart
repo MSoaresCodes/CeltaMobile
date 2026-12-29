@@ -89,7 +89,6 @@ class _PaymentReceiptPanel extends HookConsumerWidget {
                     BaseText(brand.label),
                   if (!reading.canCompareRecipient(cnpj))
                     Text(l.receiptUnverified),
-                  Text(l.receiptDuplicateWarning),
                   PrimaryTextButton(
                     text: l.close,
                     onPressed: () => context.pop(),
@@ -115,7 +114,6 @@ class _PaymentReceiptPanel extends HookConsumerWidget {
         if (step == PaymentDraftStep.review) ...[
           if (reading.hasPayerDetails) BaseText(l.receiptCheckPayer),
           if (!reading.canCompareRecipient(cnpj)) BaseText(l.receiptUnverified),
-          BaseText(l.receiptDuplicateWarning),
         ],
         Wrap(
           alignment: WrapAlignment.center,

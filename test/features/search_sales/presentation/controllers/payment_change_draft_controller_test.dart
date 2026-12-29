@@ -204,7 +204,6 @@ void main() {
       final result = apply();
       expect(result.resolution, ReceiptResolution.readyForPreview);
       expect(result.recipientUnverified, isTrue);
-      expect(result.duplicateCheckUnavailable, isTrue);
       expect(result.remainingCents, 0);
       expect(apply().resolution, ReceiptResolution.manualAllocation);
       final row = current().activeGroup!.portions.single;

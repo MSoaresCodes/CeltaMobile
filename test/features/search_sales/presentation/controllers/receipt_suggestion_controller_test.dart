@@ -380,7 +380,6 @@ void main() {
       container.listen(provider, (_, _) {});
       final result = await container.read(provider.future);
       expect(result?.resolution, ReceiptResolution.noMatch);
-      expect(result?.duplicateCheckUnavailable, isTrue);
       final state = container.read(draft)!;
       expect(state.step, PaymentDraftStep.payments);
       expect(state.activeGroup!.portions.single.allocations, isEmpty);

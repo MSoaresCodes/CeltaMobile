@@ -16,7 +16,4 @@ class ReceiptSuggestion {
   final bool recipientUnverified;
   final int? remainingCents;
   final PaymentChangePortionEntity? target;
-
-  // No transaction-reference lookup is available in the current ERP context.
-  bool get duplicateCheckUnavailable => true;
 }

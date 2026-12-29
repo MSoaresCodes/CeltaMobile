@@ -115,9 +115,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get receiptUnverified => '无法核实收款方。';
 
   @override
-  String get receiptDuplicateWarning => '请检查是否重复付款。识别凭证无法确认款项已结算。';
-
-  @override
   String get receiptAmount => '凭证金额';
 
   @override

@@ -33,7 +33,6 @@
   "receiptWrongCurrency": "O pagamento deve ser em reais.",
   "receiptExcess": "O valor do comprovante supera o total da venda.",
   "receiptUnverified": "Não foi possível verificar o recebedor.",
-  "receiptDuplicateWarning": "Confira se o pagamento já foi usado. A leitura não confirma a liquidação.",
   "receiptAmount": "Valor do comprovante",
   "receiptSuggestedPayment": "Pagamento sugerido",
   "receiptChooseMethod": "Selecione a forma de pagamento manualmente.",

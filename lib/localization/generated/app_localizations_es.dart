@@ -130,10 +130,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get receiptUnverified => 'No se pudo verificar el destinatario.';
 
   @override
-  String get receiptDuplicateWarning =>
-      'Compruebe si el pago ya se usó. La lectura no confirma la liquidación.';
-
-  @override
   String get receiptAmount => 'Importe del comprobante';
 
   @override

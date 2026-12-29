@@ -33,7 +33,6 @@
   "receiptWrongCurrency": "El pago debe ser en reales brasileños.",
   "receiptExcess": "El importe supera el total de la venta.",
   "receiptUnverified": "No se pudo verificar el destinatario.",
-  "receiptDuplicateWarning": "Compruebe si el pago ya se usó. La lectura no confirma la liquidación.",
   "receiptAmount": "Importe del comprobante",
   "receiptSuggestedPayment": "Pago sugerido",
   "receiptChooseMethod": "Seleccione la forma de pago manualmente.",

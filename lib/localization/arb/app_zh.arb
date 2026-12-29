@@ -33,7 +33,6 @@
   "receiptWrongCurrency": "付款币种必须为巴西雷亚尔。",
   "receiptExcess": "凭证金额超过销售总额。",
   "receiptUnverified": "无法核实收款方。",
-  "receiptDuplicateWarning": "请检查是否重复付款。识别凭证无法确认款项已结算。",
   "receiptAmount": "凭证金额",
   "receiptSuggestedPayment": "建议付款方式",
   "receiptChooseMethod": "请手动选择付款方式。",

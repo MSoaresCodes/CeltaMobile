@@ -128,10 +128,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiptUnverified => 'The recipient could not be verified.';
 
   @override
-  String get receiptDuplicateWarning =>
-      'Check for duplicate payments. Reading a receipt cannot verify settlement.';
-
-  @override
   String get receiptAmount => 'Receipt amount';
 
   @override

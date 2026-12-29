@@ -33,7 +33,6 @@
   "receiptWrongCurrency": "Payment must be in BRL.",
   "receiptExcess": "The receipt amount exceeds the sale total.",
   "receiptUnverified": "The recipient could not be verified.",
-  "receiptDuplicateWarning": "Check for duplicate payments. Reading a receipt cannot verify settlement.",
   "receiptAmount": "Receipt amount",
   "receiptSuggestedPayment": "Suggested payment",
   "receiptChooseMethod": "Select the payment method manually.",
