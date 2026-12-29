@@ -76,8 +76,69 @@ void main() {
   }
 
   group('applyReceipt', () {
-    const pix = r'Comprovante PIX realizado R$ 41,90 01/12/2020';
     ReceiptReadingEntity read(String text) => const ReceiptParser().parse(text);
+
+    for (final debitAvailable in [false, true]) {
+      test(
+        'PagBank partial payment with Visa debit available = $debitAvailable',
+        () async {
+          const total = 1121849;
+          final context = PaymentChangeContextFactory.makeEligible(
+            netAmountInCents: total,
+            groups: [PaymentChangeEntityFactory.makeGroup(dueCents: total)],
+            installmentMethods: [
+              PaymentChangeContextFactory.makeMethod(
+                id: 1,
+                action: 'CreditCard',
+                formType: 'CreditCard',
+              ),
+              PaymentChangeContextFactory.makeMethod(
+                id: 2,
+                action: 'DebitCard',
+                formType: 'DebitCard',
+              ),
+            ],
+            replacementOptions:
+                PaymentChangeContextFactory.makeReplacementOptions(
+                  groups: [
+                    PaymentChangeContextFactory.makeReplacementMethods(
+                      atSightMethods: [
+                        PaymentChangeContextFactory.makeReplacementMethod(
+                          1,
+                          'PAGBANK - VISA CREDITO',
+                        ),
+                        if (debitAvailable)
+                          PaymentChangeContextFactory.makeReplacementMethod(
+                            2,
+                            'PAGBANK - VISA DEBITO',
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+          );
+          await open(context);
+          startGeneratedGroup();
+          final receipt = read(
+            'PagBank\nVIA ESTABELECIHENTO\ns590, 00\nVENDA DEBI TO yISA ELECTRON\n28/DEZ/2020',
+          );
+          final result = edits().applyReceipt(receipt, original: context);
+          final row = current().activeGroup!.portions.single;
+          expect(current().step, PaymentDraftStep.payments);
+          if (debitAvailable) {
+            expect(result.resolution, ReceiptResolution.partial);
+            expect(row.allocations.single.methodId, 2);
+            expect(row.allocations.single.amountCents, 59000);
+            expect(row.remainingCents, 1062849);
+          } else {
+            expect(result.resolution, ReceiptResolution.noMatch);
+            expect(row.allocations, isEmpty);
+          }
+        },
+      );
+    }
+
+    const pix = r'Comprovante PIX realizado R$ 41,90 01/12/2020';
     PaymentChangeContextEntity sale({
       bool ambiguous = false,
       bool restricted = false,

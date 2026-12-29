@@ -2,6 +2,14 @@ import 'package:celta_inventario/features/search_sales/domain/entities/entities.
 import 'package:celta_inventario/localization/localization.dart';
 
 extension ReceiptFeedback on AppLocalizations {
+  String receiptMethodMismatch(ReceiptMethod method) => switch (method) {
+    ReceiptMethod.unknown => receiptIssueUnknownMethod,
+    ReceiptMethod.pix ||
+    ReceiptMethod.debitCard ||
+    ReceiptMethod.creditCard ||
+    ReceiptMethod.bankTransfer => receiptNoMatch(method.name),
+  };
+
   String receiptFeedback(ReceiptIssue issue) => switch (issue) {
     ReceiptIssue.unknownDocument => receiptIssueUnknownDocument,
     ReceiptIssue.unsupportedDocument => receiptIssueUnsupportedDocument,

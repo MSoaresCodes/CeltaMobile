@@ -36,6 +36,7 @@
   "receiptAmount": "Receipt amount",
   "receiptSuggestedPayment": "Suggested payment",
   "receiptChooseMethod": "Select the payment method manually.",
+  "receiptNoMatch": "No available option for this sale matches the payment method on the receipt ({method, select, pix{Pix} debitCard{debit card} creditCard{credit card} bankTransfer{bank transfer} other{unknown payment method}}).",
   "changePayments": "Change payments",
   "changePaymentCustomer": "Change customer",
   "paymentInternalCustomers": "Internal customers",

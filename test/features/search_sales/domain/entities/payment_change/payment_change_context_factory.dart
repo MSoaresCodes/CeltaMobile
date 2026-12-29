@@ -90,6 +90,7 @@ abstract final class PaymentChangeContextFactory {
   );
 
   static PaymentChangeContextEntity makeEligible({
+    int netAmountInCents = 4190,
     int enterpriseId = 3,
     int movementId = 701,
     String revision = 'r7',
@@ -111,7 +112,7 @@ abstract final class PaymentChangeContextFactory {
     covenantId: covenantId,
     covenants: [makeCovenant()],
     fiscalDocumentTypeDescription: 'Sales',
-    netAmountInCents: 4190,
+    netAmountInCents: netAmountInCents,
     discount: discountValue == null
         ? null
         : PaymentChangeEntityFactory.makeAdjustment(value: discountValue),

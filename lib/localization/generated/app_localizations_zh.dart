@@ -124,6 +124,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get receiptChooseMethod => '请手动选择付款方式。';
 
   @override
+  String receiptNoMatch(String method) {
+    String _temp0 = intl.Intl.selectLogic(method, {
+      'pix': 'Pix',
+      'debitCard': '借记卡',
+      'creditCard': '信用卡',
+      'bankTransfer': '银行转账',
+      'other': '未知付款方式',
+    });
+    return '此销售没有与凭证所示付款方式（$_temp0）匹配的可用选项。';
+  }
+
+  @override
   String get changePayments => '更改付款方式';
 
   @override

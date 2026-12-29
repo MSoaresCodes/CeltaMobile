@@ -324,6 +324,12 @@ abstract class AppLocalizations {
   /// **'Selecione a forma de pagamento manualmente.'**
   String get receiptChooseMethod;
 
+  /// No description provided for @receiptNoMatch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma opção disponível para esta venda corresponde ao pagamento indicado no comprovante ({method, select, pix{Pix} debitCard{cartão de débito} creditCard{cartão de crédito} bankTransfer{transferência bancária} other{forma de pagamento desconhecida}}).'**
+  String receiptNoMatch(String method);
+
   /// No description provided for @changePayments.
   ///
   /// In pt, this message translates to:

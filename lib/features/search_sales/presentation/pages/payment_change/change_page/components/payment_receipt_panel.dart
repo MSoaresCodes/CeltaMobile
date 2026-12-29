@@ -42,7 +42,7 @@ class _PaymentReceiptPanel extends HookConsumerWidget {
       ReceiptResolution.wrongCurrency => l.receiptWrongCurrency,
       ReceiptResolution.restricted =>
         suggestion?.restrictionDescription ?? l.receiptChooseMethod,
-      ReceiptResolution.noMatch ||
+      ReceiptResolution.noMatch => l.receiptMethodMismatch(reading.paymentType),
       ReceiptResolution.manualAllocation => l.receiptChooseMethod,
       ReceiptResolution.selectMethod => null,
       ReceiptResolution.manualSchedule =>

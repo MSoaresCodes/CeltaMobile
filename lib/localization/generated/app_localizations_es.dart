@@ -138,6 +138,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get receiptChooseMethod => 'Seleccione la forma de pago manualmente.';
 
   @override
+  String receiptNoMatch(String method) {
+    String _temp0 = intl.Intl.selectLogic(method, {
+      'pix': 'Pix',
+      'debitCard': 'tarjeta de débito',
+      'creditCard': 'tarjeta de crédito',
+      'bankTransfer': 'transferencia bancaria',
+      'other': 'forma de pago desconocida',
+    });
+    return 'Ninguna opción disponible para esta venta coincide con la forma de pago del comprobante ($_temp0).';
+  }
+
+  @override
   String get changePayments => 'Cambiar pagos';
 
   @override

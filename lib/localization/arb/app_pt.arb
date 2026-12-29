@@ -36,6 +36,7 @@
   "receiptAmount": "Valor do comprovante",
   "receiptSuggestedPayment": "Pagamento sugerido",
   "receiptChooseMethod": "Selecione a forma de pagamento manualmente.",
+  "receiptNoMatch": "Nenhuma opção disponível para esta venda corresponde ao pagamento indicado no comprovante ({method, select, pix{Pix} debitCard{cartão de débito} creditCard{cartão de crédito} bankTransfer{transferência bancária} other{forma de pagamento desconhecida}}).",
   "changePayments": "Alterar pagamentos",
   "changePaymentCustomer": "Alterar cliente",
   "paymentInternalCustomers": "Clientes internos",
