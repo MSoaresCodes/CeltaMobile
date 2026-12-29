@@ -36,18 +36,7 @@ class SaleMovementPaymentHeader extends ConsumerWidget {
 
     Future<void> open({bool capture = false}) async {
       if (query == null) return;
-      final releaseImage = capture
-          ? ref.read(receiptCaptureControllerProvider.notifier).releaseImage
-          : null;
-      PaymentReceiptInput? receipt;
-      try {
-        if (capture) {
-          receipt = await showModalPage<PaymentReceiptInput>(
-            ReceiptCapture(query),
-            context,
-          );
-          if (receipt == null || !context.mounted) return;
-        }
+      Future<void> push(PaymentReceiptInput? receipt) async {
         await context.pushNamed<void>(
           Routes.searchSalesPaymentChange.name,
           pathParameters: {
@@ -60,10 +49,21 @@ class SaleMovementPaymentHeader extends ConsumerWidget {
           },
           extra: receipt == null ? null : {'receipt': receipt},
         );
+      }
+
+      if (!capture) return push(null);
+      final releaseImage = ref
+          .read(receiptCaptureControllerProvider.notifier)
+          .releaseImage;
+      final receipt = await showModalPage<PaymentReceiptInput>(
+        ReceiptCapture(query),
+        context,
+      );
+      if (receipt == null) return;
+      try {
+        if (context.mounted) await push(receipt);
       } finally {
-        if (receipt != null && releaseImage != null) {
-          await releaseImage(receipt.imagePath);
-        }
+        await releaseImage(receipt.imagePath);
       }
     }
 

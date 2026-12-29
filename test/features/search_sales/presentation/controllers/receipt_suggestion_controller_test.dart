@@ -402,75 +402,88 @@ void main() {
       () => repository.generatePaymentInstallments(params, generation),
     );
   });
-  test(
-    'Laranjinha Visa allocates Rede, previews once and allows stepping back',
-    () async {
-      const rede = 'REDE VISA CREDITO';
-      final sale = PaymentChangeContextFactory.makeEligible(
-        installmentMethods: [
-          for (final id in [1, 5])
-            PaymentChangeContextFactory.makeMethod(
-              id: id,
-              action: 'CreditCard',
-              formType: 'CreditCard',
-            ),
-        ],
-        replacementOptions: PaymentChangeContextFactory.makeReplacementOptions(
-          groups: [
-            PaymentChangeContextFactory.makeReplacementMethods(
-              atSightMethods: [
-                PaymentChangeContextFactory.makeReplacementMethod(
-                  1,
-                  'GETNET VISA CREDITO',
-                ),
-                PaymentChangeContextFactory.makeReplacementMethod(5, rede),
-              ],
-            ),
+  for (final (method, receipt) in [
+    (
+      'REDE VISA CREDITO',
+      r'Laranjinha Itaú VIA CLIENTE VISA CRÉDITO À VISTA R$41,90 16/12/2020',
+    ),
+    (
+      'PAGBANK VISA CREDITO',
+      'PagBank\nVIA ESTABELEC IMENTO\nVENDA CREDITO VISA\nR41,90\n16/12/2020',
+    ),
+  ]) {
+    test(
+      '$method generates one installment, previews once and allows stepping back',
+      () async {
+        final sale = PaymentChangeContextFactory.makeEligible(
+          installmentMethods: [
+            for (final id in [1, 5])
+              PaymentChangeContextFactory.makeMethod(
+                id: id,
+                action: 'CreditCard',
+                formType: 'CreditCard',
+              ),
           ],
-        ),
-      );
-      final expected = PaymentChangeEntityFactory.makeDraft(
-        groups: [
-          PaymentChangeEntityFactory.makeGroup(
-            conditionId: 18,
-            portions: [
-              PaymentChangeEntityFactory.makePortion(
-                allocations: [
-                  PaymentChangeEntityFactory.makeAllocation(
-                    id: 0,
-                    methodId: 5,
-                    amountCents: 4190,
-                    methodDescription: rede,
+          replacementOptions:
+              PaymentChangeContextFactory.makeReplacementOptions(
+                groups: [
+                  PaymentChangeContextFactory.makeReplacementMethods(
+                    atSightMethods: [
+                      PaymentChangeContextFactory.makeReplacementMethod(
+                        1,
+                        'GETNET VISA CREDITO',
+                      ),
+                      PaymentChangeContextFactory.makeReplacementMethod(
+                        5,
+                        method,
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
-          ),
-        ],
-      );
-      final request = PaymentChangeOperationFactory.makeSave(draft: expected);
-      when(
-        () => repository.getPaymentChangeContext(params, original),
-      ).thenAnswer((_) async => sale);
-      container.invalidate(paymentChangeContextControllerProvider);
-      when(
-        () => repository.previewPayments(params, request),
-      ).thenAnswer((_) async => expected);
-      final provider = receiptSuggestionControllerProvider(
-        input(
-          r'Laranjinha Itaú VIA CLIENTE VISA CRÉDITO À VISTA R$41,90 16/12/2020',
-        ),
-      );
-      container.listen(provider, (_, _) {});
-      await container.read(provider.future);
-      expect(container.read(draft)!.step, PaymentDraftStep.review);
-      expect(container.read(draft)!.draft, expected);
-      container.read(draft.notifier).goBackTo(.payments);
-      await container.pump();
-      expect(container.read(draft)!.step, PaymentDraftStep.payments);
-      expect(container.read(draft)!.draft, expected);
-      verify(() => repository.previewPayments(params, request)).called(1);
-      verifyNever(() => repository.changePayments(params, request));
-    },
-  );
+        );
+        final expected = PaymentChangeEntityFactory.makeDraft(
+          groups: [
+            PaymentChangeEntityFactory.makeGroup(
+              conditionId: 18,
+              portions: [
+                PaymentChangeEntityFactory.makePortion(
+                  allocations: [
+                    PaymentChangeEntityFactory.makeAllocation(
+                      id: 0,
+                      methodId: 5,
+                      amountCents: 4190,
+                      methodDescription: method,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        );
+        final request = PaymentChangeOperationFactory.makeSave(draft: expected);
+        when(
+          () => repository.getPaymentChangeContext(params, original),
+        ).thenAnswer((_) async => sale);
+        container.invalidate(paymentChangeContextControllerProvider);
+        when(
+          () => repository.previewPayments(params, request),
+        ).thenAnswer((_) async => expected);
+        final provider = receiptSuggestionControllerProvider(input(receipt));
+        container.listen(provider, (_, _) {});
+        await container.read(provider.future);
+        expect(container.read(draft)!.step, PaymentDraftStep.review);
+        expect(container.read(draft)!.draft, expected);
+        verify(
+          () => repository.generatePaymentInstallments(params, generation),
+        ).called(1);
+        container.read(draft.notifier).goBackTo(.payments);
+        await container.pump();
+        expect(container.read(draft)!.step, PaymentDraftStep.payments);
+        expect(container.read(draft)!.draft, expected);
+        verify(() => repository.previewPayments(params, request)).called(1);
+        verifyNever(() => repository.changePayments(params, request));
+      },
+    );
+  }
 }
