@@ -7,6 +7,8 @@ class ReceiptSuggestion {
     this.restrictionDescription,
     this.recipientUnverified = false,
     this.remainingCents,
+    this.target,
+    this.preselection,
   });
 
   final ReceiptResolution resolution;
@@ -14,6 +16,8 @@ class ReceiptSuggestion {
   final String? restrictionDescription;
   final bool recipientUnverified;
   final int? remainingCents;
+  final PaymentChangePortionEntity? target;
+  final PaymentChangeAllocationEntity? preselection;
 
   // No transaction-reference lookup is available in the current ERP context.
   bool get duplicateCheckUnavailable => true;

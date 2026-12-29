@@ -3,6 +3,7 @@ part of '../payment_financial_page.dart';
 class _PaymentAllocationEditor extends HookWidget {
   final List<PaymentChangeReplacementMethodEntity> methods;
   final PaymentChangeAllocationEntity? initial;
+  final PaymentChangeAllocationEntity? preselection;
   final int remaining;
   final ValueChanged<PaymentChangeAllocationEntity> onSubmit;
   final VoidCallback onCancel;
@@ -12,6 +13,7 @@ class _PaymentAllocationEditor extends HookWidget {
     required this.onCancel,
     required this.methods,
     required this.initial,
+    required this.preselection,
     required this.remaining,
   });
 
@@ -19,11 +21,17 @@ class _PaymentAllocationEditor extends HookWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final form = useMemoized(GlobalKey<FormState>.new);
-    final methodId = useState<int?>(initial?.methodId);
+    final suggested = methods.any((m) => m.id == preselection?.methodId)
+        ? preselection
+        : null;
+    final methodId = useState<int?>(initial?.methodId ?? suggested?.methodId);
     final method = methods
         .where((item) => item.id == methodId.value)
         .firstOrNull;
-    final start = initial?.amountCents ?? (remaining > 0 ? remaining : 0);
+    final start =
+        initial?.amountCents ??
+        suggested?.amountCents ??
+        (remaining > 0 ? remaining : 0);
     final amount = useState<int?>(start);
     final excess =
         (amount.value ?? 0) - (remaining + (initial?.amountCents ?? 0));

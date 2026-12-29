@@ -252,11 +252,23 @@ abstract class AppLocalizations {
   /// **'Não foi possível ler a imagem. Verifique as permissões ou escolha outra imagem.'**
   String get receiptFailed;
 
-  /// No description provided for @receiptManual.
+  /// No description provided for @receiptPossibleMethods.
   ///
   /// In pt, this message translates to:
-  /// **'Editar manualmente'**
-  String get receiptManual;
+  /// **'Identificamos mais de uma forma de pagamento possível ({methods}). Selecione a opção correta abaixo.'**
+  String receiptPossibleMethods(Object methods);
+
+  /// No description provided for @receiptPreselectedMethod.
+  ///
+  /// In pt, this message translates to:
+  /// **'O comprovante indica {method}. Confira a opção selecionada antes de confirmar.'**
+  String receiptPreselectedMethod(Object method);
+
+  /// No description provided for @receiptPossibleMethod.
+  ///
+  /// In pt, this message translates to:
+  /// **'O comprovante indica {method}. Selecione a forma de pagamento correta abaixo.'**
+  String receiptPossibleMethod(Object method);
 
   /// No description provided for @receiptRetry.
   ///

@@ -136,11 +136,75 @@ void main() {
         );
         expect(receipt.cardBrand, ReceiptCardBrand.visa);
         final result = edits().applyReceipt(receipt, original: context);
+        expect(result.preselection, isNull);
         expect(result.resolution, ReceiptResolution.selectMethod);
         expect(
           result.candidates.map((method) => method.description),
           names.take(2),
         );
+        const slip = r'VIA CLIENTE VISA CRÉDITO À VISTA R$10,00 16/12/2020';
+        for (final entry in {
+          'Laranjinha Itaú': 2,
+          'GETNET': 1,
+          'Itaú': null,
+          'GETNET Laranjinha': null,
+          'Cielo': null,
+        }.entries) {
+          final suggestion = edits().applyReceipt(
+            read('${entry.key}\n$slip'),
+            original: context,
+          );
+          expect(
+            suggestion.preselection?.methodId,
+            entry.value,
+            reason: entry.key,
+          );
+          if (entry.value != null) {
+            expect(suggestion.preselection?.amountCents, 1000);
+            expect(
+              suggestion.target,
+              same(current().activeGroup!.portions.single),
+            );
+          }
+        }
+        expect(current().activeGroup!.portions.single.allocations, isEmpty);
+      },
+    );
+    test(
+      'a disabled Rede method cannot preselect or allocate another provider',
+      () async {
+        final context = PaymentChangeContextFactory.makeEligible(
+          installmentMethods: [
+            for (final id in [1, 2])
+              PaymentChangeContextFactory.makeMethod(
+                id: id,
+                action: 'CreditCard',
+              ),
+          ],
+          replacementOptions:
+              PaymentChangeContextFactory.makeReplacementOptions(
+                groups: [
+                  PaymentChangeContextFactory.makeReplacementMethods(
+                    atSightMethods: [
+                      PaymentChangeContextFactory.makeReplacementMethod(
+                        1,
+                        'GETNET VISA CREDITO',
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+        );
+        await open(context);
+        startGeneratedGroup();
+        final result = edits().applyReceipt(
+          read(
+            r'Laranjinha Itaú VIA CLIENTE VISA CRÉDITO À VISTA R$41,00 16/12/2020',
+          ),
+          original: context,
+        );
+        expect(result.resolution, ReceiptResolution.noMatch);
+        expect(result.preselection, isNull);
         expect(current().activeGroup!.portions.single.allocations, isEmpty);
       },
     );

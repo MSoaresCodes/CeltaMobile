@@ -3,7 +3,6 @@ import 'package:celta_inventario/constants/constants.dart';
 import 'package:celta_inventario/core/validators/validators.dart';
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
 import 'package:celta_inventario/features/search_sales/presentation/controllers/controllers.dart';
-import 'package:celta_inventario/features/search_sales/presentation/extensions/extensions.dart';
 import 'package:celta_inventario/features/search_sales/presentation/models/models.dart';
 import 'package:celta_inventario/features/search_sales/presentation/pages/payment_change/components/components.dart';
 import 'package:celta_inventario/utils/utils.dart';
@@ -23,7 +22,8 @@ part 'components/payment_schedule_fields.dart';
 part 'payment_installments_page.dart';
 
 class PaymentFinancialPage extends ConsumerWidget {
-  const PaymentFinancialPage({super.key});
+  const PaymentFinancialPage({super.key, this.suggestion});
+  final ReceiptSuggestion? suggestion;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -51,7 +51,7 @@ class PaymentFinancialPage extends ConsumerWidget {
             ],
           ),
         ),
-        const _PaymentInstallments(),
+        _PaymentInstallments(suggestion: suggestion),
         SliverToBoxAdapter(
           child: hasNext
               ? PrimaryButton(

@@ -7,6 +7,58 @@ void main() {
   const parser = ReceiptParser();
   const make = PaymentChangeContextFactory.makeMethod;
 
+  test('matches POS identifiers to ERP descriptions while preserving Visa', () {
+    const examples = {
+      'Laranjinha Itaú': 'REDE',
+      'Getnet': 'GETNET',
+      'Cielo': 'CIELO',
+      'StoneID: 123': 'STONE',
+      'Moderninha': 'PAGSEGURO',
+      'Minizinha NFC': 'PAGBANK',
+      'Mercado Pago': 'MERCADOPAGO',
+      'Point Smart 2': 'MERCADO PAGO',
+      'Point Pro 3': 'MERCADO PAGO',
+      'SumUp Solo': 'SUM UP',
+      'Safra Pay': 'SAFRAPAY',
+      'InfinitePay': 'INFINITE PAY',
+      'Sipag': 'SIPAG',
+      'Banrisul Vero': 'VERO',
+      'Azulzinha da Caixa': 'AZULZINHA',
+      'Ton T3 Smart': 'TON',
+      'Bin Smart': 'BIN',
+      'Máquina de Cartões Sicredi': 'SICREDI',
+      'PicPay PJ': 'PICPAY',
+    };
+    final detected = <ReceiptAcquirer>{};
+    for (final entry in examples.entries) {
+      final reading = parser.parse(
+        '${entry.key}\nVIA CLIENTE VISA CRÉDITO À VISTA',
+      );
+      expect(reading.cardBrand, ReceiptCardBrand.visa, reason: entry.key);
+      expect(
+        reading.acquirer?.matchesMethod('${entry.value} VISA CREDITO'),
+        isTrue,
+        reason: entry.key,
+      );
+      detected.add(reading.acquirer!);
+    }
+    expect(detected, unorderedEquals(ReceiptAcquirer.values));
+  });
+
+  test('avoids ambiguous providers, bank names and unrelated identifiers', () {
+    for (final text in [
+      'BIN: 123456',
+      'Emissor Sicredi',
+      'Itaú Santander Safra Caixa Banrisul',
+      'Point 123',
+      'Cartão PicPay',
+      'Moderninha Cielo',
+      'VeroCard',
+    ]) {
+      expect(ReceiptAcquirer.detect(text), isNull, reason: text);
+    }
+  });
+
   test('recognizes every SiTef 2.59 brand by name', () {
     const brands = ReceiptCardBrand.values;
     expect(brands, hasLength(464));

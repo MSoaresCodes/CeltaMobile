@@ -45,8 +45,8 @@ class _PaymentReceiptPanel extends HookConsumerWidget {
       ReceiptResolution.restricted =>
         suggestion?.restrictionDescription ?? l.receiptChooseMethod,
       ReceiptResolution.noMatch ||
-      ReceiptResolution.selectMethod ||
       ReceiptResolution.manualAllocation => l.receiptChooseMethod,
+      ReceiptResolution.selectMethod => null,
       ReceiptResolution.manualSchedule =>
         step == PaymentDraftStep.installments
             ? l.paymentGenerateInstallments
@@ -59,6 +59,27 @@ class _PaymentReceiptPanel extends HookConsumerWidget {
       ReceiptResolution.unsupportedDocument ||
       ReceiptResolution.uncertainExtraction => l.receiptUnclear,
     };
+
+    final target = suggestion?.target;
+    final choosing =
+        reason == ReceiptResolution.selectMethod &&
+        step == PaymentDraftStep.payments &&
+        target != null &&
+        ref.watch(
+          paymentChangeDraftControllerProvider.select(
+            (s) => identical(s?.activeGroup?.portions.singleOrNull, target),
+          ),
+        );
+    String selectionMessage(ReceiptSuggestion suggestion) {
+      final method = suggestion.preselection?.methodDescription;
+      if (method != null && manual.value == null) {
+        return l.receiptPreselectedMethod(method);
+      }
+      final names = suggestion.candidates.map((m) => m.description).toSet();
+      return names.length == 1
+          ? l.receiptPossibleMethod(names.single)
+          : l.receiptPossibleMethods(names.join(', '));
+    }
 
     void preview() {
       showModalPage<void>(
@@ -91,14 +112,12 @@ class _PaymentReceiptPanel extends HookConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (reading.cardBrand case final brand?)
-          BaseText.titleMedium(brand.label),
         if (result.hasError)
           PaymentErrorText(l.paymentFeedback(result.error!))
         else if (warning != null)
           PaymentErrorText(warning),
-        if (reason == ReceiptResolution.selectMethod)
-          BaseText(suggestion!.candidates.map((m) => m.description).join(', ')),
+        if (choosing)
+          BaseText(selectionMessage(suggestion!), textAlign: TextAlign.center),
         if (step == PaymentDraftStep.review) ...[
           if (reading.hasPayerDetails) BaseText(l.receiptCheckPayer),
           if (!reading.canCompareRecipient(cnpj)) BaseText(l.receiptUnverified),
@@ -129,13 +148,12 @@ class _PaymentReceiptPanel extends HookConsumerWidget {
                       .applyReceipt(reading, original: original);
                 },
               ),
-            PrimaryTextButton(
-              text: suggestion?.remainingCents != null
-                  ? l.receiptEditSuggestion
-                  : l.receiptManual,
-              isSmall: true,
-              onPressed: edit,
-            ),
+            if (step == PaymentDraftStep.review)
+              PrimaryTextButton(
+                text: l.receiptEditSuggestion,
+                isSmall: true,
+                onPressed: edit,
+              ),
           ],
         ),
       ],

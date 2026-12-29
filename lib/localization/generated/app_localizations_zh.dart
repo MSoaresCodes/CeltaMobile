@@ -84,7 +84,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get receiptFailed => '无法读取图片。请检查权限或选择其他图片。';
 
   @override
-  String get receiptManual => '手动编辑';
+  String receiptPossibleMethods(Object methods) {
+    return '识别出多种可能的付款方式（$methods）。请在下方选择正确的选项。';
+  }
+
+  @override
+  String receiptPreselectedMethod(Object method) {
+    return '凭证显示付款方式为 $method。请核对所选选项后再确认。';
+  }
+
+  @override
+  String receiptPossibleMethod(Object method) {
+    return '凭证显示付款方式为 $method。请在下方选择正确的付款方式。';
+  }
 
   @override
   String get receiptRetry => '使用其他图片';

@@ -78,6 +78,7 @@ class ReceiptParser {
     return ReceiptReadingEntity(
       paymentType: method,
       cardBrand: card ? ReceiptCardBrand.detect(text) : null,
+      acquirer: card ? ReceiptAcquirer.detect(raw) : null,
       documentType: !printedCopy && !has(r'comprovante')
           ? ReceiptDocument.unknown
           : card

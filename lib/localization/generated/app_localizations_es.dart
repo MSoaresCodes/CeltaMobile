@@ -97,7 +97,19 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo leer la imagen. Revise los permisos o elija otra imagen.';
 
   @override
-  String get receiptManual => 'Editar manualmente';
+  String receiptPossibleMethods(Object methods) {
+    return 'Identificamos varias formas de pago posibles ($methods). Seleccione la opción correcta a continuación.';
+  }
+
+  @override
+  String receiptPreselectedMethod(Object method) {
+    return 'El comprobante indica $method. Revise la selección antes de confirmar.';
+  }
+
+  @override
+  String receiptPossibleMethod(Object method) {
+    return 'El comprobante indica $method. Seleccione la forma de pago correcta a continuación.';
+  }
 
   @override
   String get receiptRetry => 'Usar otra imagen';

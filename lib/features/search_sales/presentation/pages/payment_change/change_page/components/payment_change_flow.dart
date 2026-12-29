@@ -128,7 +128,9 @@ class _PaymentChangeFlow extends HookConsumerWidget {
             child: switch (step) {
               PaymentDraftStep.customer => const PaymentChangeCustomerPage(),
               PaymentDraftStep.installments => const PaymentInstallmentsPage(),
-              PaymentDraftStep.payments => const PaymentFinancialPage(),
+              PaymentDraftStep.payments => PaymentFinancialPage(
+                suggestion: suggestion?.asData?.value,
+              ),
               PaymentDraftStep.review => const PaymentReviewPage(),
             },
           ),
