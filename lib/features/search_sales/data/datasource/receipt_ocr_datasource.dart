@@ -4,10 +4,9 @@ import 'dart:ui' as ui;
 import 'package:celta_inventario/features/search_sales/data/datasource/datasource.dart';
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
 import 'package:celta_inventario/utils/utils.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
-
-import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
 class ReceiptOcrDatasource implements IReceiptOcrDatasource {
@@ -15,7 +14,6 @@ class ReceiptOcrDatasource implements IReceiptOcrDatasource {
 
   @override
   Future<String?> pick() async {
-    //TODO add web impl
     if (!PlatformUtil.isMobile) throw UnsupportedError('Receipt capture');
     final image = await FilePicker.pickFile(type: FileType.image);
     final path = image?.path;
