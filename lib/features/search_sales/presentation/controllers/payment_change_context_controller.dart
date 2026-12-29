@@ -24,7 +24,10 @@ class PaymentChangeContextController extends _$PaymentChangeContextController {
   Future<PaymentChangeContextState> build() async {
     final args = ref.watch(paymentChangeArgsProvider);
     final repository = ref.watch(ecPaymentChangeRepositoryProvider);
-    final params = await ref.watch(ecRequestParamsProvider().future);
+    // Rebuilding this context resets the draft. Compare the resolved credentials.
+    final params = await ref.watch(
+      ecRequestParamsProvider().selectAsync((params) => params),
+    );
     final context = await repository.getPaymentChangeContext(
       params,
       PaymentChangeSelectionEntity.original(

@@ -13,7 +13,9 @@ class SaleMovementDetails extends _$SaleMovementDetails {
     assert(query.includesDetails);
     ref.cache(60);
     final repository = ref.watch(ecSaleMovementRepositoryProvider);
-    final params = await ref.watch(ecRequestParamsProvider().future);
+    final params = await ref.watch(
+      ecRequestParamsProvider().selectAsync((params) => params),
+    );
     final result = await repository.search(params, query);
 
     // A legacy coupon can identify multiple sales across registers.

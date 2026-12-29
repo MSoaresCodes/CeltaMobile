@@ -88,7 +88,6 @@ void main() {
             groups: [PaymentChangeEntityFactory.makeGroup(dueCents: total)],
             installmentMethods: [
               PaymentChangeContextFactory.makeMethod(
-                id: 1,
                 action: 'CreditCard',
                 formType: 'CreditCard',
               ),

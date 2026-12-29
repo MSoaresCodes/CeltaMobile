@@ -59,6 +59,36 @@ void main() {
     (edits() as PaymentChangeDraftTestController).seedProposal(context.groups);
   }
 
+  test(
+    'refreshing unchanged request parameters preserves the ERP review',
+    () async {
+      final input = PaymentChangeOperationFactory.makeSave(
+        fullyAllocated: true,
+        allocationId: 0,
+      );
+      await open(
+        PaymentChangeContextFactory.makeEligible(groups: input.draft.groups),
+      );
+      edits().openGroup(.first);
+      when(
+        () => repository.previewPayments(params, input),
+      ).thenAnswer((_) async => input.draft);
+      await controller().prepareReview();
+      final reviewed = current();
+      expect(reviewed.step, PaymentDraftStep.review);
+
+      container.invalidate(ecRequestParamsProvider());
+      await container.read(ecRequestParamsProvider().future);
+      await container.pump();
+      expect(current(), same(reviewed));
+      expect(
+        container.read(paymentChangePreviewControllerProvider).value,
+        same(input.draft),
+      );
+      verify(() => lookup(original)).called(1);
+    },
+  );
+
   test('unchanged payments can be reviewed again from customer', () async {
     final input = PaymentChangeOperationFactory.makeSave(
       fullyAllocated: true,

@@ -54,16 +54,22 @@ class PaymentChangePage extends ConsumerWidget {
                   .changePayments,
                 ),
               );
-              if (access.isLoading) return const Center(child: LoadingWidget());
-              if (access.asData?.value != true) {
+              if (access.hasError || access.value != true) {
+                if (access.isLoading) {
+                  return const Center(child: LoadingWidget());
+                }
                 return Center(
                   child: PaymentErrorText(context.l10n.userLacksPermission),
                 );
               }
 
               final details = saleMovementDetailsProvider(query);
+              final result = ref.watch(details);
+              final checking = access.isLoading || result.isLoading;
               return AsyncValueWidget(
-                value: ref.watch(details),
+                value: result.isLoading && result.hasValue && !result.hasError
+                    ? AsyncData(result.value)
+                    : result,
                 tryAgain: () => ref.invalidate(details),
                 errorBuilder: (error) =>
                     PaymentErrorText(context.l10n.paymentFeedback(error)),
@@ -85,15 +91,32 @@ class PaymentChangePage extends ConsumerWidget {
                     enterpriseId: query.enterpriseId,
                     movementId: sale.id!,
                   );
-                  return ProviderScope(
-                    key: ValueKey((args, receipt)),
-                    overrides: [
-                      paymentChangeArgsProvider.overrideWithValue(args),
-                      paymentChangeDraftControllerProvider.overrideWith(
-                        () => PaymentChangeDraftController(detailsQuery: query),
+                  // Keep the scoped draft mounted but inaccessible during a recheck.
+                  return Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Visibility(
+                        visible: !checking,
+                        maintainState: true,
+                        maintainAnimation: true,
+                        child: ProviderScope(
+                          key: ValueKey((args, receipt)),
+                          overrides: [
+                            paymentChangeArgsProvider.overrideWithValue(args),
+                            paymentChangeDraftControllerProvider.overrideWith(
+                              () => PaymentChangeDraftController(
+                                detailsQuery: query,
+                              ),
+                            ),
+                          ],
+                          child: _PaymentChangeFlow(
+                            query: query,
+                            receipt: receipt,
+                          ),
+                        ),
                       ),
+                      if (checking) const Center(child: LoadingWidget()),
                     ],
-                    child: _PaymentChangeFlow(query: query, receipt: receipt),
                   );
                 },
               );
