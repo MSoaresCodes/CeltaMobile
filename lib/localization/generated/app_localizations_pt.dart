@@ -151,6 +151,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get changePayments => 'Alterar pagamentos';
 
   @override
+  String get changePaymentsManually => 'Alterar pagamentos manualmente';
+
+  @override
   String get changePaymentCustomer => 'Alterar cliente';
 
   @override

@@ -7,7 +7,7 @@ import 'package:celta_inventario/features/search_sales/presentation/models/model
 import 'package:celta_inventario/features/search_sales/presentation/pages/details/components/components.dart';
 import 'package:celta_inventario/routing/routing.dart';
 import 'package:celta_inventario/utils/utils.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -77,13 +77,17 @@ class SaleMovementPaymentHeader extends ConsumerWidget {
           BaseText.titleMedium(context.l10n.payments(count)),
           if (allowed) ...[
             PrimaryTextButton(
-              text: context.l10n.changePayments,
+              text: context.l10n.changePaymentsManually,
               isSmall: true,
               onPressed: () => open(),
             ),
             if (PlatformUtil.isMobile)
               PrimaryTextButton(
                 text: context.l10n.receiptScan,
+                platformIcon: const PlatformIcon(
+                  cupertinoIcon: CupertinoIcons.sparkles,
+                  materialIcon: CupertinoIcons.sparkles,
+                ),
                 isSmall: true,
                 onPressed: () => open(capture: true),
               ),

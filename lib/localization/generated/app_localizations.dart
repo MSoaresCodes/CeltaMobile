@@ -330,6 +330,12 @@ abstract class AppLocalizations {
   /// **'Alterar pagamentos'**
   String get changePayments;
 
+  /// No description provided for @changePaymentsManually.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alterar pagamentos manualmente'**
+  String get changePaymentsManually;
+
   /// No description provided for @changePaymentCustomer.
   ///
   /// In pt, this message translates to:
