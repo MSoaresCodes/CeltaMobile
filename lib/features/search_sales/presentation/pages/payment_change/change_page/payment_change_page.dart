@@ -23,13 +23,33 @@ part 'components/payment_change_flow.dart';
 part 'components/payment_change_steps.dart';
 part 'components/payment_receipt_panel.dart';
 
-class PaymentChangePage extends ConsumerWidget {
+class PaymentChangePage extends HookConsumerWidget {
   final SaleMovementQuery? query;
   final PaymentReceiptInput? receipt;
   const PaymentChangePage({super.key, required this.query, this.receipt});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // GoRouter can rebuild this route with a null extra after restoration.
+    // Keep the original receipt and provider overrides for this page and sale.
+    final flow = useMemoized(() {
+      final sale = query;
+      final movementId = sale?.movementId;
+      if (sale == null || movementId == null) return null;
+      return ProviderScope(
+        key: ValueKey(sale),
+        overrides: [
+          paymentChangeArgsProvider.overrideWithValue((
+            enterpriseId: sale.enterpriseId,
+            movementId: movementId,
+          )),
+          paymentChangeDraftControllerProvider.overrideWith(
+            () => PaymentChangeDraftController(detailsQuery: sale),
+          ),
+        ],
+        child: _PaymentChangeFlow(query: sale, receipt: receipt),
+      );
+    }, [query]);
     return BaseScaffold(
       isScrollable: false,
       resizeToAvoidBottomInset: true,
@@ -43,7 +63,7 @@ class PaymentChangePage extends ConsumerWidget {
           child: Consumer(
             builder: (_, ref, _) {
               final query = this.query;
-              if (query == null) {
+              if (query == null || flow == null) {
                 return Center(
                   child: PaymentErrorText(context.l10n.noSalesFound),
                 );
@@ -87,10 +107,6 @@ class PaymentChangePage extends ConsumerWidget {
                       ),
                     );
                   }
-                  final args = (
-                    enterpriseId: query.enterpriseId,
-                    movementId: sale.id!,
-                  );
                   // Keep the scoped draft mounted but inaccessible during a recheck.
                   return Stack(
                     fit: StackFit.expand,
@@ -99,21 +115,7 @@ class PaymentChangePage extends ConsumerWidget {
                         visible: !checking,
                         maintainState: true,
                         maintainAnimation: true,
-                        child: ProviderScope(
-                          key: ValueKey((args, receipt)),
-                          overrides: [
-                            paymentChangeArgsProvider.overrideWithValue(args),
-                            paymentChangeDraftControllerProvider.overrideWith(
-                              () => PaymentChangeDraftController(
-                                detailsQuery: query,
-                              ),
-                            ),
-                          ],
-                          child: _PaymentChangeFlow(
-                            query: query,
-                            receipt: receipt,
-                          ),
-                        ),
+                        child: flow,
                       ),
                       if (checking) const Center(child: LoadingWidget()),
                     ],

@@ -13,6 +13,10 @@ RouteBase searchSalesPaymentChangeRoute() => GoRoute(
       {'receipt': PaymentReceiptInput input} when input.query == query => input,
       _ => null,
     };
-    return PaymentChangePage(query: query, receipt: receipt);
+    return PaymentChangePage(
+      key: state.pageKey,
+      query: query,
+      receipt: receipt,
+    );
   },
 );
