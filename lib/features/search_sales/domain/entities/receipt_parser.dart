@@ -11,7 +11,9 @@ class ReceiptParser {
         .replaceAll('í', 'i')
         .replaceAll(RegExp('[óôõ]'), 'o')
         .replaceAll('ç', 'c')
-        .replaceAll(RegExp(r'\s+'), ' ');
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .replaceAll(RegExp(r'\bdebi to\b'), 'debito')
+        .replaceAll(RegExp(r'\b[vy]isa[ _]+electron\b'), 'visa electron');
     bool has(String pattern) => RegExp(pattern).hasMatch(text);
     String? unique(String pattern, [String? source]) => RegExp(
       pattern,
@@ -31,23 +33,35 @@ class ReceiptParser {
 
     final card =
         method == ReceiptMethod.creditCard || method == ReceiptMethod.debitCard;
-    final printedCopy = has(r'\bvia (?:do )?(?:cliente|estabelecimento)\b');
+    final printedCopy = has(r'\bvia (?:do )?(?:cliente|estabeleci[mh]ento)\b');
     final cardSlip = card && printedCopy;
     final status = _status(text, cardSlip);
     const number = r'((?:\d{1,3}(?:\.\d{3})+|\d+)\s*[,.]\s*\d{2})(?!\d|[.,]\d)';
     const reais = r'\b(?:r\s*[$s]|brl)\s*';
+    // A faded R$ can leave only S. Accept it only on a standalone
+    // terminal amount line and still check for conflicting amounts.
+    final amountSource = cardSlip
+        ? raw.replaceAllMapped(
+            RegExp(
+              r'^[ \t]*[s$][ \t]*' + number + r'[ \t]*\r?$',
+              multiLine: true,
+              caseSensitive: false,
+            ),
+            (match) => 'BRL ${match[1]}',
+          )
+        : text;
     final amount =
         unique(
           r'\bvalor (?:pago|transferido|enviado|do pix|da transferencia|do pagamento)\s*:?\s*' +
               reais +
               number,
         ) ??
-        unique(reais + number);
+        unique(reais + number, amountSource);
     final cents = amount == null
         ? null
         : int.tryParse(amount.replaceAll(RegExp(r'\D'), ''));
     const cnpj =
-        r'(\d{2}\s*\.?\s*\d{3}\s*\.?\s*\d{3}\s*/?\s*\d{4}\s*-?\s*\d{2})\b';
+        r'(\d{2}\s*\.?\s*\d{3}\s*\.?\s*\d{3}\s*/?\s*[\do]\d{3}\s*-?\s*\d{2})\b';
     final labelledRecipient = unique(
       r'(?:cnpj (?:do )?(?:recebedor|destinatario|favorecido)|(?:recebedor|destinatario|favorecido)\s*:?\s*(?:(?!pagador|origem|remetente|cnpj|cpf).){0,100}\bcnpj)\s*:?\s*' +
           cnpj,
@@ -75,7 +89,9 @@ class ReceiptParser {
       paymentDate: date.valid,
       invalidPaymentDate: date.invalid,
       hasPayerDetails: has(r'\b(?:pagador|remetente|quem pagou)\b'),
-      recipientCnpj: recipient?.replaceAll(RegExp(r'\D'), ''),
+      recipientCnpj: recipient
+          ?.replaceAll('o', '0')
+          .replaceAll(RegExp(r'\D'), ''),
       installmentCount: card && has(r'\ba vista\b') && !has(r'\b\d+\s*x\b')
           ? 1
           : int.tryParse(unique(r'\b([1-9]\d?)\s*x\b') ?? ''),

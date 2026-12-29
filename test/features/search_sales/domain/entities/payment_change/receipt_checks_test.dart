@@ -7,6 +7,51 @@ void main() {
   const parser = ReceiptParser();
   const make = PaymentChangeContextFactory.makeMethod;
 
+  const merchantCopy = '''(O PagBank
+28/DEZ/2026 17:19
+******1234
+VIA ESTABELECIHENTO
+AUTO:123456
+s590, 00
+VENDA DEBI TO yISA ELECTRON
+AUTORIZADO0 COH SENHA
+CNPJ: 12. 345. 678/o001-95
+CV:123456
+PLABEL: DEBITO''';
+
+  test('reads a noisy PagBank merchant copy', () {
+    final reading = parser.parse(merchantCopy);
+    expect(reading.documentType, ReceiptDocument.terminalReceipt);
+    expect(reading.transactionStatus, ReceiptStatus.completed);
+    expect(reading.paymentType, ReceiptMethod.debitCard);
+    expect(reading.cardBrand, ReceiptCardBrand.visa);
+    expect(reading.acquirer, ReceiptAcquirer.pagBank);
+    expect(reading.paymentDate, '2026-12-28');
+    expect(reading.amountCents, 59000);
+    expect(reading.recipientCnpj, '12345678000195');
+    expect(
+      reading.issuesFor(
+        today: DateTime(2026, 12, 28),
+        enterpriseCnpj: '12.345.678/0001-95',
+        netCents: 59000,
+      ),
+      isEmpty,
+    );
+  });
+
+  test('keeps rejection and ambiguity checks for noisy merchant copies', () {
+    expect(
+      parser.parse('$merchantCopy\nNEGADA').transactionStatus,
+      ReceiptStatus.cancelled,
+    );
+    expect(parser.parse('$merchantCopy\nR\$10,00').amountCents, isNull);
+    expect(parser.parse('COMPROVANTE PIX\ns590, 00').amountCents, isNull);
+    expect(
+      parser.parse(merchantCopy.replaceFirst('s590', 'NSU: s590')).amountCents,
+      isNull,
+    );
+  });
+
   test('matches POS identifiers to ERP descriptions while preserving Visa', () {
     const examples = {
       'Laranjinha Itaú': 'REDE',
