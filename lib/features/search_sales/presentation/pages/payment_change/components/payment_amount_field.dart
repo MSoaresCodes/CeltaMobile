@@ -19,7 +19,9 @@ class PaymentAmountField extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final field = useTextEditingController(
-      text: initial == null ? '' : initial!.formatHundredths().toBrl(),
+      text: initial == null
+          ? ''
+          : initial!.formatHundredths().toBrl().replaceAll(RegExp('\\.'), ''),
     );
     final focusNode = useFocusNode();
     return BaseTextFormField(
