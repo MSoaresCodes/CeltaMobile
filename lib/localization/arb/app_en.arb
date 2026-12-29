@@ -90,6 +90,7 @@
   "paymentConvertAtSight": "Pay now (1 installment)",
   "paymentReplaceAtSight": "Replace the current installments and payment methods with one installment due immediately?",
   "paymentChanged": "Payment changed",
+  "paymentNoChanges": "No changes found.",
   "paymentInvalidGroups": "Check the fiscal and non-fiscal payment groups.",
   "paymentRejected": "The ERP rejected the payment. Check the payment methods and sale rules.",
   "paymentRequiresErp": "This sale includes a check or credit that requires ERP validation.",

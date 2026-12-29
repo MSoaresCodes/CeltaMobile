@@ -90,6 +90,7 @@
   "paymentConvertAtSight": "Al contado (1 cuota)",
   "paymentReplaceAtSight": "¿Reemplazar las cuotas y las formas de pago actuales por una sola cuota al contado?",
   "paymentChanged": "Pago modificado",
+  "paymentNoChanges": "No se encontraron cambios.",
   "paymentInvalidGroups": "Revise los grupos fiscales y no fiscales de la venta.",
   "paymentRejected": "El ERP rechazó el pago. Revise las formas de pago y las reglas de la venta.",
   "paymentRequiresErp": "Esta venta incluye un cheque o crédito que requiere validación en el ERP.",

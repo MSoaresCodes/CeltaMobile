@@ -321,6 +321,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get paymentChanged => 'Pago modificado';
 
   @override
+  String get paymentNoChanges => 'No se encontraron cambios.';
+
+  @override
   String get paymentInvalidGroups =>
       'Revise los grupos fiscales y no fiscales de la venta.';
 

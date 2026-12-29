@@ -295,6 +295,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paymentChanged => '付款已更改';
 
   @override
+  String get paymentNoChanges => '未发现更改。';
+
+  @override
   String get paymentInvalidGroups => '请检查销售的税务和非税务付款组。';
 
   @override

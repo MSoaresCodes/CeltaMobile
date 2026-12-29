@@ -85,9 +85,11 @@ class PaymentReviewPage extends HookConsumerWidget {
             originalGroups: session.original.groups,
           ),
           gapH12,
-          if (error != null)
+          if (!ready)
+            PaymentErrorText(l.paymentNoChanges)
+          else if (error != null)
             PaymentErrorText(context.l10n.paymentFeedback(error)),
-          if (challenge)
+          if (ready && challenge)
             BaseTextFormField(
               controller: password,
               labelText: l.paymentPassword,

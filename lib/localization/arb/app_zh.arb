@@ -90,6 +90,7 @@
   "paymentConvertAtSight": "即付（1 期）",
   "paymentReplaceAtSight": "是否将现有分期和付款方式替换为一笔即期付款？",
   "paymentChanged": "付款已更改",
+  "paymentNoChanges": "未发现更改。",
   "paymentInvalidGroups": "请检查销售的税务和非税务付款组。",
   "paymentRejected": "ERP 拒绝了付款。请检查付款方式和销售规则。",
   "paymentRequiresErp": "此销售包含需要在 ERP 中验证的支票或信用额。",

@@ -323,6 +323,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get paymentChanged => 'Pagamento alterado';
 
   @override
+  String get paymentNoChanges => 'Nenhuma alteração encontrada.';
+
+  @override
   String get paymentInvalidGroups =>
       'Confira os grupos fiscais e não fiscais da venda.';
 

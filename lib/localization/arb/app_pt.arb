@@ -90,6 +90,7 @@
   "paymentConvertAtSight": "À vista (1 parcela)",
   "paymentReplaceAtSight": "As parcelas e as formas de pagamento atuais serão substituídas por uma única parcela à vista. Deseja continuar?",
   "paymentChanged": "Pagamento alterado",
+  "paymentNoChanges": "Nenhuma alteração encontrada.",
   "paymentInvalidGroups": "Confira os grupos fiscais e não fiscais da venda.",
   "paymentRejected": "O ERP recusou o pagamento. Confira as finalizadoras e as regras da venda.",
   "paymentRequiresErp": "Esta venda contém cheque ou crédito que exige validação no ERP.",

@@ -20,12 +20,19 @@ class PaymentReview {
           .where((g) => g.representation == group.representation)
           .firstOrNull;
       if (before == null ||
-          before.conditionId != group.conditionId ||
+          before.dueCents != group.dueCents ||
           before.portions.length != group.portions.length) {
         return true;
       }
       for (var i = 0; i < group.portions.length; i++) {
-        if (before.portions[i].dueDate != group.portions[i].dueDate ||
+        final old = before.portions[i];
+        final current = group.portions[i];
+        if (old.dueDate.year != current.dueDate.year ||
+            old.dueDate.month != current.dueDate.month ||
+            old.dueDate.day != current.dueDate.day ||
+            old.amountCents != current.amountCents ||
+            old.changeCents != current.changeCents ||
+            old.financialCreditCents != current.financialCreditCents ||
             methodChanged(before, group, i)) {
           return true;
         }
@@ -41,11 +48,13 @@ class PaymentReview {
     int index,
   ) {
     final installment = after.portions[index];
-    final previous = installment.id > 0
+    // ERP regeneration can replace both condition and installment IDs.
+    final retained = installment.id > 0
         ? before.portions.where((row) => row.id == installment.id).firstOrNull
-        : index < before.portions.length && before.portions[index].id == 0
-        ? before.portions[index]
         : null;
+    final previous =
+        retained ??
+        (index < before.portions.length ? before.portions[index] : null);
     if (previous == null) return true;
 
     Map<int, int> totals(PaymentChangePortionEntity row, int? defaultMethodId) {

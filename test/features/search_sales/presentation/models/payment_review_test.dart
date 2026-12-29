@@ -6,6 +6,42 @@ import '../../domain/entities/payment_change/payment_change_context_factory.dart
 import '../../domain/entities/payment_change/payment_change_entity_factory.dart';
 
 void main() {
+  test(
+    'regenerated installments compare payment details instead of ERP IDs',
+    () {
+      final before = PaymentChangeEntityFactory.makeGroup(conditionId: 2);
+      final sale = PaymentChangeContextFactory.makeEligible(groups: [before]);
+      PaymentReview review(int method) => PaymentReview(
+        sale,
+        PaymentChangeEntityFactory.makeDraft(
+          groups: [
+            PaymentChangeEntityFactory.makeGroup(
+              conditionId: 1,
+              portions: [
+                PaymentChangeEntityFactory.makePortion(
+                  id: 0,
+                  dueDate: DateTime(2026, 11, 18),
+                  allocations: [
+                    PaymentChangeEntityFactory.makeAllocation(
+                      id: 0,
+                      methodId: method,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+      expect(
+        PaymentReview.methodChanged(before, review(8).draft.groups.single, 0),
+        isFalse,
+      );
+      expect(review(8).hasChangesFrom(sale), isFalse);
+      expect(review(9).hasChangesFrom(sale), isTrue);
+    },
+  );
+
   test('review matches a surviving installment after its index changes', () {
     final first = PaymentChangeEntityFactory.makePortion(
       id: 41,

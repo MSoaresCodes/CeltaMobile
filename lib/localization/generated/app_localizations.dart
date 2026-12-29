@@ -648,6 +648,12 @@ abstract class AppLocalizations {
   /// **'Pagamento alterado'**
   String get paymentChanged;
 
+  /// No description provided for @paymentNoChanges.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma alteração encontrada.'**
+  String get paymentNoChanges;
+
   /// No description provided for @paymentInvalidGroups.
   ///
   /// In pt, this message translates to:
