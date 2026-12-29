@@ -77,6 +77,7 @@ class ReceiptParser {
     final date = _paymentDate(text);
     return ReceiptReadingEntity(
       paymentType: method,
+      cardBrand: card ? ReceiptCardBrand.detect(text) : null,
       documentType: !printedCopy && !has(r'comprovante')
           ? ReceiptDocument.unknown
           : card

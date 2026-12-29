@@ -7,6 +7,81 @@ void main() {
   const parser = ReceiptParser();
   const make = PaymentChangeContextFactory.makeMethod;
 
+  test('recognizes every SiTef 2.59 brand by name', () {
+    const brands = ReceiptCardBrand.values;
+    expect(brands, hasLength(464));
+    for (final brand in brands) {
+      expect(
+        ReceiptCardBrand.detect(brand.sitefName),
+        brand,
+        reason: brand.sitefName,
+      );
+      expect(
+        parser
+            .parse('Via cliente credito Bandeira: ${brand.sitefName}')
+            .cardBrand,
+        brand,
+        reason: brand.sitefName,
+      );
+    }
+  });
+
+  test('normalizes spacing and keeps aliases on the matching brand', () {
+    const detect = ReceiptCardBrand.detect;
+    expect(detect('AmericanExpress'), ReceiptCardBrand.amex);
+    expect(detect('Hiper   Card'), ReceiptCardBrand.hipercard);
+    expect(detect('Diners Club'), ReceiptCardBrand.diners);
+    expect(detect('Bradescard Master'), ReceiptCardBrand.bradescardMastercard);
+    expect(detect('Midway Master Card'), ReceiptCardBrand.midwayMastercard);
+    expect(detect('PãodeAçúcar'), ReceiptCardBrand.paoDeAcucar);
+  });
+
+  test('uses provider names as fallback and guards ordinary receipt words', () {
+    const detect = ReceiptCardBrand.detect;
+    expect(detect('GETNET CREDITO'), ReceiptCardBrand.getnet);
+    expect(detect('GETNET CIELO CREDITO'), isNull);
+    expect(detect('TOTAL 41,00'), isNull);
+    expect(detect('Bandeira: TOTAL 41,00'), ReceiptCardBrand.total);
+    expect(detect('GETNET VISA ELO'), isNull);
+  });
+
+  test(
+    'distinguishes compound brands, providers, codes and receipt metadata',
+    () {
+      const detect = ReceiptCardBrand.detect;
+      expect(
+        detect('Itau GETNET VISA CREDITO TOTAL 41,00'),
+        ReceiptCardBrand.visa,
+      );
+      expect(detect('BRADESCARD VISA'), ReceiptCardBrand.bradescardVisa);
+      expect(detect('Midway Mastercard'), ReceiptCardBrand.midwayMastercard);
+      expect(detect('Pão de Açúcar'), ReceiptCardBrand.paoDeAcucar);
+      expect(detect('Bandeira SiTef: 00001'), isNull);
+      expect(detect('Bandeira SiTef: 00001 ELO'), ReceiptCardBrand.elo);
+      expect(detect('NSU 00001 TOTAL 41,00 15 MAR 2025'), isNull);
+      expect(detect('Crédito à vista'), isNull);
+      expect(detect('Crédito Visa Elo'), isNull);
+    },
+  );
+  test(
+    'detects a single card brand and preserves it through date correction',
+    () {
+      for (final entry in {
+        'VISA VISA DEBITO': ReceiptCardBrand.visa,
+        'Master Card': ReceiptCardBrand.mastercard,
+        'ELO': ReceiptCardBrand.elo,
+        'HIPERCARD': ReceiptCardBrand.hipercard,
+        'AMEX': ReceiptCardBrand.amex,
+        'American Express': ReceiptCardBrand.amex,
+      }.entries) {
+        final receipt = parser.parse('Via cliente débito ${entry.key}');
+        expect(receipt.withPaymentDate(DateTime(2026)).cardBrand, entry.value);
+      }
+      expect(parser.parse('PIX enviado Visa').cardBrand, isNull);
+      expect(parser.parse('Débito VISA ELO').cardBrand, isNull);
+      expect(parser.parse('Crédito AVISAR').cardBrand, isNull);
+    },
+  );
   test('keeps a misread month for correction before comparing the sale', () {
     final reading = parser.parse(
       'CREDITO A VISTA\n19/18/2026 17H32\nRS122,67\nVIA CLIENTE (L)',

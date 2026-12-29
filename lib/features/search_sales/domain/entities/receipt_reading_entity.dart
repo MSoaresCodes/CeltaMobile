@@ -8,6 +8,7 @@ class ReceiptReadingEntity extends Equatable {
     required this.transactionStatus,
     this.amountCents,
     this.currency,
+    this.cardBrand,
     this.paymentDate,
     this.invalidPaymentDate,
     this.hasPayerDetails = false,
@@ -21,6 +22,7 @@ class ReceiptReadingEntity extends Equatable {
   final ReceiptStatus transactionStatus;
   final int? amountCents;
   final String? currency;
+  final ReceiptCardBrand? cardBrand;
   final String? paymentDate;
   final String? invalidPaymentDate;
   final bool hasPayerDetails;
@@ -34,6 +36,7 @@ class ReceiptReadingEntity extends Equatable {
     transactionStatus: transactionStatus,
     amountCents: amountCents,
     currency: currency,
+    cardBrand: cardBrand,
     paymentDate: date.toIso8601String().split('T').first,
     hasPayerDetails: hasPayerDetails,
     recipientCnpj: recipientCnpj,
@@ -48,6 +51,7 @@ class ReceiptReadingEntity extends Equatable {
     transactionStatus,
     amountCents,
     currency,
+    cardBrand,
     paymentDate,
     invalidPaymentDate,
     hasPayerDetails,

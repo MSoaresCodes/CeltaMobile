@@ -1,4 +1,5 @@
 export 'payment_change/payment_change.dart';
+export 'receipt_card_brand.dart';
 export 'receipt_checks.dart';
 export 'receipt_document.dart';
 export 'receipt_issue.dart';

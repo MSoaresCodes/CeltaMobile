@@ -239,11 +239,21 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
     final hasRestriction = ids.any(restrictedIds.contains);
     ids.removeAll(restrictedIds);
     final group = current.activeGroup;
-    final candidates = group == null
+    final eligible = group == null
         ? <PaymentChangeReplacementMethodEntity>[]
         : session
               .eligibleMethodsFor(group)
               .where((m) => ids.contains(m.id))
+              .toList();
+    // A brand in a display name can narrow suggestions, never authorize an allocation.
+    final brand = receipt.cardBrand;
+    final candidates = brand == null
+        ? eligible
+        : eligible
+              .where(
+                (method) =>
+                    ReceiptCardBrand.detect(method.description) == brand,
+              )
               .toList();
 
     ReceiptSuggestion result(ReceiptResolution resolution, {int? remaining}) =>
@@ -269,7 +279,7 @@ class PaymentChangeDraftController extends _$PaymentChangeDraftController {
     if (candidates.isEmpty) {
       return result(hasRestriction ? .restricted : .noMatch);
     }
-    if (candidates.length > 1) return result(.selectMethod);
+    if (eligible.length > 1) return result(.selectMethod);
     final row = group.portions.single;
     final amount = receipt.amountCents!;
     if (group.defaultMethodId != null ||

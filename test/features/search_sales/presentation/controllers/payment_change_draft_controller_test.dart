@@ -95,6 +95,55 @@ void main() {
       ),
     );
 
+    test(
+      'Visa credit narrows suggestions without choosing the provider',
+      () async {
+        const names = [
+          'GETNET VISA CREDITO',
+          'REDE VISA CREDITO',
+          'REDE MASTERCARD',
+          'Cartão de Crédito',
+          'VISA DEBITO',
+        ];
+        final context = PaymentChangeContextFactory.makeEligible(
+          installmentMethods: [
+            for (final (index, name) in names.indexed)
+              PaymentChangeContextFactory.makeMethod(
+                id: index + 1,
+                action: 'CreditCard',
+                formType: name.contains('DEBITO') ? 'DebitCard' : 'CreditCard',
+              ),
+          ],
+          replacementOptions:
+              PaymentChangeContextFactory.makeReplacementOptions(
+                groups: [
+                  PaymentChangeContextFactory.makeReplacementMethods(
+                    atSightMethods: [
+                      for (final (index, name) in names.indexed)
+                        PaymentChangeContextFactory.makeReplacementMethod(
+                          index + 1,
+                          name,
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+        );
+        await open(context);
+        startGeneratedGroup();
+        final receipt = read(
+          r'VIA CLIENTE (L) CRÉDITO À VISTA VISA ****0000 VISA CREDITO R$41,00 16/12/2020',
+        );
+        expect(receipt.cardBrand, ReceiptCardBrand.visa);
+        final result = edits().applyReceipt(receipt, original: context);
+        expect(result.resolution, ReceiptResolution.selectMethod);
+        expect(
+          result.candidates.map((method) => method.description),
+          names.take(2),
+        );
+        expect(current().activeGroup!.portions.single.allocations, isEmpty);
+      },
+    );
     test('waits for generation and replaces original only once', () async {
       final context = sale();
       await open(context);

@@ -70,6 +70,8 @@ class _PaymentReceiptPanel extends HookConsumerWidget {
               child: Column(
                 children: [
                   PaymentMoney(l.receiptAmount, reading.amountCents),
+                  if (reading.cardBrand case final brand?)
+                    BaseText(brand.label),
                   if (!reading.canCompareRecipient(cnpj))
                     Text(l.receiptUnverified),
                   Text(l.receiptDuplicateWarning),
@@ -89,6 +91,8 @@ class _PaymentReceiptPanel extends HookConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (reading.cardBrand case final brand?)
+          BaseText.titleMedium(brand.label),
         if (result.hasError)
           PaymentErrorText(l.paymentFeedback(result.error!))
         else if (warning != null)
