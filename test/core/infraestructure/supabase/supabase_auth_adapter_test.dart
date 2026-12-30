@@ -82,11 +82,19 @@ void main() {
     );
   });
   test('signInWithPassword propagates rejected credentials', () async {
-    const error = AuthException('invalid credentials');
+    const error = AuthException(
+      'invalid credentials',
+      code: 'invalid_credentials',
+      statusCode: '400',
+    );
     when(login).thenAnswer((_) async => throw error);
     await expectLater(
       adapter.signInWithPassword(email: email, password: password),
-      throwsA(same(error)),
+      throwsA(
+        isA<SupabaseServiceException>()
+            .having((e) => e.code, 'code', 'invalid_credentials')
+            .having((e) => e.statusCode, 'status', 400),
+      ),
     );
   });
   test('signOut delegates once', () async {
@@ -152,6 +160,47 @@ void main() {
       events.addError(failure);
       await result;
       expect(events.hasListener, isFalse);
+    },
+  );
+  test('signOut maps auth errors without retrying', () async {
+    when(() => auth.signOut()).thenAnswer(
+      (_) async => throw const AuthException('expired', statusCode: '401'),
+    );
+    await expectLater(
+      adapter.signOut(),
+      throwsA(
+        isA<SupabaseServiceException>().having(
+          (e) => e.statusCode,
+          'status',
+          401,
+        ),
+      ),
+    );
+    verify(() => auth.signOut()).called(1);
+  });
+  test(
+    'onAuthStateChange maps SDK errors and continues delivering events',
+    () async {
+      final events = StreamController<AuthState>();
+      when(() => auth.onAuthStateChange).thenAnswer((_) => events.stream);
+      final check = expectLater(
+        adapter.onAuthStateChange,
+        emitsInOrder([
+          emitsError(
+            isA<SupabaseServiceException>().having(
+              (e) => e.code,
+              'code',
+              'expired',
+            ),
+          ),
+          isNull,
+          emitsDone,
+        ]),
+      );
+      events.addError(const AuthException('expired', code: 'expired'));
+      events.add(const AuthState(AuthChangeEvent.signedOut, null));
+      await events.close();
+      await check;
     },
   );
 }

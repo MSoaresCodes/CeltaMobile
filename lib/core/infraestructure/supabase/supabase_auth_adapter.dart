@@ -1,6 +1,6 @@
 import 'package:celta_inventario/core/domain/contracts/contracts.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
-import 'package:celta_inventario/core/domain/errors/errors.dart';
+import 'package:celta_inventario/core/infraestructure/supabase/supabase.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 final class SupabaseAuthAdapter implements SupabaseAuthService {
@@ -20,32 +20,25 @@ final class SupabaseAuthAdapter implements SupabaseAuthService {
   Future<SupabaseUserEntity?> signInWithPassword({
     required String email,
     required String password,
-  }) async {
+  }) => runSupabaseRequest(() async {
     final response = await _auth.signInWithPassword(
       email: email,
       password: password,
     );
     return _toEntity(response.user);
-  }
+  });
 
   @override
-  Future<void> signOut() => _auth.signOut();
+  Future<void> signOut() => runSupabaseRequest(_auth.signOut);
 
   @override
-  Future<void> refreshSession() async {
-    try {
-      await _auth.refreshSession();
-    } on AuthException catch (error) {
-      throw SupabaseServiceException(
-        statusCode: int.tryParse(error.statusCode ?? ''),
-        code: error.code ?? 'authentication_error',
-        message: error.message,
-      );
-    }
-  }
+  Future<void> refreshSession() => runSupabaseRequest(() async {
+    await _auth.refreshSession();
+  });
 
   @override
   Stream<SupabaseUserEntity?> get onAuthStateChange => _auth.onAuthStateChange
+      .handleError(throwSupabaseError)
       .map((event) => event.session?.user)
       // Preserve SDK user equality before projecting to email alone.
       .distinct()

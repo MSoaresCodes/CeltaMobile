@@ -2,7 +2,6 @@ import 'package:celta_inventario/core/domain/errors/errors.dart';
 import 'package:celta_inventario/exceptions/exceptions.dart';
 import 'package:celta_inventario/localization/localization.dart';
 import 'package:celta_inventario/utils/extensions/string_modifier.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 String parseErrorMessage(Object? error, {AppLocalizations? translations}) {
   final l10n = translations ?? defaultLocalizations;
@@ -26,9 +25,17 @@ String parseErrorMessage(Object? error, {AppLocalizations? translations}) {
   late final String message;
   String? supabaseDetails;
 
-  if (error is PostgrestException) {
+  if (error is SupabaseServiceException) {
     message = error.message;
-    supabaseDetails = error.details.toString();
+    supabaseDetails = error.details;
+    switch (error.code) {
+      case '23505':
+        return l10n.duplicateDataDetails(supabaseDetails ?? '');
+      case 'invalid_credentials':
+        return l10n.invalidLoginCredentialsCheckYourEmailAndPassword;
+      case 'request_timeout':
+        return l10n.requestTimedOutPleaseTryAgain;
+    }
   } else if (error is AppException) {
     message = error.message;
   } else if (error is BsError) {

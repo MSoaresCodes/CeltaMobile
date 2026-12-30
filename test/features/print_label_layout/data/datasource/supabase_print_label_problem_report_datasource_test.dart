@@ -129,15 +129,10 @@ void main() {
   });
 
   test('submit maps a validation error', () async {
-    functionsClient.response = () async => (
-      status: 400,
-      data: {
-        'schema_version': 1,
-        'error': {
-          'code': 'invalid_metadata',
-          'message': 'description has an invalid length',
-        },
-      },
+    functionsClient.response = () async => throw const SupabaseServiceException(
+      statusCode: 400,
+      code: 'invalid_metadata',
+      message: 'description has an invalid length',
     );
 
     try {
@@ -151,7 +146,6 @@ void main() {
       expect(error.statusCode, 400);
       expect(error.code, 'invalid_metadata');
       expect(error.message, 'description has an invalid length');
-      expect(error.retryAfterSeconds, isNull);
     }
   });
 
@@ -170,22 +164,16 @@ void main() {
     } on SupabasePrintLabelProblemReportDatasourceException catch (error) {
       expect(error.statusCode, isNull);
       expect(error.code, 'request_timeout');
+      expect(functionsClient.calls, 1);
       expect(error.message, 'The report submission timed out.');
-      expect(error.retryAfterSeconds, isNull);
     }
   });
 
-  test('submit maps a server error and retry delay', () async {
-    functionsClient.response = () async => (
-      status: 503,
-      data: {
-        'schema_version': 1,
-        'error': {
-          'code': 'submission_unavailable',
-          'message': 'report submission is unavailable',
-        },
-        'retry_after_seconds': 8,
-      },
+  test('submit maps a server error without retrying', () async {
+    functionsClient.response = () async => throw const SupabaseServiceException(
+      statusCode: 503,
+      code: 'submission_unavailable',
+      message: 'report submission is unavailable',
     );
 
     try {
@@ -199,7 +187,7 @@ void main() {
       expect(error.statusCode, 503);
       expect(error.code, 'submission_unavailable');
       expect(error.message, 'report submission is unavailable');
-      expect(error.retryAfterSeconds, 8);
+      expect(functionsClient.calls, 1);
     }
   });
 
@@ -325,4 +313,30 @@ void main() {
       expect(functionsClient.calls, 1);
     });
   }
+  test(
+    'submit supplies a report-specific fallback for an empty failure',
+    () async {
+      functionsClient.response = () async =>
+          throw const SupabaseServiceException(
+            code: 'server_error',
+            message: '',
+            statusCode: 500,
+          );
+      await expectLater(
+        sut.submit(
+          report: report,
+          physicalLabelWebp: physicalLabelWebp,
+          canvasPreviewWebp: canvasPreviewWebp,
+        ),
+        throwsA(
+          isA<SupabasePrintLabelProblemReportDatasourceException>().having(
+            (e) => e.message,
+            'message',
+            'The report service could not process the request.',
+          ),
+        ),
+      );
+      expect(functionsClient.calls, 1);
+    },
+  );
 }

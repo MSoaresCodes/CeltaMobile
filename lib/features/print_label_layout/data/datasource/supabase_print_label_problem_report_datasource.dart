@@ -76,11 +76,7 @@ class SupabasePrintLabelProblemReportDatasource
         message: 'The report query timed out.',
       );
     } on SupabaseServiceException catch (error) {
-      throw SupabasePrintLabelProblemReportDatasourceException(
-        statusCode: error.statusCode,
-        code: error.code,
-        message: error.message,
-      );
+      throw _reportFailure(error);
     }
   }
 
@@ -123,9 +119,6 @@ class SupabasePrintLabelProblemReportDatasource
           )
           .timeout(_timeout);
 
-      if (response.status < 200 || response.status >= 300) {
-        throw _mapFunctionException(response);
-      }
       final data = response.data;
       if (data is Map) {
         try {
@@ -137,6 +130,8 @@ class SupabasePrintLabelProblemReportDatasource
         }
       }
       throw _invalidResponse(response.status);
+    } on SupabaseServiceException catch (error) {
+      throw _reportFailure(error);
     } on TimeoutException {
       throw SupabasePrintLabelProblemReportDatasourceException(
         code: 'request_timeout',
@@ -153,26 +148,13 @@ class SupabasePrintLabelProblemReportDatasource
     message: 'The report service returned an invalid response.',
   );
 
-  SupabasePrintLabelProblemReportDatasourceException _mapFunctionException(
-    SupabaseFunctionResult response,
-  ) {
-    final details = response.data;
-    final error = details is Map ? details['error'] : null;
-    final code = error is Map ? error['code'] : null;
-    final message = error is Map ? error['message'] : null;
-    final retryAfterSeconds = details is Map
-        ? details['retry_after_seconds']
-        : null;
-
-    return SupabasePrintLabelProblemReportDatasourceException(
-      statusCode: response.status,
-      code: code is String ? code : 'server_error',
-      message: message is String
-          ? message
-          : 'The report service could not process the request.',
-      retryAfterSeconds: retryAfterSeconds is num
-          ? retryAfterSeconds.toInt()
-          : null,
-    );
-  }
+  SupabasePrintLabelProblemReportDatasourceException _reportFailure(
+    SupabaseServiceException error,
+  ) => SupabasePrintLabelProblemReportDatasourceException(
+    statusCode: error.statusCode,
+    code: error.code,
+    message: error.message.isEmpty
+        ? 'The report service could not process the request.'
+        : error.message,
+  );
 }

@@ -96,11 +96,13 @@ void main() {
       ),
     );
   });
-  for (final status in [201, 400]) {
+  for (final status in [201, 400, 503]) {
     test(
       'invoke forwards multipart bytes and preserves HTTP $status and body',
       () async {
+        var calls = 0;
         respond = (request) {
+          calls++;
           expect(request.url.path, '/functions/v1/report');
           expect(request.method, 'POST');
           final body = latin1.decode(request.bodyBytes);
@@ -108,13 +110,15 @@ void main() {
           expect(body, contains('name="photo"; filename="photo.webp"'));
           expect(body, contains(String.fromCharCodes([0, 255, 42])));
           return http.Response(
-            '{"value":1}',
+            status == 503
+                ? '{"error":{"code":"submission_unavailable","message":"busy"}}'
+                : '{"value":1}',
             status,
             request: request,
             headers: headers,
           );
         };
-        final response = await container
+        final request = container
             .read(supabaseFunctionsServiceProvider)
             .invoke(
               'report',
@@ -123,9 +127,71 @@ void main() {
                 (field: 'photo', filename: 'photo.webp', bytes: [0, 255, 42]),
               ],
             );
+        if (status != 201) {
+          await expectLater(
+            request,
+            throwsA(
+              isA<SupabaseServiceException>()
+                  .having((e) => e.statusCode, 'status', status)
+                  .having(
+                    (e) => e.code,
+                    'code',
+                    status == 503 ? 'submission_unavailable' : 'server_error',
+                  ),
+            ),
+          );
+          expect(calls, 1);
+          return;
+        }
+        final response = await request;
         expect(response.status, status);
         expect(response.data, {'value': 1});
       },
     );
   }
+  test('RPC writes preserve duplicate details and are sent once', () async {
+    var calls = 0;
+    respond = (request) {
+      calls++;
+      expect(request.method, 'POST');
+      return http.Response(
+        '{"code":"23505","message":"duplicate key value","details":"existing id"}',
+        409,
+        request: request,
+        headers: headers,
+      );
+    };
+    await expectLater(
+      container.read(supabaseDatabaseServiceProvider).rpc<void>('save'),
+      throwsA(
+        isA<SupabaseServiceException>()
+            .having((e) => e.code, 'code', '23505')
+            .having((e) => e.details, 'details', 'existing id'),
+      ),
+    );
+    expect(calls, 1);
+  });
+  test('RPC writes are not retried on temporary server failure', () async {
+    var calls = 0;
+    respond = (request) {
+      calls++;
+      return http.Response(
+        '{"code":"unavailable","message":"busy"}',
+        503,
+        request: request,
+        headers: headers,
+      );
+    };
+    await expectLater(
+      container.read(supabaseDatabaseServiceProvider).rpc<void>('save'),
+      throwsA(
+        isA<SupabaseServiceException>().having(
+          (e) => e.code,
+          'code',
+          'unavailable',
+        ),
+      ),
+    );
+    expect(calls, 1);
+  });
 }
