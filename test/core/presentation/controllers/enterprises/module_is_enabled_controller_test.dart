@@ -2,7 +2,8 @@ import 'package:celta_inventario/core/data/models/models.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/presentation/controllers/enterprises/enterprises.dart';
 import 'package:celta_inventario/core/presentation/controllers/user_session/user_session.dart';
-import 'package:celta_inventario/exceptions/app_exception.dart';
+import 'package:celta_inventario/exceptions/exceptions.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -81,27 +82,24 @@ void main() {
       expect(result, isTrue);
     });
 
-    test(
-      'should return false when module is not in the enabled list',
-      () async {
-        // ARRANGE
-        final container = makeProviderContainer(
-          session: fakeSession,
-          permissions: fakePermissionsList,
-        );
-        addTearDown(container.dispose);
+    test('allows an unlisted module only in debug mode', () async {
+      // ARRANGE
+      final container = makeProviderContainer(
+        session: fakeSession,
+        permissions: fakePermissionsList,
+      );
+      addTearDown(container.dispose);
 
-        // ACT
-        final result = await container.read(
-          moduleIsEnabledControllerProvider(disabledModule, fakeCnpj).future,
-        );
+      // ACT
+      final result = await container.read(
+        moduleIsEnabledControllerProvider(disabledModule, fakeCnpj).future,
+      );
 
-        // ASSERT
-        expect(result, isFalse);
-      },
-    );
+      // ASSERT
+      expect(result, kDebugMode);
+    });
 
-    test('should return false when cnpj is not found in the list', () async {
+    test('allows an unknown CNPJ only in debug mode', () async {
       // ARRANGE
       final container = makeProviderContainer(
         session: fakeSession,
@@ -115,14 +113,12 @@ void main() {
       );
 
       // ASSERT
-      expect(result, isFalse);
+      expect(result, kDebugMode);
     });
 
     test('should throw AppException when session is invalid', () async {
       // ARRANGE: Pass null for the session
-      final container = makeProviderContainer(
-        permissions: fakePermissionsList,
-      );
+      final container = makeProviderContainer(permissions: fakePermissionsList);
       addTearDown(container.dispose);
 
       // ACT & ASSERT

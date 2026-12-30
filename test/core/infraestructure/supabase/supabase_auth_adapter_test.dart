@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:celta_inventario/core/domain/errors/errors.dart';
 import 'package:celta_inventario/core/infraestructure/infrastructure.dart';
-import 'package:celta_inventario/core/providers/supabase/supabase.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -11,8 +9,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../mocks/mocks.dart';
 
 class _Auth extends Mock implements GoTrueClient {}
-
-class _Client extends Mock implements SupabaseClient {}
 
 void main() {
   const email = 'admin@example.com';
@@ -37,15 +33,6 @@ void main() {
   });
   Future<AuthResponse> login() =>
       auth.signInWithPassword(email: email, password: password);
-  test('provider uses auth from the shared Supabase client', () {
-    final client = _Client();
-    when(() => client.auth).thenReturn(auth);
-    when(() => auth.currentUser).thenReturn(user);
-    final container = ProviderContainer.test(
-      overrides: [supabaseClientProvider.overrideWithValue(client)],
-    );
-    expect(container.read(supabaseAuthServiceProvider).currentUser, entity);
-  });
   test('currentUser preserves null users and users without email', () {
     when(() => auth.currentUser).thenReturn(null);
     expect(adapter.currentUser, isNull);

@@ -34,7 +34,9 @@ void main() {
       () async {
         // ARRANGE
         when(
-          () => mockRepository.getEnabledModulesByEnterpriseName(any()),
+          () => mockRepository.getEnabledModulesByEnterpriseName(
+            fakeEnterpriseName,
+          ),
         ).thenAnswer((_) async => fakePermissions);
 
         final container = makeProviderContainer();
@@ -71,7 +73,9 @@ void main() {
       // ARRANGE
       final exception = Exception('API Error');
       when(
-        () => mockRepository.getEnabledModulesByEnterpriseName(any()),
+        () => mockRepository.getEnabledModulesByEnterpriseName(
+          fakeEnterpriseName,
+        ),
       ).thenThrow(exception);
 
       final container = makeProviderContainer();

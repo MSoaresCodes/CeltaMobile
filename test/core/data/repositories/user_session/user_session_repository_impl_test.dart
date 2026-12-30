@@ -133,4 +133,44 @@ void main() {
     ).called(1);
     verify(() => localSessionDatasource.logout()).called(1);
   });
+  test('get returns null when no session is saved', () async {
+    when(localSessionDatasource.get).thenAnswer((_) async => null);
+    expect(await sut.get(), isNull);
+  });
+  test('get propagates a storage failure', () async {
+    when(localSessionDatasource.get).thenThrow(StateError('storage'));
+    await expectLater(sut.get(), throwsStateError);
+  });
+  test('save propagates a storage failure', () async {
+    final model = UserSessionModel.fromEntity(userSessionEntity);
+    when(
+      () => localSessionDatasource.save(model),
+    ).thenThrow(StateError('storage'));
+    await expectLater(sut.save(model), throwsStateError);
+  });
+  test(
+    'synchronizeRemoteSession forwards a null token and propagates the failure once',
+    () async {
+      Future<void> request() => supabaseUserSessionDatasource.handleUserSession(
+        userName: userName,
+        deviceType: deviceType,
+        firebaseEnterpriseId: enterpriseId,
+        fcmToken: null,
+        appVersion: appVersion,
+        installationId: installationId,
+      );
+      when(request).thenAnswer((_) async => throw StateError('offline'));
+      await expectLater(
+        sut.synchronizeRemoteSession(
+          userName: userName,
+          deviceType: deviceType,
+          enterpriseId: enterpriseId,
+          fcmToken: null,
+          appVersion: appVersion,
+        ),
+        throwsStateError,
+      );
+      verify(request).called(1);
+    },
+  );
 }

@@ -56,11 +56,17 @@ void main() {
     soapEnterpriseDatasource.mockGetEnterprises(
       enterpriseEntities.map((e) => SoapEnterpriseModel.fromEntity(e)).toList(),
     );
-    supabaseEnterpriseDatasource.mockGetEnterpriseByName(
-      SupabaseEnterpriseModel.fromEntity(enterpriseEntities.first),
+    when(
+      () => supabaseEnterpriseDatasource.getEnterpriseByName(enterpriseName),
+    ).thenAnswer(
+      (_) async => SupabaseEnterpriseModel.fromEntity(enterpriseEntities.first),
     );
-    supabaseEnterpriseDatasource.mockGetEnabledModulesByEnterpriseName(
-      enabledModulesByCnpjEntities
+    when(
+      () => supabaseEnterpriseDatasource.getEnabledModulesByEnterpriseName(
+        enterpriseName,
+      ),
+    ).thenAnswer(
+      (_) async => enabledModulesByCnpjEntities
           .map((e) => EnabledModulesByCnpjModel.fromEntity(e))
           .toList(),
     );
@@ -188,5 +194,61 @@ void main() {
       );
       verifyNoMoreInteractions(supabaseEnterpriseDatasource);
     });
+  });
+  test(
+    'getSupabaseEnterpriseByName returns null for a missing enterprise',
+    () async {
+      when(
+        () => supabaseEnterpriseDatasource.getEnterpriseByName(enterpriseName),
+      ).thenAnswer((_) async => null);
+      expect(await sut.getSupabaseEnterpriseByName(enterpriseName), isNull);
+    },
+  );
+  test('getSupabaseEnterpriseByName propagates failures', () async {
+    when(
+      () => supabaseEnterpriseDatasource.getEnterpriseByName(enterpriseName),
+    ).thenThrow(StateError('offline'));
+    await expectLater(
+      sut.getSupabaseEnterpriseByName(enterpriseName),
+      throwsStateError,
+    );
+  });
+  test(
+    'getEnabledModulesByEnterpriseName returns an empty module list',
+    () async {
+      when(
+        () => supabaseEnterpriseDatasource.getEnabledModulesByEnterpriseName(
+          enterpriseName,
+        ),
+      ).thenAnswer((_) async => []);
+      expect(
+        await sut.getEnabledModulesByEnterpriseName(enterpriseName),
+        isEmpty,
+      );
+    },
+  );
+  test('getEnabledModulesByEnterpriseName propagates failures', () async {
+    when(
+      () => supabaseEnterpriseDatasource.getEnabledModulesByEnterpriseName(
+        enterpriseName,
+      ),
+    ).thenThrow(StateError('offline'));
+    await expectLater(
+      sut.getEnabledModulesByEnterpriseName(enterpriseName),
+      throwsStateError,
+    );
+  });
+  test('getSoapEnterprises keeps ERP rows when branch sync fails', () async {
+    when(syncMissing).thenAnswer((_) async => throw StateError('offline'));
+    final rows = await sut.getSoapEnterprises(
+      url: url,
+      crossIdentity: crossIdentity,
+      requestTypeCode: requestTypeCode,
+      enterpriseOriginCode: enterpriseOriginCode,
+      enterpriseIdInSupabase: enterpriseIdInSupabase,
+      existingEnterpriseCodesOnSupabase: [],
+    );
+    expect(rows, hasLength(enterpriseEntities.length));
+    verify(syncMissing).called(1);
   });
 }

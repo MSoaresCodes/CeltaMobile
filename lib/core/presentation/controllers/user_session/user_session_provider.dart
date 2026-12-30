@@ -93,11 +93,12 @@ class UserSession extends _$UserSession {
           refreshedFcmToken ??
           await ref.read(notificationDatasourceProvider).getToken();
 
+      if (!ref.mounted) return;
       final appVersion = await ref.read(
         appVersionStateControllerProvider.future,
       );
 
-      // 3. Call the RPC to upsert the session record
+      if (!ref.mounted) return;
       await ref
           .read(userSessionRepositoryProvider)
           .synchronizeRemoteSession(

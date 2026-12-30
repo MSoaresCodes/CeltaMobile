@@ -60,7 +60,7 @@ void main() {
         () => box.put(dataKey, appUsageModels.map((e) => e.toJson()).toList()),
       ).called(1);
 
-      verifyNever(() => box.put(lastUpdatedDateKey, any()));
+      verifyNoMoreInteractions(box);
     });
   });
 

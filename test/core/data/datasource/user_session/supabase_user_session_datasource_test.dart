@@ -103,4 +103,26 @@ void main() {
       await expectLater(result, throwsA(same(error)));
     });
   });
+  test('handleUserSession preserves a missing notification token', () async {
+    fcmToken = null;
+    when(handle).thenAnswer((_) async {});
+    await sut.handleUserSession(
+      userName: userName,
+      deviceType: deviceType,
+      firebaseEnterpriseId: firebaseEnterpriseId,
+      fcmToken: null,
+      appVersion: appVersion,
+      installationId: installationId,
+    );
+    verify(handle).called(1);
+  });
+  test(
+    'removeUserSession sends the exact installation ID even when empty',
+    () async {
+      installationId = '';
+      when(remove).thenAnswer((_) async {});
+      await sut.removeUserSession(installationId: installationId);
+      verify(remove).called(1);
+    },
+  );
 }

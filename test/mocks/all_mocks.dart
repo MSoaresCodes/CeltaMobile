@@ -41,8 +41,6 @@ import 'package:celta_inventario/features/customer_register/data/datasource/data
 import 'package:celta_inventario/features/customer_register/data/models/models.dart';
 import 'package:celta_inventario/features/customer_register/domain/repositories/repositories.dart';
 import 'package:celta_inventario/features/enterprise_manager/data/datasource/datasource.dart';
-import 'package:celta_inventario/features/enterprise_manager/data/models/models.dart';
-import 'package:celta_inventario/features/enterprise_manager/domain/entities/entities.dart';
 import 'package:celta_inventario/features/enterprise_manager/domain/repositories/repositories.dart';
 import 'package:celta_inventario/features/enterprises/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/expedition_conference/data/datasource/datasource.dart';
@@ -55,85 +53,9 @@ import 'package:celta_inventario/features/transfer_request/data/datasource/datas
 import 'package:faker/faker.dart';
 import 'package:hive/hive.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class Listener<T> extends Mock {
   void call(T? previous, T next);
-}
-
-class _FakePostgrestFilterBuilder<T> extends Fake
-    implements PostgrestFilterBuilder<T> {
-  final Future<T> _future;
-  _FakePostgrestFilterBuilder(this._future);
-
-  @override
-  PostgrestFilterBuilder<T> eq(String column, dynamic value) => this;
-
-  @override
-  Future<R> then<R>(
-    FutureOr<R> Function(T value) onValue, {
-    Function? onError,
-  }) {
-    return _future.then(onValue, onError: onError);
-  }
-}
-
-class _FakeSupabaseQueryBuilder extends Fake implements SupabaseQueryBuilder {
-  final Future<List<Map<String, dynamic>>> _future;
-  _FakeSupabaseQueryBuilder(this._future);
-
-  @override
-  PostgrestFilterBuilder<List<Map<String, dynamic>>> select([
-    String columns = '*',
-  ]) {
-    return _FakePostgrestFilterBuilder(_future);
-  }
-}
-
-class SupabaseClientSpy extends Fake implements SupabaseClient {
-  dynamic _rpcReturnValue;
-  Object? _rpcErrorToThrow;
-
-  void mockResponse(dynamic data) {
-    _rpcReturnValue = data;
-    _rpcErrorToThrow = null;
-  }
-
-  void mockFromError(Object error) {
-    _rpcErrorToThrow = error;
-    _rpcReturnValue = null;
-  }
-
-  @override
-  SupabaseQueryBuilder from(String table) {
-    if (_rpcErrorToThrow != null) {
-      return _FakeSupabaseQueryBuilder(Future.error(_rpcErrorToThrow!));
-    }
-    return _FakeSupabaseQueryBuilder(Future.value(_rpcReturnValue));
-  }
-
-  final List<Map<String, dynamic>> rpcCallHistory = [];
-  String? get lastRpcFunction =>
-      rpcCallHistory.isNotEmpty ? rpcCallHistory.last['fn'] as String? : null;
-  Map<String, dynamic>? get lastRpcParams => rpcCallHistory.isNotEmpty
-      ? rpcCallHistory.last['params'] as Map<String, dynamic>?
-      : null;
-
-  @override
-  PostgrestFilterBuilder<T> rpc<T>(
-    String fn, {
-    Map<String, dynamic>? params,
-    dynamic get = false,
-  }) {
-    rpcCallHistory.add({'fn': fn, 'params': params});
-    if (_rpcErrorToThrow != null) {
-      final error = _rpcErrorToThrow!;
-      _rpcErrorToThrow = null;
-      return _FakePostgrestFilterBuilder<T>(Future.error(error));
-    }
-    final future = Future.value(_rpcReturnValue as T);
-    return _FakePostgrestFilterBuilder<T>(future);
-  }
 }
 
 class MockBox extends Mock implements Box {
@@ -231,29 +153,7 @@ class SoapEnterpriseDatasourceSpy extends Mock
 }
 
 class SupabaseEnterpriseDatasourceSpy extends Mock
-    implements ISupabaseEnterpriseDatasource {
-  void mockGetEnterpriseByName(SupabaseEnterpriseModel? response) {
-    when(
-      () => this.getEnterpriseByName(any()),
-    ).thenAnswer((_) async => response);
-  }
-
-  When _mockGetEnabledModulesByEnterpriseNameCall() {
-    return when(() => this.getEnabledModulesByEnterpriseName(any()));
-  }
-
-  void mockGetEnabledModulesByEnterpriseName(
-    List<EnabledModulesByCnpjModel> response,
-  ) {
-    _mockGetEnabledModulesByEnterpriseNameCall().thenAnswer(
-      (_) async => response,
-    );
-  }
-
-  void mockGetEnabledModulesByEnterpriseNameError() {
-    _mockGetEnabledModulesByEnterpriseNameCall().thenThrow(Exception());
-  }
-}
+    implements ISupabaseEnterpriseDatasource {}
 
 class EnterpriseRepositorySpy extends Mock implements IEnterpriseRepository {
   void mockGetSupabaseEnterpriseByName(EnterpriseEntity? response) {
@@ -279,88 +179,10 @@ class EnterpriseRepositorySpy extends Mock implements IEnterpriseRepository {
 }
 
 class EnterpriseManagerDatasourceSpy extends Mock
-    implements IEnterpriseManagerDatasource {
-  EnterpriseManagerDatasourceSpy() {
-    when(
-      () => this.createEnterpriseWithSubEnterprises(
-        enterpriseName: any(named: "enterpriseName"),
-        remoteHttpUrl: any(named: "remoteHttpUrl"),
-        remoteHttpsUrl: any(named: "remoteHttpsUrl"),
-        localHttpUrl: any(named: "localHttpUrl"),
-        localHttpsUrl: any(named: "localHttpsUrl"),
-        subEnterprises: any(named: "subEnterprises"),
-      ),
-    ).thenAnswer((_) async => {});
-
-    when(
-      () => this.updateUrlAndPermissions(
-        enterpriseId: any(named: 'enterpriseId'),
-        permissions: any(named: 'permissions'),
-        remoteHttpUrl: any(named: 'remoteHttpUrl'),
-        remoteHttpsUrl: any(named: 'remoteHttpsUrl'),
-        localHttpUrl: any(named: 'localHttpUrl'),
-        localHttpsUrl: any(named: 'localHttpsUrl'),
-      ),
-    ).thenAnswer((_) async => {});
-  }
-  When _mockGetAllEnterprisesPermissionsCall() =>
-      when(() => this.getEnterprisePermissions());
-
-  void mockGetAllEnterprisesPermissions(
-    List<EnterprisePermissionModel> response,
-  ) {
-    _mockGetAllEnterprisesPermissionsCall().thenAnswer((_) async => response);
-  }
-
-  void mockGetAllEnterprisesPermissionsError() {
-    _mockGetAllEnterprisesPermissionsCall().thenThrow(Exception());
-  }
-
-  When _mockGetEnterprisePermissionsByIdCall() =>
-      when(() => this.getEnterprisePermissionsById(any()));
-
-  void mockGetEnterprisePermissionsById(EnterprisePermissionModel? response) {
-    _mockGetEnterprisePermissionsByIdCall().thenAnswer((_) async => response);
-  }
-
-  void mockGetEnterprisePermissionsByIdError() {
-    _mockGetAllEnterprisesPermissionsCall().thenThrow(Exception());
-  }
-}
+    implements IEnterpriseManagerDatasource {}
 
 class EnterpriseManagerRepositorySpy extends Mock
-    implements IEnterpriseManagerRepository {
-  EnterpriseManagerRepositorySpy() {
-    _mockCreateEnterpriseCall().thenAnswer((_) async => {});
-  }
-  void mockCreateEnterpriseError() {
-    _mockCreateEnterpriseCall().thenThrow(Exception());
-  }
-
-  When _mockCreateEnterpriseCall() => when(
-    () => this.createEnterprise(
-      enterpriseName: any(named: "enterpriseName"),
-      remoteHttpUrl: any(named: "remoteHttpUrl"),
-      remoteHttpsUrl: any(named: "remoteHttpsUrl"),
-      localHttpUrl: any(named: "localHttpUrl"),
-      localHttpsUrl: any(named: "localHttpsUrl"),
-      userName: any(named: "userName"),
-      password: any(named: "password"),
-    ),
-  );
-  When _mockGetAllEnterprisesPermissionsCall() =>
-      when(() => this.getAllEnterprisePermissions());
-
-  void mockGetAllEnterprisesPermissions(
-    List<EnterprisePermissionEntity> response,
-  ) {
-    _mockGetAllEnterprisesPermissionsCall().thenAnswer((_) async => response);
-  }
-
-  void mockGetAllEnterprisesPermissionsError() {
-    _mockGetAllEnterprisesPermissionsCall().thenThrow(Exception());
-  }
-}
+    implements IEnterpriseManagerRepository {}
 
 class LocalUserSessionDatasourceSpy extends Mock
     implements ILocalUserSessionDatasource {

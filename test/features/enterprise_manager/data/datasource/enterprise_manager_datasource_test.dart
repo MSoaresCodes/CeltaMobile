@@ -181,4 +181,62 @@ void main() {
       });
     }
   });
+  test('getEnterprisePermissions propagates failures', () async {
+    when(all).thenThrow(StateError('offline'));
+    await expectLater(sut.getEnterprisePermissions(), throwsStateError);
+  });
+  test('getEnterprisePermissionsById propagates failures', () async {
+    when(byId).thenThrow(StateError('offline'));
+    await expectLater(
+      sut.getEnterprisePermissionsById(enterpriseId),
+      throwsStateError,
+    );
+  });
+  for (final create in [true, false]) {
+    test(
+      create
+          ? 'createEnterpriseWithSubEnterprises propagates failure with empty branches'
+          : 'updateUrlAndPermissions propagates failure with empty permissions',
+      () async {
+        Future<void> request() => database.rpc<void>(
+          create
+              ? 'create_enterprise_with_sub_enterprises'
+              : 'update_module_permission',
+          params: {
+            if (create) 'p_enterprise_name': 'test' else 'p_enterprise_id': 1,
+            'p_remote_http_url': 'url',
+            'p_remote_https_url': null,
+            'p_local_http_url': null,
+            'p_local_https_url': null,
+            if (create)
+              'p_sub_enterprises': []
+            else
+              'p_permissions_payload': [],
+          },
+        );
+        when(request).thenAnswer((_) async => throw StateError('offline'));
+        await expectLater(
+          create
+              ? sut.createEnterpriseWithSubEnterprises(
+                  enterpriseName: 'test',
+                  remoteHttpUrl: 'url',
+                  remoteHttpsUrl: null,
+                  localHttpUrl: null,
+                  localHttpsUrl: null,
+                  subEnterprises: [],
+                )
+              : sut.updateUrlAndPermissions(
+                  enterpriseId: 1,
+                  remoteHttpUrl: 'url',
+                  remoteHttpsUrl: null,
+                  localHttpUrl: null,
+                  localHttpsUrl: null,
+                  permissions: [],
+                ),
+          throwsStateError,
+        );
+        verify(request).called(1);
+      },
+    );
+  }
 }

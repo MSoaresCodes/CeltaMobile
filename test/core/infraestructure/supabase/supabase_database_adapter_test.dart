@@ -1,58 +1,63 @@
-import 'package:celta_inventario/core/domain/contracts/contracts.dart';
-import 'package:celta_inventario/core/infraestructure/infrastructure.dart';
-import 'package:celta_inventario/core/providers/supabase/supabase.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'dart:async';
+import 'dart:convert';
 
-import '../../../mocks/mocks.dart';
+import 'package:celta_inventario/core/infraestructure/infrastructure.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
-  late SupabaseClientSpy client;
-  late SupabaseDatabaseService service;
-
+  late SupabaseDatabaseAdapter service;
+  late http.Response Function(http.Request) respond;
   setUp(() {
-    client = SupabaseClientSpy();
+    final client = SupabaseClient(
+      'https://example.invalid',
+      'test-key',
+      httpClient: MockClient((request) async => respond(request)),
+    );
+    addTearDown(client.dispose);
     service = SupabaseDatabaseAdapter(client);
   });
-
-  test('service provider reuses the existing client and adapter', () async {
-    final container = ProviderContainer.test(
-      overrides: [supabaseClientProvider.overrideWithValue(client)],
-    );
-    client.mockResponse(true);
-    final adapter = container.read(supabaseDatabaseServiceProvider);
-    expect(await adapter.rpc<bool>('submitted'), isTrue);
-    expect(client.lastRpcFunction, 'submitted');
-    expect(container.read(supabaseDatabaseServiceProvider), same(adapter));
-  });
+  http.Response json(http.Request request, String body) => http.Response(
+    body,
+    200,
+    request: request,
+    headers: {'content-type': 'application/json'},
+  );
 
   test(
     'rpc forwards the function and parameters and preserves false',
     () async {
       const params = {'installation_id': 'abc'};
-      client.mockResponse(false);
+      respond = (request) {
+        expect(request.url.path, '/rest/v1/rpc/submitted');
+        expect(jsonDecode(request.body), params);
+        return json(request, 'false');
+      };
       expect(await service.rpc<bool>('submitted', params: params), isFalse);
-      expect(client.lastRpcFunction, 'submitted');
-      expect(client.lastRpcParams, params);
     },
   );
 
-  test('rpc returns a typed list with omitted parameters', () async {
-    const rows = [1, 2];
-    client.mockResponse(rows);
-    expect(await service.rpc<List<int>>('ids'), rows);
-    expect(client.lastRpcParams, isNull);
+  test('rpc returns list rows without parameters', () async {
+    respond = (request) {
+      expect(jsonDecode(request.body), isNull);
+      return json(request, '[1,2]');
+    };
+    expect(await service.rpc<List>('ids'), [1, 2]);
   });
-
   test('rpc completes for a void response', () async {
-    client.mockResponse(null);
+    respond = (request) => http.Response('', 204, request: request);
     await expectLater(service.rpc<void>('submit'), completes);
   });
-
-  test('rpc propagates the original failure without retrying', () async {
-    final error = StateError('failed');
-    client.mockFromError(error);
+  test('rpc propagates a timeout without retrying', () async {
+    final error = TimeoutException('offline');
+    var calls = 0;
+    respond = (request) {
+      calls++;
+      throw error;
+    };
     await expectLater(service.rpc<void>('submit'), throwsA(same(error)));
-    expect(client.rpcCallHistory, hasLength(1));
+    expect(calls, 1);
   });
 }

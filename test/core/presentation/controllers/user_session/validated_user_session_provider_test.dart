@@ -14,11 +14,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../mocks/mocks.dart';
 
 class SoapUrlValidationRepositorySpy extends Mock
-    implements ISoapUrlValidationRepository {
-  void mockWorkingUrl(String? response) {
-    when(() => this.findWorkingUrl(any())).thenAnswer((_) async => response);
-  }
-}
+    implements ISoapUrlValidationRepository {}
 
 void main() {
   late LocalUserSessionDatasourceSpy localUserSessionDatasource;
@@ -44,7 +40,14 @@ void main() {
 
     localUserSessionDatasource.mockGetSession(userSession);
     enterpriseRepository.mockGetSupabaseEnterpriseByName(enterprise);
-    soapUrlValidationRepository.mockWorkingUrl(enterprise.remoteHttpUrl);
+    when(
+      () => soapUrlValidationRepository.findWorkingUrl([
+        enterprise.remoteHttpUrl!,
+        ?enterprise.remoteHttpsUrl,
+        ?enterprise.localHttpUrl,
+        ?enterprise.localHttpsUrl,
+      ]),
+    ).thenAnswer((_) async => enterprise.remoteHttpUrl);
   });
 
   ProviderContainer makeProviderContainer() {

@@ -105,4 +105,12 @@ void main() {
     ).called(1);
     verifyNoMoreInteractions(datasource);
   });
+  test('getAll preserves an empty list', () async {
+    when(datasource.getAll).thenAnswer((_) async => []);
+    expect(await sut.getAll(), isEmpty);
+  });
+  test('getAll propagates query failures', () async {
+    when(datasource.getAll).thenThrow(StateError('offline'));
+    await expectLater(sut.getAll(), throwsStateError);
+  });
 }

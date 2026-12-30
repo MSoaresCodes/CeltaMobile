@@ -8,21 +8,38 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+class _PkceStorage extends Fake implements GotrueAsyncStorage {}
+
 void main() {
   late ProviderContainer container;
   late http.Response Function(http.Request) respond;
   const headers = {'content-type': 'application/json'};
-  setUp(() {
-    final client = SupabaseClient(
-      'https://example.invalid',
-      'test-key',
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    final instance = await Supabase.initialize(
+      url: 'https://example.invalid',
+      publishableKey: 'test-key',
       httpClient: MockClient((request) async => respond(request)),
+      authOptions: FlutterAuthClientOptions(
+        pkceAsyncStorage: _PkceStorage(),
+        localStorage: const EmptyLocalStorage(),
+        detectSessionInUri: false,
+        authFlowType: AuthFlowType.implicit,
+      ),
     );
-    addTearDown(client.dispose);
-    container = ProviderContainer.test(
-      overrides: [supabaseClientProvider.overrideWithValue(client)],
-    );
+    addTearDown(instance.dispose);
   });
+  setUp(() {
+    container = ProviderContainer.test();
+  });
+  test(
+    'providers reuse the initialized client without a persisted session',
+    () {
+      expect(container.read(supabaseAuthServiceProvider).currentUser, isNull);
+      final database = container.read(supabaseDatabaseServiceProvider);
+      expect(container.read(supabaseDatabaseServiceProvider), same(database));
+    },
+  );
   test('selectList sends descending order and returns rows', () async {
     respond = (request) {
       expect(request.url.path, '/rest/v1/reports');

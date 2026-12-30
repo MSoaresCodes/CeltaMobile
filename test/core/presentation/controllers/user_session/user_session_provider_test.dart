@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:celta_inventario/core/data/datasource/notification/notification.dart'
     show INotificationDatasource;
 import 'package:celta_inventario/core/data/models/models.dart';
-import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/domain/repositories/user_session/user_session.dart';
 import 'package:celta_inventario/core/presentation/controllers/app_version/app_version.dart';
 import 'package:celta_inventario/core/presentation/controllers/user_session/user_session.dart';
@@ -19,16 +18,6 @@ import '../../../../mocks/mocks.dart';
 
 class UserSessionRepositorySpy extends Mock implements IUserSessionRepository {
   UserSessionRepositorySpy() {
-    when(() => this.save(any())).thenAnswer((_) async => {});
-    when(
-      () => this.synchronizeRemoteSession(
-        userName: any(named: 'userName'),
-        deviceType: any(named: 'deviceType'),
-        enterpriseId: any(named: 'enterpriseId'),
-        fcmToken: any(named: 'fcmToken'),
-        appVersion: any(named: 'appVersion'),
-      ),
-    ).thenAnswer((_) async => {});
     when(() => this.logout()).thenAnswer((_) async => {});
   }
 
@@ -60,6 +49,18 @@ void main() {
   late String appVersion;
   late String initialFcmToken;
 
+  void stubSync(String token) {
+    when(
+      () => userSessionRepository.synchronizeRemoteSession(
+        userName: userSession.user.name!,
+        deviceType: deviceType,
+        enterpriseId: userSession.enterprise!.id!,
+        fcmToken: token,
+        appVersion: appVersion,
+      ),
+    ).thenAnswer((_) async {});
+  }
+
   setUp(() {
     userSessionRepository = UserSessionRepositorySpy();
     notificationDatasource = NotificationDatasourceSpy();
@@ -74,7 +75,10 @@ void main() {
 
     mockBoxesToClearOnLogout = [MockBox(), MockBox(), MockBox()];
 
-    registerFallbackValue(userSession);
+    stubSync(initialFcmToken);
+    when(
+      () => userSessionRepository.save(userSession),
+    ).thenAnswer((_) async {});
 
     userSessionRepository.mockGet(userSession);
     when(
@@ -102,15 +106,6 @@ void main() {
       ],
     );
   }
-
-  setUpAll(() {
-    registerFallbackValue(
-      UserSessionModel.fromEntity(EntityFactory.makeUserSessionEntity()),
-    );
-    for (var value in DeviceType.values) {
-      registerFallbackValue(value);
-    }
-  });
 
   group('UserSession Controller', () {
     group('build', () {
@@ -187,6 +182,7 @@ void main() {
         );
         clearInteractions(userSessionRepository);
 
+        stubSync(refreshedFcmToken);
         tokenRefreshController.add(refreshedFcmToken);
 
         await untilCalled(
@@ -287,4 +283,50 @@ void main() {
       );
     });
   });
+  test('build surfaces session storage failures', () async {
+    when(
+      userSessionRepository.get,
+    ).thenAnswer((_) async => throw StateError('storage'));
+    final container = makeProviderContainer();
+    addTearDown(container.dispose);
+    await expectLater(
+      container.read(userSessionProvider.future),
+      throwsStateError,
+    );
+  });
+  test('saveSession does not synchronize a failed local save', () async {
+    userSessionRepository.mockGet(null);
+    final container = makeProviderContainer();
+    addTearDown(container.dispose);
+    await container.read(userSessionProvider.future);
+    when(
+      () => userSessionRepository.save(userSession),
+    ).thenThrow(StateError('storage'));
+    await container.read(userSessionProvider.notifier).saveSession(userSession);
+    expect(container.read(userSessionProvider).hasError, isTrue);
+    verifyNever(() => notificationDatasource.getToken());
+  });
+  test(
+    'build stops background synchronization when disposed during token lookup',
+    () async {
+      final token = Completer<String>();
+      when(notificationDatasource.getToken).thenAnswer((_) => token.future);
+      final container = makeProviderContainer();
+      await container.read(userSessionProvider.future);
+      verify(notificationDatasource.getToken).called(1);
+      container.dispose();
+      token.complete(initialFcmToken);
+      await Future<void>.delayed(Duration.zero);
+      verifyNever(
+        () => userSessionRepository.synchronizeRemoteSession(
+          userName: userSession.user.name!,
+          deviceType: deviceType,
+          enterpriseId: userSession.enterprise!.id!,
+          fcmToken: initialFcmToken,
+          appVersion: appVersion,
+        ),
+      );
+      expect(tokenRefreshController.hasListener, isFalse);
+    },
+  );
 }

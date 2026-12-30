@@ -141,4 +141,20 @@ void main() {
       verify(request).called(1);
     });
   });
+  test('getEnabledModulesByEnterpriseName propagates RPC failures', () async {
+    when(() => modules(enterpriseEntity.name)).thenThrow(StateError('offline'));
+    await expectLater(
+      sut.getEnabledModulesByEnterpriseName(enterpriseEntity.name),
+      throwsStateError,
+    );
+  });
+  test('createSubEnterprises sends an empty batch once on failure', () async {
+    Future<void> request() => database.rpc<void>(
+      'insert_sub_enterprises',
+      params: {'p_enterprise_id': 1, 'p_sub_enterprises': []},
+    );
+    when(request).thenAnswer((_) async => throw StateError('offline'));
+    await expectLater(sut.createSubEnterprises([], 1), throwsStateError);
+    verify(request).called(1);
+  });
 }

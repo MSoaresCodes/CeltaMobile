@@ -11,17 +11,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../mocks/mocks.dart';
 
 class SoapUrlValidationDatasourceSpy extends Mock
-    implements ISoapUrlValidationDatasource {
-  void mockWorkingUrl(String response) {
-    _findWorkingUrlCall().thenAnswer((_) async => response);
-  }
-
-  void mockWorkingUrlError() {
-    _findWorkingUrlCall().thenThrow(Exception());
-  }
-
-  When _findWorkingUrlCall() => when(() => this.findWorkingUrl(any()));
-}
+    implements ISoapUrlValidationDatasource {}
 
 void main() {
   late EnterpriseManagerRepositoryImpl sut;
@@ -60,12 +50,19 @@ void main() {
   }
 
   void mockSuccess() {
-    enterpriseManagerDatasource.mockGetAllEnterprisesPermissions(
-      enterprisePermissionEntities
+    when(enterpriseManagerDatasource.getEnterprisePermissions).thenAnswer(
+      (_) async => enterprisePermissionEntities
           .map((e) => EnterprisePermissionModel.fromEntity(e))
           .toList(),
     );
-    soapUrlValidationDatasource.mockWorkingUrl(workingUrl);
+    when(
+      () => soapUrlValidationDatasource.findWorkingUrl([
+        remoteHttpUrl,
+        remoteHttpsUrl,
+        localHttpUrl,
+        localHttpsUrl,
+      ]),
+    ).thenAnswer((_) async => workingUrl);
   }
 
   void initEntities() {
@@ -118,13 +115,14 @@ void main() {
   });
   group('Get enterprise permissions by id', () {
     test('should behave correctly on success', () async {
-      enterpriseManagerDatasource.mockGetEnterprisePermissionsById(
-        EnterprisePermissionModel.fromEntity(
+      final id = enterpriseId;
+      when(
+        () => enterpriseManagerDatasource.getEnterprisePermissionsById(id),
+      ).thenAnswer(
+        (_) async => EnterprisePermissionModel.fromEntity(
           enterprisePermissionEntities.first,
         ),
       );
-
-      final id = faker.randomGenerator.integer(100);
       final response = await sut.getEnterprisePermissionsById(id);
 
       expect(response, enterprisePermissionEntities.first);
@@ -153,6 +151,25 @@ void main() {
       ];
       soapEnterpriseDatasource.mockGetEnterprises(enterprises);
 
+      Future<void> create() =>
+          enterpriseManagerDatasource.createEnterpriseWithSubEnterprises(
+            enterpriseName: enterpriseName,
+            remoteHttpUrl: remoteHttpUrl,
+            remoteHttpsUrl: remoteHttpsUrl,
+            localHttpUrl: localHttpUrl,
+            localHttpsUrl: localHttpsUrl,
+            subEnterprises: enterprises
+                .map(
+                  (e) => SubEnterpriseModel(
+                    cnpj: e.CnpjNumber!,
+                    name: e.Name!,
+                    personalizedCode: e.PersonalizedCode!,
+                    id: e.Code!,
+                  ),
+                )
+                .toList(),
+          );
+      when(create).thenAnswer((_) async {});
       await sut.createEnterprise(
         enterpriseName: enterpriseName,
         remoteHttpUrl: remoteHttpUrl,
@@ -178,25 +195,7 @@ void main() {
         ),
       ).called(1);
 
-      verify(
-        () => enterpriseManagerDatasource.createEnterpriseWithSubEnterprises(
-          enterpriseName: enterpriseName,
-          remoteHttpUrl: remoteHttpUrl,
-          remoteHttpsUrl: remoteHttpsUrl,
-          localHttpUrl: localHttpUrl,
-          localHttpsUrl: localHttpsUrl,
-          subEnterprises: enterprises
-              .map(
-                (e) => SubEnterpriseModel(
-                  cnpj: e.CnpjNumber!,
-                  name: e.Name!,
-                  personalizedCode: e.PersonalizedCode!,
-                  id: e.Code!,
-                ),
-              )
-              .toList(),
-        ),
-      ).called(1);
+      verify(create).called(1);
       verify(
         () => soapUrlValidationDatasource.findWorkingUrl([
           remoteHttpUrl,
@@ -236,5 +235,81 @@ void main() {
         verifyNoMoreInteractions(enterpriseManagerDatasource);
       });
     }
+  });
+  test('getAllEnterprisePermissions preserves empty results', () async {
+    when(
+      enterpriseManagerDatasource.getEnterprisePermissions,
+    ).thenAnswer((_) async => []);
+    expect(await sut.getAllEnterprisePermissions(), isEmpty);
+  });
+  test('getAllEnterprisePermissions propagates failures', () async {
+    when(
+      enterpriseManagerDatasource.getEnterprisePermissions,
+    ).thenThrow(StateError('offline'));
+    await expectLater(sut.getAllEnterprisePermissions(), throwsStateError);
+  });
+  test('getEnterprisePermissionsById preserves missing enterprise', () async {
+    when(
+      () => enterpriseManagerDatasource.getEnterprisePermissionsById(
+        enterpriseId,
+      ),
+    ).thenAnswer((_) async => null);
+    expect(await sut.getEnterprisePermissionsById(enterpriseId), isNull);
+  });
+  test('getEnterprisePermissionsById propagates failures', () async {
+    when(
+      () => enterpriseManagerDatasource.getEnterprisePermissionsById(
+        enterpriseId,
+      ),
+    ).thenThrow(StateError('offline'));
+    await expectLater(
+      sut.getEnterprisePermissionsById(enterpriseId),
+      throwsStateError,
+    );
+  });
+  test(
+    'createEnterprise excludes null URLs and stops on validation failure',
+    () async {
+      when(
+        () => soapUrlValidationDatasource.findWorkingUrl([remoteHttpUrl]),
+      ).thenThrow(StateError('offline'));
+      await expectLater(
+        sut.createEnterprise(
+          enterpriseName: enterpriseName,
+          remoteHttpUrl: remoteHttpUrl,
+          remoteHttpsUrl: null,
+          localHttpUrl: null,
+          localHttpsUrl: null,
+          userName: userName,
+          password: password,
+        ),
+        throwsStateError,
+      );
+      verifyZeroInteractions(enterpriseManagerDatasource);
+    },
+  );
+  test('updateModulePermissions does not retry failed writes', () async {
+    Future<void> update() =>
+        enterpriseManagerDatasource.updateUrlAndPermissions(
+          enterpriseId: enterpriseId,
+          permissions: [],
+          remoteHttpUrl: remoteHttpUrl,
+          remoteHttpsUrl: null,
+          localHttpUrl: null,
+          localHttpsUrl: null,
+        );
+    when(update).thenAnswer((_) async => throw StateError('offline'));
+    await expectLater(
+      sut.updateModulePermissions(
+        enterpriseId: enterpriseId,
+        permissions: [],
+        remoteHttpUrl: remoteHttpUrl,
+        remoteHttpsUrl: null,
+        localHttpUrl: null,
+        localHttpsUrl: null,
+      ),
+      throwsStateError,
+    );
+    verify(update).called(1);
   });
 }

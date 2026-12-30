@@ -36,15 +36,14 @@ void main() {
 
   void mockSuccess() {
     when(() => localDs.load()).thenAnswer((_) async => usageModels);
-    when(() => remoteDs.load(any())).thenAnswer((_) async => usageModels);
+    when(() => remoteDs.load(params)).thenAnswer((_) async => usageModels);
     when(
-      () => remoteDs.loadGroupedByEnterprise(any()),
+      () => remoteDs.loadGroupedByEnterprise(params),
     ).thenAnswer((_) async => groupedUsages);
     when(
       () => localDs.getLastUpdatedDate(),
     ).thenAnswer((_) async => DateTime.now());
     when(() => localDs.clearData()).thenAnswer((_) async => 0);
-    when(() => localDs.insert(any())).thenAnswer((_) async {});
   }
 
   void initEntities() {
@@ -72,19 +71,14 @@ void main() {
     mockSuccess();
   });
 
-  setUpAll(() {
-    registerFallbackValue(EntityFactory.makeUserEntity());
-    registerFallbackValue(
-      UserSessionModel.fromEntity(EntityFactory.makeUserSessionEntity()),
-    );
-    registerFallbackValue(
-      LoadAppUsageParams(
-        enterpriseId: faker.randomGenerator.integer(1000),
-        startDate: faker.date.dateTime(),
-        endDate: faker.date.dateTime(),
+  List<AppUsageModel> incremented() => [
+    ...usageModels.skip(1),
+    AppUsageModel.fromEntity(
+      usageModels.first.toEntity().copyWith(
+        requestCount: usageModels.first.requestCount + 1,
       ),
-    );
-  });
+    ),
+  ];
 
   group('Load remote usage report', () {
     test('should behave correctly', () async {
@@ -104,11 +98,21 @@ void main() {
   });
 
   group('Save', () {
+    setUp(() {
+      when(() => localDs.insert(incremented())).thenAnswer((_) async {});
+      when(() => remoteDs.insert(incremented())).thenAnswer((_) async {});
+    });
     test(
       'Should behave correctly when doesn\'t has equal request locally',
       () async {
         final newEntity = EntityFactory.makeAppUsageEntity();
 
+        when(
+          () => localDs.insert([
+            ...usageModels,
+            AppUsageModel.fromEntity(newEntity),
+          ]),
+        ).thenAnswer((_) async {});
         await sut.addUsage(newEntity);
 
         verify(() => localDs.load()).called(1);
@@ -142,7 +146,7 @@ void main() {
       when(() => localDs.getLastUpdatedDate()).thenAnswer(
         (_) async => DateTime.now().subtract(const Duration(days: 1)),
       ); //always save with current date
-      when(() => remoteDs.insert(any())).thenAnswer((_) async {});
+
       when(() => localDs.updateLastUploadDate()).thenAnswer((_) async {});
 
       await sut.addUsage(usageModels.first.toEntity());
@@ -164,13 +168,40 @@ void main() {
       when(
         () => localDs.getLastUpdatedDate(),
       ).thenAnswer((_) async => DateTime.now());
-      when(() => remoteDs.insert(any())).thenAnswer((_) async {});
 
       await sut.addUsage(usageModels.first.toEntity());
 
-      verifyNever(() => remoteDs.insert(any()));
+      verifyZeroInteractions(remoteDs);
       verifyNever(() => localDs.clearData());
       verifyNever(() => localDs.updateLastUploadDate());
     });
+  });
+  test('loadRemoteUsageReport returns no rows for empty results', () async {
+    when(() => remoteDs.load(params)).thenAnswer((_) async => []);
+    expect(await sut.loadRemoteUsageReport(params), isEmpty);
+  });
+  test('loadGroupedUsageReport returns no rows for empty results', () async {
+    when(
+      () => remoteDs.loadGroupedByEnterprise(params),
+    ).thenAnswer((_) async => []);
+    expect(await sut.loadGroupedUsageReport(params), isEmpty);
+  });
+  test('loadRemoteUsageReport forwards failures', () async {
+    when(() => remoteDs.load(params)).thenThrow(StateError('offline'));
+    await expectLater(sut.loadRemoteUsageReport(params), throwsStateError);
+  });
+  test('loadGroupedUsageReport forwards failures', () async {
+    when(
+      () => remoteDs.loadGroupedByEnterprise(params),
+    ).thenThrow(StateError('offline'));
+    await expectLater(sut.loadGroupedUsageReport(params), throwsStateError);
+  });
+  test('addUsage stops before uploading when local storage fails', () async {
+    when(localDs.load).thenThrow(StateError('storage'));
+    await expectLater(
+      sut.addUsage(usageModels.first.toEntity()),
+      throwsStateError,
+    );
+    verifyZeroInteractions(remoteDs);
   });
 }

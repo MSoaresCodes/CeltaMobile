@@ -31,19 +31,12 @@ void main() {
     mockRepository = MockAppUsageRepository();
   });
 
-  setUpAll(() {
-    registerFallbackValue(EntityFactory.makeAppUsageEntity());
-    for (var type in UsageType.values) {
-      registerFallbackValue(type);
-    }
-    registerFallbackValue(
-      LoadAppUsageParams(
-        enterpriseId: fakerInstance.randomGenerator.integer(1000),
-        startDate: fakerInstance.date.dateTime(),
-        endDate: fakerInstance.date.dateTime(),
-      ),
-    );
-  });
+  AppUsageEntity usage() => AppUsageEntity(
+    userName: userSession.user.name!,
+    enterpriseId: userSession.enterprise?.id,
+    usageType: usageType,
+    requestCount: 1,
+  );
 
   ProviderContainer makeProviderContainer({UserSessionModel? userMock}) {
     return ProviderContainer(
@@ -79,7 +72,13 @@ void main() {
         );
 
         when(
-          () => mockRepository.loadGroupedUsageReport(any()),
+          () => mockRepository.loadGroupedUsageReport(
+            LoadAppUsageParams(
+              enterpriseId: null,
+              startDate: start,
+              endDate: start,
+            ),
+          ),
         ).thenAnswer((_) async => fakeList);
 
         final container = makeProviderContainer();
@@ -116,10 +115,17 @@ void main() {
       });
 
       test('should emit [loading, error] when repository fails', () async {
+        final start = DateTime.utc(2026);
         final exception = Exception('Remote failure');
 
         when(
-          () => mockRepository.loadGroupedUsageReport(any()),
+          () => mockRepository.loadGroupedUsageReport(
+            LoadAppUsageParams(
+              enterpriseId: null,
+              startDate: start,
+              endDate: start,
+            ),
+          ),
         ).thenThrow(exception);
 
         final container = makeProviderContainer();
@@ -129,7 +135,7 @@ void main() {
           appUsageStateControllerProvider.notifier,
         );
 
-        await notifier.loadRemoteUsageReport(DateTime.now());
+        await notifier.loadRemoteUsageReport(start);
 
         final state = container.read(appUsageStateControllerProvider);
 
@@ -140,7 +146,7 @@ void main() {
 
     group('addUsage', () {
       test('should call repository.addUsage', () async {
-        when(() => mockRepository.addUsage(any())).thenAnswer((_) async {});
+        when(() => mockRepository.addUsage(usage())).thenAnswer((_) async {});
 
         final container = makeProviderContainer();
         addTearDown(container.dispose);
@@ -169,7 +175,7 @@ void main() {
       test(
         'should NOT call repository.addUsage if user name or enterpriseId is null',
         () async {
-          when(() => mockRepository.addUsage(any())).thenAnswer((_) async {});
+          when(() => mockRepository.addUsage(usage())).thenAnswer((_) async {});
           bool annulName = fakerInstance.randomGenerator.boolean();
           final mockUserSession = UserSessionEntity(
             user: EntityFactory.makeUserEntity(annullName: annulName),
@@ -189,7 +195,7 @@ void main() {
 
           await notifier.addUsage(usageType);
 
-          verifyNever(() => mockRepository.addUsage(any()));
+          verifyZeroInteractions(mockRepository);
 
           // State remains as it was (null or existing data)
         },
@@ -198,7 +204,7 @@ void main() {
       test('should catch and log error if repository.addUsage fails', () async {
         // Fire-and-forget logic should not crash the state
         when(
-          () => mockRepository.addUsage(any()),
+          () => mockRepository.addUsage(usage()),
         ).thenThrow(Exception('local save fail'));
 
         final container = makeProviderContainer();

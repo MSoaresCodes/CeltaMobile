@@ -6,22 +6,22 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 part 'supabase.g.dart';
 
 @Riverpod(keepAlive: true)
-SupabaseClient supabaseClient(Ref ref) {
+SupabaseClient _supabaseClient(Ref ref) {
   return Supabase.instance.client;
 }
 
 @Riverpod(keepAlive: true)
 SupabaseDatabaseService supabaseDatabaseService(Ref ref) =>
-    SupabaseDatabaseAdapter(ref.watch(supabaseClientProvider));
+    SupabaseDatabaseAdapter(ref.watch(_supabaseClientProvider));
 
 @Riverpod(keepAlive: true)
 SupabaseAuthService supabaseAuthService(Ref ref) =>
-    SupabaseAuthAdapter(ref.watch(supabaseClientProvider).auth);
+    SupabaseAuthAdapter(ref.watch(_supabaseClientProvider).auth);
 
 @Riverpod(keepAlive: true)
 SupabaseStorageService supabaseStorageService(Ref ref) =>
-    SupabaseStorageAdapter(ref.watch(supabaseClientProvider).storage);
+    SupabaseStorageAdapter(ref.watch(_supabaseClientProvider).storage);
 
 @Riverpod(keepAlive: true)
 SupabaseFunctionsService supabaseFunctionsService(Ref ref) =>
-    SupabaseFunctionsAdapter(ref.watch(supabaseClientProvider).functions);
+    SupabaseFunctionsAdapter(ref.watch(_supabaseClientProvider).functions);
