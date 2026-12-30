@@ -2,22 +2,19 @@ import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/constants/constants.dart';
 import 'package:celta_inventario/core/presentation/controllers/resource/resource.dart';
 import 'package:celta_inventario/features/search_sales/domain/entities/entities.dart';
-import 'package:celta_inventario/features/search_sales/presentation/controllers/controllers.dart';
-import 'package:celta_inventario/features/search_sales/presentation/models/models.dart';
-import 'package:celta_inventario/features/search_sales/presentation/pages/details/components/components.dart';
-import 'package:celta_inventario/routing/routing.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 class SaleMovementPaymentHeader extends ConsumerWidget {
   final int count;
+  final Future<void> Function({required bool capture}) onOpen;
   final SaleMovementQuery? query;
 
   const SaleMovementPaymentHeader({
     super.key,
     required this.count,
+    required this.onOpen,
     required this.query,
   });
 
@@ -34,39 +31,6 @@ class SaleMovementPaymentHeader extends ConsumerWidget {
         );
     if (!allowed && count == 0) return const SizedBox.shrink();
 
-    Future<void> open({bool capture = false}) async {
-      if (query == null) return;
-      Future<void> push(PaymentReceiptInput? receipt) async {
-        await context.pushNamed<void>(
-          Routes.searchSalesPaymentChange.name,
-          pathParameters: {
-            'enterpriseCode': query.enterpriseId.toString(),
-            'movementId': query.movementId.toString(),
-          },
-          queryParameters: {
-            'day': query.billingDay.toIso8601String(),
-            'document': query.documentNumber!,
-          },
-          extra: receipt == null ? null : {'receipt': receipt},
-        );
-      }
-
-      if (!capture) return push(null);
-      final releaseImage = ref
-          .read(receiptCaptureControllerProvider.notifier)
-          .releaseImage;
-      final receipt = await showModalPage<PaymentReceiptInput>(
-        ReceiptCapture(query),
-        context,
-      );
-      if (receipt == null) return;
-      try {
-        if (context.mounted) await push(receipt);
-      } finally {
-        await releaseImage(receipt.imagePath);
-      }
-    }
-
     return Padding(
       padding: const EdgeInsets.only(top: Sizes.p12),
       child: Wrap(
@@ -79,7 +43,7 @@ class SaleMovementPaymentHeader extends ConsumerWidget {
             PrimaryTextButton(
               text: context.l10n.changePayments,
               isSmall: true,
-              onPressed: () => open(),
+              onPressed: () => onOpen(capture: false),
             ),
             if (PlatformUtil.isMobile)
               PrimaryTextButton(
@@ -89,7 +53,7 @@ class SaleMovementPaymentHeader extends ConsumerWidget {
                   materialIcon: CupertinoIcons.sparkles,
                 ),
                 isSmall: true,
-                onPressed: () => open(capture: true),
+                onPressed: () => onOpen(capture: true),
               ),
           ],
         ],
