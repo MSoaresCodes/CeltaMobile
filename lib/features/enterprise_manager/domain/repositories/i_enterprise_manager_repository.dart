@@ -20,5 +20,6 @@ abstract class IEnterpriseManagerRepository {
     required String? localHttpUrl,
     required String? localHttpsUrl,
     required List<UpdateModulePermissionModel> permissions,
+    bool? payAllModules,
   });
 }

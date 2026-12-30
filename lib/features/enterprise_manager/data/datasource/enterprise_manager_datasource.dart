@@ -64,6 +64,7 @@ class EnterpriseManagerDatasource implements IEnterpriseManagerDatasource {
     required String? localHttpUrl,
     required String? localHttpsUrl,
     required List<UpdateModulePermissionModel> permissions,
+    bool? payAllModules,
   }) async {
     await supabase.rpc(
       'update_module_permission',
@@ -74,6 +75,7 @@ class EnterpriseManagerDatasource implements IEnterpriseManagerDatasource {
         'p_local_http_url': localHttpUrl?.toLowerCase().removeWhiteSpaces(),
         'p_local_https_url': localHttpsUrl?.toLowerCase().removeWhiteSpaces(),
         'p_permissions_payload': permissions.map((e) => e.toJson()).toList(),
+        'p_pay_all_modules': ?payAllModules,
       },
     );
   }

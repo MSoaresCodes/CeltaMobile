@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 class EnterprisePermissionEntity extends Equatable {
   final int id;
   final String name;
+  final bool payAllModules;
   final String? remoteHttpUrl;
   final String? remoteHttpsUrl;
   final String? localHttpUrl;
@@ -14,6 +15,7 @@ class EnterprisePermissionEntity extends Equatable {
   const EnterprisePermissionEntity({
     required this.id,
     required this.name,
+    this.payAllModules = false,
     required this.remoteHttpUrl,
     required this.remoteHttpsUrl,
     required this.localHttpUrl,
@@ -26,6 +28,7 @@ class EnterprisePermissionEntity extends Equatable {
   List<Object?> get props => [
     id,
     name,
+    payAllModules,
     remoteHttpUrl,
     remoteHttpsUrl,
     localHttpUrl,

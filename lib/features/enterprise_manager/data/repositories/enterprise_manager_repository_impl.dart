@@ -93,6 +93,7 @@ class EnterpriseManagerRepositoryImpl implements IEnterpriseManagerRepository {
     required String? localHttpUrl,
     required String? localHttpsUrl,
     required List<UpdateModulePermissionModel> permissions,
+    bool? payAllModules,
   }) async {
     await enterpriseManagerDatasource.updateUrlAndPermissions(
       enterpriseId: enterpriseId,
@@ -101,6 +102,7 @@ class EnterpriseManagerRepositoryImpl implements IEnterpriseManagerRepository {
       localHttpUrl: localHttpUrl,
       localHttpsUrl: localHttpsUrl,
       permissions: permissions,
+      payAllModules: payAllModules,
     );
   }
 }
