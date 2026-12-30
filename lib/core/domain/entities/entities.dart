@@ -19,7 +19,7 @@ export 'product/product.dart';
 export 'request_type/request_type.dart';
 export 'settings/settings.dart';
 export 'stock/stock.dart';
+export 'supabase_user_entity.dart';
 export 'supplier/supplier.dart';
 export 'telephone/telephone.dart';
 export 'transfer_justification/transfer_justification.dart';
-
