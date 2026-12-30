@@ -70,7 +70,7 @@ void main() {
 
   void initEntities() {
     enterprisePermissionEntities = [
-      EntityFactory.makeEnterprisePermissionEntity(),
+      EntityFactory.makeEnterprisePermissionEntity(payAllModules: true),
       EntityFactory.makeEnterprisePermissionEntity(),
       EntityFactory.makeEnterprisePermissionEntity(),
     ];
@@ -209,27 +209,32 @@ void main() {
   });
 
   group('Update module permission', () {
-    test('should behave correctly on success', () async {
-      await sut.updateModulePermissions(
-        enterpriseId: enterpriseId,
-        permissions: permissions,
-        remoteHttpUrl: remoteHttpUrl,
-        remoteHttpsUrl: remoteHttpsUrl,
-        localHttpUrl: localHttpUrl,
-        localHttpsUrl: localHttpsUrl,
-      );
-
-      verify(
-        () => enterpriseManagerDatasource.updateUrlAndPermissions(
+    for (final flag in <bool?>[true, false, null]) {
+      test('forwards payAllModules=$flag and permissions', () async {
+        Future<void> update() =>
+            enterpriseManagerDatasource.updateUrlAndPermissions(
+              enterpriseId: enterpriseId,
+              permissions: permissions,
+              payAllModules: flag,
+              remoteHttpUrl: remoteHttpUrl,
+              remoteHttpsUrl: remoteHttpsUrl,
+              localHttpUrl: localHttpUrl,
+              localHttpsUrl: localHttpsUrl,
+            );
+        when(update).thenAnswer((_) async {});
+        await sut.updateModulePermissions(
+          payAllModules: flag,
           enterpriseId: enterpriseId,
           permissions: permissions,
           remoteHttpUrl: remoteHttpUrl,
           remoteHttpsUrl: remoteHttpsUrl,
           localHttpUrl: localHttpUrl,
           localHttpsUrl: localHttpsUrl,
-        ),
-      );
-      verifyNoMoreInteractions(enterpriseManagerDatasource);
-    });
+        );
+
+        verify(update).called(1);
+        verifyNoMoreInteractions(enterpriseManagerDatasource);
+      });
+    }
   });
 }

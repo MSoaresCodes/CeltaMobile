@@ -133,26 +133,32 @@ void main() {
     });
   });
   group("Update module permissions", () {
-    test("Should behave correctly on success", () async {
-      await sut.updateUrlAndPermissions(
-        enterpriseId: enterpriseId,
-        permissions: permissions,
-        remoteHttpUrl: remoteHttpUrl,
-        remoteHttpsUrl: remoteHttpsUrl,
-        localHttpUrl: localHttpUrl,
-        localHttpsUrl: localHttpsUrl,
-      );
+    for (final flag in <bool?>[true, false, null]) {
+      test('builds RPC parameters for payAllModules=$flag', () async {
+        await sut.updateUrlAndPermissions(
+          payAllModules: flag,
+          enterpriseId: enterpriseId,
+          permissions: permissions,
+          remoteHttpUrl: remoteHttpUrl,
+          remoteHttpsUrl: remoteHttpsUrl,
+          localHttpUrl: localHttpUrl,
+          localHttpsUrl: localHttpsUrl,
+        );
 
-      expect(supabaseClient.lastRpcFunction, 'update_module_permission');
+        expect(supabaseClient.lastRpcFunction, 'update_module_permission');
 
-      expect(supabaseClient.lastRpcParams, {
-        'p_enterprise_id': enterpriseId,
-        'p_remote_http_url': remoteHttpUrl.toLowerCase().removeWhiteSpaces(),
-        'p_remote_https_url': remoteHttpsUrl.toLowerCase().removeWhiteSpaces(),
-        'p_local_http_url': localHttpUrl.toLowerCase().removeWhiteSpaces(),
-        'p_local_https_url': localHttpsUrl.toLowerCase().removeWhiteSpaces(),
-        'p_permissions_payload': permissions.map((e) => e.toJson()).toList(),
+        expect(supabaseClient.lastRpcParams, {
+          'p_enterprise_id': enterpriseId,
+          'p_remote_http_url': remoteHttpUrl.toLowerCase().removeWhiteSpaces(),
+          'p_remote_https_url': remoteHttpsUrl
+              .toLowerCase()
+              .removeWhiteSpaces(),
+          'p_local_http_url': localHttpUrl.toLowerCase().removeWhiteSpaces(),
+          'p_local_https_url': localHttpsUrl.toLowerCase().removeWhiteSpaces(),
+          'p_permissions_payload': permissions.map((e) => e.toJson()).toList(),
+          'p_pay_all_modules': ?flag,
+        });
       });
-    });
+    }
   });
 }

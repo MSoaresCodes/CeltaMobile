@@ -5,6 +5,7 @@ import 'package:equatable/equatable.dart';
 class EnterprisePermissionModel extends Equatable {
   final int id;
   final String name;
+  final bool payAllModules;
   final String? remoteHttpUrl;
   final String? remoteHttpsUrl;
   final String? localHttpUrl;
@@ -15,6 +16,7 @@ class EnterprisePermissionModel extends Equatable {
   const EnterprisePermissionModel({
     required this.id,
     required this.name,
+    required this.payAllModules,
     required this.remoteHttpUrl,
     required this.remoteHttpsUrl,
     required this.localHttpUrl,
@@ -27,6 +29,7 @@ class EnterprisePermissionModel extends Equatable {
   List<Object?> get props => [
     id,
     name,
+    payAllModules,
     remoteHttpUrl,
     remoteHttpsUrl,
     localHttpUrl,
@@ -39,6 +42,7 @@ class EnterprisePermissionModel extends Equatable {
     return EnterprisePermissionModel(
       id: json['id'],
       name: json['name'],
+      payAllModules: json['pay_all_modules'] as bool? ?? false,
       remoteHttpUrl: json['remote_http_url'],
       remoteHttpsUrl: json['remote_https_url'],
       localHttpUrl: json['local_http_url'],
@@ -58,6 +62,7 @@ class EnterprisePermissionModel extends Equatable {
     return EnterprisePermissionModel(
       id: entity.id,
       name: entity.name,
+      payAllModules: entity.payAllModules,
       remoteHttpUrl: entity.remoteHttpUrl,
       remoteHttpsUrl: entity.remoteHttpsUrl,
       localHttpUrl: entity.localHttpUrl,
@@ -75,6 +80,7 @@ class EnterprisePermissionModel extends Equatable {
     return EnterprisePermissionEntity(
       id: id,
       name: name,
+      payAllModules: payAllModules,
       remoteHttpUrl: remoteHttpUrl,
       remoteHttpsUrl: remoteHttpsUrl,
       localHttpUrl: localHttpUrl,
@@ -84,9 +90,10 @@ class EnterprisePermissionModel extends Equatable {
     );
   }
 
-  Map<String, dynamic> toJson() => <String, dynamic>{
+  Map toJson() => {
     'id': id,
     'name': name,
+    'pay_all_modules': payAllModules,
     'remote_http_url': remoteHttpUrl,
     'remote_https_url': remoteHttpsUrl,
     'local_http_url': localHttpUrl,

@@ -82,25 +82,27 @@ class EntityFactory {
     CodigoInterno_Usuario: faker.randomGenerator.integer(100),
   );
 
-  static EnterprisePermissionEntity makeEnterprisePermissionEntity() =>
-      EnterprisePermissionEntity(
-        id: faker.randomGenerator.integer(100),
-        name: faker.company.name(),
-        remoteHttpUrl: faker.internet.httpUrl(),
-        remoteHttpsUrl: faker.internet.httpsUrl(),
-        localHttpUrl: faker.internet.httpUrl(),
-        localHttpsUrl: faker.internet.httpsUrl(),
-        globalModules: [
-          makeModulePermissionEntity(),
-          makeModulePermissionEntity(),
-          makeModulePermissionEntity(),
-        ],
-        subEnterprises: [
-          makeSubEnterprisePermissionEntity(),
-          makeSubEnterprisePermissionEntity(),
-          makeSubEnterprisePermissionEntity(),
-        ],
-      );
+  static EnterprisePermissionEntity makeEnterprisePermissionEntity({
+    bool payAllModules = false,
+  }) => EnterprisePermissionEntity(
+    payAllModules: payAllModules,
+    id: faker.randomGenerator.integer(100),
+    name: faker.company.name(),
+    remoteHttpUrl: faker.internet.httpUrl(),
+    remoteHttpsUrl: faker.internet.httpsUrl(),
+    localHttpUrl: faker.internet.httpUrl(),
+    localHttpsUrl: faker.internet.httpsUrl(),
+    globalModules: [
+      makeModulePermissionEntity(),
+      makeModulePermissionEntity(),
+      makeModulePermissionEntity(),
+    ],
+    subEnterprises: [
+      makeSubEnterprisePermissionEntity(),
+      makeSubEnterprisePermissionEntity(),
+      makeSubEnterprisePermissionEntity(),
+    ],
+  );
 
   static SubEnterprisePermissionEntity makeSubEnterprisePermissionEntity() =>
       SubEnterprisePermissionEntity(
