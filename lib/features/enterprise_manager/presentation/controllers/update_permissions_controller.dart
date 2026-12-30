@@ -17,33 +17,34 @@ class UpdatePermissionsController extends _$UpdatePermissionsController {
     required String? localHttpUrl,
     required String? localHttpsUrl,
     int? subEnterpriseId, // Null if it's a global change
+    bool? payAllModules,
     required Map<int, bool?> changes,
   }) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
-      final permissions = changes.entries
-          .map(
-            (e) => UpdateModulePermissionModel(
-              moduleId: e.key,
-              isEnabled: e.value,
-              subEnterpriseId:
-                  subEnterpriseId, // Only add this for specific changes
-            ),
-          )
-          .toList();
+      final globalFlag = subEnterpriseId == null ? payAllModules : null;
+      final List<UpdateModulePermissionModel> permissions = globalFlag == true
+          ? const []
+          : [
+              for (final entry in changes.entries)
+                UpdateModulePermissionModel(
+                  moduleId: entry.key,
+                  isEnabled: entry.value,
+                  subEnterpriseId: subEnterpriseId,
+                ),
+            ];
 
-      if (permissions.isNotEmpty) {
-        await ref
-            .read(enterpriseManagerRepositoryProvider)
-            .updateModulePermissions(
-              enterpriseId: enterpriseId,
-              permissions: permissions,
-              remoteHttpUrl: remoteHttpUrl,
-              remoteHttpsUrl: remoteHttpsUrl,
-              localHttpUrl: localHttpUrl,
-              localHttpsUrl: localHttpsUrl,
-            );
-      }
+      await ref
+          .read(enterpriseManagerRepositoryProvider)
+          .updateModulePermissions(
+            enterpriseId: enterpriseId,
+            payAllModules: globalFlag,
+            permissions: permissions,
+            remoteHttpUrl: remoteHttpUrl,
+            remoteHttpsUrl: remoteHttpsUrl,
+            localHttpUrl: localHttpUrl,
+            localHttpsUrl: localHttpsUrl,
+          );
       // After saving, invalidate the main list to show the new data
       ref.invalidate(enterpriseManagerControllerProvider);
     });
