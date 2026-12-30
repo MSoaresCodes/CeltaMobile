@@ -1,9 +1,9 @@
 import 'package:celta_inventario/core/data/datasource/user_session/user_session.dart';
+import 'package:celta_inventario/core/domain/contracts/contracts.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SupabaseUserSessionDatasource implements ISupabaseUserSessionDatasource {
-  final SupabaseClient _supabase;
+  final SupabaseDatabaseService _supabase;
   SupabaseUserSessionDatasource(this._supabase);
 
   @override
@@ -15,7 +15,7 @@ class SupabaseUserSessionDatasource implements ISupabaseUserSessionDatasource {
     required String appVersion,
     required String installationId,
   }) async {
-    await _supabase.rpc(
+    await _supabase.rpc<void>(
       'handle_user_session_v2',
       params: {
         'p_user_name': userName,
@@ -30,7 +30,7 @@ class SupabaseUserSessionDatasource implements ISupabaseUserSessionDatasource {
 
   @override
   Future<void> removeUserSession({required String installationId}) async {
-    await _supabase.rpc(
+    await _supabase.rpc<void>(
       'delete_user_session_v2',
       params: {'p_installation_id': installationId},
     );

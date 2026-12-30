@@ -11,7 +11,9 @@ part 'providers.g.dart';
 
 @riverpod
 IEnterpriseManagerDatasource enterpriseManagerDatasource(Ref ref) {
-  return EnterpriseManagerDatasource(ref.watch(supabaseClientProvider));
+  return EnterpriseManagerDatasource(
+    ref.watch(supabaseDatabaseServiceProvider),
+  );
 }
 
 @riverpod

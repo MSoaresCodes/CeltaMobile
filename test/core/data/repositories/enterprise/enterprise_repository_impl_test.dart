@@ -35,7 +35,24 @@ void main() {
     supabaseEnterpriseDatasource = SupabaseEnterpriseDatasourceSpy();
   }
 
+  Future<void> syncMissing() =>
+      supabaseEnterpriseDatasource.createSubEnterprises(
+        enterpriseEntities
+            .map(
+              (e) => SupabaseSubEnterpriseModel(
+                id: null,
+                idFromErp: e.Code!,
+                name: e.name,
+                cnpjNumber: e.CnpjNumber!,
+                personalizedCode: e.PersonalizedCode!,
+              ),
+            )
+            .toList(),
+        enterpriseIdInSupabase,
+      );
+
   void mockSuccess() {
+    when(syncMissing).thenAnswer((_) async {});
     soapEnterpriseDatasource.mockGetEnterprises(
       enterpriseEntities.map((e) => SoapEnterpriseModel.fromEntity(e)).toList(),
     );
@@ -114,16 +131,14 @@ void main() {
 
         verify(
           () => soapEnterpriseDatasource.getEnterprises(
-            crossIdentity: any(named: "crossIdentity"),
-            workingUrl: any(named: "workingUrl"),
-            requestTypeCode: any(named: "requestTypeCode"),
-            enterpriseOriginCode: any(named: "enterpriseOriginCode"),
+            crossIdentity: crossIdentity,
+            workingUrl: url,
+            requestTypeCode: requestTypeCode,
+            enterpriseOriginCode: enterpriseOriginCode,
           ),
         ).called(1);
 
-        verifyNever(
-          () => supabaseEnterpriseDatasource.createSubEnterprises(any(), any()),
-        );
+        verifyZeroInteractions(supabaseEnterpriseDatasource);
       },
     );
 
@@ -148,29 +163,14 @@ void main() {
 
         verify(
           () => soapEnterpriseDatasource.getEnterprises(
-            crossIdentity: any(named: "crossIdentity"),
-            workingUrl: any(named: "workingUrl"),
-            requestTypeCode: any(named: "requestTypeCode"),
-            enterpriseOriginCode: any(named: "enterpriseOriginCode"),
+            crossIdentity: crossIdentity,
+            workingUrl: url,
+            requestTypeCode: requestTypeCode,
+            enterpriseOriginCode: enterpriseOriginCode,
           ),
         ).called(1);
 
-        verify(
-          () => supabaseEnterpriseDatasource.createSubEnterprises(
-            enterpriseEntities
-                .map(
-                  (e) => SupabaseSubEnterpriseModel(
-                    id: null,
-                    idFromErp: e.Code!,
-                    name: e.name,
-                    cnpjNumber: e.CnpjNumber!,
-                    personalizedCode: e.PersonalizedCode!,
-                  ),
-                )
-                .toList(),
-            enterpriseIdInSupabase,
-          ),
-        ).called(1);
+        verify(syncMissing).called(1);
       },
     );
   });

@@ -1,20 +1,20 @@
+import 'package:celta_inventario/core/domain/contracts/contracts.dart';
 import 'package:celta_inventario/features/enterprise_manager/data/datasource/datasource.dart';
 import 'package:celta_inventario/features/enterprise_manager/data/models/models.dart';
 import 'package:celta_inventario/utils/utils.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class EnterpriseManagerDatasource implements IEnterpriseManagerDatasource {
-  final SupabaseClient supabase;
+  final SupabaseDatabaseService supabase;
 
   EnterpriseManagerDatasource(this.supabase);
   @override
   Future<List<EnterprisePermissionModel>> getEnterprisePermissions() async {
-    final response = await supabase.rpc('get_enterprise_permissions');
+    final response = await supabase.rpc<List?>('get_enterprise_permissions');
 
     if (response == null) {
       return [];
     }
-    return (response as List)
+    return response
         .map((item) => EnterprisePermissionModel.fromJson(item))
         .toList();
   }
@@ -28,7 +28,7 @@ class EnterpriseManagerDatasource implements IEnterpriseManagerDatasource {
     required String? localHttpsUrl,
     required List<SubEnterpriseModel> subEnterprises,
   }) async {
-    await supabase.rpc(
+    await supabase.rpc<void>(
       'create_enterprise_with_sub_enterprises',
       params: {
         'p_enterprise_name': enterpriseName.toLowerCase().removeWhiteSpaces(),
@@ -45,7 +45,7 @@ class EnterpriseManagerDatasource implements IEnterpriseManagerDatasource {
   Future<EnterprisePermissionModel?> getEnterprisePermissionsById(
     int id,
   ) async {
-    final response = await supabase.rpc(
+    final response = await supabase.rpc<Object?>(
       'get_enterprise_permissions',
       params: {'p_enterprise_id': id},
     );
@@ -66,7 +66,7 @@ class EnterpriseManagerDatasource implements IEnterpriseManagerDatasource {
     required List<UpdateModulePermissionModel> permissions,
     bool? payAllModules,
   }) async {
-    await supabase.rpc(
+    await supabase.rpc<void>(
       'update_module_permission',
       params: {
         'p_enterprise_id': enterpriseId,

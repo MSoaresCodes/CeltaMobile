@@ -1,16 +1,16 @@
 import 'package:celta_inventario/core/data/datasource/enterprise/enterprise.dart';
 import 'package:celta_inventario/core/data/models/models.dart';
+import 'package:celta_inventario/core/domain/contracts/contracts.dart';
 import 'package:celta_inventario/utils/utils.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SupabaseEnterpriseDatasource implements ISupabaseEnterpriseDatasource {
-  final SupabaseClient _supabase;
+  final SupabaseDatabaseService _supabase;
 
   SupabaseEnterpriseDatasource(this._supabase);
 
   @override
   Future<SupabaseEnterpriseModel?> getEnterpriseByName(String name) async {
-    final response = await _supabase.rpc(
+    final response = await _supabase.rpc<Map?>(
       'get_enterprise_by_name',
       params: {'p_enterprise_name': name.toLowerCase().removeWhiteSpaces()},
     );
@@ -26,7 +26,7 @@ class SupabaseEnterpriseDatasource implements ISupabaseEnterpriseDatasource {
   Future<List<EnabledModulesByCnpjModel>> getEnabledModulesByEnterpriseName(
     String enterpriseName,
   ) async {
-    final response = await _supabase.rpc(
+    final response = await _supabase.rpc<Object?>(
       'get_enabled_modules_for_enterprise',
       params: {'p_enterprise_name': enterpriseName},
     );
@@ -44,7 +44,7 @@ class SupabaseEnterpriseDatasource implements ISupabaseEnterpriseDatasource {
     List<SupabaseSubEnterpriseModel> subEnterprises,
     int enterpriseId,
   ) async {
-    await _supabase.rpc(
+    await _supabase.rpc<void>(
       'insert_sub_enterprises',
       params: {
         'p_enterprise_id': enterpriseId,

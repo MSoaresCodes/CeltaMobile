@@ -21,7 +21,7 @@ ISoapUrlValidationDatasource soapUrlValidationDatasource(Ref ref) {
 
 @riverpod
 ISupabaseEnterpriseDatasource supabaseEnterpriseDatasource(Ref ref) {
-  final supabase = ref.watch(supabaseClientProvider);
+  final supabase = ref.watch(supabaseDatabaseServiceProvider);
   return SupabaseEnterpriseDatasource(supabase);
 }
 

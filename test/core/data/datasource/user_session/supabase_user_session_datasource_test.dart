@@ -9,7 +9,7 @@ import '../../../../mocks/mocks.dart';
 void main() {
   late ISupabaseUserSessionDatasource sut;
 
-  late SupabaseClientSpy supabaseClient;
+  late MockSupabaseDatabaseService database;
 
   late String userName;
   late DeviceType deviceType;
@@ -29,29 +29,37 @@ void main() {
   }
 
   void initSut() {
-    sut = SupabaseUserSessionDatasource(supabaseClient);
+    sut = SupabaseUserSessionDatasource(database);
   }
 
   void initInjections() {
-    supabaseClient = SupabaseClientSpy();
+    database = MockSupabaseDatabaseService();
   }
 
-  void mockSuccess() {}
-
+  Future<void> handle() => database.rpc<void>(
+    'handle_user_session_v2',
+    params: {
+      'p_user_name': userName,
+      'p_device_type': deviceType.name.toLowerCase(),
+      'p_enterprise_id': firebaseEnterpriseId,
+      'p_fcm_token': fcmToken,
+      'p_app_version': appVersion,
+      'p_installation_id': installationId,
+    },
+  );
+  Future<void> remove() => database.rpc<void>(
+    'delete_user_session_v2',
+    params: {'p_installation_id': installationId},
+  );
   setUp(() {
     initEntities();
     initInjections();
     initSut();
-    mockSuccess();
+    when(handle).thenAnswer((_) async {});
+    when(remove).thenAnswer((_) async {});
   });
 
-  setUpAll(() {
-    for (var value in DeviceType.values) {
-      registerFallbackValue(value);
-    }
-  });
-
-  group('Handle login', () {
+  group('handleUserSession', () {
     test('should behave correctly on success', () async {
       await sut.handleUserSession(
         userName: userName,
@@ -62,19 +70,11 @@ void main() {
         installationId: installationId,
       );
 
-      expect(supabaseClient.lastRpcFunction, 'handle_user_session_v2');
-      expect(supabaseClient.lastRpcParams, {
-        'p_user_name': userName,
-        'p_device_type': deviceType.name.toLowerCase(),
-        'p_enterprise_id': firebaseEnterpriseId,
-        'p_fcm_token': fcmToken,
-        'p_app_version': appVersion,
-        'p_installation_id': installationId,
-      });
+      verify(handle).called(1);
     });
     test('should rethrow the error', () async {
       final error = Exception(faker.lorem.sentence());
-      supabaseClient.mockFromError(error);
+      when(handle).thenThrow(error);
 
       final result = sut.handleUserSession(
         userName: userName,
@@ -85,25 +85,22 @@ void main() {
         installationId: installationId,
       );
 
-      expect(result, throwsA(error));
+      await expectLater(result, throwsA(same(error)));
     });
   });
-  group('Handle remove', () {
+  group('removeUserSession', () {
     test('should behave correctly on success', () async {
       await sut.removeUserSession(installationId: installationId);
 
-      expect(supabaseClient.lastRpcFunction, 'delete_user_session_v2');
-      expect(supabaseClient.lastRpcParams, {
-        'p_installation_id': installationId,
-      });
+      verify(remove).called(1);
     });
     test('should rethrow the error', () async {
       final error = Exception(faker.lorem.sentence());
-      supabaseClient.mockFromError(error);
+      when(remove).thenThrow(error);
 
       final result = sut.removeUserSession(installationId: installationId);
 
-      expect(result, throwsA(error));
+      await expectLater(result, throwsA(same(error)));
     });
   });
 }

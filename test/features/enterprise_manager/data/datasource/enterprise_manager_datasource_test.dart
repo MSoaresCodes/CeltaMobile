@@ -4,13 +4,14 @@ import 'package:celta_inventario/features/enterprise_manager/domain/entities/ent
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:faker/faker.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../../../mocks/mocks.dart';
 
 void main() {
   late EnterpriseManagerDatasource sut;
 
-  late SupabaseClientSpy supabaseClient;
+  late MockSupabaseDatabaseService database;
 
   late EnterprisePermissionEntity enterprisePermissionEntity;
   late String enterpriseName;
@@ -23,19 +24,18 @@ void main() {
   late List<UpdateModulePermissionModel> permissions;
 
   void initSut() {
-    sut = EnterpriseManagerDatasource(supabaseClient);
+    sut = EnterpriseManagerDatasource(database);
   }
 
   void initInjections() {
-    supabaseClient = SupabaseClientSpy();
+    database = MockSupabaseDatabaseService();
   }
 
-  void mockSuccess() {
-    supabaseClient.mockResponse([
-      EnterprisePermissionModel.fromEntity(enterprisePermissionEntity).toJson(),
-    ]);
-  }
-
+  Future<List?> all() => database.rpc<List?>('get_enterprise_permissions');
+  Future<Object?> byId() => database.rpc<Object?>(
+    'get_enterprise_permissions',
+    params: {'p_enterprise_id': enterpriseId},
+  );
   void initEntities() {
     enterprisePermissionEntity = EntityFactory.makeEnterprisePermissionEntity();
 
@@ -78,7 +78,11 @@ void main() {
     initEntities();
     initInjections();
     initSut();
-    mockSuccess();
+    final rows = [
+      EnterprisePermissionModel.fromEntity(enterprisePermissionEntity).toJson(),
+    ];
+    when(all).thenAnswer((_) async => rows);
+    when(byId).thenAnswer((_) async => rows);
   });
 
   group('Get all enterprises permissions', () {
@@ -89,7 +93,11 @@ void main() {
         EnterprisePermissionModel.fromEntity(enterprisePermissionEntity),
       ]);
 
-      expect(supabaseClient.lastRpcFunction, 'get_enterprise_permissions');
+      verify(all).called(1);
+    });
+    test('returns an empty list for null', () async {
+      when(all).thenAnswer((_) async => null);
+      expect(await sut.getEnterprisePermissions(), isEmpty);
     });
   });
   group('Get enterprises permissions by id', () {
@@ -101,13 +109,30 @@ void main() {
         EnterprisePermissionModel.fromEntity(enterprisePermissionEntity),
       );
 
-      expect(supabaseClient.lastRpcFunction, 'get_enterprise_permissions');
-      expect(supabaseClient.lastRpcParams, {'p_enterprise_id': enterpriseId});
+      verify(byId).called(1);
+    });
+    test('returns null when the ID has no rows', () async {
+      when(byId).thenAnswer((_) async => []);
+      expect(await sut.getEnterprisePermissionsById(enterpriseId), isNull);
     });
   });
 
   group("Create enterprise with sub enterprises", () {
     test("Should behave correctly on success", () async {
+      Future<void> request() => database.rpc<void>(
+        'create_enterprise_with_sub_enterprises',
+        params: {
+          'p_enterprise_name': enterpriseName.toLowerCase().removeWhiteSpaces(),
+          'p_remote_http_url': remoteHttpUrl.toLowerCase().removeWhiteSpaces(),
+          'p_remote_https_url': remoteHttpsUrl
+              .toLowerCase()
+              .removeWhiteSpaces(),
+          'p_local_http_url': localHttpUrl.toLowerCase().removeWhiteSpaces(),
+          'p_local_https_url': localHttpsUrl.toLowerCase().removeWhiteSpaces(),
+          'p_sub_enterprises': subEnterprises.map((e) => e.toJson()).toList(),
+        },
+      );
+      when(request).thenAnswer((_) async {});
       await sut.createEnterpriseWithSubEnterprises(
         enterpriseName: "${enterpriseName.toUpperCase()} ",
         remoteHttpUrl: "${remoteHttpUrl.toUpperCase()} ",
@@ -116,25 +141,33 @@ void main() {
         remoteHttpsUrl: "${remoteHttpsUrl.toUpperCase()} ",
         subEnterprises: subEnterprises,
       );
-
-      expect(
-        supabaseClient.lastRpcFunction,
-        'create_enterprise_with_sub_enterprises',
-      );
-
-      expect(supabaseClient.lastRpcParams, {
-        'p_enterprise_name': enterpriseName.toLowerCase().removeWhiteSpaces(),
-        'p_remote_http_url': remoteHttpUrl.toLowerCase().removeWhiteSpaces(),
-        'p_remote_https_url': remoteHttpsUrl.toLowerCase().removeWhiteSpaces(),
-        'p_local_http_url': localHttpUrl.toLowerCase().removeWhiteSpaces(),
-        'p_local_https_url': localHttpsUrl.toLowerCase().removeWhiteSpaces(),
-        'p_sub_enterprises': subEnterprises.map((e) => e.toJson()).toList(),
-      });
+      verify(request).called(1);
     });
   });
   group("Update module permissions", () {
     for (final flag in <bool?>[true, false, null]) {
       test('builds RPC parameters for payAllModules=$flag', () async {
+        Future<void> request() => database.rpc<void>(
+          'update_module_permission',
+          params: {
+            'p_enterprise_id': enterpriseId,
+            'p_remote_http_url': remoteHttpUrl
+                .toLowerCase()
+                .removeWhiteSpaces(),
+            'p_remote_https_url': remoteHttpsUrl
+                .toLowerCase()
+                .removeWhiteSpaces(),
+            'p_local_http_url': localHttpUrl.toLowerCase().removeWhiteSpaces(),
+            'p_local_https_url': localHttpsUrl
+                .toLowerCase()
+                .removeWhiteSpaces(),
+            'p_permissions_payload': permissions
+                .map((e) => e.toJson())
+                .toList(),
+            'p_pay_all_modules': ?flag,
+          },
+        );
+        when(request).thenAnswer((_) async {});
         await sut.updateUrlAndPermissions(
           payAllModules: flag,
           enterpriseId: enterpriseId,
@@ -144,20 +177,7 @@ void main() {
           localHttpUrl: localHttpUrl,
           localHttpsUrl: localHttpsUrl,
         );
-
-        expect(supabaseClient.lastRpcFunction, 'update_module_permission');
-
-        expect(supabaseClient.lastRpcParams, {
-          'p_enterprise_id': enterpriseId,
-          'p_remote_http_url': remoteHttpUrl.toLowerCase().removeWhiteSpaces(),
-          'p_remote_https_url': remoteHttpsUrl
-              .toLowerCase()
-              .removeWhiteSpaces(),
-          'p_local_http_url': localHttpUrl.toLowerCase().removeWhiteSpaces(),
-          'p_local_https_url': localHttpsUrl.toLowerCase().removeWhiteSpaces(),
-          'p_permissions_payload': permissions.map((e) => e.toJson()).toList(),
-          'p_pay_all_modules': ?flag,
-        });
+        verify(request).called(1);
       });
     }
   });

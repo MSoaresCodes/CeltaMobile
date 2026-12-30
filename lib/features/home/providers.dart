@@ -12,7 +12,7 @@ part 'providers.g.dart';
 IAppFeedbackDatasource appFeedbackDatasource(Ref ref) => AppFeedbackDatasource(
   ref.watch(hiveBoxAppFeedbackProvider),
   ref.watch(userSessionDatasourceProvider),
-  ref.watch(supabaseClientProvider),
+  ref.watch(supabaseDatabaseServiceProvider),
 );
 
 @riverpod

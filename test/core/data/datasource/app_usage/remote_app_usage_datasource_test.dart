@@ -3,13 +3,14 @@ import 'package:celta_inventario/core/data/models/models.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:faker/faker.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../../../mocks/mocks.dart';
 
 void main() {
   late IRemoteAppUsageDatasource sut;
 
-  late SupabaseClientSpy supabaseClient;
+  late MockSupabaseDatabaseService database;
 
   late List<AppUsageModel> appUsageModels;
   late List<GroupedUsageModel> groupedUsageModels;
@@ -34,65 +35,78 @@ void main() {
   }
 
   void initSut() {
-    sut = RemoteAppUsageDatasource(supabaseClient);
+    sut = RemoteAppUsageDatasource(database);
   }
 
   void initInjections() {
-    supabaseClient = SupabaseClientSpy();
+    database = MockSupabaseDatabaseService();
   }
-
-  void mockSuccess() {}
 
   setUp(() {
     initEntities();
     initInjections();
     initSut();
-    mockSuccess();
   });
 
-  group('Load', () {
-    test('should behave correctly on success', () async {
-      supabaseClient.mockResponse(
-        appUsageModels.map((e) => e.toJson()).toList(),
-      );
+  Future<List> report(String function) => database.rpc<List>(
+    function,
+    params: {
+      'p_enterprise_id': params.enterpriseId,
+      'p_start_date': params.startDate.toIso8601String(),
+      'p_end_date': params.endDate.toIso8601String(),
+    },
+  );
 
-      final result = await sut.load(params);
-
-      expect(result, appUsageModels);
-      expect(supabaseClient.lastRpcFunction, 'get_app_usage_report');
-      expect(supabaseClient.lastRpcParams, {
-        'p_enterprise_id': params.enterpriseId,
-        'p_start_date': params.startDate.toIso8601String(),
-        'p_end_date': params.endDate.toIso8601String(),
-      });
+  group('load', () {
+    Future<List> request() => report('get_app_usage_report');
+    test('forwards filters and maps rows', () async {
+      when(
+        request,
+      ).thenAnswer((_) async => appUsageModels.map((e) => e.toJson()).toList());
+      expect(await sut.load(params), appUsageModels);
+      verify(request).called(1);
+    });
+    test('returns an empty report for no rows', () async {
+      when(request).thenAnswer((_) async => []);
+      expect(await sut.load(params), isEmpty);
+    });
+    test('propagates RPC failures', () async {
+      when(request).thenThrow(StateError('offline'));
+      await expectLater(sut.load(params), throwsStateError);
     });
   });
-  group('Load grouped by enterprise', () {
-    test('should behave correctly on success', () async {
-      supabaseClient.mockResponse(
-        groupedUsageModels.map((e) => e.toJson()).toList(),
+  group('loadGroupedByEnterprise', () {
+    Future<List> request() => report('get_app_usage_report_grouped');
+    test('forwards filters and maps rows', () async {
+      when(request).thenAnswer(
+        (_) async => groupedUsageModels.map((e) => e.toJson()).toList(),
       );
-      final result = await sut.loadGroupedByEnterprise(params);
-
-      expect(result, groupedUsageModels);
-      expect(supabaseClient.lastRpcFunction, 'get_app_usage_report_grouped');
-      expect(supabaseClient.lastRpcParams, {
-        'p_enterprise_id': params.enterpriseId,
-        'p_start_date': params.startDate.toIso8601String(),
-        'p_end_date': params.endDate.toIso8601String(),
-      });
+      expect(await sut.loadGroupedByEnterprise(params), groupedUsageModels);
+      verify(request).called(1);
+    });
+    test('returns an empty report for no rows', () async {
+      when(request).thenAnswer((_) async => []);
+      expect(await sut.loadGroupedByEnterprise(params), isEmpty);
+    });
+    test('propagates RPC failures', () async {
+      when(request).thenThrow(StateError('offline'));
+      await expectLater(sut.loadGroupedByEnterprise(params), throwsStateError);
     });
   });
-
-  group("Insert", () {
-    test("Should behave correctly on success", () async {
+  group('insert', () {
+    Future<void> request() => database.rpc<void>(
+      'batch_increment_app_usage',
+      params: {'p_usage_data': appUsageModels.map((e) => e.toJson()).toList()},
+    );
+    test('sends the entire batch once', () async {
+      when(request).thenAnswer((_) async {});
       await sut.insert(appUsageModels);
-
-      expect(supabaseClient.lastRpcFunction, 'batch_increment_app_usage');
-
-      expect(supabaseClient.lastRpcParams, {
-        'p_usage_data': appUsageModels.map((e) => e.toJson()).toList(),
-      });
+      verify(request).called(1);
+    });
+    test('propagates failures without retrying', () async {
+      when(request).thenThrow(StateError('offline'));
+      await expectLater(sut.insert(appUsageModels), throwsStateError);
+      verify(request).called(1);
     });
   });
 }

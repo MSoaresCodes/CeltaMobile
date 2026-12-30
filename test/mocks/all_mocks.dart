@@ -1147,3 +1147,5 @@ class EcBSFCustomersRepositorySpy extends Mock
     when(() => this.searchForMobileApp(any())).thenThrow(Exception());
   }
 }
+
+class MockSupabaseDatabaseService extends Mock implements SupabaseDatabaseService {}

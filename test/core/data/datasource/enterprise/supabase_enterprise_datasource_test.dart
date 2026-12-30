@@ -4,13 +4,14 @@ import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:faker/faker.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../../../mocks/mocks.dart';
 
 void main() {
   late SupabaseEnterpriseDatasource sut;
 
-  late SupabaseClientSpy supabaseClient;
+  late MockSupabaseDatabaseService database;
 
   late EnterpriseEntity enterpriseEntity;
 
@@ -19,28 +20,37 @@ void main() {
   }
 
   void initSut() {
-    sut = SupabaseEnterpriseDatasource(supabaseClient);
+    sut = SupabaseEnterpriseDatasource(database);
   }
 
   void initInjections() {
-    supabaseClient = SupabaseClientSpy();
+    database = MockSupabaseDatabaseService();
   }
 
-  void mockSuccess() {
-    supabaseClient.mockResponse(
-      SupabaseEnterpriseModel.fromEntity(enterpriseEntity).toJson(),
-    );
-  }
-
+  Future<Map?> lookup() => database.rpc<Map?>(
+    'get_enterprise_by_name',
+    params: {
+      'p_enterprise_name': enterpriseEntity.name
+          .toLowerCase()
+          .removeWhiteSpaces(),
+    },
+  );
+  Future<Object?> modules(String name) => database.rpc<Object?>(
+    'get_enabled_modules_for_enterprise',
+    params: {'p_enterprise_name': name},
+  );
   setUp(() {
     initEntities();
     initInjections();
     initSut();
-    mockSuccess();
   });
 
-  group('Get enterprise byname', () {
+  group('getEnterpriseByName', () {
     test('should behave correctly on success', () async {
+      when(lookup).thenAnswer(
+        (_) async =>
+            SupabaseEnterpriseModel.fromEntity(enterpriseEntity).toJson(),
+      );
       final result = await sut.getEnterpriseByName(
         " ${enterpriseEntity.name} ".toUpperCase(),
       );
@@ -51,15 +61,10 @@ void main() {
           enterpriseEntity.copyWith(annulWorkingUrl: true),
         ),
       );
-      expect(supabaseClient.lastRpcFunction, 'get_enterprise_by_name');
-      expect(supabaseClient.lastRpcParams, {
-        'p_enterprise_name': enterpriseEntity.name
-            .toLowerCase()
-            .removeWhiteSpaces(),
-      });
+      verify(lookup).called(1);
     });
     test('should return null when return null from database', () async {
-      supabaseClient.mockResponse(null);
+      when(lookup).thenAnswer((_) async => null);
 
       final result = await sut.getEnterpriseByName(enterpriseEntity.name);
 
@@ -67,7 +72,7 @@ void main() {
     });
 
     test('Should rethrow the error', () async {
-      supabaseClient.mockFromError(Exception());
+      when(lookup).thenThrow(Exception());
 
       final result = sut.getEnterpriseByName(enterpriseEntity.name);
 
@@ -83,8 +88,8 @@ void main() {
         EntityFactory.makeEnabledModulesByCnpjEntity(),
       ];
 
-      supabaseClient.mockResponse(
-        enterprises
+      when(() => modules(enterprises.first.name)).thenAnswer(
+        (_) async => enterprises
             .map((e) => EnabledModulesByCnpjModel.fromEntity(e).toJson())
             .toList(),
       );
@@ -100,14 +105,14 @@ void main() {
             .toList(),
       );
 
+      verify(() => modules(enterprises.first.name)).called(1);
+    });
+    test('returns no modules for an unexpected response', () async {
+      when(() => modules(enterpriseEntity.name)).thenAnswer((_) async => false);
       expect(
-        supabaseClient.lastRpcFunction,
-        'get_enabled_modules_for_enterprise',
+        await sut.getEnabledModulesByEnterpriseName(enterpriseEntity.name),
+        isEmpty,
       );
-
-      expect(supabaseClient.lastRpcParams, {
-        'p_enterprise_name': enterprises.first.name,
-      });
     });
   });
   group("create sub enterprises", () {
@@ -119,19 +124,21 @@ void main() {
       ].map((e) => SupabaseSubEnterpriseModel.fromEntity(e)).toList();
       final enterpriseIdInSupabase = faker.randomGenerator.integer(100);
 
+      Future<void> request() => database.rpc<void>(
+        'insert_sub_enterprises',
+        params: {
+          'p_enterprise_id': enterpriseIdInSupabase,
+          'p_sub_enterprises': subEnterprisesModels
+              .map((e) => e.toJson())
+              .toList(),
+        },
+      );
+      when(request).thenAnswer((_) async {});
       await sut.createSubEnterprises(
         subEnterprisesModels,
         enterpriseIdInSupabase,
       );
-
-      expect(supabaseClient.lastRpcFunction, 'insert_sub_enterprises');
-
-      expect(supabaseClient.lastRpcParams, {
-        'p_enterprise_id': enterpriseIdInSupabase,
-        'p_sub_enterprises': subEnterprisesModels
-            .map((e) => e.toJson())
-            .toList(),
-      });
+      verify(request).called(1);
     });
   });
 }

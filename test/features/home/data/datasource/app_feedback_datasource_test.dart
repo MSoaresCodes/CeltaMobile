@@ -29,8 +29,21 @@ void main() {
   const installation = 'installation-1';
   late _Box box;
   late _Session session;
-  late SupabaseClientSpy client;
+  late MockSupabaseDatabaseService client;
   late AppFeedbackDatasource sut;
+
+  Future<bool> lookup() => client.rpc<bool>(
+    'has_app_feedback',
+    params: {'p_installation_id': installation},
+  );
+  Future<void> submit(int score, String comment) => client.rpc<void>(
+    'submit_app_feedback',
+    params: {
+      'p_installation_id': installation,
+      'p_score': score,
+      'p_comment': comment,
+    },
+  );
 
   void setInstallTime(DateTime? time) => PackageInfo.setMockInitialValues(
     appName: 'Celta Mobile',
@@ -47,7 +60,7 @@ void main() {
     when(
       () => session.getOrCreateInstallationId(),
     ).thenAnswer((_) async => installation);
-    client = SupabaseClientSpy();
+    client = MockSupabaseDatabaseService();
     sut = AppFeedbackDatasource(box, session, client);
     setInstallTime(null);
   });
@@ -99,30 +112,28 @@ void main() {
         box.stored[submitted] = value;
         expect(await sut.hasFeedback(), value);
         verifyNever(() => session.getOrCreateInstallationId());
-        expect(client.rpcCallHistory, isEmpty);
+        verifyZeroInteractions(client);
       },
     );
 
     test('hasFeedback fetches $value only once on a cache miss', () async {
-      client.mockResponse(value);
+      when(lookup).thenAnswer((_) async => value);
       expect(await sut.hasFeedback(), value);
       expect(box.stored[submitted], value);
       expect(await sut.hasFeedback(), value);
-      expect(client.rpcCallHistory, hasLength(1));
-      expect(client.lastRpcFunction, 'has_app_feedback');
-      expect(client.lastRpcParams, {'p_installation_id': installation});
+      verify(lookup).called(1);
     });
   }
 
   test(
     'hasFeedback retries after a failed lookup without caching a result',
     () async {
-      client.mockFromError(StateError('offline'));
+      when(lookup).thenThrow(StateError('offline'));
       await expectLater(sut.hasFeedback(), throwsStateError);
       expect(box.stored.containsKey(submitted), isFalse);
-      client.mockResponse(false);
+      when(lookup).thenAnswer((_) async => false);
       expect(await sut.hasFeedback(), isFalse);
-      expect(client.rpcCallHistory, hasLength(2));
+      verify(lookup).called(2);
     },
   );
 
@@ -131,22 +142,19 @@ void main() {
       'submit trims "$comment" and replaces cached false on success',
       () async {
         box.stored[submitted] = false;
+        Future<void> send() => submit(5, comment.trim());
+        when(send).thenAnswer((_) async {});
         await sut.submit(5, comment);
-        expect(client.lastRpcFunction, 'submit_app_feedback');
-        expect(client.lastRpcParams, {
-          'p_installation_id': installation,
-          'p_score': 5,
-          'p_comment': comment.trim(),
-        });
         expect(await sut.hasFeedback(), isTrue);
-        expect(client.rpcCallHistory, hasLength(1));
+        verify(send).called(1);
+        verifyNoMoreInteractions(client);
       },
     );
   }
 
   test('submit preserves the previous cache on RPC failure', () async {
     box.stored[submitted] = false;
-    client.mockFromError(StateError('offline'));
+    when(() => submit(1, '')).thenThrow(StateError('offline'));
     await expectLater(sut.submit(1, ''), throwsStateError);
     expect(box.stored[submitted], isFalse);
   });

@@ -1,4 +1,5 @@
 import 'package:celta_inventario/core/domain/contracts/contracts.dart';
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 final class SupabaseDatabaseAdapter implements SupabaseDatabaseService {
@@ -7,6 +8,17 @@ final class SupabaseDatabaseAdapter implements SupabaseDatabaseService {
   final SupabaseClient _client;
 
   @override
-  Future<T> rpc<T>(String function, {Map<String, Object?>? params}) =>
-      _client.rpc<T>(function, params: params);
+  Future<T> rpc<T>(String function, {Map<String, Object?>? params}) async {
+    try {
+      return await _client.rpc<T>(function, params: params);
+    } catch (error, stack) {
+      if (kDebugMode) {
+        final code = error is PostgrestException ? error.code : null;
+        debugPrint(
+          'RPC $function failed (${code ?? error.runtimeType})\n$stack',
+        );
+      }
+      rethrow;
+    }
+  }
 }

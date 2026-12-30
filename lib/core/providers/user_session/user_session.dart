@@ -22,5 +22,7 @@ IUserSessionRepository userSessionRepository(Ref ref) {
 
 @riverpod
 ISupabaseUserSessionDatasource supabaseUserSessionDatasource(Ref ref) {
-  return SupabaseUserSessionDatasource(ref.watch(supabaseClientProvider));
+  return SupabaseUserSessionDatasource(
+    ref.watch(supabaseDatabaseServiceProvider),
+  );
 }

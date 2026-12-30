@@ -9,7 +9,7 @@ part 'app_usage.g.dart';
 
 @riverpod
 IRemoteAppUsageDatasource remoteAppUsageDatasource(Ref ref) {
-  return RemoteAppUsageDatasource(ref.watch(supabaseClientProvider));
+  return RemoteAppUsageDatasource(ref.watch(supabaseDatabaseServiceProvider));
 }
 
 @riverpod

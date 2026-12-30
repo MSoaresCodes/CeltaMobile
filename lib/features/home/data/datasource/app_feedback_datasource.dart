@@ -1,15 +1,14 @@
 import 'package:celta_inventario/core/data/datasource/user_session/user_session.dart';
+import 'package:celta_inventario/core/domain/contracts/contracts.dart';
 import 'package:celta_inventario/features/home/data/datasource/datasource.dart';
-import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AppFeedbackDatasource implements IAppFeedbackDatasource {
   AppFeedbackDatasource(this.box, this.session, this.client);
   final Box box;
   final ILocalUserSessionDatasource session;
-  final SupabaseClient client;
+  final SupabaseDatabaseService client;
   static const _pauseKey = 'app_feedback_pause';
   static const _submittedKey = 'app_feedback_submitted';
 
@@ -43,7 +42,7 @@ class AppFeedbackDatasource implements IAppFeedbackDatasource {
     final cached = box.get(_submittedKey);
     if (cached is bool) return cached;
 
-    final submitted = await _rpc<bool>(
+    final submitted = await client.rpc<bool>(
       'has_app_feedback',
       params: {'p_installation_id': await session.getOrCreateInstallationId()},
     );
@@ -53,7 +52,7 @@ class AppFeedbackDatasource implements IAppFeedbackDatasource {
 
   @override
   Future<void> submit(int score, String comment) async {
-    await _rpc<void>(
+    await client.rpc<void>(
       'submit_app_feedback',
       params: {
         'p_installation_id': await session.getOrCreateInstallationId(),
@@ -62,22 +61,5 @@ class AppFeedbackDatasource implements IAppFeedbackDatasource {
       },
     );
     await box.put(_submittedKey, true);
-  }
-
-  Future<T> _rpc<T>(
-    String function, {
-    required Map<String, dynamic> params,
-  }) async {
-    try {
-      return await client.rpc<T>(function, params: params);
-    } catch (error, stack) {
-      if (kDebugMode) {
-        final code = error is PostgrestException ? error.code : null;
-        debugPrint(
-          'Feedback RPC $function failed (${code ?? error.runtimeType})\n$stack',
-        );
-      }
-      rethrow;
-    }
   }
 }
