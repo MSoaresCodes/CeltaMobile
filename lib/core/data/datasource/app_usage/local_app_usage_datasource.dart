@@ -34,6 +34,6 @@ class LocalAppUsageDatasource implements ILocalAppUsageDatasource {
 
   @override
   Future<void> updateLastUploadDate() async {
-    hiveBox.put(_lastUpdatedDateKey, DateTime.now().toIso8601String());
+    await hiveBox.put(_lastUpdatedDateKey, DateTime.now().toIso8601String());
   }
 }

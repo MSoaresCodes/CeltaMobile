@@ -17,7 +17,7 @@ ILocalAppUsageDatasource localAppUsageDatasource(Ref ref) {
   return LocalAppUsageDatasource(ref.watch(hiveBoxAppUsageProvider));
 }
 
-@riverpod
+@Riverpod(keepAlive: true)
 IAppUsageRepository appUsageRepository(Ref ref) {
   return AppUsageRepositoryImpl(
     ref.watch(remoteAppUsageDatasourceProvider),

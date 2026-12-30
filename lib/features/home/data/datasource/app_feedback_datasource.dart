@@ -46,6 +46,8 @@ class AppFeedbackDatasource implements IAppFeedbackDatasource {
       'has_app_feedback',
       params: {'p_installation_id': await session.getOrCreateInstallationId()},
     );
+    // A submission may have finished while this lookup was in flight.
+    if (!submitted && box.get(_submittedKey) == true) return true;
     await box.put(_submittedKey, submitted);
     return submitted;
   }
