@@ -1,5 +1,6 @@
 import 'package:celta_inventario/core/domain/contracts/contracts.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
+import 'package:celta_inventario/core/domain/errors/errors.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 final class SupabaseAuthAdapter implements SupabaseAuthService {
@@ -32,7 +33,15 @@ final class SupabaseAuthAdapter implements SupabaseAuthService {
 
   @override
   Future<void> refreshSession() async {
-    await _auth.refreshSession();
+    try {
+      await _auth.refreshSession();
+    } on AuthException catch (error) {
+      throw SupabaseServiceException(
+        statusCode: int.tryParse(error.statusCode ?? ''),
+        code: error.code ?? 'authentication_error',
+        message: error.message,
+      );
+    }
   }
 
   @override

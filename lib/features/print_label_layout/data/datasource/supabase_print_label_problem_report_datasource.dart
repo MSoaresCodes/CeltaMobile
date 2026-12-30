@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:celta_inventario/core/domain/contracts/contracts.dart';
+import 'package:celta_inventario/core/domain/errors/errors.dart';
 import 'package:celta_inventario/features/print_label_layout/data/datasource/datasource.dart';
 import 'package:celta_inventario/features/print_label_layout/data/models/models.dart';
-import 'package:http/http.dart' as http;
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SupabasePrintLabelProblemReportDatasource
     implements ISupabasePrintLabelProblemReportDatasource {
@@ -13,46 +13,52 @@ class SupabasePrintLabelProblemReportDatasource
   static const _signedUrlDurationSeconds = 60 * 60;
   static const _defaultTimeout = Duration(seconds: 30);
 
-  final SupabaseClient? _supabaseClient;
-  final FunctionsClient _functionsClient;
+  final SupabaseDatabaseService database;
+  final SupabaseAuthService auth;
+  final SupabaseStorageService storage;
+  final SupabaseFunctionsService functions;
   final Duration _timeout;
 
-  const SupabasePrintLabelProblemReportDatasource(
-    this._functionsClient, {
-    SupabaseClient? supabaseClient,
+  const SupabasePrintLabelProblemReportDatasource({
+    required this.database,
+    required this.auth,
+    required this.storage,
+    required this.functions,
     Duration timeout = _defaultTimeout,
-  }) : _supabaseClient = supabaseClient,
-       _timeout = timeout;
+  }) : _timeout = timeout;
+
+  Future<String> _sign(String path) => storage
+      .createSignedUrl(_bucketName, path, _signedUrlDurationSeconds)
+      .timeout(_timeout);
 
   @override
   Future<List<ReportedPrintLabelProblemModel>> getAll() async {
-    final supabaseClient = _supabaseClient ?? Supabase.instance.client;
     try {
-      if (supabaseClient.auth.currentSession != null) {
-        await supabaseClient.auth.refreshSession().timeout(_timeout);
+      if (auth.hasSession) {
+        await auth.refreshSession().timeout(_timeout);
       }
-      final rows = await supabaseClient
-          .from('print_label_problem_reports')
-          .select()
-          .order('created_at', ascending: false)
+      final rows = await database
+          .selectList(
+            'print_label_problem_reports',
+            orderBy: 'created_at',
+            ascending: false,
+          )
           .timeout(_timeout);
-
       return await Future.wait(
         rows.map((row) async {
+          for (final key in ['physical_label_path', 'canvas_preview_path']) {
+            final path = row[key];
+            if (path is! String || path.trim().isEmpty) {
+              throw SupabasePrintLabelProblemReportDatasourceException(
+                code: 'missing_attachment',
+                message: 'The report is missing a required attachment.',
+              );
+            }
+          }
           final model = ReportedPrintLabelProblemModel.fromJson(row);
           final urls = await Future.wait([
-            supabaseClient.storage
-                .from(_bucketName)
-                .createSignedUrl(
-                  model.physicalLabelPath,
-                  _signedUrlDurationSeconds,
-                ),
-            supabaseClient.storage
-                .from(_bucketName)
-                .createSignedUrl(
-                  model.canvasPreviewPath,
-                  _signedUrlDurationSeconds,
-                ),
+            _sign(model.physicalLabelPath),
+            _sign(model.canvasPreviewPath),
           ]);
           return ReportedPrintLabelProblemModel(
             id: model.id,
@@ -69,23 +75,10 @@ class SupabasePrintLabelProblemReportDatasource
         code: 'request_timeout',
         message: 'The report query timed out.',
       );
-    } on PostgrestException catch (error) {
+    } on SupabaseServiceException catch (error) {
       throw SupabasePrintLabelProblemReportDatasourceException(
-        code: error.code ?? 'database_error',
-        message: error.message,
-      );
-    } on AuthException catch (error) {
-      throw SupabasePrintLabelProblemReportDatasourceException(
-        statusCode: error.statusCode == null
-            ? null
-            : int.tryParse(error.statusCode!),
-        code: error.code ?? 'authentication_error',
-        message: error.message,
-      );
-    } on StorageException catch (error) {
-      throw SupabasePrintLabelProblemReportDatasourceException(
-        statusCode: int.tryParse(error.statusCode ?? ''),
-        code: error.error ?? 'storage_error',
+        statusCode: error.statusCode,
+        code: error.code,
         message: error.message,
       );
     }
@@ -111,37 +104,39 @@ class SupabasePrintLabelProblemReportDatasource
     };
 
     try {
-      final response = await _functionsClient
+      final response = await functions
           .invoke(
             functionName,
             body: {'metadata': jsonEncode(metadata)},
             files: [
-              http.MultipartFile.fromBytes(
-                'physical_label',
-                physicalLabelWebp,
+              (
+                field: 'physical_label',
+                bytes: physicalLabelWebp,
                 filename: 'physical-label.webp',
               ),
-              http.MultipartFile.fromBytes(
-                'canvas_preview',
-                canvasPreviewWebp,
+              (
+                field: 'canvas_preview',
+                bytes: canvasPreviewWebp,
                 filename: 'canvas-preview.webp',
               ),
             ],
           )
           .timeout(_timeout);
 
-      if (response.data is! Map) {
-        throw SupabasePrintLabelProblemReportDatasourceException(
-          statusCode: response.status,
-          code: 'invalid_response',
-          message: 'The report service returned an invalid response.',
-        );
+      if (response.status < 200 || response.status >= 300) {
+        throw _mapFunctionException(response);
       }
-      return PrintLabelProblemReportSubmissionResultModel.fromJson(
-        response.data as Map,
-      );
-    } on FunctionException catch (error) {
-      throw _mapFunctionException(error);
+      final data = response.data;
+      if (data is Map) {
+        try {
+          return PrintLabelProblemReportSubmissionResultModel.fromJson(data);
+        } on FormatException {
+          throw _invalidResponse(response.status);
+        } on TypeError {
+          throw _invalidResponse(response.status);
+        }
+      }
+      throw _invalidResponse(response.status);
     } on TimeoutException {
       throw SupabasePrintLabelProblemReportDatasourceException(
         code: 'request_timeout',
@@ -150,10 +145,18 @@ class SupabasePrintLabelProblemReportDatasource
     }
   }
 
+  SupabasePrintLabelProblemReportDatasourceException _invalidResponse(
+    int status,
+  ) => SupabasePrintLabelProblemReportDatasourceException(
+    statusCode: status,
+    code: 'invalid_response',
+    message: 'The report service returned an invalid response.',
+  );
+
   SupabasePrintLabelProblemReportDatasourceException _mapFunctionException(
-    FunctionException exception,
+    SupabaseFunctionResult response,
   ) {
-    final details = exception.details;
+    final details = response.data;
     final error = details is Map ? details['error'] : null;
     final code = error is Map ? error['code'] : null;
     final message = error is Map ? error['message'] : null;
@@ -162,7 +165,7 @@ class SupabasePrintLabelProblemReportDatasource
         : null;
 
     return SupabasePrintLabelProblemReportDatasourceException(
-      statusCode: exception.status,
+      statusCode: response.status,
       code: code is String ? code : 'server_error',
       message: message is String
           ? message

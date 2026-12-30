@@ -1,4 +1,5 @@
 import 'package:celta_inventario/core/domain/contracts/contracts.dart';
+import 'package:celta_inventario/core/domain/errors/errors.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -19,6 +20,25 @@ final class SupabaseDatabaseAdapter implements SupabaseDatabaseService {
         );
       }
       rethrow;
+    }
+  }
+
+  @override
+  Future<List<Map>> selectList(
+    String table, {
+    required String orderBy,
+    required bool ascending,
+  }) async {
+    try {
+      return await _client
+          .from(table)
+          .select()
+          .order(orderBy, ascending: ascending);
+    } on PostgrestException catch (error) {
+      throw SupabaseServiceException(
+        code: error.code ?? 'database_error',
+        message: error.message,
+      );
     }
   }
 }

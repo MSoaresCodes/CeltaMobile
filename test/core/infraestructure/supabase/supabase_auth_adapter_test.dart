@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:celta_inventario/core/domain/errors/errors.dart';
 import 'package:celta_inventario/core/infraestructure/infrastructure.dart';
 import 'package:celta_inventario/core/providers/supabase/supabase.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -105,7 +106,14 @@ void main() {
     () async {
       const error = AuthException('session expired');
       when(() => auth.refreshSession()).thenAnswer((_) async => throw error);
-      await expectLater(adapter.refreshSession(), throwsA(same(error)));
+      await expectLater(
+        adapter.refreshSession(),
+        throwsA(
+          isA<SupabaseServiceException>()
+              .having((e) => e.code, 'code', 'authentication_error')
+              .having((e) => e.message, 'message', 'session expired'),
+        ),
+      );
       verify(() => auth.refreshSession()).called(1);
     },
   );

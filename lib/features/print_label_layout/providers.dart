@@ -24,10 +24,11 @@ IEcPrintLabelLayoutRepository ecPrintLabelLayoutRepository(Ref ref) {
 @riverpod
 ISupabasePrintLabelProblemReportDatasource
 supabasePrintLabelProblemReportDatasource(Ref ref) {
-  final client = ref.watch(supabaseClientProvider);
   return SupabasePrintLabelProblemReportDatasource(
-    client.functions,
-    supabaseClient: client,
+    database: ref.watch(supabaseDatabaseServiceProvider),
+    auth: ref.watch(supabaseAuthServiceProvider),
+    storage: ref.watch(supabaseStorageServiceProvider),
+    functions: ref.watch(supabaseFunctionsServiceProvider),
   );
 }
 
