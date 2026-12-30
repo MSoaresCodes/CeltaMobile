@@ -83,6 +83,7 @@ class ModulesWidget extends HookConsumerWidget {
       controller: scrollController,
       padding: EdgeInsets.zero,
       children: [
+        const AppFeedbackCard(),
         for (final group in groups)
           ModuleGroupRow(
             key: ValueKey(group),

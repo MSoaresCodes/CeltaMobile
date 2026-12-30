@@ -9,6 +9,28 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
+  String get appFeedbackQuestion =>
+      'Como está sendo sua experiência com o APP?';
+
+  @override
+  String get appFeedbackComment => 'Comentário opcional';
+
+  @override
+  String get appFeedbackSubmit => 'Enviar avaliação';
+
+  @override
+  String get appFeedbackDismiss => 'Dispensar';
+
+  @override
+  String get appFeedbackLater => 'Perguntar novamente em 7 dias';
+
+  @override
+  String get appFeedbackStore => 'Avaliar aplicativo';
+
+  @override
+  String get appFeedbackThanks => 'Obrigado pela avaliação!';
+
+  @override
   String get page => 'Página';
 
   @override

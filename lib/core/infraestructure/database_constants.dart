@@ -4,6 +4,7 @@ class DatabaseConstants {
   DatabaseConstants._();
 
   static List<_HiveBoxConfig> get values => <_HiveBoxConfig>[
+    appFeedback,
     appSettings,
     appUsage,
     buyRequest,
@@ -17,6 +18,7 @@ class DatabaseConstants {
     localization,
   ];
 
+  static const appFeedback = _HiveBoxConfig('app_feedback');
   static const appSettings = _HiveBoxConfig('app_settings');
   static const appUsage = _HiveBoxConfig('app_usage');
   static const buyRequest = _HiveBoxConfig('buy_request');

@@ -30,14 +30,18 @@ class FakeCanAccessResourceStateController
 void main() {
   late MockEcProcessAuthorizationRepository mockRepository;
   late UserSessionModel fakeSession;
+  late EcRequestParams params;
 
   setUp(() {
     mockRepository = MockEcProcessAuthorizationRepository();
     fakeSession = UserSessionModel.fromEntity(
       EntityFactory.makeUserSessionEntity(),
     );
-    registerFallbackValue(
-      const EcRequestParams(workingUrl: '', user: '', accessKey: ''),
+    params = EcRequestParams(
+      workingUrl: fakeSession.enterprise!.workingUrl!,
+      user: fakeSession.user.name!,
+      accessKey: fakeSession.user.AccessKey!,
+      crossIdentity: fakeSession.user.CrossIdentity_Usuario,
     );
   });
 
@@ -63,41 +67,29 @@ void main() {
   }
 
   group('StatisticsStateController', () {
-    test('should return statistics on success', () async {
-      // ARRANGE
-      final stats = EntityFactory.makeBsfProcessAuthorizationStatisticEntity();
-      when(
-        () => mockRepository.getStatistics(any()),
-      ).thenAnswer((_) async => stats);
+    test(
+      'awaits permission on first load before requesting statistics',
+      () async {
+        // ARRANGE
+        final stats =
+            EntityFactory.makeBsfProcessAuthorizationStatisticEntity();
+        when(
+          () => mockRepository.getStatistics(params),
+        ).thenAnswer((_) async => stats);
 
-      final container = makeProviderContainer(session: fakeSession);
-      addTearDown(container.dispose);
+        final container = makeProviderContainer(session: fakeSession);
+        addTearDown(container.dispose);
 
-      // Pre-initialize the permission provider so it is already resolved when the statistics provider builds
-      await container.read(
-        canAccessResourceStateControllerProvider(
-          BsRoutine.generic,
-          BsResource.processAuthorizationRules,
-        ).future,
-      );
+        // ACT
+        final result = await container.read(
+          statisticsStateControllerProvider.future,
+        );
 
-      // ACT
-      final result = await container.read(
-        statisticsStateControllerProvider.future,
-      );
-
-      // ASSERT
-      expect(result, stats);
-      verify(
-        () => mockRepository.getStatistics(
-          EcRequestParams(
-            workingUrl: fakeSession.enterprise!.workingUrl!,
-            user: fakeSession.user.name!,
-            accessKey: fakeSession.user.AccessKey!,
-          ),
-        ),
-      ).called(1);
-    });
+        // ASSERT
+        expect(result, stats);
+        verify(() => mockRepository.getStatistics(params)).called(1);
+      },
+    );
 
     test('should throw AppException when session is invalid', () async {
       // ARRANGE
@@ -124,7 +116,7 @@ void main() {
         ),
       );
 
-      verifyNever(() => mockRepository.getStatistics(any()));
+      verifyZeroInteractions(mockRepository);
     });
 
     test(
@@ -157,14 +149,14 @@ void main() {
           ),
         );
 
-        verifyNever(() => mockRepository.getStatistics(any()));
+        verifyZeroInteractions(mockRepository);
       },
     );
 
     test('should propagate errors when repository fails', () async {
       // ARRANGE
       final exception = Exception('Repository error');
-      when(() => mockRepository.getStatistics(any())).thenThrow(exception);
+      when(() => mockRepository.getStatistics(params)).thenThrow(exception);
 
       final container = makeProviderContainer(session: fakeSession);
       addTearDown(container.dispose);

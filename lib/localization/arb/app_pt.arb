@@ -1,4 +1,11 @@
 {
+  "appFeedbackQuestion": "Como está sendo sua experiência com o APP?",
+  "appFeedbackComment": "Comentário opcional",
+  "appFeedbackSubmit": "Enviar avaliação",
+  "appFeedbackDismiss": "Dispensar",
+  "appFeedbackLater": "Perguntar novamente em 7 dias",
+  "appFeedbackStore": "Avaliar aplicativo",
+  "appFeedbackThanks": "Obrigado pela avaliação!",
   "page": "Página",
   "salesPageMismatch": "Não foi possível carregar a página de vendas solicitada.",
   "receiptIssueUnknownDocument": "Não foi possível identificar o tipo de comprovante.",
@@ -97,17 +104,30 @@
   "paymentMethodUnavailable": "Forma de pagamento indisponível",
   "paymentMethodRestricted": "O bloqueio deste cliente impede o uso de {method}.",
   "@paymentMethodRestricted": {
-    "placeholders": { "method": { "type": "String" } }
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
   },
   "paymentMethodRestrictedReason": "O bloqueio deste cliente impede o uso de {method}. Motivo: {reason}",
   "@paymentMethodRestrictedReason": {
-    "placeholders": { "method": { "type": "String" }, "reason": { "type": "String" } }
+    "placeholders": {
+      "method": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
   },
   "paymentCustomerSaleBlocked": "Não é possível alterar os pagamentos para este cliente porque há um bloqueio de venda.",
   "paymentCustomerSaleBlockedReason": "Não é possível alterar os pagamentos para este cliente porque há um bloqueio de venda. Motivo: {description}",
   "@paymentCustomerSaleBlockedReason": {
     "placeholders": {
-      "description": { "type": "String" }
+      "description": {
+        "type": "String"
+      }
     }
   },
   "paymentSaleCancelled": "A venda foi cancelada.",

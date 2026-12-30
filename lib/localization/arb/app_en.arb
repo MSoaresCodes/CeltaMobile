@@ -1,4 +1,11 @@
 {
+  "appFeedbackQuestion": "How was your experience with Celta Mobile?",
+  "appFeedbackComment": "Optional comment",
+  "appFeedbackSubmit": "Send feedback",
+  "appFeedbackDismiss": "Dismiss",
+  "appFeedbackLater": "Ask again in 7 days",
+  "appFeedbackStore": "Review the app",
+  "appFeedbackThanks": "Thanks for your feedback!",
   "page": "Page",
   "salesPageMismatch": "Could not load the requested sales page.",
   "receiptIssueUnknownDocument": "Could not identify the receipt type.",

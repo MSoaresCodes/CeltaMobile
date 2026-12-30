@@ -102,6 +102,48 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @appFeedbackQuestion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como está sendo sua experiência com o APP?'**
+  String get appFeedbackQuestion;
+
+  /// No description provided for @appFeedbackComment.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comentário opcional'**
+  String get appFeedbackComment;
+
+  /// No description provided for @appFeedbackSubmit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar avaliação'**
+  String get appFeedbackSubmit;
+
+  /// No description provided for @appFeedbackDismiss.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dispensar'**
+  String get appFeedbackDismiss;
+
+  /// No description provided for @appFeedbackLater.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perguntar novamente em 7 dias'**
+  String get appFeedbackLater;
+
+  /// No description provided for @appFeedbackStore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avaliar aplicativo'**
+  String get appFeedbackStore;
+
+  /// No description provided for @appFeedbackThanks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Obrigado pela avaliação!'**
+  String get appFeedbackThanks;
+
   /// No description provided for @page.
   ///
   /// In pt, this message translates to:

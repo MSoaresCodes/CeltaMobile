@@ -1,4 +1,11 @@
 {
+  "appFeedbackQuestion": "¿Cómo fue tu experiencia con Celta Mobile?",
+  "appFeedbackComment": "Comentario opcional",
+  "appFeedbackSubmit": "Enviar valoración",
+  "appFeedbackDismiss": "Descartar",
+  "appFeedbackLater": "Preguntar de nuevo en 7 días",
+  "appFeedbackStore": "Valorar en la tienda",
+  "appFeedbackThanks": "¡Gracias por tu valoración!",
   "page": "Página",
   "salesPageMismatch": "No se pudo cargar la página de ventas solicitada.",
   "receiptIssueUnknownDocument": "No se pudo identificar el tipo de comprobante.",

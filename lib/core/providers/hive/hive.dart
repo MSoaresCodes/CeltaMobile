@@ -5,6 +5,11 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'hive.g.dart';
 
 @Riverpod(keepAlive: true)
+Box hiveBoxAppFeedback(Ref ref) {
+  return Hive.box(DatabaseConstants.appFeedback.name);
+}
+
+@Riverpod(keepAlive: true)
 Box hiveBoxAppSettings(Ref ref) {
   return Hive.box(DatabaseConstants.appSettings.name);
 }

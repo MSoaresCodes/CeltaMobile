@@ -1,4 +1,11 @@
 {
+  "appFeedbackQuestion": "您使用 Celta Mobile 的体验如何？",
+  "appFeedbackComment": "意见（选填）",
+  "appFeedbackSubmit": "提交反馈",
+  "appFeedbackDismiss": "忽略",
+  "appFeedbackLater": "7 天后再问",
+  "appFeedbackStore": "在应用商店评分",
+  "appFeedbackThanks": "感谢您的反馈！",
   "page": "页",
   "salesPageMismatch": "无法加载请求的销售页面。",
   "receiptIssueUnknownDocument": "无法识别凭证类型。",

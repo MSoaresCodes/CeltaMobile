@@ -9,6 +9,28 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get appFeedbackQuestion =>
+      'How was your experience with Celta Mobile?';
+
+  @override
+  String get appFeedbackComment => 'Optional comment';
+
+  @override
+  String get appFeedbackSubmit => 'Send feedback';
+
+  @override
+  String get appFeedbackDismiss => 'Dismiss';
+
+  @override
+  String get appFeedbackLater => 'Ask again in 7 days';
+
+  @override
+  String get appFeedbackStore => 'Review the app';
+
+  @override
+  String get appFeedbackThanks => 'Thanks for your feedback!';
+
+  @override
   String get page => 'Page';
 
   @override

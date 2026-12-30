@@ -9,6 +9,27 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get appFeedbackQuestion => '您使用 Celta Mobile 的体验如何？';
+
+  @override
+  String get appFeedbackComment => '意见（选填）';
+
+  @override
+  String get appFeedbackSubmit => '提交反馈';
+
+  @override
+  String get appFeedbackDismiss => '忽略';
+
+  @override
+  String get appFeedbackLater => '7 天后再问';
+
+  @override
+  String get appFeedbackStore => '在应用商店评分';
+
+  @override
+  String get appFeedbackThanks => '感谢您的反馈！';
+
+  @override
   String get page => '页';
 
   @override

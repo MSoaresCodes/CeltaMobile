@@ -20,15 +20,14 @@ class StatisticsStateController extends _$StatisticsStateController {
     ref.cache(1);
 
     await ref.watch(validatedUserSessionProvider.future);
-    final canAccess = ref.watch(
+    final canAccess = await ref.watch(
       canAccessResourceStateControllerProvider(
         BsRoutine.generic,
         BsResource.processAuthorizationRules,
-      ),
-      //! automatically reloading the permission when the user tap the button to access the module
+      ).future,
     );
 
-    if (canAccess.value != true) {
+    if (!canAccess) {
       throw AppException.localized(
         CoreFailure.userDoesNotHavePermissionToAccessThisModule,
       );
