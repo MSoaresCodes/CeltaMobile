@@ -1261,6 +1261,8 @@
   "disabled": "Desabilitado",
   "permissionsChangedSuccessfully": "Permissões alteradas com sucesso",
   "globalPermissions": "Permissões globais",
+  "payAllModules": "Paga todos os módulos",
+  "allModulesEnabledByEnterprise": "Todos os módulos estão habilitados para toda a empresa.",
   "specificPermissions": "Permissões específicas",
   "companyNotFound2": "Empresa não encontrada.",
   "requestTimedOutPleaseTryAgain": "Tempo limite atingido. Por favor, tente novamente.",

@@ -19,67 +19,64 @@ class UrlsFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(Sizes.p8),
-      child: Column(
-        children: [
-          BaseTextFormField(
-            labelText: context.l10n.remoteHttp2,
-            hintText: context.l10n.remoteHttp2,
-            controller: remoteHttpUrlController,
-            maxLength: 100,
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            keyboardType: TextInputType.url,
-            validator: FormValidators.compose([
-              UrlValidator(translations: context.l10n),
-            ]),
-          ),
-          gapH8,
-          BaseTextFormField(
-            labelText: context.l10n.remoteHttps2,
-            hintText: context.l10n.remoteHttps2,
-            controller: remoteHttpsUrlController,
-            maxLength: 100,
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            keyboardType: TextInputType.url,
-            validator: FormValidators.compose([
-              UrlValidator(
-                translations: context.l10n,
-                shouldBeHttps: true,
-                allowEmptyValue: true,
-              ),
-            ]),
-          ),
-          gapH8,
-          BaseTextFormField(
-            labelText: context.l10n.localHttp,
-            hintText: context.l10n.localHttp,
-            controller: localHttpUrlController,
-            maxLength: 100,
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            keyboardType: TextInputType.url,
-            validator: FormValidators.compose([
-              UrlValidator(translations: context.l10n, allowEmptyValue: true),
-            ]),
-          ),
-          gapH8,
-          BaseTextFormField(
-            labelText: context.l10n.localHttps,
-            hintText: context.l10n.localHttps,
-            controller: localHttpsUrlController,
-            maxLength: 100,
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            keyboardType: TextInputType.url,
-            validator: FormValidators.compose([
-              UrlValidator(
-                translations: context.l10n,
-                shouldBeHttps: true,
-                allowEmptyValue: true,
-              ),
-            ]),
-          ),
-        ],
-      ),
+    return Column(
+      children: [
+        BaseTextFormField(
+          labelText: context.l10n.remoteHttp2,
+          hintText: context.l10n.remoteHttp2,
+          controller: remoteHttpUrlController,
+          maxLength: 100,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          keyboardType: TextInputType.url,
+          validator: FormValidators.compose([
+            UrlValidator(translations: context.l10n),
+          ]),
+        ),
+        gapH8,
+        BaseTextFormField(
+          labelText: context.l10n.remoteHttps2,
+          hintText: context.l10n.remoteHttps2,
+          controller: remoteHttpsUrlController,
+          maxLength: 100,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          keyboardType: TextInputType.url,
+          validator: FormValidators.compose([
+            UrlValidator(
+              translations: context.l10n,
+              shouldBeHttps: true,
+              allowEmptyValue: true,
+            ),
+          ]),
+        ),
+        gapH8,
+        BaseTextFormField(
+          labelText: context.l10n.localHttp,
+          hintText: context.l10n.localHttp,
+          controller: localHttpUrlController,
+          maxLength: 100,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          keyboardType: TextInputType.url,
+          validator: FormValidators.compose([
+            UrlValidator(translations: context.l10n, allowEmptyValue: true),
+          ]),
+        ),
+        gapH8,
+        BaseTextFormField(
+          labelText: context.l10n.localHttps,
+          hintText: context.l10n.localHttps,
+          controller: localHttpsUrlController,
+          maxLength: 100,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          keyboardType: TextInputType.url,
+          validator: FormValidators.compose([
+            UrlValidator(
+              translations: context.l10n,
+              shouldBeHttps: true,
+              allowEmptyValue: true,
+            ),
+          ]),
+        ),
+      ],
     );
   }
 }

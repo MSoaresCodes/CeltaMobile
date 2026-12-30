@@ -3333,6 +3333,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get globalPermissions => '全局权限';
 
   @override
+  String get payAllModules => '已购买所有模块';
+
+  @override
+  String get allModulesEnabledByEnterprise => '企业已为所有分支机构启用全部模块。';
+
+  @override
   String get specificPermissions => '具体权限';
 
   @override

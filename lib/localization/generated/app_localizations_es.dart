@@ -3500,6 +3500,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get globalPermissions => 'Permisos globales';
 
   @override
+  String get payAllModules => 'Paga todos los módulos';
+
+  @override
+  String get allModulesEnabledByEnterprise =>
+      'Todos los módulos están habilitados para toda la empresa.';
+
+  @override
   String get specificPermissions => 'Permisos específicos';
 
   @override

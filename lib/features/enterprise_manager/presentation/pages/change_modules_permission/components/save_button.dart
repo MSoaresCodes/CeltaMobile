@@ -14,6 +14,8 @@ class SaveButton extends ConsumerWidget {
   final TextEditingController localHttpsUrlController;
   final GlobalKey<FormState> formKey;
   final bool isGlobalChange;
+  final bool? payAllModules;
+  final bool isDisabled;
   const SaveButton({
     super.key,
     required this.enterpriseId,
@@ -25,6 +27,8 @@ class SaveButton extends ConsumerWidget {
     required this.localHttpsUrlController,
     required this.formKey,
     required this.isGlobalChange,
+    required this.payAllModules,
+    required this.isDisabled,
   });
 
   @override
@@ -34,7 +38,7 @@ class SaveButton extends ConsumerWidget {
     );
 
     return PrimaryIconButton(
-      onPressed: isLoading
+      onPressed: isLoading || isDisabled
           ? null
           : () {
               if (isGlobalChange && formKey.currentState?.validate() != true) {
@@ -46,6 +50,7 @@ class SaveButton extends ConsumerWidget {
                     enterpriseId: enterpriseId,
                     subEnterpriseId: subEnterpriseId,
                     changes: permissionChanges,
+                    payAllModules: payAllModules,
                     remoteHttpUrl: remoteHttpUrlController.text,
                     localHttpUrl: localHttpUrlController.text,
                     remoteHttpsUrl: remoteHttpsUrlController.text,

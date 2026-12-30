@@ -3494,6 +3494,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get globalPermissions => 'Permissões globais';
 
   @override
+  String get payAllModules => 'Paga todos os módulos';
+
+  @override
+  String get allModulesEnabledByEnterprise =>
+      'Todos os módulos estão habilitados para toda a empresa.';
+
+  @override
   String get specificPermissions => 'Permissões específicas';
 
   @override

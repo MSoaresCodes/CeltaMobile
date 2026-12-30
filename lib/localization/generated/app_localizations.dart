@@ -6528,6 +6528,18 @@ abstract class AppLocalizations {
   /// **'Permissões globais'**
   String get globalPermissions;
 
+  /// No description provided for @payAllModules.
+  ///
+  /// In pt, this message translates to:
+  /// **'Paga todos os módulos'**
+  String get payAllModules;
+
+  /// No description provided for @allModulesEnabledByEnterprise.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos os módulos estão habilitados para toda a empresa.'**
+  String get allModulesEnabledByEnterprise;
+
   /// No description provided for @specificPermissions.
   ///
   /// In pt, this message translates to:

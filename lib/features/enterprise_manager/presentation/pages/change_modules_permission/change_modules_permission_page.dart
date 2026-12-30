@@ -1,16 +1,16 @@
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
-import 'package:celta_inventario/constants/constants.dart';
 import 'package:celta_inventario/features/enterprise_manager/domain/entities/entities.dart';
 import 'package:celta_inventario/features/enterprise_manager/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/enterprise_manager/presentation/pages/change_modules_permission/components/components.dart';
 import 'package:celta_inventario/features/enterprise_manager/providers.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-class ChangeModulesPermissionPage extends ConsumerStatefulWidget {
+class ChangeModulesPermissionPage extends HookConsumerWidget {
   final int enterpriseId;
-  final int? subEnterpriseId; // Use the ID for consistency
+  final int? subEnterpriseId;
 
   const ChangeModulesPermissionPage({
     super.key,
@@ -19,77 +19,17 @@ class ChangeModulesPermissionPage extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<ChangeModulesPermissionPage> createState() =>
-      _ChangeModulesPermissionPageState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = enterprisePermissionsProvider(enterpriseId);
+    final enterpriseAsync = ref.watch(provider);
+    final title = subEnterpriseId == null
+        ? context.l10n.globalPermissions
+        : context.l10n.specificPermissions;
 
-class _ChangeModulesPermissionPageState
-    extends ConsumerState<ChangeModulesPermissionPage> {
-  Map<int, bool?> _permissionChanges = {};
-  final remoteHttpUrlController = TextEditingController();
-  final localHttpUrlController = TextEditingController();
-  final localHttpsUrlController = TextEditingController();
-  final remoteHttpsUrlController = TextEditingController();
-  final formKey = GlobalKey<FormState>();
-
-  @override
-  void dispose() {
-    remoteHttpUrlController.dispose();
-    localHttpUrlController.dispose();
-    localHttpsUrlController.dispose();
-    remoteHttpsUrlController.dispose();
-    super.dispose();
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (mounted) {
-        final enterprise = await ref.read(
-          enterprisePermissionsProvider(widget.enterpriseId).future,
-        );
-
-        remoteHttpUrlController.text = enterprise?.remoteHttpUrl ?? '';
-        remoteHttpsUrlController.text = enterprise?.remoteHttpsUrl ?? '';
-        localHttpUrlController.text = enterprise?.localHttpUrl ?? '';
-        localHttpsUrlController.text = enterprise?.localHttpsUrl ?? '';
-      }
-    });
-  }
-
-  String getEnterpriseName(
-    bool isGlobalChange,
-    EnterprisePermissionEntity enterprise,
-  ) {
-    if (isGlobalChange) {
-      return enterprise.name;
-    } else {
-      final subEnterprise = enterprise.subEnterprises.firstWhere(
-        (se) => se.id == widget.subEnterpriseId,
-      );
-      return '${subEnterprise.personalizedCode} - ${subEnterprise.name}';
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final enterpriseAsync = ref.watch(
-      enterprisePermissionsProvider(widget.enterpriseId),
-    );
-
-    ref.listen<AsyncValue<EnterprisePermissionEntity?>>(
-      enterprisePermissionsProvider(widget.enterpriseId),
-      (previous, next) {
-        if (next.hasValue && next.value != null && _permissionChanges.isEmpty) {
-          final allModules = _getModulesForScope(next.value!);
-          setState(() {
-            _permissionChanges = {
-              for (var module in allModules) module.id: module.isEnabled,
-            };
-          });
-        }
-      },
+    final isAdminLogin = ref.watch(
+      authManagerStateProvider.select(
+        (s) => s.value?.email?.toLowerCase() == 'admin@celtaware.com.br',
+      ),
     );
 
     // Listen to the action provider to show feedback and pop the page
@@ -101,104 +41,119 @@ class _ChangeModulesPermissionPageState
         message: context.l10n.permissionsChangedSuccessfully,
       );
       next.doOnSuccess(previous, () {
-        ref.invalidate(enterprisePermissionsProvider);
-        Navigator.of(context).pop();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!context.mounted || ModalRoute.of(context)?.isCurrent != true) {
+            return;
+          }
+          ref.invalidate(provider);
+          Navigator.of(context).pop();
+        });
       });
     });
 
-    final isGlobalChange = widget.subEnterpriseId == null;
+    final isGlobalChange = subEnterpriseId == null;
+    final enterprise = enterpriseAsync.asData?.value;
+    final keys = [enterprise?.id, subEnterpriseId];
+    final subEnterprise = isGlobalChange
+        ? null
+        : enterprise?.subEnterprises.firstWhere(
+            (se) => se.id == subEnterpriseId,
+          );
+    final modulesToDisplay = useMemoized(
+      () =>
+          subEnterprise?.modules ??
+          ((enterprise?.globalModules.toList() ?? <ModulePermissionEntity>[])
+            ..sort((a, b) => a.name.compareTo(b.name))),
+      [enterprise, subEnterpriseId],
+    );
+    final permissionChanges = useValueNotifier(
+      useMemoized(
+        () => <int, bool?>{
+          for (final module in modulesToDisplay) module.id: module.isEnabled,
+        },
+        keys,
+      ),
+      keys,
+    );
+    final payAllModules = useValueNotifier(
+      enterprise?.payAllModules ?? false,
+      keys,
+    );
+    final changes = useValueListenable(permissionChanges);
+    final payAll = useValueListenable(payAllModules);
+    final remoteHttpUrlController = useTextEditingController(
+      keys: keys,
+      text: enterprise?.remoteHttpUrl,
+    );
+    final remoteHttpsUrlController = useTextEditingController(
+      keys: keys,
+      text: enterprise?.remoteHttpsUrl,
+    );
+    final localHttpUrlController = useTextEditingController(
+      keys: keys,
+      text: enterprise?.localHttpUrl,
+    );
+    final localHttpsUrlController = useTextEditingController(
+      keys: keys,
+      text: enterprise?.localHttpsUrl,
+    );
+    final formKey = useMemoized(() => GlobalKey<FormState>());
 
     return BaseScaffold(
       isScrollable: false,
       appBar: BaseAppBar(
-        title: isGlobalChange
-            ? context.l10n.globalPermissions
-            : context.l10n.specificPermissions,
-
+        title: title,
         actions: [
-          if (enterpriseAsync.hasValue)
+          if (enterprise != null && !enterpriseAsync.isLoading)
             SaveButton(
-              enterpriseId: widget.enterpriseId,
-              subEnterpriseId: widget.subEnterpriseId,
-              permissionChanges: _permissionChanges,
+              enterpriseId: enterprise.id,
+              subEnterpriseId: subEnterpriseId,
+              permissionChanges: changes,
               remoteHttpUrlController: remoteHttpUrlController,
               localHttpUrlController: localHttpUrlController,
               localHttpsUrlController: localHttpsUrlController,
               remoteHttpsUrlController: remoteHttpsUrlController,
               formKey: formKey,
               isGlobalChange: isGlobalChange,
+              payAllModules: isGlobalChange && isAdminLogin ? payAll : null,
+              isDisabled: !isGlobalChange && enterprise.payAllModules,
             ),
         ],
       ),
-      body: Consumer(
-        builder: (context, ref, child) {
-          return AsyncValueWidget(
-            tryAgain: () => ref.invalidate(enterprisePermissionsProvider),
-            value: enterpriseAsync,
-            data: (enterprise) {
-              if (enterprise == null) {
-                return Center(child: BaseText(context.l10n.companyNotFound2));
-              }
-              final modulesToDisplay = _getModulesForScope(enterprise);
-              final scopeName = getEnterpriseName(
-                isGlobalChange,
-                enterprise,
-              ).toUpperCase();
-
-              return CustomScrollView(
-                physics: const ClampingScrollPhysics(),
-                slivers: [
-                  SliverToBoxAdapter(
-                    child: BaseText.titleMedium(
-                      scopeName,
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                  gapSliverH16,
-                  if (isGlobalChange) ...[
-                    SliverToBoxAdapter(
-                      child: Form(
-                        key: formKey,
-                        child: UrlsFields(
-                          remoteHttpUrlController: remoteHttpUrlController,
-                          remoteHttpsUrlController: remoteHttpsUrlController,
-                          localHttpUrlController: localHttpUrlController,
-                          localHttpsUrlController: localHttpsUrlController,
-                        ),
-                      ),
-                    ),
-                    EditEnterpriseSwitch(
-                      onChange: (moduleId, newValue) {
-                        setState(() => _permissionChanges[moduleId] = newValue);
-                      },
-                      modulesToDisplay: modulesToDisplay,
-                      permissionChanges: _permissionChanges,
-                    ),
-                  ] else
-                    EditSubEnterprisesSegmentedButttons(
-                      onChange: (moduleId, newValue) {
-                        setState(() => _permissionChanges[moduleId] = newValue);
-                      },
-                      modulesToDisplay: modulesToDisplay,
-                      permissionChanges: _permissionChanges,
-                    ),
-                ],
-              );
+      body: AsyncValueWidget<EnterprisePermissionEntity?>(
+        value: enterpriseAsync,
+        tryAgain: () => ref.invalidate(provider),
+        data: (data) {
+          if (data == null) {
+            return Center(child: BaseText(context.l10n.companyNotFound2));
+          }
+          return ModulesPermissionForm(
+            scopeName: subEnterprise == null
+                ? data.name
+                : '${subEnterprise.personalizedCode} - ${subEnterprise.name}',
+            isAdminLogin: isAdminLogin,
+            modulesToDisplay: modulesToDisplay,
+            permissionChanges: changes,
+            onChange: (id, enabled) => permissionChanges.value = {
+              ...permissionChanges.value,
+              id: enabled,
             },
+            payAllModules: isGlobalChange ? payAll : data.payAllModules,
+            onPayAllChanged: (value) => payAllModules.value = value == true,
+            urlFields: isGlobalChange
+                ? Form(
+                    key: formKey,
+                    child: UrlsFields(
+                      remoteHttpUrlController: remoteHttpUrlController,
+                      remoteHttpsUrlController: remoteHttpsUrlController,
+                      localHttpUrlController: localHttpUrlController,
+                      localHttpsUrlController: localHttpsUrlController,
+                    ),
+                  )
+                : null,
           );
         },
       ),
     );
-  }
-
-  List<ModulePermissionEntity> _getModulesForScope(
-    EnterprisePermissionEntity enterprise,
-  ) {
-    if (widget.subEnterpriseId != null) {
-      return enterprise.subEnterprises
-          .firstWhere((se) => se.id == widget.subEnterpriseId)
-          .modules;
-    }
-    return enterprise.globalModules..sort((a, b) => a.name.compareTo(b.name));
   }
 }

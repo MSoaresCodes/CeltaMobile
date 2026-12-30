@@ -1082,6 +1082,8 @@
   "disabled": "Disabled",
   "permissionsChangedSuccessfully": "Permissions changed successfully",
   "globalPermissions": "Global permissions",
+  "payAllModules": "Pay all modules",
+  "allModulesEnabledByEnterprise": "All modules are enabled at the enterprise level.",
   "specificPermissions": "Specific permissions",
   "companyNotFound2": "Company not found.",
   "requestTimedOutPleaseTryAgain": "Request timed out. Please try again.",

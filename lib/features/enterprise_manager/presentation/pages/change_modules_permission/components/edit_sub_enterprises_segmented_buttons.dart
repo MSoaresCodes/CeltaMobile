@@ -1,23 +1,25 @@
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/constants/constants.dart';
 import 'package:celta_inventario/features/enterprise_manager/domain/entities/entities.dart';
-import 'package:celta_inventario/features/enterprise_manager/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 enum ModulePermissionValue { inherit, trueValue, falseValue }
 
-class EditSubEnterprisesSegmentedButttons extends ConsumerWidget {
+class EditSubEnterprisesSegmentedButttons extends StatelessWidget {
   final void Function(int moduleId, bool? newValue) onChange;
   final List<ModulePermissionEntity> modulesToDisplay;
   final Map<int, bool?> permissionChanges;
+  final bool payAllModules;
+  final bool isAdminLogin;
   const EditSubEnterprisesSegmentedButttons({
     super.key,
     required this.onChange,
     required this.modulesToDisplay,
     required this.permissionChanges,
+    required this.payAllModules,
+    required this.isAdminLogin,
   });
 
   ModulePermissionValue getModulePermissionValue(bool? value) {
@@ -37,45 +39,45 @@ class EditSubEnterprisesSegmentedButttons extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     Color getThumbColor(ModulePermissionValue value) {
       if (value == ModulePermissionValue.trueValue) return Colors.green;
       if (value == ModulePermissionValue.falseValue) return Colors.red;
       return context.theme.disabledColor;
     }
 
-    final isAdminLogin = ref.watch(
-      authManagerStateProvider.select(
-        (s) => s.value?.email?.toLowerCase() == 'admin@celtaware.com.br',
-      ),
-    );
-
     return ResponsiveListFlow(
       isSliver: true,
       itemCount: modulesToDisplay.length,
       itemBuilder: (_, index) {
         final module = modulesToDisplay[index];
-        final value = permissionChanges[module.id];
+        final value = payAllModules ? true : permissionChanges[module.id];
 
         final groupValue = getModulePermissionValue(value);
 
-        return _Module(
-          key: ValueKey(module.id),
-          value: value,
-          module: module,
-          groupValue: groupValue,
-          onValueChanged: (newValue) {
-            if (isAdminLogin) {
-              onChange(module.id, getValue(newValue!));
-            } else {
-              showAlertDialog(
-                context: context,
-                title: context.l10n.noPermission,
-                content: context.l10n.onlyAdministratorsCanMakeThisChange,
-              );
-            }
-          },
-          thumbColor: getThumbColor(groupValue),
+        return IgnorePointer(
+          ignoring: payAllModules,
+          child: _Module(
+            key: ValueKey(module.id),
+            value: value,
+            module: module,
+            groupValue: groupValue,
+            onValueChanged: (newValue) {
+              if (payAllModules) return;
+              if (isAdminLogin) {
+                onChange(module.id, getValue(newValue!));
+              } else {
+                showAlertDialog(
+                  context: context,
+                  title: context.l10n.noPermission,
+                  content: context.l10n.onlyAdministratorsCanMakeThisChange,
+                );
+              }
+            },
+            thumbColor: payAllModules
+                ? getThumbColor(groupValue).withAlpha(170)
+                : getThumbColor(groupValue),
+          ),
         );
       },
     );

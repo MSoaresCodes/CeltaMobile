@@ -1080,6 +1080,8 @@
   "disabled": "残疾人",
   "permissionsChangedSuccessfully": "权限修改成功",
   "globalPermissions": "全局权限",
+  "payAllModules": "已购买所有模块",
+  "allModulesEnabledByEnterprise": "企业已为所有分支机构启用全部模块。",
   "specificPermissions": "具体权限",
   "companyNotFound2": "未找到公司。",
   "requestTimedOutPleaseTryAgain": "请求超时。请再试一次。",

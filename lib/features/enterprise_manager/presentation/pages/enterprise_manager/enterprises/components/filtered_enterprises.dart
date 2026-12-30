@@ -78,17 +78,22 @@ class _FilteredEnterprisesState extends State<FilteredEnterprises> {
                   ),
                 ],
               ),
-              subtitle: Wrap(
-                children: enterprise.globalModules
-                    .where((e) => e.isEnabled == true)
-                    .map((e) {
-                      return BaseText.bodySmall(
-                        "${e.name}; ",
-                        color: Colors.green,
-                      );
-                    })
-                    .toList(),
-              ),
+              subtitle: enterprise.payAllModules
+                  ? BaseText.bodySmall(
+                      context.l10n.payAllModules,
+                      color: Colors.green,
+                    )
+                  : Wrap(
+                      children: enterprise.globalModules
+                          .where((e) => e.isEnabled == true)
+                          .map((e) {
+                            return BaseText.bodySmall(
+                              "${e.name}; ",
+                              color: Colors.green,
+                            );
+                          })
+                          .toList(),
+                    ),
               children: [SubEnterprises(enterprise: enterprise)],
             ),
           );
