@@ -1,61 +1,54 @@
+import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/features/enterprise_manager/data/repositories/repositories.dart';
-import 'package:faker/faker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../mocks/mocks.dart';
 
 void main() {
+  const email = 'admin@example.com';
+  const password = 'test-password';
+  final user = EntityFactory.makeSupabaseUserEntity(email: email);
+  late MockAuthManagerDatasource source;
   late AuthManagerRepositoryImpl sut;
-
-  late MockAuthManagerDatasource authManagerDatasource;
-
-  late AuthResponse authResponse;
-  late String email;
-  late String password;
-
-  void initSut() {
-    sut = AuthManagerRepositoryImpl(authManagerDatasource);
-  }
-
-  void initInjections() {
-    authManagerDatasource = MockAuthManagerDatasource();
-  }
-
-  void mockSuccess() {
-    authManagerDatasource.mockLogin(authResponse);
-  }
-
-  void initEntities() {
-    authResponse = AuthResponse(
-      user: User(
-        id: faker.randomGenerator.string(10),
-        appMetadata: {},
-        userMetadata: {},
-        aud: faker.randomGenerator.string(10),
-        createdAt: faker.randomGenerator.string(10),
-      ),
-    );
-
-    email = faker.internet.email();
-    password = faker.internet.password();
-  }
-
   setUp(() {
-    initEntities();
-    initInjections();
-    initSut();
-    mockSuccess();
+    source = MockAuthManagerDatasource();
+    sut = AuthManagerRepositoryImpl(source);
   });
-
-  group('logIn', () {
-    test('should behave correctly on success', () async {
-      await sut.login(email, password);
-
-      verify(() => authManagerDatasource.login(email, password)).called(1);
-
-      verifyNoMoreInteractions(authManagerDatasource);
-    });
+  Future<SupabaseUserEntity?> login() => source.login(email, password);
+  Future<void> logout() => source.logout();
+  SupabaseUserEntity? current() => source.getCurrentUser();
+  test('login forwards credentials and returns the user', () async {
+    when(login).thenAnswer((_) async => user);
+    expect(await sut.login(email, password), same(user));
+    verify(login).called(1);
+  });
+  test('login preserves a missing user', () async {
+    when(login).thenAnswer((_) async => null);
+    expect(await sut.login(email, password), isNull);
+  });
+  test('login propagates failures', () async {
+    when(login).thenAnswer((_) async => throw StateError('failed'));
+    await expectLater(sut.login(email, password), throwsStateError);
+  });
+  test('logout signs out once', () async {
+    when(logout).thenAnswer((_) async {});
+    await sut.logout();
+    verify(logout).called(1);
+  });
+  test('logout propagates failures', () async {
+    when(logout).thenAnswer((_) async => throw StateError('failed'));
+    await expectLater(sut.logout(), throwsStateError);
+  });
+  test('getCurrentUser reflects sign-out', () {
+    when(current).thenReturn(user);
+    expect(sut.getCurrentUser(), same(user));
+    when(current).thenReturn(null);
+    expect(sut.getCurrentUser(), isNull);
+  });
+  test('onAuthStateChange forwards the source stream', () {
+    final events = Stream<SupabaseUserEntity?>.fromIterable([user, null]);
+    when(() => source.onAuthStateChange).thenAnswer((_) => events);
+    expect(sut.onAuthStateChange, same(events));
   });
 }

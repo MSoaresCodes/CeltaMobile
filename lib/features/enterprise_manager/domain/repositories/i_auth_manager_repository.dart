@@ -1,8 +1,8 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:celta_inventario/core/domain/entities/entities.dart';
 
 abstract class IAuthManagerRepository {
-  Future<AuthResponse> login(String email, String password);
+  Future<SupabaseUserEntity?> login(String email, String password);
   Future<void> logout();
-  Stream<User?> get onAuthStateChange;
-  User? getCurrentUser();
+  Stream<SupabaseUserEntity?> get onAuthStateChange;
+  SupabaseUserEntity? getCurrentUser();
 }

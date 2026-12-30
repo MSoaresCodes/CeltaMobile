@@ -37,7 +37,7 @@ IEnterpriseManagerRepository enterpriseManagerRepository(Ref ref) {
 
 @riverpod
 IAuthManagerDatasource authManagerDatasource(Ref ref) {
-  final supabase = ref.watch(supabaseClientProvider);
+  final supabase = ref.watch(supabaseAuthServiceProvider);
   return AuthManagerDatasource(supabase);
 }
 

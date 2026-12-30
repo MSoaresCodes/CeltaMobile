@@ -1,6 +1,6 @@
+import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/features/enterprise_manager/data/datasource/datasource.dart';
 import 'package:celta_inventario/features/enterprise_manager/domain/repositories/repositories.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AuthManagerRepositoryImpl implements IAuthManagerRepository {
   final IAuthManagerDatasource dataSource;
@@ -8,12 +8,12 @@ class AuthManagerRepositoryImpl implements IAuthManagerRepository {
   AuthManagerRepositoryImpl(this.dataSource);
 
   @override
-  User? getCurrentUser() {
+  SupabaseUserEntity? getCurrentUser() {
     return dataSource.getCurrentUser();
   }
 
   @override
-  Future<AuthResponse> login(String email, String password) {
+  Future<SupabaseUserEntity?> login(String email, String password) {
     return dataSource.login(email, password);
   }
 
@@ -23,7 +23,7 @@ class AuthManagerRepositoryImpl implements IAuthManagerRepository {
   }
 
   @override
-  Stream<User?> get onAuthStateChange {
+  Stream<SupabaseUserEntity?> get onAuthStateChange {
     return dataSource.onAuthStateChange;
   }
 }

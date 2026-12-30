@@ -13,3 +13,7 @@ SupabaseClient supabaseClient(Ref ref) {
 @Riverpod(keepAlive: true)
 SupabaseDatabaseService supabaseDatabaseService(Ref ref) =>
     SupabaseDatabaseAdapter(ref.watch(supabaseClientProvider));
+
+@Riverpod(keepAlive: true)
+SupabaseAuthService supabaseAuthService(Ref ref) =>
+    SupabaseAuthAdapter(ref.watch(supabaseClientProvider).auth);

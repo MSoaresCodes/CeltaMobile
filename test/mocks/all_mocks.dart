@@ -186,35 +186,11 @@ class MockAuthRepository extends Mock implements IAuthRepository {
   }
 }
 
-class MockAuthManagerDatasource extends Mock implements IAuthManagerDatasource {
-  MockAuthManagerDatasource() {
-    when(() => this.logout()).thenAnswer((_) async => {});
-  }
+class MockAuthManagerDatasource extends Mock implements IAuthManagerDatasource {}
 
-  void mockLogin(AuthResponse response) {
-    when(() => this.login(any(), any())).thenAnswer((_) async => response);
-  }
+class AuthManagerRepositorySpy extends Mock implements IAuthManagerRepository {}
 
-  void mockGetCurrentUser(User? user) {
-    when(() => this.getCurrentUser()).thenAnswer((_) => user);
-  }
-}
-
-class AuthManagerRepositorySpy extends Mock implements IAuthManagerRepository {
-  AuthManagerRepositorySpy() {
-    when(() => this.logout()).thenAnswer((_) async => {});
-  }
-
-  When _mockLoginCall() => when(() => this.login(any(), any()));
-
-  void mockLogin(AuthResponse response) {
-    _mockLoginCall().thenAnswer((_) async => response);
-  }
-
-  void mockLoginError() {
-    _mockLoginCall().thenThrow(Exception());
-  }
-}
+class MockSupabaseAuthService extends Mock implements SupabaseAuthService {}
 
 class SoapRequestSpy extends Mock implements SoapRequest {
   SoapRequestSpy() {

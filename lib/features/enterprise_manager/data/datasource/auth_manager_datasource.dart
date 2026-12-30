@@ -1,28 +1,28 @@
+import 'package:celta_inventario/core/domain/contracts/contracts.dart';
+import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/features/enterprise_manager/data/datasource/datasource.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AuthManagerDatasource implements IAuthManagerDatasource {
-  final SupabaseClient supabase;
+  final SupabaseAuthService supabase;
 
-  AuthManagerDatasource(this.supabase);
+  const AuthManagerDatasource(this.supabase);
 
   @override
-  User? getCurrentUser() {
-    return supabase.auth.currentUser;
+  SupabaseUserEntity? getCurrentUser() {
+    return supabase.currentUser;
   }
 
   @override
-  Future<AuthResponse> login(String email, String password) {
-    return supabase.auth.signInWithPassword(email: email, password: password);
+  Future<SupabaseUserEntity?> login(String email, String password) {
+    return supabase.signInWithPassword(email: email, password: password);
   }
 
   @override
   Future<void> logout() {
-    return supabase.auth.signOut();
+    return supabase.signOut();
   }
 
   @override
-  Stream<User?> get onAuthStateChange => supabase.auth.onAuthStateChange
-      .map((event) => event.session?.user)
-      .distinct();
+  Stream<SupabaseUserEntity?> get onAuthStateChange =>
+      supabase.onAuthStateChange;
 }

@@ -1,6 +1,6 @@
+import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/features/enterprise_manager/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 part 'auth_manager_controller.g.dart';
 
@@ -9,24 +9,26 @@ class AuthManagerController extends _$AuthManagerController {
   @override
   FutureOr<void> build() {}
 
-  Future<AuthResponse?> login(String email, String password) async {
+  Future<SupabaseUserEntity?> login(String email, String password) async {
     state = const AsyncValue.loading();
 
-    AuthResponse? authResponse;
+    SupabaseUserEntity? user;
 
-    state = await AsyncValue.guard(() async {
+    final result = await AsyncValue.guard<void>(() async {
       final repository = ref.read(authManagerRepositoryProvider);
 
-      authResponse = await repository.login(email, password);
+      user = await repository.login(email, password);
     });
 
-    return authResponse;
+    if (ref.mounted) state = result;
+    return user;
   }
 
   Future<void> logout() async {
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() async {
-      ref.read(authManagerRepositoryProvider).logout();
+    final result = await AsyncValue.guard<void>(() async {
+      await ref.read(authManagerRepositoryProvider).logout();
     });
+    if (ref.mounted) state = result;
   }
 }

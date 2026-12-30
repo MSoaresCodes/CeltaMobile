@@ -26,6 +26,9 @@ import 'package:celta_inventario/features/transfer_between_stocks/domain/entitie
 import 'package:faker/faker.dart';
 
 class EntityFactory {
+  static SupabaseUserEntity makeSupabaseUserEntity({required String? email}) =>
+      SupabaseUserEntity(email: email);
+
   EntityFactory._();
 
   static EnterpriseEntity makeEnterpriseEntity({
