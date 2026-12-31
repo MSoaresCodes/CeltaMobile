@@ -201,7 +201,7 @@ class InsertUpdateStateController extends _$InsertUpdateStateController {
   List<BSFProductItemEntity> previewSearchProducts({
     required List<BSFProductItemEntity>? cartItems,
     required BSFRequestTypeEntity? template,
-    required List<ProductEntity> products,
+    required List<BSFProductItemEntity> products,
   }) {
     final cart = cartItems ?? const <BSFProductItemEntity>[];
     final byPacking = {
@@ -212,11 +212,8 @@ class InsertUpdateStateController extends _$InsertUpdateStateController {
       for (final item in cart)
         item.product?.productPackingPriceLookUpString: item,
     };
-    final searchItems = products
-        .map((product) => product.toBSFProductItemEntity())
-        .toList();
     final existing = [
-      for (final item in searchItems)
+      for (final item in products)
         byPacking[item.productPackingCode] ??
             ((item.productPackingCode ?? 0) <= 0
                 ? byPlu[item.product?.productPackingPriceLookUpString]
@@ -224,11 +221,11 @@ class InsertUpdateStateController extends _$InsertUpdateStateController {
     ];
     if (!_priceResolver.shouldPreviewTablePrices(template, [
       ...cart,
-      ...searchItems,
+      ...products,
     ])) {
       return List.generate(
         products.length,
-        (index) => existing[index] ?? searchItems[index],
+        (index) => existing[index] ?? products[index],
       );
     }
     final previews = _priceResolver
@@ -237,9 +234,9 @@ class InsertUpdateStateController extends _$InsertUpdateStateController {
           requestType: template,
           level: _priceResolver.releaseLevelForTemplate(template),
           unitPricesForSearchedItemsAtQuantityOne: [
-            for (var index = 0; index < searchItems.length; index++)
+            for (var index = 0; index < products.length; index++)
               if (existing[index] == null)
-                searchItems[index].copyWith(quantity: 1),
+                products[index].copyWith(quantity: 1),
           ],
         )
         .iterator;
@@ -273,13 +270,15 @@ class InsertUpdateStateController extends _$InsertUpdateStateController {
   }
 
   (String? errorMessage, List<BSFSaleRequestSanitizationAction> actions)
-  addItem(ProductEntity product) {
+  addItem(ProductEntity product) => _addLine(product.toBSFProductItemEntity());
+
+  (String? errorMessage, List<BSFSaleRequestSanitizationAction> actions)
+  _addLine(BSFProductItemEntity searchItem) {
     if (state is! AsyncData<BSFSaleRequestEntity>) {
       return (null, const []);
     }
-    final searchItem = product.toBSFProductItemEntity();
     final usePreview = usesTablePreview(searchItem);
-    if (!usePreview && product.getPrice <= 0) {
+    if (!usePreview && searchItem.hasNoPrice) {
       return (_l10n.thisProductHasNoPrice, const []);
     }
 
@@ -290,8 +289,8 @@ class InsertUpdateStateController extends _$InsertUpdateStateController {
       targetItem = items[index].copyWith(
         clearManualPrice: true,
         quantity: (items[index].quantity ?? 0) + 1,
-        classCode: product.classCode,
-        priceTypes: product.priceTypes,
+        classCode: searchItem.classCode,
+        priceTypes: searchItem.priceTypes,
       );
     } else {
       targetItem = searchItem.copyWith(quantity: 1);
@@ -366,17 +365,14 @@ class InsertUpdateStateController extends _$InsertUpdateStateController {
     final (items, index) = _getItemsAndIndex(item);
 
     if (index == -1) {
-      final args = ref.read(saleRequestArgsProvider);
-      final productEntity = item.toProductEntity(args.enterpriseCode);
-      final tempItem = productEntity.toBSFProductItemEntity().copyWith(
-        quantity: 1,
-      );
-      final prospective = usePreview ? previewQuantity(item, 1) : tempItem;
+      final prospective = usePreview
+          ? previewQuantity(item, 1)
+          : item.copyWith(quantity: 1);
       if (prospective.value != null && prospective.totalLiquid <= 0) {
         return (_l10n.theProductSNetAmountMustBeGreaterThanZero, const []);
       }
       if (!onlyValidating) {
-        return addItem(productEntity);
+        return _addLine(item);
       }
       return (null, const []);
     } else {

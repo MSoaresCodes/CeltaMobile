@@ -67,6 +67,7 @@ void main() {
       workingUrl: fakeSession.enterprise!.workingUrl!,
       user: fakeSession.user.name!,
       accessKey: fakeSession.user.AccessKey!,
+      crossIdentity: fakeSession.user.CrossIdentity_Usuario,
       actualPage: faker.randomGenerator.boolean() == true
           ? faker.randomGenerator.integer(100)
           : null,

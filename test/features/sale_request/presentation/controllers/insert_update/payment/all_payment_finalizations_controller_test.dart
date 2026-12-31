@@ -82,6 +82,7 @@ void main() {
               workingUrl: fakeSession.enterprise!.workingUrl!,
               user: fakeSession.user.name!,
               accessKey: fakeSession.user.AccessKey!,
+              crossIdentity: fakeSession.user.CrossIdentity_Usuario,
             ),
           ),
         ).called(1);

@@ -1,8 +1,6 @@
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
-import 'package:celta_inventario/features/sale_request/domain/entities/entities.dart';
 import 'package:celta_inventario/features/sale_request/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/sale_request/presentation/pages/components/components.dart';
-import 'package:celta_inventario/features/sale_request/providers.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
@@ -34,7 +32,6 @@ class ItemsPage extends ConsumerWidget {
       return child;
     }
 
-    final args = ref.read(saleRequestArgsProvider);
     return ResponsiveListFlow(
       isSliver: isSliver,
       itemCount: productsCount,
@@ -53,7 +50,6 @@ class ItemsPage extends ConsumerWidget {
             }
             return BSFProductItemSummary(
               key: ValueKey('${item.productPackingCode ?? item.code}$isSliver'),
-              product: item.toProductEntity(args.enterpriseCode),
               item: item,
               heroPrefix: 'items$isSliver',
               showInfoButton: false,

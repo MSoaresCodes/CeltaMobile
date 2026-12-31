@@ -2,6 +2,44 @@ import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/data/models/models.dart';
 
 abstract final class ProductSearchFactory {
+  static ProductSummaryEntity salePacking(int code) => ProductSummaryEntity(
+    rowKey: '12:8:$code',
+    identity: ProductIdentityEntity(
+      enterpriseCode: 12,
+      productCode: 8,
+      productPackingCode: code,
+    ),
+    permissions: access,
+    name: 'Rice',
+    plu: 'sku-$code',
+    eans: const ['001', '002'],
+    packing: 'KG',
+    packingQuantity: 0.5,
+    retailPracticedPrice: 100,
+    wholePracticedPrice: 90,
+    minimumWholeQuantity: 3,
+    classCode: 30,
+    actionPrices: const [
+      ProductActionPriceEntity(
+        priceTypeCode: 1,
+        name: 'Retail',
+        allowsOffer: true,
+        salePrice: 100,
+        offerPrice: 0,
+        effectiveMinimumQuantity: 1,
+      ),
+      ProductActionPriceEntity(
+        priceTypeCode: 10,
+        name: 'Class',
+        allowsOffer: true,
+        salePrice: 80,
+        offerPrice: 0,
+        effectiveMinimumQuantity: 50,
+        classMinimumQuantity: 2,
+      ),
+    ],
+  );
+
   static const params = EcRequestParams(
     workingUrl: 'https://example.test',
     user: 'operator',

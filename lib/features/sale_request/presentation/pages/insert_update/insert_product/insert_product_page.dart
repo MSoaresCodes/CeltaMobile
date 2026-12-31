@@ -6,6 +6,7 @@ import 'package:celta_inventario/features/sale_request/domain/entities/entities.
 import 'package:celta_inventario/features/sale_request/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/sale_request/presentation/localization/localization.dart';
 import 'package:celta_inventario/features/sale_request/presentation/pages/insert_update/insert_product/components/components.dart';
+import 'package:celta_inventario/features/sale_request/providers.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,13 +15,13 @@ import 'package:go_router/go_router.dart';
 class InsertProductPage extends ConsumerStatefulWidget {
   final String? heroTag;
   final BSFProductItemEntity product;
-  final ProductEntity originalProduct;
+  final ProductSummaryEntity? summary;
   final ProviderContainer container;
 
   const InsertProductPage({
     super.key,
     required this.product,
-    required this.originalProduct,
+    this.summary,
     required this.container,
     this.heroTag,
   });
@@ -108,6 +109,11 @@ class _InsertProductPageState extends ConsumerState<InsertProductPage> {
         ],
         child: Consumer(
           builder: (_, ref, _) {
+            final args = ref.watch(saleRequestArgsProvider);
+            final summary = widget.summary;
+            final hidePrice = ref
+                .read(insertUpdateStateControllerProvider.notifier)
+                .usesTablePreview(widget.product);
             void saveItem() async {
               final uiState = ref.read(
                 insertProductUIControllerProvider(widget.product),
@@ -248,20 +254,25 @@ class _InsertProductPageState extends ConsumerState<InsertProductPage> {
                       child: Hero(
                         tag:
                             widget.heroTag ??
-                            'product-${widget.originalProduct.ProductPackingCode}',
+                            'product-${widget.product.productPackingCode}',
                         child: Material(
                           type: MaterialType.transparency,
                           child: SingleChildScrollView(
-                            child: ProductItemWidget(
-                              product: widget.originalProduct,
-                              routine: BsRoutine.saleRequest,
-                              hidePrice: ref
-                                  .read(
-                                    insertUpdateStateControllerProvider
-                                        .notifier,
+                            child: summary == null
+                                ? ProductItemWidget(
+                                    product: widget.product.toProductEntity(
+                                      args.enterpriseCode,
+                                    ),
+                                    routine: BsRoutine.saleRequest,
+                                    hidePrice: hidePrice,
                                   )
-                                  .usesTablePreview(widget.product),
-                            ),
+                                : ProductSummaryCard(
+                                    product: summary,
+                                    searchKey: args.productSearchKey,
+                                    options: ProductSearchDisplayOptionsEntity(
+                                      hidePrice: hidePrice,
+                                    ),
+                                  ),
                           ),
                         ),
                       ),

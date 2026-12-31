@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../../mocks/mocks.dart';
+import '../../../../../mocks/product_search_factory.dart';
 import '../fakers.dart';
 
 class FakePaymentFinalizationsController
@@ -317,7 +318,17 @@ void main() {
             RetailPracticedPrice: 0,
           ).copyWith(classCode: 30, priceTypes: rows);
           final b = product(101);
-          final c = product(102);
+          final summary = ProductSearchFactory.salePacking(102);
+          final json = ProductSummaryModel.fromEntity(summary).toJson();
+          final c = ProductSummaryModel.fromJson(
+            json,
+          ).toEntity().toBSFProductItemEntity();
+          expect(c.productPackingCode, 102);
+          expect(c.product?.productPackingQuantity, 0.5);
+          expect(c.product?.eans, ['001', '002']);
+          expect(c.classCode, 30);
+          expect(c.wholePrice, 90);
+          expect(c.priceCost?.mininumQuantityForWholeSale, 3);
           expect(controller.addItem(b).$1, isNull);
           final first = container
               .read(insertUpdateStateControllerProvider)
@@ -337,7 +348,7 @@ void main() {
           final preview = controller.previewQuantity(first.products!.single, 2);
           expect(preview.value, 80);
           expect(first.products!.single.quantity, 1);
-          expect(controller.addItem(c).$1, isNull);
+          expect(controller.increaseOrDecreaseUnit(c, true).$1, isNull);
           final both = container
               .read(insertUpdateStateControllerProvider)
               .requireValue;

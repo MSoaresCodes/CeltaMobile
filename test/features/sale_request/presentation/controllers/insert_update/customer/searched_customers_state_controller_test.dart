@@ -113,6 +113,7 @@ void main() {
               workingUrl: fakeSession.enterprise!.workingUrl!,
               user: fakeSession.user.name!,
               accessKey: fakeSession.user.AccessKey!,
+              crossIdentity: fakeSession.user.CrossIdentity_Usuario,
             ),
             searchValue: searchValue,
             enterpriseCode: fakeArgs.enterpriseCode,
@@ -130,7 +131,7 @@ void main() {
         addTearDown(container.dispose);
 
         final updatedFakeCustomer = EntityFactory.makeBSFCustomerEntity()
-            .copyWith(code: saleRequest.customer?.code);
+            .copyWith(code: saleRequest.customer?.code, covenants: const []);
 
         final otherCustomer = EntityFactory.makeBSFCustomerEntity().copyWith(
           code: 1,
@@ -150,9 +151,7 @@ void main() {
         expect(state.value?.customers, [updatedFakeCustomer, otherCustomer]);
         expect(
           container.read(insertUpdateStateControllerProvider).value?.customer,
-          // updateCustomerData annuls the covenant because fakeCustomer.covenantCode
-          // (random) is unlikely to match any covenant in updatedFakeCustomer.covenants.
-          // The customer code (999999) stays the same — only the covenant is cleared.
+          // The refreshed customer has no matching covenant.
           updatedFakeCustomer.copyWith(
             annulCovenantCode: true,
             annulSelectedCovenant: true,

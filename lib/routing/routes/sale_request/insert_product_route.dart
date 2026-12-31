@@ -11,12 +11,11 @@ RouteBase insertProductRoute() => GoRoute(
   builder: (context, state) {
     final extraMap = state.extra as Map<String, dynamic>;
     final product = extraMap['product'] as BSFProductItemEntity;
-    final originalProduct = extraMap['originalProduct'] as ProductEntity;
     final container = extraMap['container'] as ProviderContainer;
 
     return InsertProductPage(
       product: product,
-      originalProduct: originalProduct,
+      summary: extraMap['summary'] as ProductSummaryEntity?,
       heroTag: extraMap['heroTag'] as String?,
       container: container,
     );

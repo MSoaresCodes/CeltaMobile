@@ -12,7 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 class BSFProductItemSummary extends ConsumerWidget {
-  final ProductEntity product;
+  final ProductSummaryEntity? summary;
   final BSFProductItemEntity item;
   final bool useCard;
   final String heroPrefix;
@@ -21,7 +21,7 @@ class BSFProductItemSummary extends ConsumerWidget {
 
   const BSFProductItemSummary({
     super.key,
-    required this.product,
+    this.summary,
     required this.item,
     this.useCard = true,
     required this.heroPrefix,
@@ -89,53 +89,73 @@ class BSFProductItemSummary extends ConsumerWidget {
       return summaryContent;
     }
 
-    final heroTag = '$heroPrefix-product-${product.ProductPackingCode}';
+    final args = ref.watch(saleRequestArgsProvider);
+    final heroTag = '$heroPrefix-product-${item.productPackingCode}';
+    final hidePrice =
+        usesTablePricing ||
+        item.pricePending ||
+        item.isTablePriceCalculatedLocally;
+    const editIcon = PlatformIcon(
+      cupertinoIcon: CupertinoIcons.arrow_up_right,
+      materialIcon: Icons.arrow_outward_rounded,
+    );
+    void openEditor() {
+      context.pushNamed(
+        Routes.saleRequestInsertProduct.name,
+        extra: {
+          'product': item,
+          'summary': summary,
+          'heroTag': heroTag,
+          'container': ProviderScope.containerOf(context),
+        },
+        pathParameters: args.toPathParametersJson(),
+      );
+    }
 
+    final product = summary;
+    final card = product == null
+        ? ProductItemWidget(
+            product: item.toProductEntity(args.enterpriseCode),
+            routine: BsRoutine.saleRequest,
+            hideCost: true,
+            hidePrice: hidePrice,
+            showInfoButton: showInfoButton,
+            hideCurrentAndSaleStocks: !showStock,
+            showEditIcon: PlatformUtil.isCupertino,
+            editIcon: editIcon,
+            hideWholeInformations:
+                item.wholePrice == 0 ||
+                (item.priceCost?.mininumQuantityForWholeSale ?? 0) == 0,
+            onTap: openEditor,
+            clickableBottom: summaryContent,
+          )
+        : ProductSummaryCard(
+            product: product,
+            searchKey: args.productSearchKey,
+            showInfoButton: showInfoButton,
+            options: ProductSearchDisplayOptionsEntity(
+              hideCost: true,
+              hidePrice: hidePrice,
+              hideStock: !showStock,
+              hideWholesale:
+                  (product.wholePracticedPrice ?? 0) == 0 ||
+                  (product.minimumWholeQuantity ?? 0) == 0,
+            ),
+            trailing: PlatformUtil.isCupertino
+                ? SelectedIconIndicator(
+                    selected: false,
+                    onTap: openEditor,
+                    editIcon: editIcon,
+                  )
+                : null,
+            onTap: openEditor,
+            bottom: summaryContent,
+          );
     return Hero(
       tag: heroTag,
       child: Material(
         type: MaterialType.transparency,
-        child: SingleChildScrollView(
-          child: ProductItemWidget(
-            hideCost: true,
-            hidePrice:
-                usesTablePricing ||
-                item.pricePending ||
-                item.isTablePriceCalculatedLocally,
-            showInfoButton: showInfoButton,
-            hideCurrentAndSaleStocks: !showStock,
-            showEditIcon: PlatformUtil.isCupertino,
-            editIcon: const PlatformIcon(
-              cupertinoIcon: CupertinoIcons.arrow_up_right,
-              materialIcon: Icons.arrow_outward_rounded,
-            ),
-            hideWholeInformations:
-                (product.WholePracticedPrice ??
-                        product.PriceCost?.WholePracticedPrice ??
-                        0) ==
-                    0 ||
-                (product.MinimumWholeQuantity ??
-                        product.PriceCost?.MinimumWholeQuantity ??
-                        0) ==
-                    0,
-            product: product,
-            routine: BsRoutine.saleRequest,
-            onTap: () {
-              final args = ref.read(saleRequestArgsProvider);
-              context.pushNamed(
-                Routes.saleRequestInsertProduct.name,
-                extra: {
-                  'product': item,
-                  'originalProduct': product,
-                  'heroTag': heroTag,
-                  'container': ProviderScope.containerOf(context),
-                },
-                pathParameters: args.toPathParametersJson(),
-              );
-            },
-            clickableBottom: summaryContent,
-          ),
-        ),
+        child: SingleChildScrollView(child: card),
       ),
     );
   }

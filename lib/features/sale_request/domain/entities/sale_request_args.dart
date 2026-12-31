@@ -1,3 +1,4 @@
+import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:equatable/equatable.dart';
 
 class SaleRequestArgs extends Equatable {
@@ -22,6 +23,13 @@ class SaleRequestArgs extends Equatable {
   ];
 
   bool get isInserting => saleRequestId == 0;
+
+  SearchProductKey get productSearchKey => SearchProductKey(
+    enterpriseCode,
+    BsRoutine.saleRequest,
+    Modules.saleRequest,
+    anotherKey: '$saleRequestId:$customerCode:$requestTypeCode',
+  );
 
   SaleRequestArgs copyWith({
     int? enterpriseCode,
