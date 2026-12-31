@@ -10,3 +10,4 @@ export './receipt_product_model.dart';
 export './shallow_product_model.dart';
 export './stock_by_enterprise_associated_model.dart';
 export './stock_model.dart';
+export 'search/search.dart';
