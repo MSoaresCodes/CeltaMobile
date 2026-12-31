@@ -1,5 +1,6 @@
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/constants/constants.dart';
+import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/features/adjust_cost/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/adjust_cost/presentation/pages/components/components.dart';
 import 'package:celta_inventario/utils/utils.dart';
@@ -12,6 +13,11 @@ class AdjustCostPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final key = SearchProductKey(
+      enterpriseCode,
+      BsRoutine.generic,
+      Modules.adjustCost,
+    );
     ref.listen(confirmAdjustCostControllerProvider(enterpriseCode), (p, n) {
       n.showAlertDialogOnError(context);
     });
@@ -28,8 +34,9 @@ class AdjustCostPage extends ConsumerWidget {
       ),
       body: Column(
         children: [
-          SearchField(enterpriseCode: enterpriseCode),
-          ProductsItems(enterpriseCode: enterpriseCode),
+          SearchField(searchKey: key),
+          gapH8,
+          Expanded(child: ProductsItems(searchKey: key)),
         ],
       ),
     );

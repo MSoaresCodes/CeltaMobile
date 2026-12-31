@@ -1,154 +1,104 @@
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/constants/constants.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
-import 'package:celta_inventario/core/presentation/controllers/products/products.dart';
 import 'package:celta_inventario/features/adjust_cost/domain/entity/entity.dart';
 import 'package:celta_inventario/features/adjust_cost/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/adjust_cost/presentation/pages/components/components.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-class ProductItem extends ConsumerStatefulWidget {
+class ProductItem extends HookConsumerWidget {
+  static const displayOptions = ProductSearchDisplayOptionsEntity(
+    hidePrice: true,
+    hideStock: true,
+    hideWholesale: true,
+  );
+
+  final ProductSummaryEntity product;
+  final SearchProductKey searchKey;
   const ProductItem({
     super.key,
-    required this.index,
-    required this.enterpriseCode,
+    required this.product,
+    required this.searchKey,
   });
 
-  final int index;
-  final int enterpriseCode;
-
   @override
-  ConsumerState<ProductItem> createState() => _ProductItemState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selection = selectedCostProductControllerProvider(searchKey);
+    final canEdit =
+        product.canAdjustCost &&
+        product.identity.enterpriseCode == searchKey.enterpriseCode;
+    final selected =
+        canEdit && ref.watch(selection.select((key) => key == product.rowKey));
+    useAutomaticKeepAlive(wantKeepAlive: selected);
+    void toggle() => ref.read(selection.notifier).toggle(product.rowKey);
+
+    return ProductSummaryCard(
+      product: product,
+      searchKey: searchKey,
+      options: displayOptions,
+      onTap: canEdit ? toggle : null,
+      trailing: canEdit
+          ? SelectedIconIndicator(selected: selected, onTap: toggle)
+          : null,
+      bottom: selected ? _CostEditor(product: product) : null,
+    );
+  }
 }
 
-class _ProductItemState extends ConsumerState<ProductItem> {
-  final costController = TextEditingController();
-  final costFocusNode = FocusNode();
-  final formKey = GlobalKey<FormState>();
+class _CostEditor extends HookConsumerWidget {
+  final ProductSummaryEntity product;
+  const _CostEditor({required this.product});
 
   @override
-  void dispose() {
-    costController.dispose();
-    costFocusNode.dispose();
-    super.dispose();
-  }
+  Widget build(BuildContext context, WidgetRef ref) {
+    final input = useTextEditingController();
+    final focus = useFocusNode();
+    final formKey = useMemoized(GlobalKey<FormState>.new);
+    useEffect(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) focus.requestFocus();
+      });
+      return null;
+    }, [focus]);
 
-  void confirmAdjust(ProductEntity product) {
-    if (formKey.currentState?.validate() != true) {
-      return;
+    void confirm() {
+      if (formKey.currentState?.validate() != true) return;
+      ref
+          .read(
+            confirmAdjustCostControllerProvider(
+              product.identity.enterpriseCode,
+            ).notifier,
+          )
+          .confirm(product, input.text.toDouble()!);
     }
 
-    // The adjustment endpoint requires numeric originals. Never send a hidden
-    // SOAP cost as a zero or as the legacy permission sentinel.
-    final replacement = product.ReplacementCost;
-    final liquid = product.LiquidCost;
-    if (replacement == null ||
-        replacement == -1 ||
-        liquid == null ||
-        liquid == -1) {
-      showToastMessage(context.l10n.noReplacementCost, type: ToastType.error);
-      return;
-    }
-
-    ref
-        .read(
-          confirmAdjustCostControllerProvider(widget.enterpriseCode).notifier,
-        )
-        .confirm(
-          AdjustCostParametersEntity(
-            ReplacementCost: costController.text.toDouble()!,
-            EnterpriseCode: widget.enterpriseCode,
-
-            ProductCode: product.ProductCode!,
-            PackingCode: product.ProductPackingCode!,
-            LiquidCost: liquid,
-            LastUnitValue: product.Value ?? 0,
-            BaseCalcIcmsSubstUnit: 0,
-            ValueOfIcmsSubstUnit: 0,
-            ValueOfIcmsOwnerUnit: 0,
-            FiscalBaseCalcSubstitute: 0,
-            ReplacementCostReal: replacement,
-            LiquidCostReal: liquid,
-            ReplacementCostFiscal: replacement,
-            LiquidCostFiscal: liquid,
+    return Padding(
+      padding: const EdgeInsets.all(Sizes.p8),
+      child: Row(
+        children: [
+          Flexible(
+            flex: 2,
+            child: Form(
+              key: formKey,
+              child: UpdateCostField(
+                controller: input,
+                focusNode: focus,
+                onSubmit: confirm,
+              ),
+            ),
           ),
-        );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final product = ref.watch(
-      searchProductsStateControllerProvider(
-        SearchProductKey(
-          widget.enterpriseCode,
-          BsRoutine.generic,
-          Modules.adjustCost,
-        ),
-      ).select((s) => s.value![widget.index]),
-    );
-
-    final isSelected = ref.watch(
-      selectedProductIndexStateControllerProvider(
-        widget.enterpriseCode,
-      ).select((s) => s == widget.index),
-    );
-
-    return ProductItemWidget(
-      product: product,
-      routine: BsRoutine.generic,
-      hidePrice: true,
-      hideCurrentAndSaleStocks: true,
-      hideWholeInformations: true,
-      showEditIcon: true,
-      isSelected: isSelected,
-      onTap: () {
-        costController.clear();
-        final isCurrentlySelected = isSelected;
-        ref
-            .read(
-              selectedProductIndexStateControllerProvider(
-                widget.enterpriseCode,
-              ).notifier,
-            )
-            .updateIndex(widget.index);
-
-        if (!isCurrentlySelected) {
-          if (costFocusNode.hasFocus) {
-            costFocusNode.unfocus();
-          }
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) {
-              costFocusNode.requestFocus();
-            }
-          });
-        }
-      },
-      notClickableBottom: isSelected
-          ? Row(
-              children: [
-                Flexible(
-                  flex: 2,
-                  child: Form(
-                    key: formKey,
-                    child: UpdateCostField(
-                      controller: costController,
-                      focusNode: costFocusNode,
-                      onSubmit: () => confirmAdjust(product),
-                    ),
-                  ),
-                ),
-                gapW16,
-                Expanded(
-                  child: PrimaryButton(
-                    text: context.l10n.confirm,
-                    onPressed: () => confirmAdjust(product),
-                  ),
-                ),
-              ],
-            )
-          : null,
+          gapW16,
+          Expanded(
+            child: PrimaryButton(
+              text: context.l10n.confirm,
+              onPressed: confirm,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

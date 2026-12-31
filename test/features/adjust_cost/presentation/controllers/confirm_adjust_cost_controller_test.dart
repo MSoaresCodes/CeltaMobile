@@ -1,209 +1,194 @@
-import 'package:celta_inventario/core/data/models/models.dart';
+import 'dart:async';
+
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/presentation/controllers/app_usage/app_usage.dart';
-import 'package:celta_inventario/core/presentation/controllers/user_session/user_session.dart';
+import 'package:celta_inventario/core/presentation/controllers/products/products.dart';
+import 'package:celta_inventario/core/providers/products/products.dart';
 import 'package:celta_inventario/features/adjust_cost/domain/entity/entity.dart';
 import 'package:celta_inventario/features/adjust_cost/domain/repository/repository.dart';
 import 'package:celta_inventario/features/adjust_cost/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/adjust_cost/providers.dart';
-import 'package:faker/faker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../mocks/mocks.dart';
+import '../../../../mocks/product_search_factory.dart';
 
-// --- Mocks and Fakes ---
+class _Repository extends Mock implements IEcAdjustCostRepository {}
 
-class MockEcAdjustCostRepository extends Mock
-    implements IEcAdjustCostRepository {}
+class _Search extends PaginatedProductSearchController {
+  final ProductSummaryEntity product;
+  _Search(this.product);
 
-class FakeSelectedProductIndexStateController
-    extends SelectedProductIndexStateController {
-  FakeSelectedProductIndexStateController();
-
-  // 2. Override the build method to return your fake data instantly
   @override
-  int? build(int enterpriseCode) {
-    return null;
-  }
+  ProductSearchState build(SearchProductKey key) => ProductSearchState(
+    page: ProductPageEntity(
+      actualPage: 2,
+      recordsByPage: 30,
+      hasMore: true,
+      totalRecords: null,
+      permissions: product.permissions,
+      collection: [ProductSearchFactory.summary(), product],
+    ),
+  );
 }
 
+ProductSummaryEntity makeProduct({
+  bool allowed = true,
+  double? replacement = 0,
+  double? liquid = 2,
+}) => ProductSummaryEntity(
+  identity: const ProductIdentityEntity(
+    enterpriseCode: 12,
+    productCode: 8,
+    productPackingCode: 22,
+  ),
+  rowKey: '12:8:22',
+  name: 'Rice',
+  permissions: ProductSearchPermissionsEntity(canViewCosts: allowed),
+  value: 3,
+  replacementCost: replacement,
+  liquidCost: liquid,
+  eans: const ['003'],
+  pendantPrintLabel: true,
+);
+
+AdjustCostParametersEntity makeParameters() => const AdjustCostParametersEntity(
+  EnterpriseCode: 12,
+  ProductCode: 8,
+  PackingCode: 22,
+  ReplacementCost: 4.1256,
+  LiquidCost: 2,
+  LastUnitValue: 3,
+  BaseCalcIcmsSubstUnit: 0,
+  ValueOfIcmsSubstUnit: 0,
+  ValueOfIcmsOwnerUnit: 0,
+  FiscalBaseCalcSubstitute: 0,
+  ReplacementCostReal: 0,
+  LiquidCostReal: 2,
+  ReplacementCostFiscal: 0,
+  LiquidCostFiscal: 2,
+);
+
 void main() {
-  late MockEcAdjustCostRepository mockRepository;
-  late UserSessionModel fakeSession;
-  late AdjustCostParametersEntity fakeParams;
-  late int enterpriseCode;
-  late FakeAppUsageStateController appUsage;
+  const key = SearchProductKey(12, BsRoutine.generic, Modules.adjustCost);
+  final list = paginatedProductSearchControllerProvider(key);
+  final selection = selectedCostProductControllerProvider(key);
+  final action = confirmAdjustCostControllerProvider(12);
+  final session = ProductSearchFactory.params.forPage(1);
+  late _Repository repository;
+  late FakeAppUsageStateController usage;
+  late ProviderContainer container;
+  late ProductSummaryEntity product;
 
-  setUpAll(() {
-    registerFallbackValue(EntityFactory.makeAdjustCostParametersEntity());
-  });
+  Future<void> write() => repository.adjust(
+    workingUrl: session.workingUrl,
+    user: session.user,
+    accessKey: session.accessKey,
+    parameters: makeParameters(),
+  );
+  Future<void> confirm() =>
+      container.read(action.notifier).confirm(product, 4.1256);
 
-  setUp(() {
-    mockRepository = MockEcAdjustCostRepository();
-
-    enterpriseCode = faker.randomGenerator.integer(1000);
-
-    // Generating dynamic data via faker
-    fakeSession = UserSessionModel.fromEntity(
-      EntityFactory.makeUserSessionEntity(),
-    );
-    appUsage = FakeAppUsageStateController();
-
-    fakeParams = EntityFactory.makeAdjustCostParametersEntity();
-  });
-
-  ProviderContainer makeProviderContainer({UserSessionModel? session}) {
-    return ProviderContainer(
-      retry: (retryCount, error) => null,
+  Future<void> start(
+    ProductSummaryEntity row, {
+    bool invalidSession = false,
+  }) async {
+    product = row;
+    usage = FakeAppUsageStateController();
+    repository = _Repository();
+    container = ProviderContainer(
+      retry: (_, _) => null,
       overrides: [
-        ecAdjustCostRepositoryProvider.overrideWithValue(mockRepository),
-        validatedUserSessionProvider.overrideWith(
-          () => FakeValidatedUserSession(session),
-        ),
-        selectedProductIndexStateControllerProvider.overrideWith2(
-          (enterpriseCode) => FakeSelectedProductIndexStateController(),
-        ),
-        appUsageStateControllerProvider.overrideWith(() => appUsage),
+        list.overrideWith(() => _Search(row)),
+        appUsageStateControllerProvider.overrideWith(() => usage),
+        ecAdjustCostRepositoryProvider.overrideWithValue(repository),
+        productSearchRequestParamsProvider().overrideWith((ref) async {
+          if (invalidSession) throw Exception('Invalid session');
+          return session;
+        }),
       ],
     );
+    addTearDown(container.dispose);
+    container.listen(list, (_, _) {});
+    container.listen(selection, (_, _) {});
+    container.read(selection.notifier).toggle(row.rowKey);
+    container.listen(action, (_, _) {});
+    await container.read(action.future);
   }
 
-  group('ConfirmAdjustCostController', () {
-    test('Initial state should be AsyncData(null)', () async {
-      final container = makeProviderContainer(session: fakeSession);
-      addTearDown(container.dispose);
+  test(
+    'build starts idle and confirm updates the selected packing after saving',
+    () async {
+      await start(makeProduct());
+      expect(container.read(action), isA<AsyncData<void>>());
+      final first = container.read(list).products.first;
+      when(write).thenAnswer((_) async {});
+      await confirm();
+      verify(write).called(1);
+      expect(container.read(action).hasError, isFalse);
+      expect(container.read(selection), isNull);
+      expect(usage.lastUsageType, UsageType.adjustCost);
+      final result = container.read(list);
+      expect(result.products.first, same(first));
+      expect(result.products.last, makeProduct(replacement: 4.1256));
+      expect(result.lastPage, 2);
+      expect(result.hasMore, isTrue);
+    },
+  );
 
-      await container.read(
-        confirmAdjustCostControllerProvider(enterpriseCode).future,
-      );
-
-      final state = container.read(
-        confirmAdjustCostControllerProvider(enterpriseCode),
-      );
-
-      // build() is async but returns null immediately in our mock setup.
-      expect(state, isA<AsyncData>());
-    });
-
-    test('confirm behave correctly on success', () async {
-      // ARRANGE
-      when(
-        () => mockRepository.adjust(
-          workingUrl: any(named: 'workingUrl'),
-          user: any(named: 'user'),
-          accessKey: any(named: 'accessKey'),
-          parameters: any(named: 'parameters'),
-        ),
-      ).thenAnswer((_) async {});
-
-      final container = makeProviderContainer(session: fakeSession);
-      addTearDown(container.dispose);
-
-      //update the index to test if will reset to null after confirm
-      container
-          .read(
-            selectedProductIndexStateControllerProvider(
-              enterpriseCode,
-            ).notifier,
-          )
-          .updateIndex(0);
-      expect(
-        container.read(
-          selectedProductIndexStateControllerProvider(enterpriseCode),
-        ),
-        0,
-      );
-
-      final states = <AsyncValue<void>>[];
-      container.listen(
-        confirmAdjustCostControllerProvider(enterpriseCode),
-        (_, next) => states.add(next),
-      );
-
-      // ACT
-      await container
-          .read(confirmAdjustCostControllerProvider(enterpriseCode).notifier)
-          .confirm(fakeParams);
-
-      // ASSERT
-      expect(states, [isA<AsyncLoading>(), const AsyncData<void>(null)]);
-
-      verify(
-        () => mockRepository.adjust(
-          workingUrl: fakeSession.enterprise!.workingUrl!,
-          user: fakeSession.user.name!,
-          accessKey: fakeSession.user.AccessKey!,
-          parameters: fakeParams,
-        ),
-      ).called(1);
-
-      //confirm that has reseted the selected product index to null after confirm
-      expect(
-        container.read(
-          selectedProductIndexStateControllerProvider(enterpriseCode),
-        ),
-        null,
-      );
-      expect(appUsage.lastUsageType, UsageType.adjustCost);
-    });
-
-    test('confirm should emit [loading, error] if repository fails', () async {
-      // ARRANGE
-      final exception = Exception(faker.lorem.sentence());
-
-      when(
-        () => mockRepository.adjust(
-          workingUrl: any(named: 'workingUrl'),
-          user: any(named: 'user'),
-          accessKey: any(named: 'accessKey'),
-          parameters: any(named: 'parameters'),
-        ),
-      ).thenThrow(exception);
-
-      final container = makeProviderContainer(session: fakeSession);
-      addTearDown(container.dispose);
-
-      // ACT
-      await container
-          .read(confirmAdjustCostControllerProvider(enterpriseCode).notifier)
-          .confirm(fakeParams);
-
-      // ASSERT
-      final state = container.read(
-        confirmAdjustCostControllerProvider(enterpriseCode),
-      );
-      expect(state, isA<AsyncError>());
-      expect(state.error, exception);
-    });
-
-    test('confirm should emit error if session is null', () async {
-      // ARRANGE
-      final container = makeProviderContainer();
-      addTearDown(container.dispose);
-
-      // ACT
-      await container
-          .read(confirmAdjustCostControllerProvider(enterpriseCode).notifier)
-          .confirm(fakeParams);
-
-      // ASSERT
-      final state = container.read(
-        confirmAdjustCostControllerProvider(enterpriseCode),
-      );
-
-      // Because you use 'validatedUser!', this results in a Null Check error
-      expect(state, isA<AsyncError>());
-
-      verifyNever(
-        () => mockRepository.adjust(
-          workingUrl: any(named: 'workingUrl'),
-          user: any(named: 'user'),
-          accessKey: any(named: 'accessKey'),
-          parameters: any(named: 'parameters'),
-        ),
-      );
-    });
+  test('confirm preserves the selection and cost on write failure', () async {
+    await start(makeProduct());
+    final error = Exception('Write failed');
+    when(write).thenThrow(error);
+    await confirm();
+    expect(container.read(action).error, same(error));
+    expect(container.read(selection), product.rowKey);
+    expect(container.read(list).products.last, same(product));
+    expect(usage.lastUsageType, isNull);
   });
+
+  test('confirm skips denied, absent and sentinel costs', () async {
+    for (final row in [
+      makeProduct(allowed: false),
+      makeProduct(replacement: null),
+      makeProduct(liquid: null),
+      makeProduct(replacement: -1),
+      makeProduct(liquid: -1),
+    ]) {
+      await start(row);
+      expect(row.canAdjustCost, isFalse);
+      await confirm();
+      verifyZeroInteractions(repository);
+    }
+  });
+
+  test('confirm reports session failure without sending a write', () async {
+    await start(makeProduct(), invalidSession: true);
+    await confirm();
+    expect(container.read(action).hasError, isTrue);
+    verifyZeroInteractions(repository);
+  });
+
+  test(
+    'confirm ignores duplicate submissions and does not restore cleared results',
+    () async {
+      await start(makeProduct());
+      final pending = Completer<void>();
+      final started = Completer<void>();
+      when(write).thenAnswer((_) {
+        started.complete();
+        return pending.future;
+      });
+      final saving = confirm();
+      await started.future;
+      await confirm();
+      container.read(list.notifier).clear();
+      pending.complete();
+      await saving;
+      verify(write).called(1);
+      expect(container.read(list).products, isEmpty);
+    },
+  );
 }
