@@ -42,13 +42,10 @@ class ProductItem extends StatelessWidget {
                       ? CupertinoIcons.printer_fill
                       : CupertinoIcons.printer,
                   materialIcon: marked ? Icons.print_disabled : Icons.print,
-                  color: status.isLoading ? context.theme.disabledColor : color,
                 ),
                 color: color,
                 isLoading: status.isLoading,
-                onPressed: status.isLoading
-                    ? null
-                    : () => ref.read(provider.notifier).send(),
+                onPressed: ref.read(provider.notifier).send,
               ),
               if (status.error case final error?)
                 Padding(
