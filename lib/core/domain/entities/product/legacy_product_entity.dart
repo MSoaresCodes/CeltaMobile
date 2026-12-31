@@ -3,6 +3,8 @@ import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/utils/utils.dart';
 import 'package:equatable/equatable.dart';
 
+/// Compatibility for existing SOAP and shallow product callers.
+/// New features use ProductSummaryEntity and ProductDetailsEntity.
 class ProductEntity extends Equatable {
   final int? EnterpriseCode;
   final int? ProductCode;
