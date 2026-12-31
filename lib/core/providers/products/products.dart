@@ -1,6 +1,8 @@
 import 'package:celta_inventario/core/data/datasource/products/products.dart';
 import 'package:celta_inventario/core/data/repositories/products/products.dart';
+import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/domain/repositories/products/products.dart';
+import 'package:celta_inventario/core/providers/ec_request_params/ec_request_params.dart';
 import 'package:celta_inventario/core/providers/http/http.dart';
 import 'package:celta_inventario/core/providers/soap/soap.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -52,3 +54,23 @@ IEcGetShallowProductsRepository ecGetShallowProductsRepository(Ref ref) {
     ref.watch(ecGetShallowProductsDatasourceProvider),
   );
 }
+
+@riverpod
+IEcSearchProductsDatasource ecSearchProductsDatasource(Ref ref) =>
+    EcSearchProductsDatasource(ref.watch(httpClientProvider));
+
+@riverpod
+ILoadProductsRepository loadProductsRepository(Ref ref) =>
+    LoadProductsRepositoryImpl(ref.watch(ecSearchProductsDatasourceProvider));
+
+@riverpod
+Future<EcRequestParams> productSearchRequestParams(
+  Ref ref, {
+  int actualPage = 1,
+  int recordsByPage = 30,
+}) => ref.watch(
+  ecRequestParamsProvider(
+    actualPage: actualPage,
+    recordsByPage: recordsByPage,
+  ).future,
+);
