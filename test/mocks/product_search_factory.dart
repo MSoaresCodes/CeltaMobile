@@ -15,6 +15,14 @@ abstract final class ProductSearchFactory {
     searchValue: '2012345678901',
     searchType: SearchType.ean,
   );
+  static ProductSearchParams labelSearch(SearchType type) =>
+      ProductSearchParams(
+        enterpriseIds: const [12],
+        routine: BsRoutine.priceConference,
+        searchType: type,
+        searchValue: type == SearchType.ean ? '002' : '21',
+      );
+
   static ProductDetailsParams detailsParams() =>
       ProductDetailsParams.fromSelection(
         searchParams,

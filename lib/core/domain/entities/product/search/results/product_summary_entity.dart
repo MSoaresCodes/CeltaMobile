@@ -11,7 +11,8 @@ class ProductSummaryEntity extends Equatable {
   final String? enterpriseName;
   final String? plu;
   final String? packingCode;
-  final String? packingQuantity;
+  final String? packing;
+  final double? packingQuantity;
   final List<String>? eans;
   final String? balanceLabelType;
   final double? balanceLabelQuantity;
@@ -38,6 +39,7 @@ class ProductSummaryEntity extends Equatable {
     this.enterpriseName,
     this.plu,
     this.packingCode,
+    this.packing,
     this.packingQuantity,
     this.eans,
     this.balanceLabelType,
@@ -67,6 +69,7 @@ class ProductSummaryEntity extends Equatable {
         enterpriseName: enterpriseName,
         plu: plu,
         packingCode: packingCode,
+        packing: packing,
         packingQuantity: packingQuantity,
         eans: eans,
         balanceLabelType: balanceLabelType,
@@ -97,6 +100,7 @@ class ProductSummaryEntity extends Equatable {
     enterpriseName,
     plu,
     packingCode,
+    packing,
     packingQuantity,
     eans,
     balanceLabelType,

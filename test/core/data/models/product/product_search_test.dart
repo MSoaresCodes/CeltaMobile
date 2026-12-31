@@ -6,6 +6,23 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../mocks/product_search_factory.dart';
 
 void main() {
+  test('packing code, unit and numeric quantity round trip separately', () {
+    for (final quantity in [1, 0.1255, 0, null]) {
+      final json = ProductSummaryModel.fromEntity(
+        ProductSearchFactory.summary(),
+      ).toJson();
+      final summary = ProductSummaryModel.fromJson({
+        ...json,
+        'packingCode': '001',
+        'packing': 'KG',
+        'packingQuantity': quantity,
+      }).toEntity().copyWith(pendantPrintLabel: true);
+      final result = ProductSummaryModel.fromEntity(summary).toJson();
+      expect(result['packingCode'], '001');
+      expect(result['packing'], 'KG');
+      expect(result['packingQuantity'], quantity);
+    }
+  });
   test('inventory and receipt select their own scope and routine', () {
     final inventory = ProductSearchRequest.search(
       const ProductSearchParams(

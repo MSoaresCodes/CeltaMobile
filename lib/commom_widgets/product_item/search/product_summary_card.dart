@@ -40,17 +40,23 @@ class ProductSummaryCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
+                    crossAxisAlignment: .start,
                     children: [
                       Expanded(
-                        child: TitleAndSubTitle(
-                          title: product.name,
-                          titleStyle: context.theme.textTheme.titleMedium,
-                          copyableTitle: true,
-                          removeColon: true,
-                          subTitle: [
-                            ?product.packingCode,
-                            ?product.packingQuantity,
-                          ].join(' '),
+                        child: BaseRichText(
+                          texts: [
+                            if (product.plu?.isNotEmpty ?? false)
+                              BaseText.title(
+                                '[${product.plu!}] ',
+                                color: context.theme.primaryColor,
+                              ),
+                            BaseText.title(product.name),
+                            if (product.packing?.isNotEmpty ?? false)
+                              BaseText.title(
+                                " (${product.packing!} ${product.packingQuantity?.toString().toBrl(4, true)})",
+                                color: context.theme.colorScheme.secondary,
+                              ),
+                          ],
                         ),
                       ),
                       if (showInfoButton)
@@ -66,12 +72,6 @@ class ProductSummaryCard extends StatelessWidget {
                     TitleAndSubTitle(
                       title: text.enterprise,
                       subTitle: product.enterpriseName,
-                    ),
-                  if (product.plu != null)
-                    TitleAndSubTitle(
-                      title: text.plu,
-                      subTitle: product.plu,
-                      copyableSubtitle: true,
                     ),
                   ProductSummaryProperties(
                     product: product,
