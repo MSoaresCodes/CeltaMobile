@@ -40,6 +40,18 @@ class _ProductItemState extends ConsumerState<ProductItem> {
       return;
     }
 
+    // The adjustment endpoint requires numeric originals. Never send a hidden
+    // SOAP cost as a zero or as the legacy permission sentinel.
+    final replacement = product.ReplacementCost;
+    final liquid = product.LiquidCost;
+    if (replacement == null ||
+        replacement == -1 ||
+        liquid == null ||
+        liquid == -1) {
+      showToastMessage(context.l10n.noReplacementCost, type: ToastType.error);
+      return;
+    }
+
     ref
         .read(
           confirmAdjustCostControllerProvider(widget.enterpriseCode).notifier,
@@ -51,16 +63,16 @@ class _ProductItemState extends ConsumerState<ProductItem> {
 
             ProductCode: product.ProductCode!,
             PackingCode: product.ProductPackingCode!,
-            LiquidCost: product.LiquidCost ?? 0,
+            LiquidCost: liquid,
             LastUnitValue: product.Value ?? 0,
             BaseCalcIcmsSubstUnit: 0,
             ValueOfIcmsSubstUnit: 0,
             ValueOfIcmsOwnerUnit: 0,
             FiscalBaseCalcSubstitute: 0,
-            ReplacementCostReal: product.ReplacementCost ?? 0,
-            LiquidCostReal: product.LiquidCost ?? 0,
-            ReplacementCostFiscal: product.ReplacementCost ?? 0,
-            LiquidCostFiscal: product.LiquidCost ?? 0,
+            ReplacementCostReal: replacement,
+            LiquidCostReal: liquid,
+            ReplacementCostFiscal: replacement,
+            LiquidCostFiscal: liquid,
           ),
         );
   }

@@ -1,13 +1,12 @@
-import 'package:celta_inventario/core/data/models/models.dart';
+import 'dart:async';
+import 'package:celta_inventario/core/providers/products/products.dart';
+import '../../../../mocks/product_search_factory.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/presentation/controllers/app_usage/app_usage.dart';
 import 'package:celta_inventario/core/presentation/controllers/products/products.dart';
-import 'package:celta_inventario/core/presentation/controllers/user_session/user_session.dart';
-import 'package:celta_inventario/features/enterprises/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/search_products/domain/repositories/repositories.dart';
 import 'package:celta_inventario/features/search_products/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/features/search_products/providers.dart';
-import 'package:faker/faker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -17,215 +16,106 @@ import '../../../../mocks/mocks.dart';
 class MockSoapSendToPrintRepository extends Mock
     implements ISoapSendToPrintRepository {}
 
-// Add this new Fake class to your test file
+class _Search extends PaginatedProductSearchController {
+  @override
+  ProductSearchState build(SearchProductKey key) => ProductSearchState(
+    criteria: ProductSearchFactory.searchParams,
+    page: ProductPageEntity(
+      actualPage: 2,
+      recordsByPage: 30,
+      hasMore: true,
+      totalRecords: null,
+      permissions: ProductSearchFactory.access,
+      collection: [
+        ProductSearchFactory.summary().copyWith(pendantPrintLabel: false),
+      ],
+    ),
+  );
+}
 
 void main() {
-  late MockSoapSendToPrintRepository mockRepository;
-  late FakeAppUsageStateController fakeAppUsage;
-  late UserSessionModel fakeSession;
-  late EnterpriseEntity fakeEnterprise;
-  late int fakeProductPackingCode;
-  late bool fakeNewValue;
-  late ProductEntity fakeProduct;
-  late FakeSearchProductsStateController fakeSearchProductStateController;
+  const key = SearchProductKey(
+    12,
+    BsRoutine.priceConference,
+    Modules.searchProducts,
+  );
+  final list = paginatedProductSearchControllerProvider(key);
+  final action = sendToPrintControllerProvider(
+    key,
+    ProductSearchFactory.summary().rowKey,
+  );
+  final session = ProductSearchFactory.params.forPage(1);
+  late ProviderContainer container;
+  late MockSoapSendToPrintRepository repo;
+  late FakeAppUsageStateController usage;
+  Future<void> write(bool value) => repo.send(
+    workingUrl: session.workingUrl,
+    crossIdentity: session.crossIdentity!,
+    enterpriseCode: 12,
+    productPackingCode: 21,
+    newValue: value,
+  );
+  Future<void> send() => container.read(action.notifier).send();
 
-  setUp(() {
-    mockRepository = MockSoapSendToPrintRepository();
-    fakeSession = UserSessionModel.fromEntity(
-      EntityFactory.makeUserSessionEntity(),
-    );
-    fakeEnterprise = EntityFactory.makeEnterpriseEntity();
-    fakeProductPackingCode = faker.randomGenerator.integer(100);
-    fakeNewValue = faker.randomGenerator.boolean();
-    fakeProduct = EntityFactory.makeProductEntity().copyWith(
-      ProductPackingCode: fakeProductPackingCode,
-    );
-    fakeSearchProductStateController = FakeSearchProductsStateController([
-      fakeProduct,
-    ]);
-    fakeAppUsage = FakeAppUsageStateController();
-  });
-
-  setUpAll(() {
-    registerFallbackValue(EntityFactory.makeProductEntity());
-  });
-
-  ProviderContainer makeProviderContainer({
-    UserSessionModel? session,
-    EnterpriseEntity? enterprise,
-  }) {
-    return ProviderContainer(
-      retry: (retryCount, error) => null,
+  setUp(() async {
+    repo = MockSoapSendToPrintRepository();
+    usage = FakeAppUsageStateController();
+    container = ProviderContainer(
       overrides: [
-        soapSendToPrintRepositoryProvider.overrideWithValue(mockRepository),
-        // Override all the controller's dependencies
-        validatedUserSessionProvider.overrideWith(
-          () => FakeValidatedUserSession(session),
+        appUsageStateControllerProvider.overrideWith(() => usage),
+        soapSendToPrintRepositoryProvider.overrideWithValue(repo),
+        productSearchRequestParamsProvider().overrideWith(
+          (ref) async => session,
         ),
-        selectedEnterpriseStateControllerProvider.overrideWith(
-          () => FakeSelectedEnterpriseStateController(enterprise),
-        ),
-        searchProductsStateControllerProvider(
-          SearchProductKey(
-            fakeEnterprise.Code!,
-            BsRoutine.priceConference,
-            Modules.searchProducts,
-          ),
-        ).overrideWith(() => fakeSearchProductStateController),
-        appUsageStateControllerProvider.overrideWith(() => fakeAppUsage),
+        list.overrideWith(_Search.new),
       ],
     );
-  }
+    addTearDown(container.dispose);
+    container.listen(list, (_, _) {});
+    container.listen(action, (_, _) {});
+    await container.read(action.future);
+  });
 
-  group('SendToPrintController', () {
-    test(
-      'should emit [loading, data] and call repository on success',
-      () async {
-        // ARRANGE
-        when(
-          () => mockRepository.send(
-            workingUrl: any(named: 'workingUrl'),
-            crossIdentity: any(named: 'crossIdentity'),
-            enterpriseCode: any(named: 'enterpriseCode'),
-            productPackingCode: any(named: 'productPackingCode'),
-            newValue: any(named: 'newValue'),
-          ),
-        ).thenAnswer((_) async {});
-
-        final container = makeProviderContainer(
-          session: fakeSession,
-          enterprise: fakeEnterprise,
+  test(
+    'marks and unmarks the selected packing without losing page data',
+    () async {
+      for (final value in [true, false]) {
+        when(() => write(value)).thenAnswer((_) async {});
+        await send();
+        verify(() => write(value)).called(1);
+        final result = container.read(list);
+        expect(
+          result.products.single,
+          ProductSearchFactory.summary().copyWith(pendantPrintLabel: value),
         );
-        await container.read(
-          sendToPrintControllerProvider(fakeProduct.ProductPackingCode!).future,
-        );
-        addTearDown(container.dispose);
-
-        final states = <AsyncValue<void>>[];
-        container.listen(
-          sendToPrintControllerProvider(fakeProduct.ProductPackingCode!),
-          (_, next) => states.add(next),
-        );
-
-        // ACT: Call the action method on the notifier
-        await container
-            .read(
-              sendToPrintControllerProvider(
-                fakeProduct.ProductPackingCode!,
-              ).notifier,
-            )
-            .send(
-              newValue: fakeNewValue,
-              enterpriseCode: fakeEnterprise.Code!,
-              routine: BsRoutine.priceConference,
-            );
-
-        // ASSERT
-        expect(states, [isA<AsyncLoading>(), isA<AsyncData>()]);
-        verify(
-          () => mockRepository.send(
-            workingUrl: fakeSession.enterprise!.workingUrl!,
-            crossIdentity: fakeSession.user.CrossIdentity_Usuario!,
-            enterpriseCode: fakeEnterprise.Code!,
-            productPackingCode: fakeProductPackingCode,
-            newValue: fakeNewValue,
-          ),
-        ).called(1);
-        expect(fakeAppUsage.lastUsageType, UsageType.sendToPrint);
-      },
-    );
-
-    test('should emit [loading, error] when session is invalid', () async {
-      // ARRANGE: Pass null for the session to trigger the error path
-      final container = makeProviderContainer(
-        enterprise: fakeEnterprise,
-      );
-      await container.read(
-        sendToPrintControllerProvider(fakeProduct.ProductPackingCode!).future,
-      );
-      addTearDown(container.dispose);
-
-      final states = <AsyncValue<void>>[];
-      container.listen(
-        sendToPrintControllerProvider(fakeProduct.ProductPackingCode!),
-        (_, next) => states.add(next),
-      );
-
-      // ACT
-      await container
-          .read(
-            sendToPrintControllerProvider(
-              fakeProduct.ProductPackingCode!,
-            ).notifier,
-          )
-          .send(
-            newValue: fakeNewValue,
-            enterpriseCode: fakeEnterprise.Code!,
-            routine: BsRoutine.priceConference,
-          );
-
-      // ASSERT
-      expect(states, [isA<AsyncLoading>(), isA<AsyncError>()]);
-      // Verify the repository was never called
-      verifyNever(
-        () => mockRepository.send(
-          workingUrl: any(named: 'workingUrl'),
-          crossIdentity: any(named: 'crossIdentity'),
-          enterpriseCode: any(named: 'enterpriseCode'),
-          productPackingCode: any(named: 'productPackingCode'),
-          newValue: any(named: 'newValue'),
-        ),
-      );
-    });
-
-    test('should call repository and update product list on success', () async {
-      // ARRANGE
-      when(
-        () => mockRepository.send(
-          workingUrl: any(named: 'workingUrl'),
-          crossIdentity: any(named: 'crossIdentity'),
-          enterpriseCode: any(named: 'enterpriseCode'),
-          productPackingCode: any(named: 'productPackingCode'),
-          newValue: any(named: 'newValue'),
-        ),
-      ).thenAnswer((_) async {});
-
-      final container = makeProviderContainer(
-        session: fakeSession,
-        enterprise: fakeEnterprise,
-      );
-      addTearDown(container.dispose);
-
-      // ACT
-      await container
-          .read(
-            sendToPrintControllerProvider(
-              fakeProduct.ProductPackingCode!,
-            ).notifier,
-          )
-          .send(
-            newValue: fakeNewValue,
-            enterpriseCode: fakeEnterprise.Code!,
-            routine: BsRoutine.priceConference,
-          );
-
-      // ASSERT
-      // 1. Verify the repository call
-      verify(
-        () => mockRepository.send(
-          workingUrl: fakeSession.enterprise!.workingUrl!,
-          crossIdentity: fakeSession.user.CrossIdentity_Usuario!,
-          enterpriseCode: fakeEnterprise.Code!,
-          productPackingCode: fakeProductPackingCode,
-          newValue: fakeNewValue,
-        ),
-      ).called(1);
-
-      expect(fakeSearchProductStateController.updatedProduct, isNotNull);
-      expect(
-        fakeSearchProductStateController.updatedProduct!.PendantPrintLabel,
-        fakeNewValue,
-      );
-    });
+        expect(result.lastPage, 2);
+        expect(result.hasMore, isTrue);
+        expect(usage.lastUsageType, UsageType.sendToPrint);
+      }
+    },
+  );
+  test('failed write leaves the product unchanged', () async {
+    final before = container.read(list);
+    final error = Exception();
+    when(() => write(true)).thenThrow(error);
+    await send();
+    expect(container.read(action).error, same(error));
+    expect(container.read(list), same(before));
+  });
+  test('ignores duplicate taps and does not restore cleared results', () async {
+    final pending = Completer<void>();
+    when(() => write(true)).thenAnswer((_) => pending.future);
+    final first = send();
+    await send();
+    container.read(list.notifier).clear();
+    pending.complete();
+    await first;
+    verify(() => write(true)).called(1);
+    expect(container.read(list).products, isEmpty);
+  });
+  test('skips writes for missing rows', () async {
+    container.read(list.notifier).clear();
+    await send();
+    verifyNever(() => write(true));
   });
 }

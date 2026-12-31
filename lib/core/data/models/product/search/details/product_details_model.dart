@@ -43,7 +43,7 @@ class ProductDetailsModel extends ProductDetailsEntity {
   factory ProductDetailsModel.fromJson(Map json) => ProductDetailsModel(
     identity: ProductIdentityModel.fromJson(json).toEntity(),
     permissions: ProductSearchPermissionsModel.fromJson(
-      json['permissions'],
+      json['permissions'] ?? const {},
     ).toEntity(),
     prices: json['prices'] == null
         ? null

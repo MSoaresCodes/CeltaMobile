@@ -40,6 +40,10 @@ class ProductSearchState {
   }
 
   static bool accessDenied(Object error) {
+    // HttpAdapter currently throws the factory references on 401 and 403.
+    if (error == HttpError.unauthorized || error == HttpError.forbidden) {
+      return true;
+    }
     final failure = switch (error) {
       HttpError() => error.failure,
       BsError() => error.failure,

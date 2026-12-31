@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:celta_inventario/core/domain/errors/errors.dart';
+import 'package:celta_inventario/core/presentation/models/models.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 import '../../../../mocks/product_search_harness.dart';
@@ -17,7 +18,23 @@ void main() {
     await h.start(more: true);
     stopListening = h.container.listen(h.info, (_, _) {}).close;
   });
-  test('details are disposed when the last listener leaves', () async {
+  test(
+    'loading before the modal listens keeps a single request alive',
+    () async {
+      stopListening();
+      h.container.invalidate(h.info);
+      await h.tick();
+      final pending = h.dialog.load();
+      await h.tick();
+      expect(h.container.exists(h.info), isTrue);
+      final modal = h.container.listen(h.info, (_, _) {});
+      h.details.single.complete(ProductSearchFactory.details());
+      await pending;
+      expect(h.result.value, isNotNull);
+      modal.close();
+    },
+  );
+  test('details expire shortly after the last listener leaves', () async {
     final pending = h.dialog.load();
     await h.tick();
     h.details.single.complete(ProductSearchFactory.details());
@@ -25,9 +42,25 @@ void main() {
     expect(h.result.value, isNotNull);
     stopListening();
     await h.tick();
+    expect(h.container.exists(h.info), isTrue);
+    await Future<void>.delayed(const Duration(milliseconds: 2100));
+    await h.tick();
     expect(h.container.exists(h.info), isFalse);
     expect(h.state.products, isNotEmpty);
   });
+  test(
+    'adapter authorization failures stay in the modal and preserve the list',
+    () async {
+      for (final failure in [HttpError.unauthorized, HttpError.forbidden]) {
+        final pending = h.dialog.load();
+        await h.tick();
+        h.details.last.completeError(failure);
+        await pending;
+        expect(ProductSearchState.accessDenied(h.result.error!), isTrue);
+        expect(h.state.products, [h.row()]);
+      }
+    },
+  );
   test(
     'load is explicit and deduplicates taps without changing the list',
     () async {

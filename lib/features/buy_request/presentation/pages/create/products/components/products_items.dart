@@ -49,8 +49,9 @@ class _ProductsItemsState extends ConsumerState<ProductsItems> {
         .read(uiStateControllerProvider(widget.enterpriseCode).notifier)
         .updateSelectedProductIndex(index);
 
-    if ((product.PriceCost!.LiquidCost ?? 0) > 0) {
-      costController.text = product.PriceCost!.LiquidCost
+    final liquidCost = product.PriceCost?.LiquidCost;
+    if (liquidCost != null && liquidCost > 0) {
+      costController.text = liquidCost
           .toString()
           .toBrl(4)
           .replaceAll(RegExp(r'\.'), '');

@@ -1,3 +1,4 @@
+import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/domain/errors/errors.dart';
 import 'package:celta_inventario/core/providers/products/products.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +20,7 @@ void main() {
       final latest = h.controller.search(ProductSearchHarness.other);
       await h.controller.search(ProductSearchHarness.other);
       await h.tick();
+      expect(h.usage.lastUsageType, UsageType.searchProducts);
       expect(h.numbers, [1, 1]);
       h.pages.last.complete(h.page(rows: []));
       await latest;

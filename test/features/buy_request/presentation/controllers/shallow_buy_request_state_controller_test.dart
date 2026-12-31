@@ -25,17 +25,6 @@ void main() {
   late DateTime initialDate;
   late EcRequestParams expectedParams;
 
-  setUpAll(() {
-    registerFallbackValue(
-      LoadShallowBuyRequestParams(
-        requestParams: EntityFactory.makeEcRequestParams(),
-        selectedDate: DateTime(2026),
-        finalDate: DateTime(2026, 3, 31),
-        enterpriseCode: 0,
-      ),
-    );
-  });
-
   setUp(() {
     mockRepository = MockEcBuyRequestRepository();
     fakeSession = UserSessionModel.fromEntity(
@@ -52,6 +41,7 @@ void main() {
       workingUrl: fakeSession.enterprise!.workingUrl!,
       user: fakeSession.user.name!,
       accessKey: fakeSession.user.AccessKey!,
+      crossIdentity: fakeSession.user.CrossIdentity_Usuario,
     );
   });
 
@@ -93,7 +83,7 @@ void main() {
       );
 
       when(
-        () => mockRepository.loadShallow(any()),
+        () => mockRepository.loadShallow(expectedLoadParams),
       ).thenAnswer((_) async => fakeEntities);
 
       // Listen to the provider to keep it alive and capture states
@@ -137,7 +127,16 @@ void main() {
 
       final exception = Exception('Failed to load buy requests');
 
-      when(() => mockRepository.loadShallow(any())).thenThrow(exception);
+      when(
+        () => mockRepository.loadShallow(
+          LoadShallowBuyRequestParams(
+            requestParams: expectedParams,
+            selectedDate: initialDate,
+            finalDate: initialDate.add(const Duration(days: 90)),
+            enterpriseCode: enterpriseCode,
+          ),
+        ),
+      ).thenThrow(exception);
 
       final states = <AsyncValue<List<EcBuyRequestDtoEntity>?>>[];
       container.listen(
@@ -161,8 +160,6 @@ void main() {
     test('should throw when the date difference is 91 days', () async {
       final container = makeProviderContainer();
       addTearDown(container.dispose);
-
-      when(() => mockRepository.loadShallow(any())).thenAnswer((_) async => []);
 
       final states = <AsyncValue<List<EcBuyRequestDtoEntity>?>>[];
       container.listen(

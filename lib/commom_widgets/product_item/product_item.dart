@@ -4,3 +4,4 @@ export './practiced_price.dart';
 export './product_item_widget.dart';
 export './selected_icon_indicator.dart';
 export 'product_info/product_info.dart';
+export 'search/search.dart';

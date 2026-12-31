@@ -8,12 +8,12 @@ class ReplacementCostProperty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool hasPermission = widget.product.ReplacementCost != -1;
+    final cost = widget.product.ReplacementCost;
+    if (cost == null || cost == -1) return const SizedBox.shrink();
 
     return TitleAndSubTitle(
-      title: hasPermission ? context.l10n.replacementCostPrefix : null,
-      subTitle: hasPermission ? widget.product.ReplacementCost : null,
-      emptyMessage: hasPermission ? context.l10n.noReplacementCost : null,
+      title: context.l10n.replacementCostPrefix,
+      subTitle: cost,
       subTitleIsPrice: true,
     );
   }

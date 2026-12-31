@@ -16,7 +16,12 @@ class CurrentAndSaleStocks extends StatelessWidget {
       widget.product.EnterpriseCode,
     );
 
-    if (widget.hideCurrentAndSaleStocks == true) {
+    final saleStock = _getStockQuantityByName(
+      widget.product.Stocks,
+      context.l10n.balance,
+      widget.product.EnterpriseCode,
+    );
+    if (widget.hideCurrentAndSaleStocks == true || currentStockQuantity == -1) {
       return const SizedBox.shrink();
     } else if ([
       BsRoutine
@@ -30,42 +35,35 @@ class CurrentAndSaleStocks extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TitleAndSubTitle(
-          title: context.l10n.currentStockPrefix,
-          emptyMessage: currentStockQuantity == -1
-              ? context.l10n.noPermissionToViewStock
-              : context.l10n.noCurrentStock,
-          subTitle: currentStockQuantity,
-        ),
-        TitleAndSubTitle(
-          title: context.l10n.availableForSale,
-          emptyMessage: context.l10n.noAvailableQuantityForSale,
-          subTitle: _getStockQuantityByName(
-            widget.product.Stocks,
-            context.l10n.balance,
-            widget.product.EnterpriseCode,
+        if (currentStockQuantity != null)
+          TitleAndSubTitle(
+            title: context.l10n.currentStockPrefix,
+            subTitle: currentStockQuantity,
           ),
-        ),
+        if (saleStock != null && saleStock != -1)
+          TitleAndSubTitle(
+            title: context.l10n.availableForSale,
+            subTitle: saleStock,
+          ),
       ],
     );
   }
 }
 
-double _getStockQuantityByName(
+double? _getStockQuantityByName(
   List<StockEntity>? stocks,
   String name,
   int? enterpriseCode,
 ) {
   if (stocks == null || stocks.isEmpty) {
-    return 0;
+    return null;
   }
 
   return stocks
-          .firstWhereOrNull(
-            (e) =>
-                e.EnterpriseCode == enterpriseCode &&
-                e.StockName.toLowerCase().contains(name.toLowerCase()),
-          )
-          ?.StockQuantity ??
-      0;
+      .firstWhereOrNull(
+        (e) =>
+            e.EnterpriseCode == enterpriseCode &&
+            e.StockName.toLowerCase().contains(name.toLowerCase()),
+      )
+      ?.StockQuantity;
 }

@@ -16,7 +16,8 @@ class Stocks extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final groupedStocks = groupBy(
-      widget.product.Stocks ?? <StockEntity>[],
+      widget.product.Stocks?.where((row) => row.StockQuantity != -1) ??
+          const <StockEntity>[],
       (stock) => (stock).Enterprise,
     );
 

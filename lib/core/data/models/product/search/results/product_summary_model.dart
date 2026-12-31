@@ -90,7 +90,7 @@ class ProductSummaryModel extends ProductSummaryEntity {
 
   factory ProductSummaryModel.fromJson(Map json) {
     final access = ProductSearchPermissionsModel.fromJson(
-      json['permissions'],
+      json['permissions'] ?? const {},
     ).toEntity();
     final eligible = json['eligibleDetails'] as Map?;
     return ProductSummaryModel(

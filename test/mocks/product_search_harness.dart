@@ -2,11 +2,13 @@ import 'dart:async';
 import 'package:celta_inventario/core/domain/contracts/contracts.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:celta_inventario/core/presentation/controllers/app_usage/app_usage.dart';
 import 'package:celta_inventario/core/presentation/controllers/products/products.dart';
 import 'package:celta_inventario/core/providers/products/products.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:celta_inventario/core/domain/repositories/products/products.dart';
 import 'package:mocktail/mocktail.dart';
+import 'mocks.dart';
 import 'product_search_factory.dart';
 
 class ProductSearchHarness extends Mock implements ILoadProductsRepository {
@@ -20,6 +22,7 @@ class ProductSearchHarness extends Mock implements ILoadProductsRepository {
     enterpriseIds: [11],
     searchValue: 'other',
   );
+  final usage = FakeAppUsageStateController();
   final pages = <Completer<ProductPageEntity>>[];
   final details = <Completer<ProductDetailsEntity>>[];
   final numbers = <int>[];
@@ -32,6 +35,7 @@ class ProductSearchHarness extends Mock implements ILoadProductsRepository {
   ProductSearchHarness() {
     container = ProviderContainer(
       overrides: [
+        appUsageStateControllerProvider.overrideWith(() => usage),
         loadProductsRepositoryProvider.overrideWithValue(this),
         productSearchRequestParamsProvider().overrideWith(
           (ref) async => ProductSearchFactory.params.forPage(1),

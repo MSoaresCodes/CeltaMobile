@@ -52,51 +52,68 @@ class Costs extends ConsumerWidget {
             ],
           ),
           gapH8,
-          TitleAndSubTitle(
-            title: context.l10n.net,
-            subTitle: widget.product.LiquidCost,
-            subTitleIsPrice: true,
-          ),
-          TitleAndSubTitle(
-            title: context.l10n.averageNet,
-            subTitle: widget.product.LiquidCostMidle,
-            subTitleIsPrice: true,
-          ),
-          TitleAndSubTitle(
-            title: context.l10n.tax,
-            subTitle: widget.product.FiscalCost,
-            subTitleIsPrice: true,
-          ),
-          TitleAndSubTitle(
-            title: context.l10n.netTax,
-            subTitle: widget.product.FiscalLiquidCost,
-            subTitleIsPrice: true,
-          ),
-          TitleAndSubTitle(
-            title: context.l10n.operating,
-            subTitle: widget.product.OperationalCost,
-            subTitleIsPrice: true,
-          ),
-          TitleAndSubTitle(
-            title: context.l10n.actual,
-            subTitle: widget.product.RealCost,
-            subTitleIsPrice: true,
-          ),
-          TitleAndSubTitle(
-            title: context.l10n.actualNet,
-            subTitle: widget.product.RealLiquidCost,
-            subTitleIsPrice: true,
-          ),
-          TitleAndSubTitle(
-            title: context.l10n.replacement,
-            subTitle: widget.product.ReplacementCost,
-            subTitleIsPrice: true,
-          ),
-          TitleAndSubTitle(
-            title: context.l10n.averageReplacement,
-            subTitle: widget.product.ReplacementCostMidle,
-            subTitleIsPrice: true,
-          ),
+          if (widget.product.LiquidCost != null &&
+              widget.product.LiquidCost != -1)
+            TitleAndSubTitle(
+              title: context.l10n.net,
+              subTitle: widget.product.LiquidCost,
+              subTitleIsPrice: true,
+            ),
+          if (widget.product.LiquidCostMidle != null &&
+              widget.product.LiquidCostMidle != -1)
+            TitleAndSubTitle(
+              title: context.l10n.averageNet,
+              subTitle: widget.product.LiquidCostMidle,
+              subTitleIsPrice: true,
+            ),
+          if (widget.product.FiscalCost != null &&
+              widget.product.FiscalCost != -1)
+            TitleAndSubTitle(
+              title: context.l10n.tax,
+              subTitle: widget.product.FiscalCost,
+              subTitleIsPrice: true,
+            ),
+          if (widget.product.FiscalLiquidCost != null &&
+              widget.product.FiscalLiquidCost != -1)
+            TitleAndSubTitle(
+              title: context.l10n.netTax,
+              subTitle: widget.product.FiscalLiquidCost,
+              subTitleIsPrice: true,
+            ),
+          if (widget.product.OperationalCost != null &&
+              widget.product.OperationalCost != -1)
+            TitleAndSubTitle(
+              title: context.l10n.operating,
+              subTitle: widget.product.OperationalCost,
+              subTitleIsPrice: true,
+            ),
+          if (widget.product.RealCost != null && widget.product.RealCost != -1)
+            TitleAndSubTitle(
+              title: context.l10n.actual,
+              subTitle: widget.product.RealCost,
+              subTitleIsPrice: true,
+            ),
+          if (widget.product.RealLiquidCost != null &&
+              widget.product.RealLiquidCost != -1)
+            TitleAndSubTitle(
+              title: context.l10n.actualNet,
+              subTitle: widget.product.RealLiquidCost,
+              subTitleIsPrice: true,
+            ),
+          if (widget.product.ReplacementCost != null &&
+              widget.product.ReplacementCost != -1)
+            TitleAndSubTitle(
+              title: context.l10n.replacement,
+              subTitle: widget.product.ReplacementCost,
+              subTitleIsPrice: true,
+            ),
+          if (widget.product.ReplacementCostMidle != null &&
+              widget.product.ReplacementCostMidle != -1)
+            TitleAndSubTitle(
+              title: context.l10n.averageReplacement,
+              subTitle: widget.product.ReplacementCostMidle,
+              subTitleIsPrice: true,
+            ),
         ],
       ),
     );

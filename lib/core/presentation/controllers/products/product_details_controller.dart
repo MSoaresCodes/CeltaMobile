@@ -3,6 +3,7 @@ import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/domain/errors/errors.dart';
 import 'package:celta_inventario/core/presentation/controllers/products/products.dart';
 import 'package:celta_inventario/core/providers/products/products.dart';
+import 'package:celta_inventario/utils/extensions/extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -18,6 +19,8 @@ class ProductDetailsController extends _$ProductDetailsController {
     String rowKey, {
     int? lastBuyEntranceQuantity,
   }) {
+    // Bridge the interval between the Info tap and the first modal frame.
+    ref.cache(2);
     ref.watch(
       paginatedProductSearchControllerProvider(
         key,

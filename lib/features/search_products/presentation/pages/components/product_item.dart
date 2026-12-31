@@ -8,91 +8,61 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class ProductItem extends ConsumerWidget {
-  final ProductEntity product;
-  final int enterpriseCode;
+class ProductItem extends StatelessWidget {
+  final ProductSummaryEntity product;
+  final SearchProductKey searchKey;
   const ProductItem({
     super.key,
     required this.product,
-    required this.enterpriseCode,
+    required this.searchKey,
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return ProductItemWidget(
+  Widget build(BuildContext context) {
+    final marked = product.pendantPrintLabel ?? false;
+    return ProductSummaryCard(
       product: product,
-      routine: BsRoutine.priceConference,
-      notClickableBottom: Column(
-        children: [
-          Consumer(
-            builder: (_, ref, _) {
-              final isLoading = ref.watch(
-                sendToPrintControllerProvider(
-                  product.ProductPackingCode!,
-                ).select((state) => state.isLoading),
-              );
-
-              return PrimaryTextButton(
-                text: product.PendantPrintLabel!
+      searchKey: searchKey,
+      bottom: Consumer(
+        builder: (context, ref, _) {
+          final provider = sendToPrintControllerProvider(
+            searchKey,
+            product.rowKey,
+          );
+          final status = ref.watch(provider);
+          final color = marked ? context.theme.colorScheme.error : null;
+          return Column(
+            children: [
+              PrimaryTextButton(
+                text: marked
                     ? context.l10n.unmarkForPrinting
                     : context.l10n.markForPrinting,
                 platformIcon: PlatformIcon(
-                  cupertinoIcon: product.PendantPrintLabel!
+                  cupertinoIcon: marked
                       ? CupertinoIcons.printer_fill
                       : CupertinoIcons.printer,
-                  materialIcon: product.PendantPrintLabel!
-                      ? Icons.print_disabled
-                      : Icons.print,
-                  color: isLoading
-                      ? context.theme.disabledColor
-                      : product.PendantPrintLabel!
-                      ? Colors.red
-                      : null,
+                  materialIcon: marked ? Icons.print_disabled : Icons.print,
+                  color: status.isLoading ? context.theme.disabledColor : color,
                 ),
-                color: product.PendantPrintLabel! ? Colors.red : null,
-                isLoading: isLoading,
-                onPressed: () async {
-                  await ref
-                      .read(
-                        sendToPrintControllerProvider(
-                          product.ProductPackingCode!,
-                        ).notifier,
-                      )
-                      .send(
-                        newValue: !product.PendantPrintLabel!,
-                        enterpriseCode: enterpriseCode,
-                        routine: BsRoutine.priceConference,
-                      );
-                },
-              );
-            },
-          ),
-          Consumer(
-            builder: (_, ref, _) {
-              final error = ref.watch(
-                sendToPrintControllerProvider(
-                  product.ProductPackingCode!,
-                ).select((state) => state.error),
-              );
-
-              if (error == null) return const SizedBox.shrink();
-
-              return Padding(
-                padding: const EdgeInsets.only(bottom: Sizes.p8),
-                child: Text(
-                  context.l10n.printingUpdateFailed(
-                    parseErrorMessage(error, translations: context.l10n),
-                  ),
-                  textAlign: TextAlign.center,
-                  style: context.theme.textTheme.titleSmall?.copyWith(
-                    color: context.theme.colorScheme.error,
-                    fontStyle: FontStyle.italic,
+                color: color,
+                isLoading: status.isLoading,
+                onPressed: status.isLoading
+                    ? null
+                    : () => ref.read(provider.notifier).send(),
+              ),
+              if (status.error case final error?)
+                Padding(
+                  padding: const EdgeInsets.all(Sizes.p8),
+                  child: BaseText.error(
+                    context.l10n.printingUpdateFailed(
+                      parseErrorMessage(error, translations: context.l10n),
+                    ),
+                    textAlign: TextAlign.center,
                   ),
                 ),
-              );
-            },
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }

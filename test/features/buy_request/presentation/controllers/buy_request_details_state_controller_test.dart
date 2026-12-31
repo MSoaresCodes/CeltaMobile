@@ -22,15 +22,6 @@ void main() {
   late EcBuyRequestDtoEntity fakeEntity;
   late LoadBuyRequestDetailsParams params;
 
-  setUpAll(() {
-    registerFallbackValue(
-      LoadBuyRequestDetailsParams(
-        requestParams: EntityFactory.makeEcRequestParams(),
-        buyRequestCode: 0,
-      ),
-    );
-  });
-
   setUp(() {
     mockRepository = MockEcBuyRequestRepository();
     fakeSession = UserSessionModel.fromEntity(
@@ -43,6 +34,7 @@ void main() {
         workingUrl: fakeSession.enterprise!.workingUrl!,
         user: fakeSession.user.name!,
         accessKey: fakeSession.user.AccessKey!,
+        crossIdentity: fakeSession.user.CrossIdentity_Usuario,
       ),
       buyRequestCode: faker.randomGenerator.integer(100),
     );
@@ -66,7 +58,7 @@ void main() {
       addTearDown(container.dispose);
 
       when(
-        () => mockRepository.loadDetails(any()),
+        () => mockRepository.loadDetails(params),
       ).thenAnswer((_) async => fakeEntity);
 
       // Listen to the provider to keep it alive and capture states
@@ -95,7 +87,7 @@ void main() {
 
       final exception = Exception('Failed to load buy requests');
 
-      when(() => mockRepository.loadDetails(any())).thenThrow(exception);
+      when(() => mockRepository.loadDetails(params)).thenThrow(exception);
 
       final states = <AsyncValue<EcBuyRequestDtoEntity?>>[];
       container.listen(

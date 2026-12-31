@@ -51,6 +51,12 @@ class _ProductInfoModalState extends State<ProductInfoModal> {
       if (widget.showMargins) Margins(widget: widget),
     ];
 
+    if (pages.length == 1) {
+      return Padding(
+        padding: const EdgeInsets.all(Sizes.p8),
+        child: pages.single,
+      );
+    }
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.all(Sizes.p8),

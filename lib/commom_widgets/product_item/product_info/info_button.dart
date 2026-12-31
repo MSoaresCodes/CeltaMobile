@@ -70,8 +70,7 @@ class InfoButton extends ConsumerWidget {
       return const SizedBox.shrink();
     } else if (widget.routine == BsRoutine.researchOfPrice) {
       return const SizedBox.shrink();
-    } else if (showQuantity < 2) {
-      //should be bigger than 2 to avoid error in the bottomNavigationBar
+    } else if (showQuantity == 0) {
       return const SizedBox.shrink();
     } else if (widget.routine == BsRoutine.goodsReceiving) {
       return const SizedBox.shrink();

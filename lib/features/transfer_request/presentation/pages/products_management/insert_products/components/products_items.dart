@@ -51,7 +51,8 @@ class ProductsItems extends HookConsumerWidget {
       ProductEntity product,
       int index,
     ) {
-      if (product.Value == 0 && !requestTypeAllowChangePrice) {
+      if ((product.Value == null || product.Value == 0) &&
+          !requestTypeAllowChangePrice) {
         showToastMessage(
           context.l10n.thisProductHasAZeroPriceAndTheSelectedOrder,
           type: ToastType.error,
@@ -67,7 +68,7 @@ class ProductsItems extends HookConsumerWidget {
       priceController.clear();
       quantityController.clear();
 
-      if (product.Value! > 0 || transferRequestItem?.value != null) {
+      if ((product.Value ?? 0) > 0 || transferRequestItem?.value != null) {
         final price = transferRequestItem?.value ?? product.Value;
         priceController.text = price.toString().toBrl().replaceAll(
           RegExp(r'\.'),
@@ -87,13 +88,17 @@ class ProductsItems extends HookConsumerWidget {
 
       final newQuantity = quantityController.text.toDouble() ?? 0;
       final value = priceController.text.toDouble() ?? product.Value;
+      if (value == null) {
+        showToastMessage(context.l10n.noPrice, type: ToastType.error);
+        return;
+      }
       ref
           .read(cartProductsStateControllerProvider(draftKey).notifier)
           .addItem(
             TransferRequestProductItemEntity(
               product: product,
               quantity: newQuantity,
-              value: value!,
+              value: value,
             ),
             CartAdditionStrategy.increase,
           );

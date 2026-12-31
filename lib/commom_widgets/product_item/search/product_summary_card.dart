@@ -1,0 +1,98 @@
+import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
+import 'package:celta_inventario/constants/constants.dart';
+import 'package:celta_inventario/core/domain/entities/entities.dart';
+import 'package:celta_inventario/utils/utils.dart';
+import 'package:flutter/material.dart';
+
+class ProductSummaryCard extends StatelessWidget {
+  final ProductSummaryEntity product;
+  final SearchProductKey searchKey;
+  final ProductSearchDisplayOptionsEntity? options;
+  final bool showInfoButton;
+  final int? lastBuyEntranceQuantity;
+  final VoidCallback? onTap;
+  final Widget? bottom;
+  const ProductSummaryCard({
+    super.key,
+    required this.product,
+    required this.searchKey,
+    this.options,
+    this.showInfoButton = true,
+    this.lastBuyEntranceQuantity,
+    this.onTap,
+    this.bottom,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final text = context.l10n;
+    final eans = product.eans?.where((ean) => ean.isNotEmpty).join(', ');
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(Sizes.p8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TitleAndSubTitle(
+                          title: product.name,
+                          titleStyle: context.theme.textTheme.titleMedium,
+                          copyableTitle: true,
+                          removeColon: true,
+                          subTitle: [
+                            ?product.packingCode,
+                            ?product.packingQuantity,
+                          ].join(' '),
+                        ),
+                      ),
+                      if (showInfoButton)
+                        ProductSearchInfoButton(
+                          product: product,
+                          searchKey: searchKey,
+                          options: options,
+                          lastBuyEntranceQuantity: lastBuyEntranceQuantity,
+                        ),
+                    ],
+                  ),
+                  if (product.enterpriseName != null)
+                    TitleAndSubTitle(
+                      title: text.enterprise,
+                      subTitle: product.enterpriseName,
+                    ),
+                  if (product.plu != null)
+                    TitleAndSubTitle(
+                      title: text.plu,
+                      subTitle: product.plu,
+                      copyableSubtitle: true,
+                    ),
+                  ProductSummaryProperties(
+                    product: product,
+                    routine: searchKey.routine,
+                    options: options,
+                  ),
+                  if (options?.hideEans != true &&
+                      eans != null &&
+                      eans.isNotEmpty)
+                    TitleAndSubTitle(
+                      title: text.eans,
+                      subTitle: eans,
+                      copyableSubtitle: true,
+                    ),
+                ],
+              ),
+            ),
+          ),
+          ?bottom,
+        ],
+      ),
+    );
+  }
+}

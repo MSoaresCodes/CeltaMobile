@@ -57,6 +57,36 @@ class ProductSummaryEntity extends Equatable {
     this.competingPrices,
     this.adjustment,
   });
+  ProductSummaryEntity copyWith({required bool pendantPrintLabel}) =>
+      ProductSummaryEntity(
+        identity: identity,
+        permissions: permissions,
+        rowKey: rowKey,
+        name: name,
+        eligibleDetails: eligibleDetails,
+        enterpriseName: enterpriseName,
+        plu: plu,
+        packingCode: packingCode,
+        packingQuantity: packingQuantity,
+        eans: eans,
+        balanceLabelType: balanceLabelType,
+        balanceLabelQuantity: balanceLabelQuantity,
+        pendantPrintLabel: pendantPrintLabel,
+        value: value,
+        currentStock: currentStock,
+        saleStock: saleStock,
+        retailPracticedPrice: retailPracticedPrice,
+        wholePracticedPrice: wholePracticedPrice,
+        minimumWholeQuantity: minimumWholeQuantity,
+        replacementCost: replacementCost,
+        liquidCost: liquidCost,
+        actionPrices: actionPrices,
+        inventory: inventory,
+        goodsReceiving: goodsReceiving,
+        competingPrices: competingPrices,
+        adjustment: adjustment,
+      );
+
   @override
   List<Object?> get props => [
     identity,

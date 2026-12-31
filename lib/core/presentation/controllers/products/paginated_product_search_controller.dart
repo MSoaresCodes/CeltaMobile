@@ -1,5 +1,6 @@
 import 'package:celta_inventario/core/domain/contracts/contracts.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
+import 'package:celta_inventario/core/presentation/controllers/app_usage/app_usage.dart';
 import 'package:celta_inventario/core/presentation/models/models.dart';
 import 'package:celta_inventario/core/providers/products/products.dart';
 import 'package:celta_inventario/utils/extensions/extensions.dart';
@@ -32,6 +33,9 @@ class PaginatedProductSearchController
 
   Future<void> search(ProductSearchParams criteria) async {
     if (state.criteria == criteria && state.isLoading) return;
+    ref
+        .read(appUsageStateControllerProvider.notifier)
+        .addUsage(UsageType.searchProducts);
     if (state.criteria != criteria) {
       _reset();
       state = ProductSearchState(criteria: criteria);

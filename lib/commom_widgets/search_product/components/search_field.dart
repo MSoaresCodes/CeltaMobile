@@ -3,7 +3,6 @@ import 'package:celta_inventario/commom_widgets/search_product/components/compon
 import 'package:celta_inventario/commom_widgets/search_product/mixin/mixin.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/presentation/controllers/bs_version/bs_version.dart';
-import 'package:celta_inventario/core/presentation/controllers/products/products.dart';
 import 'package:celta_inventario/core/validators/validators.dart';
 import 'package:celta_inventario/features/settings/presentation/controllers/controllers.dart';
 import 'package:celta_inventario/localization/localization.dart';
@@ -54,14 +53,7 @@ class _SearchFieldState extends ConsumerState<SearchField>
         key: formKey,
         child: Consumer(
           builder: (context, ref, child) {
-            final isLoading =
-                (widget.isLoading == true ||
-                ref.watch(
-                  searchProductsStateControllerProvider(
-                    widget.searchProductKey,
-                  ).select((s) => s.isLoading),
-                ));
-
+            final isLoading = widget.isLoading == true;
             final pref = ref.watch(
               appSettingsStateControllerProvider.select(
                 (s) => s.value?.searchPreference,
