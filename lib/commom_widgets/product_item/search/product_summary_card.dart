@@ -27,8 +27,6 @@ class ProductSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = context.l10n;
-    final eans = product.eans?.where((ean) => ean.isNotEmpty).join(', ');
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -61,7 +59,6 @@ class ProductSummaryCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      ?trailing,
                       if (showInfoButton)
                         ProductSearchInfoButton(
                           product: product,
@@ -71,24 +68,12 @@ class ProductSummaryCard extends StatelessWidget {
                         ),
                     ],
                   ),
-                  if (product.enterpriseName != null)
-                    TitleAndSubTitle(
-                      title: text.enterprise,
-                      subTitle: product.enterpriseName,
-                    ),
                   ProductSummaryProperties(
                     product: product,
                     routine: searchKey.routine,
                     options: options,
+                    trailing: trailing,
                   ),
-                  if (options?.hideEans != true &&
-                      eans != null &&
-                      eans.isNotEmpty)
-                    TitleAndSubTitle(
-                      title: text.eans,
-                      subTitle: eans,
-                      copyableSubtitle: true,
-                    ),
                 ],
               ),
             ),

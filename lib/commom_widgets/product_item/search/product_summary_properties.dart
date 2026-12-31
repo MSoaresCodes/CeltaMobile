@@ -7,16 +7,19 @@ class ProductSummaryProperties extends StatelessWidget {
   final ProductSummaryEntity product;
   final BsRoutine routine;
   final ProductSearchDisplayOptionsEntity? options;
+  final Widget? trailing;
   const ProductSummaryProperties({
     super.key,
     required this.product,
     required this.routine,
     this.options,
+    this.trailing,
   });
 
   @override
   Widget build(BuildContext context) {
     final text = context.l10n;
+    final eans = product.eans?.where((ean) => ean.isNotEmpty).join(', ');
     final access = product.permissions;
     final prices = access.canViewPrices && options?.hidePrice != true;
     final price = routine == BsRoutine.transferRequest
@@ -61,54 +64,79 @@ class ProductSummaryProperties extends StatelessWidget {
           BsRoutine.goodsReceiving,
           BsRoutine.researchOfPrice,
         ].contains(routine);
+    final details = <Widget>[
+      if (product.enterpriseName != null)
+        TitleAndSubTitle(
+          title: text.enterprise,
+          subTitle: product.enterpriseName,
+        ),
+      if (showPrice)
+        TitleAndSubTitle(
+          title: text.pricePrefix,
+          subTitle: price,
+          subTitleIsPrice: true,
+          emptyMessage: price == null ? text.noPrice : null,
+        ),
+      if (showWholesalePrice) ...[
+        TitleAndSubTitle(
+          title: text.wholesalePriceLabel,
+          subTitle: product.wholePracticedPrice,
+          subTitleIsPrice: true,
+        ),
+        if (product.minimumWholeQuantity != null)
+          TitleAndSubTitle(
+            title: text.minimumWholesaleQuantity,
+            subTitle: product.minimumWholeQuantity,
+          ),
+      ],
+      if (showReplacementCost)
+        TitleAndSubTitle(
+          title: text.replacementCostPrefix,
+          subTitle: product.replacementCost,
+          subTitleIsPrice: true,
+          emptyMessage: product.replacementCost == null
+              ? text.noReplacementCost
+              : null,
+        ),
+      if (showStocks) ...[
+        TitleAndSubTitle(
+          title: text.currentStockPrefix,
+          subTitle: product.currentStock,
+          emptyMessage: product.currentStock == null
+              ? text.noCurrentStock
+              : null,
+        ),
+        TitleAndSubTitle(
+          title: text.availableForSale,
+          subTitle: product.saleStock,
+          emptyMessage: product.saleStock == null
+              ? text.noAvailableQuantityForSale
+              : null,
+        ),
+      ],
+      if (options?.hideEans != true && eans != null && eans.isNotEmpty)
+        TitleAndSubTitle(
+          title: text.eans,
+          subTitle: eans,
+          copyableSubtitle: true,
+        ),
+    ];
+    if (trailing case final action?) {
+      final last = details.isEmpty
+          ? const SizedBox.shrink()
+          : details.removeLast();
+      details.add(
+        Row(
+          children: [
+            Expanded(child: last),
+            action,
+          ],
+        ),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (showPrice)
-          TitleAndSubTitle(
-            title: text.pricePrefix,
-            subTitle: price,
-            subTitleIsPrice: true,
-            emptyMessage: price == null ? text.noPrice : null,
-          ),
-        if (showWholesalePrice) ...[
-          TitleAndSubTitle(
-            title: text.wholesalePriceLabel,
-            subTitle: product.wholePracticedPrice,
-            subTitleIsPrice: true,
-          ),
-          if (product.minimumWholeQuantity != null)
-            TitleAndSubTitle(
-              title: text.minimumWholesaleQuantity,
-              subTitle: product.minimumWholeQuantity,
-            ),
-        ],
-        if (showReplacementCost)
-          TitleAndSubTitle(
-            title: text.replacementCostPrefix,
-            subTitle: product.replacementCost,
-            subTitleIsPrice: true,
-            emptyMessage: product.replacementCost == null
-                ? text.noReplacementCost
-                : null,
-          ),
-        if (showStocks) ...[
-          TitleAndSubTitle(
-            title: text.currentStockPrefix,
-            subTitle: product.currentStock,
-            emptyMessage: product.currentStock == null
-                ? text.noCurrentStock
-                : null,
-          ),
-          TitleAndSubTitle(
-            title: text.availableForSale,
-            subTitle: product.saleStock,
-            emptyMessage: product.saleStock == null
-                ? text.noAvailableQuantityForSale
-                : null,
-          ),
-        ],
-      ],
+      children: details,
     );
   }
 }
