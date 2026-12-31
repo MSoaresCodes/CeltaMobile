@@ -10,12 +10,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 class AdjustSalePricePage extends ConsumerStatefulWidget {
-  final ProductEntity? product;
+  final int? productPackingCode;
   final int enterpriseCode;
   final String plu;
   const AdjustSalePricePage({
     super.key,
-    this.product,
+    this.productPackingCode,
     required this.enterpriseCode,
     required this.plu,
   });
@@ -30,18 +30,23 @@ class _AdjustSalePricePageState extends ConsumerState<AdjustSalePricePage> {
   void initState() {
     super.initState();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (mounted) {
-        ref
-            .read(
-              selectedProductStateControllerProvider(
-                widget.enterpriseCode,
-                widget.plu,
-              ).notifier,
-            )
-            .updateSelectedProduct(widget.product);
-      }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _loadProduct();
     });
+  }
+
+  void _loadProduct() {
+    ref
+        .read(
+          selectedProductStateControllerProvider(
+            widget.enterpriseCode,
+            widget.plu,
+          ).notifier,
+        )
+        .updateSelectedProduct(
+          null,
+          productPackingCode: widget.productPackingCode,
+        );
   }
 
   @override
@@ -50,8 +55,15 @@ class _AdjustSalePricePageState extends ConsumerState<AdjustSalePricePage> {
       widget.enterpriseCode,
       widget.plu,
     );
-    final selectedProduct =
-        ref.watch(provider.select((s) => s.value)) ?? widget.product;
+    final selectedProduct = ref.watch(
+      provider.select((s) {
+        final product = s.asData?.value;
+        return widget.productPackingCode == null ||
+                product?.ProductPackingCode == widget.productPackingCode
+            ? product
+            : null;
+      }),
+    );
 
     ref.listen(confirmAdjustControllerProvider, (previous, next) {
       next.showAlertDialogOnError(context);
@@ -91,56 +103,56 @@ class _AdjustSalePricePageState extends ConsumerState<AdjustSalePricePage> {
               OptimazedAsyncValueWidget(
                 isSliver: true,
                 provider: provider,
-                tryAgain: null,
-                child: SliverToBoxAdapter(
-                  child: ResponsiveScrollableWidget(
-                    child: Column(
-                      children: [
-                        _DefaultDivider(),
-                        PriceTableSelector(
-                          enterpriseCode: widget.enterpriseCode,
-                          plu: widget.plu,
-                        ),
-                        _DefaultDivider(),
-                        PricesTypesWidget(
-                          enterpriseCode: widget.enterpriseCode,
-                          plu: widget.plu,
-                        ),
-                        _DefaultDivider(),
-                        ReplicationTypesWidget(
-                          enterpriseCode: widget.enterpriseCode,
-                          plu: widget.plu,
-                        ),
-                        _DefaultDivider(),
-                        StartAndEndDates(
-                          enterpriseCode: widget.enterpriseCode,
-                          plu: widget.plu,
-                        ),
-                        _DefaultDivider(),
-                        if (selectedProduct != null) ...[
-                          RepaintBoundary(
-                            child: InfoButton(
-                              ProductItemWidget(
-                                product: selectedProduct,
-                                routine: BsRoutine.adjustSalePrice,
+                tryAgain: _loadProduct,
+                child: selectedProduct == null
+                    ? const SliverToBoxAdapter(child: LoadingWidget())
+                    : SliverToBoxAdapter(
+                        child: ResponsiveScrollableWidget(
+                          child: Column(
+                            children: [
+                              _DefaultDivider(),
+                              PriceTableSelector(
+                                enterpriseCode: widget.enterpriseCode,
+                                plu: widget.plu,
                               ),
-                            ),
+                              _DefaultDivider(),
+                              PricesTypesWidget(
+                                enterpriseCode: widget.enterpriseCode,
+                                plu: widget.plu,
+                              ),
+                              _DefaultDivider(),
+                              ReplicationTypesWidget(
+                                enterpriseCode: widget.enterpriseCode,
+                                plu: widget.plu,
+                              ),
+                              _DefaultDivider(),
+                              StartAndEndDates(
+                                enterpriseCode: widget.enterpriseCode,
+                                plu: widget.plu,
+                              ),
+                              _DefaultDivider(),
+                              RepaintBoundary(
+                                child: InfoButton(
+                                  ProductItemWidget(
+                                    product: selectedProduct,
+                                    routine: BsRoutine.adjustSalePrice,
+                                  ),
+                                ),
+                              ),
+                              PracticedSuggestionAndMinimumPrices(
+                                enterpriseCode: widget.enterpriseCode,
+                                product: selectedProduct,
+                              ),
+                              _DefaultDivider(),
+                              PriceFieldAndConfirmButton(
+                                enterpriseCode: widget.enterpriseCode,
+                                plu: widget.plu,
+                              ),
+                              gapH48,
+                            ],
                           ),
-                          PracticedSuggestionAndMinimumPrices(
-                            enterpriseCode: widget.enterpriseCode,
-                            product: selectedProduct,
-                          ),
-                          _DefaultDivider(),
-                        ],
-                        PriceFieldAndConfirmButton(
-                          enterpriseCode: widget.enterpriseCode,
-                          plu: widget.plu,
                         ),
-                        gapH48,
-                      ],
-                    ),
-                  ),
-                ),
+                      ),
               ),
             ],
           );

@@ -1,69 +1,38 @@
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/core/presentation/controllers/products/products.dart';
-import 'package:celta_inventario/features/enterprises/presentation/controllers/controllers.dart';
+import 'package:celta_inventario/features/settings/presentation/controllers/controllers.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-class SearchProduct extends ConsumerStatefulWidget {
-  const SearchProduct({super.key});
-
-  @override
-  ConsumerState<ConsumerStatefulWidget> createState() => _SearchProductState();
-}
-
-class _SearchProductState extends ConsumerState<SearchProduct> {
-  final searchValueController = TextEditingController();
+class SearchProduct extends HookConsumerWidget {
+  final SearchProductKey searchKey;
+  const SearchProduct({super.key, required this.searchKey});
 
   @override
-  void dispose() {
-    super.dispose();
-
-    searchValueController.dispose();
-  }
-
-  Future<void> searchProducts(int enterpriseCode, int? exactProductCode) async {
-    await ref
-        .read(
-          searchProductsStateControllerProvider(
-            SearchProductKey(
-              enterpriseCode,
-              BsRoutine.adjustSalePrice,
-              Modules.adjustPrice,
-            ),
-          ).notifier,
-        )
-        .loadProducts(
-          exactProductCode: exactProductCode,
-          GetProductsJsonParams(
-            searchValue: searchValueController.text,
-            enterpriseCodes: [enterpriseCode],
-            routine: BsRoutine.adjustSalePrice,
-          ),
-        );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final enterpriseCode = ref.watch(
-      selectedEnterpriseStateControllerProvider.select((s) => s?.Code),
-    );
-
-    if (enterpriseCode == null) {
-      return const SizedBox.shrink();
-    }
-
-    final searchProductKey = SearchProductKey(
-      enterpriseCode,
-      BsRoutine.adjustSalePrice,
-      Modules.adjustPrice,
-    );
-
+  Widget build(BuildContext context, WidgetRef ref) {
+    final input = useTextEditingController(keys: [searchKey]);
+    final settings = ref.watch(appSettingsStateControllerProvider);
     return BaseSearchProducts(
-      searchValueController: searchValueController,
-      searchProductKey: searchProductKey,
-      searchProducts: (exactProductCode) =>
-          searchProducts(enterpriseCode, exactProductCode),
+      paginated: true,
+      isLoading: settings.isLoading,
+      searchValueController: input,
+      searchProductKey: searchKey,
+      searchProducts: (packingCode) {
+        final criteria = ProductSearchParams(
+          enterpriseIds: [searchKey.enterpriseCode],
+          routine: searchKey.routine,
+          searchValue: packingCode?.toString() ?? input.text,
+          searchType: packingCode != null
+              ? SearchType.exactProductPackingCode
+              : settings.value?.searchPreference.searchType ??
+                    SearchType.dynamic,
+        );
+        ref
+            .read(paginatedProductSearchControllerProvider(searchKey).notifier)
+            .search(criteria);
+      },
     );
   }
 }

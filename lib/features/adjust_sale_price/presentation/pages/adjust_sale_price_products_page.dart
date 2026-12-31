@@ -1,5 +1,6 @@
 import 'package:celta_inventario/commom_widgets/commom_widgets.dart';
 import 'package:celta_inventario/constants/constants.dart';
+import 'package:celta_inventario/core/domain/entities/entities.dart';
 import 'package:celta_inventario/features/adjust_sale_price/presentation/pages/components/components.dart';
 import 'package:celta_inventario/features/adjust_sale_price/providers.dart';
 import 'package:celta_inventario/utils/utils.dart';
@@ -14,6 +15,11 @@ class AdjustSalePriceProductsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     //preload before accessing adjust sale price, where it will be used
     ref.watch(adjustSalePriceCatalogProvider(enterpriseCode));
+    final searchKey = SearchProductKey(
+      enterpriseCode,
+      BsRoutine.adjustSalePrice,
+      Modules.adjustPrice,
+    );
     return BaseScaffold(
       isScrollable: false,
       padding: const EdgeInsets.fromLTRB(Sizes.p8, 0, Sizes.p8, Sizes.p8),
@@ -21,11 +27,11 @@ class AdjustSalePriceProductsPage extends ConsumerWidget {
         title: context.l10n.priceAdjustmentProducts,
         selectedEnterpriseCode: enterpriseCode,
       ),
-      body: const Column(
+      body: Column(
         children: [
-          SearchProduct(),
+          SearchProduct(searchKey: searchKey),
           gapH8,
-          Expanded(child: ProductsItems()),
+          Expanded(child: ProductsItems(searchKey: searchKey)),
         ],
       ),
     );

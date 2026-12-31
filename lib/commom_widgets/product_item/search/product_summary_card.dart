@@ -11,6 +11,7 @@ class ProductSummaryCard extends StatelessWidget {
   final bool showInfoButton;
   final int? lastBuyEntranceQuantity;
   final VoidCallback? onTap;
+  final Widget? trailing;
   final Widget? bottom;
   const ProductSummaryCard({
     super.key,
@@ -20,6 +21,7 @@ class ProductSummaryCard extends StatelessWidget {
     this.showInfoButton = true,
     this.lastBuyEntranceQuantity,
     this.onTap,
+    this.trailing,
     this.bottom,
   });
 
@@ -59,6 +61,7 @@ class ProductSummaryCard extends StatelessWidget {
                           ],
                         ),
                       ),
+                      ?trailing,
                       if (showInfoButton)
                         ProductSearchInfoButton(
                           product: product,

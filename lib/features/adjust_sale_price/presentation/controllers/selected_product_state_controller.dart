@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:celta_inventario/core/domain/entities/entities.dart';
+import 'package:celta_inventario/core/domain/errors/errors.dart';
 import 'package:celta_inventario/core/presentation/controllers/enterprises/enterprises.dart';
 import 'package:celta_inventario/core/presentation/controllers/products/products.dart';
 import 'package:celta_inventario/core/presentation/controllers/user_session/user_session.dart';
@@ -20,17 +21,27 @@ class SelectedProductStateController extends _$SelectedProductStateController {
     return null;
   }
 
-  Future<void> updateSelectedProduct(ProductEntity? product) async {
+  Future<void> updateSelectedProduct(
+    ProductEntity? product, {
+    int? productPackingCode,
+  }) async {
     if (product != null) {
       state = AsyncData(product);
       return;
     }
-    state = const AsyncLoading();
-    final result = await AsyncValue.guard(_loadProduct);
-    if (ref.mounted) state = result;
+    state = const AsyncLoading<ProductEntity?>();
+    final loading = state;
+    final result = await AsyncValue.guard(
+      () => _loadProduct(productPackingCode),
+    );
+    if (ref.mounted && identical(state, loading)) state = result;
   }
 
-  Future<ProductEntity> _loadProduct() async {
+  // The editor still needs table-specific minimum and suggestion prices from CCS.
+  Future<ProductEntity> _loadProduct(int? productPackingCode) async {
+    if (productPackingCode != null && productPackingCode <= 0) {
+      throw HttpError.invalidData();
+    }
     final userSession = await ref.read(validatedUserSessionProvider.future);
     final enterprises = await ref.read(
       enterprisesStateControllerProvider(enterpriseCode: enterpriseCode).future,
@@ -42,45 +53,99 @@ class SelectedProductStateController extends _$SelectedProductStateController {
           workingUrl: userSession!.enterprise!.workingUrl!,
           crossIdentity: userSession.user.CrossIdentity_Usuario!,
           enterpriseEntity: enterpriseEntity,
-          searchType: SearchType.dynamic,
+          searchType: productPackingCode == null
+              ? SearchType.dynamic
+              : SearchType.exactProductPackingCode,
           getProductsDefaultParams: GetProductsJsonParams(
-            searchValue: plu,
+            searchValue: productPackingCode?.toString() ?? plu,
             routine: BsRoutine.adjustSalePrice,
             enterpriseCodes: [enterpriseCode],
           ),
         );
 
-    return products.first;
+    final selected = products
+        .where(
+          (product) =>
+              product.PLU == plu &&
+              (productPackingCode == null ||
+                  product.ProductPackingCode == productPackingCode),
+        )
+        .singleOrNull;
+    if (selected == null ||
+        selected.ProductCode == null ||
+        selected.ProductPackingCode == null) {
+      throw HttpError.invalidData();
+    }
+    return selected;
   }
 
   Future<void> refreshAfterWrite({
     required int productCode,
     required int productPackingCode,
   }) async {
-    final searchProvider = searchProductsStateControllerProvider(
-      SearchProductKey(
-        enterpriseCode,
-        BsRoutine.adjustSalePrice,
-        Modules.adjustPrice,
-      ),
-    );
+    final beforeRefresh = state;
     final schedules = ref.read(
       priceSchedulesStateControllerProvider(enterpriseCode, plu).notifier,
     );
-    final (packing, _) = await (
-      AsyncValue.guard(_loadProduct),
+    final (packing, _, _) = await (
+      AsyncValue.guard(() => _loadProduct(productPackingCode)),
+      _refreshSummary(productCode, productPackingCode),
       schedules.getPriceSchedules(
         enterpriseCode: enterpriseCode,
         productCode: productCode,
         productPackingCode: productPackingCode,
       ),
     ).wait;
-    if (!ref.mounted) return;
+    if (!ref.mounted || !identical(state, beforeRefresh)) return;
     final refreshed = packing.asData?.value;
     if (refreshed == null) return;
     state = AsyncData(refreshed);
-    if (ref.exists(searchProvider)) {
-      ref.read(searchProvider.notifier).updateProduct(refreshed);
+  }
+
+  Future<void> _refreshSummary(int productCode, int packingCode) async {
+    final key = SearchProductKey(
+      enterpriseCode,
+      BsRoutine.adjustSalePrice,
+      Modules.adjustPrice,
+    );
+    final provider = paginatedProductSearchControllerProvider(key);
+    if (!ref.exists(provider)) return;
+    final list = ref.read(provider);
+    final identity = ProductIdentityEntity(
+      enterpriseCode: enterpriseCode,
+      productCode: productCode,
+      productPackingCode: packingCode,
+    );
+    if (!list.products.any((row) => row.identity == identity)) return;
+
+    // Refresh only the edited packing. A failed read must not retry a successful write.
+    final result = await AsyncValue.guard(() async {
+      final params = await ref.read(
+        productSearchRequestParamsProvider().future,
+      );
+      return ref
+          .read(loadProductsRepositoryProvider)
+          .search(
+            params: params,
+            searchParams: ProductSearchParams(
+              enterpriseIds: [enterpriseCode],
+              searchValue: packingCode.toString(),
+              searchType: SearchType.exactProductPackingCode,
+              routine: key.routine,
+            ),
+          );
+    });
+    if (!ref.mounted ||
+        !ref.exists(provider) ||
+        ref.read(provider).detailsContext != list.detailsContext) {
+      return;
     }
+    final controller = ref.read(provider.notifier);
+    if (result.hasError && ProductSearchState.accessDenied(result.error!)) {
+      controller.clear();
+      return;
+    }
+    final row = result.asData?.value.collection.singleOrNull;
+    if (row != null && row.identity == identity) controller.updateProduct(row);
   }
 }
