@@ -30,6 +30,15 @@ class EcRequestParams extends Equatable {
     recordsByPage,
   ];
 
+  EcRequestParams forPage(int page) => EcRequestParams(
+    workingUrl: workingUrl,
+    user: user,
+    accessKey: accessKey,
+    crossIdentity: crossIdentity,
+    actualPage: page,
+    recordsByPage: recordsByPage,
+  );
+
   Map<String, dynamic> toMap() {
     return {'ActualPage': actualPage, 'RecordsByPage': recordsByPage};
   }
